@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
-  "apk": "releases/MG4Launcher-1.0.7.apk",
-  "size": 1272295,
-  "notes": "Invio dei log più sicuro (tramite server ponte); diagnostica completa in Impostazioni → Sistema, che parte anche da sola una volta per ogni versione (a scelta, solo letture); controllo funzioni più preciso dopo l'accensione: aspetta rete e servizi invece di segnare errori; barre di sistema a posto durante le chiamate (grazie a lukeet332); copertina con CarPlay, quando il telefono la manda; consumo istantaneo accanto alla batteria (a scelta); animazione di ricarica senza riquadro attorno all'auto; Android Auto e radio più affidabili all'accensione."
+  "version": "1.0.8",
+  "apk": "releases/MG4Launcher-1.0.8.apk",
+  "size": 1337904,
+  "notes": "Impostazioni riordinate in 8 sezioni (prove, diagnostica e log in Sistema → Prove e diagnostica); gesti dal bordo, Indietro galleggiante, menu rapido e tendina dall'alto (tutti facoltativi, in Impostazioni → Gesti); LKA e One Pedal anche in marcia; riscaldamento intelligente della batteria in Impostazioni → Ricarica; niente più domanda \"Sempre / Solo questa volta\"; tema del sistema che non torna in notte da solo; radio che non parte sotto Android Auto all'accensione; animazione di ricarica con il flusso solo quando passa corrente e ora della ricarica programmata; riquadro media più pulito, barra che avanza con Android Auto, nuova sorgente App in riproduzione; frecce della temperatura colorate; nomi radio illeggibili e coda dei log sistemati."
 }

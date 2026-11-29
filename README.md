@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.0.7.apk"><img alt="Scarica / Download 1.0.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.0.8.apk"><img alt="Scarica / Download 1.0.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -50,6 +50,18 @@
 <sub>Dimensione comandi <b>Grande</b>: testo e pulsanti crescono insieme · <i>Control size <b>Large</b>: text and buttons grow together</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-1.0.4-molto-grande-notte.png" alt="Home con Dimensione comandi Molto grande di notte (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Molto grande</b>, di notte: tutte le sorgenti con la scritta · <i>Control size <b>Extra large</b>, at night: every source keeps its label</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-1.0.8-media.png" alt="Riquadro media senza sorgente ripetuta, frecce della temperatura colorate (simulazione)" width="100%"><br>
+<sub>Media: artista e album più grandi, frecce della temperatura <b>colorate</b> · <i>Media: bigger artist and album, <b>coloured</b> temperature arrows</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.0.8-gesti.png" alt="Impostazioni, sezione Gesti (simulazione)" width="100%"><br>
+<sub>Impostazioni in <b>8 sezioni</b>: Gesti · <i>Settings in <b>8 sections</b>: Gestures</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.0.8-ricarica.png" alt="Impostazioni, sezione Ricarica (simulazione)" width="100%"><br>
+<sub>Impostazioni › <b>Ricarica</b> · <i>Settings › <b>Charging</b></i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.0.8-prove.png" alt="Impostazioni, Prove e diagnostica (simulazione)" width="100%"><br>
+<sub>Sistema › <b>Prove e diagnostica</b> · <i>System › <b>Tests and diagnostics</b></i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/home-1.0.7-consumo.png" alt="Batteria e consumo istantaneo insieme (simulazione)" width="100%"><br>
@@ -214,7 +226,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-1.0.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-1.0.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -230,7 +242,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-1.0.7.apk
+   adb install -r -f MG4Launcher-1.0.8.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -296,14 +308,14 @@ adb pull /sdcard/Android/data/com.mg4.launcher/files/diagnostica.txt
 
 ### Segnalare un problema
 
-In Impostazioni → Sistema, **Diagnostica servizi** fa vedere i valori grezzi letti da ogni servizio
+In Impostazioni → Sistema → Prove e diagnostica, **Diagnostica servizi** fa vedere i valori grezzi letti da ogni servizio
 (veicolo, clima, media, radio, CarPlay, navigatore) e gli errori recenti. Uno screenshot di quella pagina
 o il file `diagnostica.txt` bastano per capire cosa succede.
 
 I log diagnostici vengono inviati automaticamente in forma anonima, per migliorare il launcher; l'invio si può
-disattivare in Impostazioni → Sistema.
+disattivare in Impostazioni → Sistema → Prove e diagnostica.
 
-Con **Salva log** (in Impostazioni → Sistema) il launcher scrive un log completo — valori, errori, eventi
+Con **Salva log** (in Impostazioni → Sistema → Prove e diagnostica) il launcher scrive un log completo — valori, errori, eventi
 recenti e logcat del launcher — in `Android/data/com.mg4.launcher/files/mg4-launcher-log-….txt`.
 Se è inserita una chiavetta USB il file finisce anche lì, nella stessa cartella: basta aprirla dal computer o dal telefono.
 
@@ -318,6 +330,29 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.0.8
+- **Impostazioni riordinate in 8 sezioni**: Auto, Home, Barra in basso, Ricarica, Media e navigazione, Gesti, Aspetto e
+  lingua, Sistema. Prove, simulazioni, diagnostica e log stanno in **Sistema → Prove e diagnostica**.
+- **Gesti dal bordo**: dal bordo basso, a sinistra torni indietro, a destra torni al launcher (o all'app scelta);
+  pulsante **Indietro galleggiante**; **menu rapido** dal bordo sinistro (launcher come home, tema, LKA, One Pedal,
+  Spegni la vettura). Tutto facoltativo.
+- **Tendina dall'alto** del launcher, con la luminosità dello schermo.
+- **LKA e One Pedal** si cambiano anche in marcia, come nell'app originale.
+- **Riscaldamento intelligente della batteria** in Impostazioni → Ricarica (solo ad auto ferma).
+- **Niente più domanda "Sempre / Solo questa volta"** dopo l'installazione o l'aggiornamento di un'app.
+- **Tema del sistema** che non torna più in notte da solo.
+- **Radio all'accensione**: con Android Auto o CarPlay come ultima sorgente si aspetta il telefono, senza far partire la
+  radio sotto.
+- **Animazione di ricarica**: il flusso verde solo quando passa corrente; con la ricarica programmata compare l'ora di
+  inizio.
+- **Riquadro media**: niente sorgente ripetuta, artista e album più grandi, barra di avanzamento che scorre con
+  Android Auto, nuova sorgente **App in riproduzione** (Spotify, YouTube Music…).
+- **Frecce della temperatura colorate** (a scelta, accese di serie).
+- **Nomi radio illeggibili** sistemati.
+- **Coda dei log** che non si blocca più.
+- Prova dei fari nel Controllo funzioni: senza fari accesi risulta "non provato", non un errore.
+- Grazie a chi ha segnalato: **Bootino**, **confor1max**, **Nickous** e **HeliosXenon**.
 
 #### 1.0.7
 - **Invio dei log più sicuro** (tramite server ponte).
@@ -777,12 +812,12 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 Il percorso, passo dopo passo (senza date: conta l'ordine).
 
-1. **Questa versione**: log più sicuri, diagnostica automatica a ogni versione, Controllo funzioni più preciso dopo
-   l'accensione, barre di sistema durante le chiamate, copertina con CarPlay, consumo istantaneo.
-2. **Prossima versione**: menu rapido a scorrimento dal bordo sinistro; riscaldamento intelligente della batteria (se le
-   prove lo confermano); pulsanti LKA e One Pedal; prima prova di Android Auto e CarPlay in finestra.
-3. **Dopo**: Android Auto e CarPlay in finestra, nel riquadro mappe o in quello di destra, con doppio tocco per lo
-   schermo intero (se la prova del passo 2 riesce).
+1. **Questa versione**: impostazioni in 8 sezioni, gesti dal bordo e menu rapido, tendina dall'alto, LKA e One Pedal
+   anche in marcia, riscaldamento intelligente della batteria, nuova sorgente "App in riproduzione", prima prova di
+   Android Auto e CarPlay in finestra.
+2. **Prossima versione**: Android Auto e CarPlay in finestra, nel riquadro mappe o in quello di destra, con doppio tocco
+   per lo schermo intero (se la prova riesce).
+3. **Dopo**: riquadro di destra a scelta e widget delle app.
 4. **Più avanti, in studio**: mappa offline, informazioni sul quadro strumenti.
 
 Le versioni SWI69, SWI132 e SWI133 seguono la SWI68; molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
@@ -900,7 +935,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-1.0.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-1.0.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -916,7 +951,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-1.0.7.apk
+   adb install -r -f MG4Launcher-1.0.8.apk
    ```
 2. Make it the default home:
    ```bash
@@ -982,14 +1017,14 @@ adb pull /sdcard/Android/data/com.mg4.launcher/files/diagnostica.txt
 
 ### Reporting a problem
 
-In Settings → System, **Service diagnostics** displays the raw values read from each service
+In Settings → System → Tests and diagnostics, **Service diagnostics** displays the raw values read from each service
 (vehicle, climate, media, radio, CarPlay, navigator) and recent errors. A screenshot of that page
 or the `diagnostica.txt` file is enough to understand what is going on.
 
 Diagnostic logs are sent automatically and anonymously to help improve the launcher; uploading can be turned off
-in Settings → System.
+in Settings → System → Tests and diagnostics.
 
-**Save log** (in Settings → System) writes a full log — values, errors, recent events
+**Save log** (in Settings → System → Tests and diagnostics) writes a full log — values, errors, recent events
 and the launcher's logcat — to `Android/data/com.mg4.launcher/files/mg4-launcher-log-….txt`.
 With a USB stick plugged in, the file is written there too, in the same folder.
 
@@ -1004,6 +1039,29 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.0.8
+- **Settings reorganised into 8 sections**: Car, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and
+  language, System. Tests, simulations, diagnostics and logs are in **System → Tests and diagnostics**.
+- **Edge gestures**: from the bottom edge, on the left you go back, on the right you return to the launcher (or the
+  chosen app); **floating Back** button; **quick menu** from the left edge (launcher as home, theme, LKA, One Pedal,
+  Power off). All optional.
+- Launcher **panel from the top**, with the screen brightness.
+- **LKA and One Pedal** can be changed while driving too, as in the original app.
+- **Intelligent battery heating** in Settings → Charging (only when stopped).
+- **No more "Always / Just once" question** after installing or updating an app.
+- The **system theme** no longer goes back to night by itself.
+- **Radio at start-up**: with Android Auto or CarPlay as the last source it waits for the phone, without starting the
+  radio underneath.
+- **Charging animation**: the green flow only when power is really flowing; with scheduled charging the start time is
+  shown.
+- **Media panel**: no repeated source, bigger artist and album, progress bar that moves with Android Auto, new
+  **Playing app** source (Spotify, YouTube Music…).
+- **Coloured temperature arrows** (optional, on by default).
+- **Unreadable radio names** fixed.
+- The **log queue** no longer gets stuck.
+- Lights test in the Function check: with the lights off it shows "not tested", not an error.
+- Thanks to those who reported: **Bootino**, **confor1max**, **Nickous** and **HeliosXenon**.
 
 #### 1.0.7
 - **Safer log upload** (through a relay server).
@@ -1458,12 +1516,12 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 The road ahead, step by step (no dates: the order is what counts).
 
-1. **This version**: safer logs, automatic diagnostics with every version, more accurate function check after
-   start-up, system bars during calls, cover art with CarPlay, instant consumption.
-2. **Next version**: quick menu swiping in from the left edge; intelligent battery heating (if the tests confirm it);
-   LKA and One Pedal buttons; first test of Android Auto and CarPlay in a window.
-3. **After that**: Android Auto and CarPlay in a window, in the map panel or in the right one, with a double tap for full
-   screen (if the step 2 test works).
+1. **This version**: settings in 8 sections, edge gestures and quick menu, panel from the top, LKA and One Pedal while
+   driving too, intelligent battery heating, new "Playing app" source, first test of Android Auto and CarPlay in a
+   window.
+2. **Next version**: Android Auto and CarPlay in a window, in the map panel or in the right one, with a double tap for
+   full screen (if the test works).
+3. **After that**: right panel of your choice and app widgets.
 4. **Further on, being studied**: offline map, information on the instrument cluster.
 
 The SWI69, SWI132 and SWI133 versions follow SWI68; many ideas come from users' reports (issues): thank you!

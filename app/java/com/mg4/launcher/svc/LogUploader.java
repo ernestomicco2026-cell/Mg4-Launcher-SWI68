@@ -33,7 +33,8 @@ import java.util.UUID;
  * la chiave del ponte serve solo per consegnare log, mai per altro. Chiave e indirizzo non sono nel codice:
  * build.sh genera LogConfig da tools/log-token.txt e tools/log-relay.txt (esclusi da git).
  * Esiti: 201 inviato, 422 già presente (= inviato), 401/403 chiave rifiutata (resta in coda, niente tentativi a
- * raffica fino al prossimo invio periodico), 413 troppo grande (tolto dalla coda), altro: resta in coda.
+ * raffica fino al prossimo invio periodico), 413 troppo grande e 400 rifiutato (tolti dalla coda), altro: resta in
+ * coda. 1.0.8: i file vuoti non entrano mai in coda (il ponte li rifiuta con 400 e bloccavano la coda per sempre).
  */
 public final class LogUploader {
     private static final String REPO = "ernestomicco2026-cell/mg4-launcher-logs";
@@ -69,25 +70,41 @@ public final class LogUploader {
     static final class RelayError extends Exception {
         private static final long serialVersionUID = 1L;
         final int code;
+        /** Motivo scritto dal ponte (breve, solo testo semplice), vuoto se non c'è. */
+        final String reason;
 
-        RelayError(int code) {
+        RelayError(int code, String reason) {
             super("HTTP " + code);
             this.code = code;
+            this.reason = reason == null ? "" : reason;
         }
 
         boolean keyRejected() {
             return code == 401 || code == 403;
         }
+
+        /** 413 troppo grande, 400 rifiutato: riprovare non serve, il file si toglie dalla coda. */
+        boolean drop() {
+            return code == 413 || code == 400;
+        }
     }
 
-    /** Percorso accettato dal ponte: <CARTELLA>/<id 6-16 esadecimale>/<aaaa-mm-gg>/<nome .txt, max 80>. */
+    /**
+     * Percorso accettato dal ponte: <CARTELLA>/<id 6-16 esadecimale>/<aaaa-mm-gg>/<nome>.txt. Cartelle (1.0.8, uguali
+     * al ponte): SWI + 2-3 cifre, DBI + 2-3 cifre, CLIMA-/ENERGIA-/360-/BROWSER- + 3 lettere e 2-3 cifre, GAMES.
+     */
     static boolean validPath(String path) {
-        return path.matches("(SWI68|SWI69|SWI132|SWI133|DBI68|CLIMA-[A-Z0-9]+|ENERGIA-[A-Z0-9]+|360-[A-Z0-9]+|GAMES)"
-                + "/[0-9a-f]{6,16}/[0-9]{4}-[0-9]{2}-[0-9]{2}/[A-Za-z0-9._\\-]{1,76}\\.txt");
+        return path.matches("(SWI[0-9]{2,3}|DBI[0-9]{2,3}|(CLIMA|ENERGIA|360|BROWSER)-[A-Z]{3}[0-9]{2,3}|GAMES)"
+                + "/[0-9a-fA-F]{6,16}/[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9A-Za-z._\\-]{1,80}\\.txt");
     }
 
     public boolean enabled() {
         return sp.getBoolean("log_invio", true);
+    }
+
+    /** 1.0.8 (punto 17): "Invio log" acceso nelle impostazioni (senza bisogno dell'istanza). */
+    public static boolean enabled(Context c) {
+        return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("log_invio", true);
     }
 
     public void setEnabled(boolean on) {
@@ -176,7 +193,7 @@ public final class LogUploader {
                     } catch (Exception e) {
                         u.failed(path, e);
                         result = ICON_RETRY;
-                        if (e instanceof RelayError && ((RelayError) e).code == 413) {
+                        if (e instanceof RelayError && ((RelayError) e).drop()) {
                             //noinspection ResultOfMethodCallIgnored
                             new File(u.queueDir(), path.replace('/', '~')).delete();
                             result = ICON_ERROR;
@@ -227,7 +244,7 @@ public final class LogUploader {
                     } catch (Exception e) {
                         u.failed(path, e);
                         result = ICON_RETRY;
-                        if (e instanceof RelayError && ((RelayError) e).code == 413) {
+                        if (e instanceof RelayError && ((RelayError) e).drop()) {
                             //noinspection ResultOfMethodCallIgnored
                             new File(u.queueDir(), path.replace('/', '~')).delete();
                             result = ICON_ERROR;
@@ -320,7 +337,7 @@ public final class LogUploader {
             flushQueue();
         } catch (Exception e) {
             failed(path, e);
-            if (!(e instanceof RelayError && ((RelayError) e).code == 413)) enqueue(path, data);
+            if (!(e instanceof RelayError && ((RelayError) e).drop())) enqueue(path, data);
         }
     }
 
@@ -347,6 +364,9 @@ public final class LogUploader {
             } else if (r.code == 413) {
                 status = "troppo grande";
                 Diag.put("log.invio", "via ponte · 413: file troppo grande, tolto dalla coda → " + path);
+            } else if (r.code == 400) {
+                status = "rifiutato";
+                Diag.put("log.coda", "tolto dalla coda (400" + (r.reason.isEmpty() ? "" : ": " + r.reason) + ") → " + name(path));
             } else {
                 status = "errore " + r.code;
                 Diag.put("log.invio", "via ponte · errore " + r.code + ", in coda");
@@ -363,7 +383,17 @@ public final class LogUploader {
         else Diag.put("log.invio", "via ponte · non riuscito (" + Diag.netError(e) + "), in coda");
     }
 
+    /** Nome del file (ultima parte del percorso), per il log. */
+    private static String name(String path) {
+        int i = path.lastIndexOf('/');
+        return i >= 0 ? path.substring(i + 1) : path;
+    }
+
     private boolean enqueue(String path, byte[] data) {
+        if (data == null || data.length == 0) {   // 1.0.8: il ponte rifiuta i file vuoti (400)
+            Diag.put("log.coda", "file vuoto, non messo in coda → " + name(path));
+            return false;
+        }
         File dir = queueDir();
         File[] old = dir.listFiles();
         if (old != null && old.length >= MAX_QUEUE) {
@@ -398,6 +428,12 @@ public final class LogUploader {
                 }
                 path = fixed;
             }
+            if (f.length() == 0) {   // 1.0.8: file vuoto (auto spenta durante il salvataggio): non si invia
+                Diag.put("log.coda", "tolto dalla coda (file vuoto) → " + name(path));
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+                continue;
+            }
             try {
                 byte[] data = readAll(new FileInputStream(f));
                 put(path, data);
@@ -405,7 +441,7 @@ public final class LogUploader {
                 f.delete();
                 DeepCheck.delivered(ctx, path);
             } catch (RelayError e) {
-                if (e.code == 413) {
+                if (e.drop()) {   // 413 troppo grande o 400 rifiutato: si toglie e si passa al successivo
                     failed(path, e);
                     //noinspection ResultOfMethodCallIgnored
                     f.delete();
@@ -460,10 +496,42 @@ public final class LogUploader {
                 Diag.putQuiet("log.giàPresente", path);
                 return 422;
             }
-            if (code != 200 && code != 201) throw new RelayError(code);
+            if (code != 200 && code != 201) throw new RelayError(code, code == 400 ? reason(c) : "");
             return code;
         } finally {
             c.disconnect();
+        }
+    }
+
+    /**
+     * Motivo del rifiuto letto dalla risposta del ponte (campo "esito" del JSON, o il testo): al massimo 80 caratteri,
+     * solo lettere, cifre e punteggiatura semplice. Vuoto se non si legge.
+     */
+    private static String reason(HttpURLConnection c) {
+        try {
+            InputStream es = c.getErrorStream();
+            if (es == null) return "";
+            String t = new String(readLimited(es, 2048), "UTF-8").trim();
+            try {   // il ponte risponde {"esito": "..."} (provato: file vuoto → 400 "contenuto non valido")
+                JSONObject j = new JSONObject(t);
+                String m = j.optString("esito", j.optString("message", j.optString("error", "")));
+                if (!m.isEmpty()) t = m;
+            } catch (Exception ignored) {
+            }
+            t = t.replaceAll("[^0-9A-Za-zÀ-ÿ .,:;()'/_-]", " ").replaceAll("\\s+", " ").trim();
+            return t.length() > 80 ? t.substring(0, 80) : t;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static byte[] readLimited(InputStream in, int max) throws Exception {
+        try (InputStream i = in) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[512];
+            int n;
+            while (bo.size() < max && (n = i.read(buf)) > 0) bo.write(buf, 0, Math.min(n, max - bo.size()));
+            return bo.toByteArray();
         }
     }
 

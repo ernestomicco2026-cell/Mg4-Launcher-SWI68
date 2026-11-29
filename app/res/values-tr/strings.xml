@@ -582,7 +582,7 @@
     <string name="set_charge_pick_wait" formatted="false">Araç henüz bağlı değil, hangi düğmeleri desteklediği bilinmiyor. Kısa süre sonra tekrar dene.</string>
     <string name="cb_heat" formatted="false">Batarya ısıtma</string>
     <string name="cb_heat_title" formatted="false">Akıllı batarya ısıtma</string>
-    <string name="cb_heat_msg" formatted="false">Launcher şimdilik yalnızca durumu okur, araca komut göndermez. Araç ayarları → Şarj yönetimi bölümünden değiştirilir.</string>
+    <string name="cb_heat_msg" formatted="false">Ayarlar → Şarj bölümünden (yalnızca araç dururken) veya Araç ayarları → Şarj yönetimi bölümünden değiştirilir.</string>
     <string name="news_v106_4" formatted="false">Android Auto, USB bellek ve radyo açılışta yeniden normal çalışıyor · farlarla koyu tema (isteğe bağlı) · tam ekranda yukarıdan panel (isteğe bağlı) · şarj çubuğunun 5 düğmesini seç</string>
     <string name="deep_title" formatted="false">Tam tanılama</string>
     <string name="deep_sub" formatted="false">Sorunları düzeltmek ve sonraki sürümleri hazırlamak için gereken her şeyi okur, sonra günlüğü gönderir. Yalnızca okuma, araca komut yok. Yaklaşık bir dakika sürer.</string>
@@ -604,4 +604,70 @@
     <string name="news_v107_1" formatted="false">Daha güvenli günlük gönderimi (aktarma sunucusu üzerinden) · her sürümde otomatik tanılama</string>
     <string name="news_v107_2" formatted="false">Açılıştan sonra daha doğru işlev kontrolü · aramalarda sistem çubukları düzgün · CarPlay ile albüm kapağı</string>
     <string name="news_v107_3" formatted="false">Bataryanın yanında anlık tüketim (isteğe bağlı) · aracın etrafında çerçeve olmadan şarj animasyonu</string>
+    <string name="charge_scheduled_at">Şarj %1$s için planlandı</string>
+    <string name="src_app" formatted="false">Çalan uygulama</string>
+    <string name="chk_lights_not_tested" formatted="false">Test edilmedi (farlar açılmadı)</string>
+    <string name="set_temp_arrows" formatted="false">Renkli sıcaklık okları</string>
+    <string name="set_temp_arrows_sub" formatted="false">Artırma oku turuncu (sıcak), azaltma oku mavi (soğuk)</string>
+    <string name="deep_not_sent" formatted="false">Tanılama tamamlandı, gönderilmedi</string>
+    <string name="deep_ask_title" formatted="false">Tanılama gönderilsin mi?</string>
+    <string name="deep_ask_msg" formatted="false">\"Günlükleri otomatik gönder\" kapalı. Bu rapor yine de gönderilsin mi? Yalnızca teknik veri içerir, kişisel veri yoktur.</string>
+    <string name="deep_ask_yes" formatted="false">Gönder</string>
+    <string name="deep_ask_no" formatted="false">Gönderme</string>
+    <string name="qm_title" formatted="false">Hızlı menü</string>
+    <string name="back_floating" formatted="false">Geri</string>
+    <string name="tp_title" formatted="false">Hızlı panel</string>
+    <string name="tp_brightness" formatted="false">Ekran parlaklığı</string>
+    <string name="tp_auto_brightness" formatted="false">Otomatik parlaklık</string>
+    <string name="sec_bar2" formatted="false">Alt çubuk</string>
+    <string name="sec_charge" formatted="false">Şarj</string>
+    <string name="sec_media" formatted="false">Medya ve navigasyon</string>
+    <string name="sec_gestures" formatted="false">Hareketler</string>
+    <string name="sec_look2" formatted="false">Görünüm ve dil</string>
+    <string name="sec_car_sub2" formatted="false">Renk, jantlar, tavan, sürüş, kapatma</string>
+    <string name="sec_home_sub2" formatted="false">Paneller, bilgiler, lastikler</string>
+    <string name="sec_bar_sub2" formatted="false">Düğmeler, LKA ve OPD, 360 düğmesi</string>
+    <string name="sec_charge_sub" formatted="false">Animasyon, sınır, düğmeler, batarya</string>
+    <string name="sec_media_sub" formatted="false">Kaynaklar, navigasyon, radyo logoları, CarPlay/AA</string>
+    <string name="sec_gestures_sub" formatted="false">Alt kenar, panel, hızlı menü, Geri</string>
+    <string name="sec_look_sub2" formatted="false">Tema, boyutlar, dil, birimler</string>
+    <string name="sec_system_sub2" formatted="false">Güncellemeler, başlangıç, testler ve tanılama</string>
+    <string name="set_launch_more" formatted="false">Diğer başlangıç seçenekleri</string>
+    <string name="set_launch_more_sub" formatted="false">Ana ekrana kendisi basar, orijinal ana ekran, geri vitesten sonra</string>
+    <string name="set_tests" formatted="false">Testler ve tanılama</string>
+    <string name="set_tests_sub" formatted="false">İşlev kontrolü, simülasyonlar, tanılama, günlükler</string>
+    <string name="set_tests_card" formatted="false">TESTLER</string>
+    <string name="set_log_card" formatted="false">GÜNLÜKLER</string>
+    <string name="set_home_panels" formatted="false">PANELLER</string>
+    <string name="set_home_info" formatted="false">BİLGİLER</string>
+    <string name="set_home_tyres" formatted="false">LASTİKLER</string>
+    <string name="set_units" formatted="false">BİRİMLER</string>
+    <string name="set_charge_card" formatted="false">ŞARJ</string>
+    <string name="set_battery_card" formatted="false">BATARYA</string>
+    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Yalnızca araç dururken değiştirilir.</string>
+    <string name="heat_not_changed" formatted="false">Batarya ısıtma değişmedi (araç durmalı)</string>
+    <string name="gest_swipe_title" formatted="false">MG4 Swipe etkin</string>
+    <string name="gest_swipe_sub" formatted="false">MG4 Swipe etkin olduğu sürece launcher hareketleri kapalı kalır, böylece çakışmazlar. Onun hizmetine dokunulmaz.</string>
+    <string name="gest_bottom_card" formatted="false">ALT KENAR</string>
+    <string name="gest_bottom" formatted="false">Alt kenardan hareketler</string>
+    <string name="gest_bottom_sub" formatted="false">Diğer uygulamalarda alt kenardan yukarı kaydır: solda geri, sağda launcher\'a dön</string>
+    <string name="gest_bottom_sub_rhd" formatted="false">Diğer uygulamalarda alt kenardan yukarı kaydır: sağda geri, solda launcher\'a dön (sağdan direksiyon)</string>
+    <string name="gest_right" formatted="false">Launcher bölgesi açar</string>
+    <string name="gest_right_sub" formatted="false">Launcher\'ı ya da açıksa seçilen uygulamayı (öne getirilir, sıfırdan başlatılmaz)</string>
+    <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
+    <string name="gest_right_app" formatted="false">Aç…</string>
+    <string name="gest_right_pick_sub" formatted="false">Launcher bölgesiyle öne getirilecek uygulama</string>
+    <string name="gest_projection" formatted="false">Android Auto ve CarPlay üzerinde de</string>
+    <string name="gest_projection_sub" formatted="false">Varsayılan olarak kapalı: telefonun üzerinde alt kenar serbest kalır</string>
+    <string name="gest_other_card" formatted="false">DİĞER HAREKETLER</string>
+    <string name="gest_top" formatted="false">Üstten panel</string>
+    <string name="gest_top_sub" formatted="false">Üst kenardan aşağı kaydır: ekran parlaklığıyla launcher paneli açılır</string>
+    <string name="gest_quick_sub" formatted="false">Sol kenardan kaydır: ana ekran launcher, tema, LKA, One Pedal ve Aracı kapat için büyük tuşlar</string>
+    <string name="gest_back" formatted="false">Yüzen Geri düğmesi</string>
+    <string name="gest_back_sub" formatted="false">Diğer uygulamaların üzerinde Geri düğmesi: istediğin yere sürükle, konum hatırlanır</string>
+    <string name="aa_window_test" formatted="false">Test: Pencerede Android Auto / CarPlay</string>
+    <string name="aa_window_test_sub" formatted="false">Deneysel, varsayılan olarak kapalı: telefon bağlıyken AA/CarPlay harita paneline konmaya çalışılır. Arama veya geri vites sırasında asla.</string>
+    <string name="news_v108_1" formatted="false">Ayarlar 8 bölümde · testler ve tanılama Sistem → Testler ve tanılama altında</string>
+    <string name="news_v108_2" formatted="false">Kenar hareketleri, hızlı menü ve üstten panel (Ayarlar → Hareketler) · LKA ve One Pedal sürüş sırasında da</string>
+    <string name="news_v108_3" formatted="false">\"Her zaman / Yalnızca bir kez\" sorusu yok · radyo artık Android Auto altında başlamıyor · Çalan uygulama kaynağı</string>
 </resources>

@@ -6,6 +6,8 @@ import android.content.Context;
 public final class Theme {
     public final boolean day;
     public final int bg, panel, text, sub, track, chip, battery, accent, onAccent, overlay, map, road, roadMinor, glow, shadow;
+    /** Palette MG4: caldo FF7A3D in entrambi i temi; freddo (solo raffreddamento/A-C) 0B6BCB giorno / 4FB3FF notte. */
+    public final int warm, cold;
 
     private Theme(boolean day) {
         this.day = day;
@@ -20,6 +22,8 @@ public final class Theme {
         }
         // nessun colore d'accento: pulsanti e icone usano lo stesso colore del testo
         accent = text;
+        warm = 0xFFFF7A3D;
+        cold = day ? 0xFF0B6BCB : 0xFF4FB3FF;
         onAccent = luminance(accent) > 0.6 ? 0xFF111318 : 0xFFFFFFFF;
     }
 
@@ -41,6 +45,11 @@ public final class Theme {
         com.mg4.launcher.svc.Diag.put("tema.scelta", (Prefs.THEME_DAY.equals(mode) ? "scelta Giorno" : Prefs.THEME_NIGHT.equals(mode)
                 ? "scelta Notte" : "automatico") + " · applicato " + (day ? "giorno" : "notte") + " · ricostruito " + lastChange);
         return new Theme(day);
+    }
+
+    /** 1.0.8: tema attuale per le finestre sopra le altre app (gesti, menu rapido, tendina), senza riga di log. */
+    public static Theme current(Context c, Prefs p) {
+        return new Theme(wouldBeDay(c, p));
     }
 
     /** Tema che si applicherebbe adesso (per ricontrollare al ritorno nel launcher). */

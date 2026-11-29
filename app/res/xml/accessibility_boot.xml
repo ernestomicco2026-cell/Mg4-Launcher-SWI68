@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cambi di finestra (quale app è in primo piano), elenco delle finestre per il pannello clima di sistema e, dalla
-     1.0.0, il tocco sulla casetta del dock di sistema (punto 1): nessun contenuto letto oltre a questo, nessun gesto -->
+<!-- cambi di finestra (quale app è in primo piano), elenco delle finestre per il pannello clima di sistema, dalla
+     1.0.0 il tocco sulla casetta del dock di sistema e, dalla 1.0.8, il nome del launcher nell'installatore e nella
+     finestra di scelta della home (solo per sapere se riguardano il launcher): nessun altro contenuto letto.
+     1.0.8: canPerformGestures solo per ripetere sull'app sotto il tocco semplice arrivato sulle strisce dei gesti -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged|typeViewClicked"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
     android:notificationTimeout="100"
     android:description="@string/a11y_desc" />

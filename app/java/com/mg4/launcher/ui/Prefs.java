@@ -149,6 +149,15 @@ public final class Prefs {
     /** 1.0.7: cosa mostrare accanto alla batteria: "batteria" (di serie), "consumo" (istantaneo) o "entrambi". */
     public static final String BESIDE_BATTERY = "batteria", BESIDE_POWER = "consumo", BESIDE_BOTH = "entrambi";
 
+    /** 1.0.8 (issue #45): frecce della temperatura colorate (caldo/freddo), accese di serie. */
+    public boolean tempArrowsColored() {
+        return sp.getBoolean("frecceColorate", true);
+    }
+
+    public void setTempArrowsColored(boolean b) {
+        sp.edit().putBoolean("frecceColorate", b).apply();
+    }
+
     public String besideBattery() {
         String v = sp.getString("accantoBatteria", BESIDE_BATTERY);
         return BESIDE_POWER.equals(v) || BESIDE_BOTH.equals(v) ? v : BESIDE_BATTERY;
@@ -347,6 +356,55 @@ public final class Prefs {
         sp.edit().putBoolean("scorriPerTornare", b).apply();
     }
 
+    // ---- 1.0.8 (punti 5 e 7): gesti dal bordo -------------------------------------------------------------------
+    /** App da riportare davanti con la zona destra del bordo basso ("" = il launcher). */
+    public String gestureApp() {
+        return sp.getString("gestoAppDestra", "");
+    }
+
+    public void setGestureApp(String pkg) {
+        sp.edit().putString("gestoAppDestra", pkg == null ? "" : pkg).apply();
+    }
+
+    /** Gesto del bordo basso anche sopra Android Auto / CarPlay (predefinito: spento). */
+    public boolean gestureOverProjection() {
+        return sp.getBoolean("gestoSopraProiezione", false);
+    }
+
+    public void setGestureOverProjection(boolean b) {
+        sp.edit().putBoolean("gestoSopraProiezione", b).apply();
+    }
+
+    /** Pulsante Indietro galleggiante (predefinito: spento) e sua posizione (-1 = di serie). */
+    public boolean floatingBack() {
+        return sp.getBoolean("indietroGalleggiante", false);
+    }
+
+    public void setFloatingBack(boolean b) {
+        sp.edit().putBoolean("indietroGalleggiante", b).apply();
+    }
+
+    public int floatingBackX() {
+        return sp.getInt("indietroX", -1);
+    }
+
+    public int floatingBackY() {
+        return sp.getInt("indietroY", -1);
+    }
+
+    public void setFloatingBackPos(int x, int y) {
+        sp.edit().putInt("indietroX", x).putInt("indietroY", y).apply();
+    }
+
+    /** Menu rapido dal bordo sinistro (predefinito: spento). */
+    public boolean quickMenu() {
+        return sp.getBoolean("menuRapido", false);
+    }
+
+    public void setQuickMenu(boolean b) {
+        sp.edit().putBoolean("menuRapido", b).apply();
+    }
+
     /** 1.0.6 (issue #42): tendina dall'alto a schermo intero (predefinito: spento). */
     public boolean topSwipe() {
         return sp.getBoolean("tendinaDallAlto", false);
@@ -354,6 +412,15 @@ public final class Prefs {
 
     public void setTopSwipe(boolean b) {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
+    }
+
+    /** 1.0.8 (punto 18): prova di Android Auto / CarPlay nel riquadro mappe (spenta di serie, solo dal sottomenu Prove). */
+    public boolean aaWindowTest() {
+        return sp.getBoolean("provaAaFinestra", false);
+    }
+
+    public void setAaWindowTest(boolean b) {
+        sp.edit().putBoolean("provaAaFinestra", b).apply();
     }
 
     /** 1.0.5 (sperimentale): navigatore in finestra nel pannello mappe (predefinito: spento = Indicazioni). */

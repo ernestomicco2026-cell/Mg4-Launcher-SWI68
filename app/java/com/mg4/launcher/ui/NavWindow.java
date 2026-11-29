@@ -42,6 +42,13 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     private final TextureView tv;
     private final Prefs prefs;
     private final Listener listener;
+    /**
+     * 1.0.8 (punto 18, solo PROVA): schermata di AllGo (Android Auto / CarPlay) da aprire nel riquadro al posto del
+     * navigatore; null = navigatore come sempre. Come per il navigatore, quando lo schermo virtuale si toglie la schermata
+     * si chiude con lui (non deve mai comparire da sola sopra la retrocamera): il collegamento del telefono resta nel
+     * servizio AllGo e AA/CarPlay si riapre a tutto schermo dalla sua icona o con il tocco sul riquadro.
+     */
+    private final android.content.ComponentName projection;
     private VirtualDisplay vd;
     private Surface surface;
     private int w, h;
@@ -56,17 +63,26 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     private static java.lang.ref.WeakReference<NavWindow> current;
 
     public NavWindow(Context c, Prefs prefs, Listener l) {
+        this(c, prefs, l, null);
+    }
+
+    public NavWindow(Context c, Prefs prefs, Listener l, android.content.ComponentName projection) {
         super(c);
         this.prefs = prefs;
         this.listener = l;
+        this.projection = projection;
         tv = new TextureView(c);
         tv.setSurfaceTextureListener(this);
         addView(tv, new LayoutParams(-1, -1));
         setClickable(true);
         setOnClickListener(v -> {
-            release("tocco: navigatore a tutto schermo");
+            release(projection != null ? "tocco: Android Auto/CarPlay a tutto schermo" : "tocco: navigatore a tutto schermo");
             listener.openFull();
         });
+    }
+
+    public boolean isProjection() {
+        return projection != null;
     }
 
     /**
@@ -122,6 +138,10 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     private void start() {
         if (vd != null || surface == null || w <= 0 || h <= 0) return;
+        if (projection != null) {
+            startProjection();
+            return;
+        }
         long t0 = SystemClock.uptimeMillis();
         long pss0 = Debug.getPss();
         try {
@@ -153,6 +173,32 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
     }
 
+    /** 1.0.8 (punto 18): prova di Android Auto / CarPlay nel riquadro. Se non riesce: nessun danno, log e prova spenta. */
+    private void startProjection() {
+        long t0 = SystemClock.uptimeMillis();
+        try {
+            DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
+            vd = dm.createVirtualDisplay("mg4-aa-prova", w, h, DENSITY, surface,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
+                            | FLAG_DESTROY_CONTENT_ON_REMOVAL);
+            int id = vd.getDisplay().getDisplayId();
+            pkg = projection.getPackageName();
+            Intent i = new Intent(Intent.ACTION_MAIN).setComponent(projection).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ActivityOptions o = ActivityOptions.makeBasic();
+            o.setLaunchDisplayId(id);
+            getContext().startActivity(i, o.toBundle());
+            current = new java.lang.ref.WeakReference<>(this);
+            Diag.put("aa.finestra", "avviata · metodo schermo virtuale " + id + " (PUBLIC + OWN_CONTENT_ONLY + DESTROY_CONTENT_ON_REMOVAL) · "
+                    + projection.flattenToShortString() + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");
+        } catch (Throwable e) {
+            Diag.put("aa.finestra", "non riuscita · " + projection.flattenToShortString() + " · " + e.getClass().getSimpleName()
+                    + (e.getMessage() == null ? "" : ": " + e.getMessage()) + " · " + w + "×" + h + " · prova spenta");
+            release("prova non riuscita");
+            prefs.setAaWindowTest(false);
+            listener.refused();
+        }
+    }
+
     /** Chiude lo schermo virtuale: il navigatore che c'era sopra si chiude con lui, non va a tutto schermo. */
     public void release(String why) {
         removeCallbacks(pauseRelease);
@@ -162,7 +208,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         } catch (Throwable ignored) {
         }
         vd = null;
-        Diag.put("pip.stato", "riquadro chiuso: " + why);
+        Diag.put(projection != null ? "aa.finestra" : "pip.stato", "riquadro chiuso: " + why);
     }
 
     @Override

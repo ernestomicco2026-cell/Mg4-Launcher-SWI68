@@ -55,6 +55,20 @@ public final class DayNight {
         android.os.HandlerThread t = new android.os.HandlerThread("mg4-tema");
         t.start();
         work = new Handler(t.getLooper());
+        // 1.0.8 (punto 3): cambio di uiMode anche con il launcher dietro (l'activity lo sente solo davanti)
+        try {
+            ctx.registerComponentCallbacks(new android.content.ComponentCallbacks() {
+                @Override
+                public void onConfigurationChanged(Configuration cfg) {
+                    work.postDelayed(() -> checkDrift("cambio di configurazione"), 1500);
+                }
+
+                @Override
+                public void onLowMemory() {
+                }
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     public static synchronized DayNight get(Context c) {
@@ -66,6 +80,9 @@ public final class DayNight {
         listener = l;
         work.removeCallbacks(tick);
         work.post(tick);
+        // 1.0.8 (punto 3): un'altra app (MG4 Control, il sistema SAIC) può rimettere il tema pochi secondi dopo il nostro
+        work.postDelayed(() -> checkDrift("controllo a 30 s dall'avvio"), 30_000);
+        work.postDelayed(() -> checkDrift("controllo a 120 s dall'avvio"), 120_000);
         new Thread(this::ensureLocationPermission, "mg4-posizione").start();
     }
 
@@ -85,6 +102,7 @@ public final class DayNight {
     /** Il sistema ha cambiato uiMode: si rivaluta subito e di nuovo dopo il tempo di conferma. */
     public void onConfigurationChanged() {
         work.post(() -> evaluate(false));
+        work.postDelayed(() -> checkDrift("cambio di configurazione"), 1500);
         work.postDelayed(() -> evaluate(false), CONFIRM_MS + 1000);
     }
 
@@ -199,6 +217,8 @@ public final class DayNight {
      */
     public void syncSystem(String why) {
         work.post(() -> {
+            driftWrites.clear();   // 1.0.8: nuova decisione del launcher → la protezione dal ping-pong riparte
+            driftStopped = false;
             String mode = sp.getString("theme", "auto");
             Boolean day = "giorno".equals(mode) ? Boolean.TRUE : "notte".equals(mode) ? Boolean.FALSE : applied;
             if (day == null) return;
@@ -230,6 +250,44 @@ public final class DayNight {
                         + (appliedOk ? "" : " (DIVERSO da quello scritto)"));
             }, 3000);
         });
+    }
+
+    // ---- 1.0.8 (punto 3): tema del sistema cambiato da un'altra app ------------------------------------------
+    //
+    // Se il sistema non è più sul tema deciso dal launcher, si riscrive. Al massimo 3 riscritture in 10 minuti: dopo si
+    // smette (un'altra app continua a cambiarlo) fino alla prossima decisione del launcher. Solo sul thread "work".
+    private static final int DRIFT_MAX = 3;
+    private static final long DRIFT_WINDOW_MS = 10 * 60_000L;
+    private final java.util.ArrayDeque<Long> driftWrites = new java.util.ArrayDeque<>();
+    private boolean driftStopped;
+
+    private void checkDrift(String when) {
+        String mode = sp.getString("theme", "auto");
+        Boolean day = "giorno".equals(mode) ? Boolean.TRUE : "notte".equals(mode) ? Boolean.FALSE : applied;
+        if (day == null || driftStopped) return;
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) ctx.getSystemService(Context.UI_MODE_SERVICE);
+            int want = day ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_YES;
+            int now = um.getNightMode();
+            if (now == want) return;
+            long t = SystemClock.elapsedRealtime();
+            while (!driftWrites.isEmpty() && t - driftWrites.peekFirst() > DRIFT_WINDOW_MS) driftWrites.removeFirst();
+            if (driftWrites.size() >= DRIFT_MAX) {
+                driftStopped = true;
+                Diag.put("tema.sistema", "un'altra app continua a cambiarlo (" + DRIFT_MAX + " riscritture in 10 minuti): "
+                        + "smetto fino alla prossima decisione del launcher · il sistema ora è " + nightName(now));
+                return;
+            }
+            driftWrites.addLast(t);
+            um.setNightMode(want);
+            int after = um.getNightMode();
+            String at = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+            sysTxt = "riallineato: il sistema era passato a " + nightName(now) + " da solo · scritto " + (day ? "giorno" : "notte")
+                    + " alle " + at + " · esito " + (after == want ? "ok" : "errore (ancora " + nightName(after) + ")") + " · " + when;
+            Diag.put("tema.sistema", sysTxt);
+        } catch (Throwable e) {
+            Diag.error("tema.sistema", "riallineamento: " + e.getClass().getSimpleName());
+        }
     }
 
     private volatile boolean appliedOk = true;

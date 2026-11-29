@@ -51,17 +51,42 @@ public final class HomeDefault {
         return " (prima configurazione di Android, non la home MG · " + st + ")";
     }
 
+    // 1.0.8 (punto 1): ultima cosa che può aver fatto dimenticare la home predefinita (per il log home.scelta)
+    private static volatile String lastCause = "sconosciuta";
+    private static volatile long lastCauseAt;
+
+    public static void noteCause(String what) {
+        lastCause = what;
+        lastCauseAt = android.os.SystemClock.elapsedRealtime();
+    }
+
+    /** La causa, se è successa negli ultimi 10 minuti. */
+    public static String lastCause() {
+        long age = android.os.SystemClock.elapsedRealtime() - lastCauseAt;
+        return lastCauseAt > 0 && age < 10 * 60_000L ? lastCause + " (" + age / 1000 + " s fa)" : "sconosciuta";
+    }
+
     public static ComponentName ours(Context c) {
         return new ComponentName(c.getPackageName(), "com.mg4.launcher.MainActivity");
     }
 
     /** Riconferma la nostra home (solo se è attiva, cioè interruttore acceso e niente officina). */
     public static void ensure(Context c) {
+        ensure(c, null);
+    }
+
+    /**
+     * 1.0.8 (punto 1): come {@link #ensure(Context)}, con il motivo nel log. Se la home era già la nostra la riga
+     * non si riscrive (succede a ogni installazione di app: niente righe ripetute).
+     */
+    public static synchronized void ensure(Context c, String why) {
         if (!HomeMode.active(c)) {
             Diag.put("avvio.homePredefinita", "non riconfermata (" + HomeMode.reason(c) + ")");
             return;
         }
-        Diag.put("avvio.homePredefinita", set(c, ours(c)));
+        String r = set(c, ours(c));
+        if (why == null) Diag.put("avvio.homePredefinita", r);
+        else if (!"ok".equals(r)) Diag.put("avvio.homePredefinita", r + " · motivo: " + why);
     }
 
     /** Rende predefinita la home MG originale. */

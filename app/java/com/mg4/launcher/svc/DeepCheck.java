@@ -44,9 +44,20 @@ public final class DeepCheck {
         /** Passo raggiunto (sul thread principale). */
         void step(int done, int total, String name);
 
-        /** Fine: esito dell'invio (LogUploader.ICON_*), sul thread principale. */
+        /** Fine: esito dell'invio (LogUploader.ICON_* oppure {@link #NOT_SENT}), sul thread principale. */
         void done(int result);
+
+        /**
+         * 1.0.8 (punto 17): con "Invio log" spento la diagnostica a mano chiede se inviare il rapporto (sul thread
+         * principale). answer(true) = invia. Di serie si invia senza chiedere.
+         */
+        default void askSend(java.util.function.Consumer<Boolean> answer) {
+            answer.accept(true);
+        }
     }
+
+    /** 1.0.8: diagnostica fatta ma non inviata (scelta dell'utente con "Invio log" spento). */
+    public static final int NOT_SENT = 100;
 
     private static volatile boolean running;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -63,11 +74,14 @@ public final class DeepCheck {
             "navigatore in finestra", "rete", "preferenze del launcher"};
 
     public static void run(Context ctx, Listener l) {
-        run(ctx, l, "a mano");
+        run(ctx, l, "a mano", false);
     }
 
-    /** origin: "a mano" oppure "automatico (versione X, tentativo N)": va in cima al file. */
-    public static void run(Context ctx, Listener l, String origin) {
+    /**
+     * origin: "a mano" oppure "automatico (versione X, tentativo N)": va in cima al file. ask: prima dell'invio si chiede
+     * all'utente (Listener.askSend), per la diagnostica a mano con "Invio log" spento.
+     */
+    public static void run(Context ctx, Listener l, String origin, boolean ask) {
         if (running) return;
         running = true;
         Context c = ctx.getApplicationContext();
@@ -98,6 +112,27 @@ public final class DeepCheck {
             try {
                 String body = "#################### DIAGNOSTICA COMPLETA ####################\n" + r
                         + "\n\n#################### LOG ####################\n" + Diag.buildLog(c);
+                if (ask) {
+                    // una sola risposta; senza risposta entro 2 minuti (impostazioni chiuse) vale "non inviare"
+                    java.util.concurrent.atomic.AtomicBoolean answered = new java.util.concurrent.atomic.AtomicBoolean();
+                    java.util.function.Consumer<Boolean> reply = yes -> {
+                        if (!answered.compareAndSet(false, true)) return;
+                        if (yes) {
+                            Diag.put("diagnostica.invio", "Invio log spento: rapporto inviato su richiesta");
+                            LogUploader.sendReport("diagnostica", body, res -> {
+                                running = false;
+                                l.done(res);
+                            });
+                        } else {
+                            Diag.put("diagnostica.invio", "Invio log spento: rapporto non inviato (scelta dell'utente o nessuna risposta)");
+                            running = false;
+                            l.done(NOT_SENT);
+                        }
+                    };
+                    MAIN.post(() -> l.askSend(reply));
+                    MAIN.postDelayed(() -> reply.accept(false), 120_000);
+                    return;
+                }
                 LogUploader.sendReport("diagnostica", body, res -> {
                     running = false;
                     l.done(res);
@@ -167,6 +202,11 @@ public final class DeepCheck {
             autoLog("spenta nelle impostazioni");
             return;
         }
+        // 1.0.8 (punto 17, uguale nelle 4 varianti): con "Invio log" spento quella automatica non parte
+        if (!LogUploader.enabled(c)) {
+            autoLog("non parte: Invio log spento nelle impostazioni (rispetto la scelta dell'utente)");
+            return;
+        }
         if (ver <= 0 || sp.getInt(K_DONE, -1) == ver) {
             autoLog("già consegnata per la versione " + ver);
             return;
@@ -228,7 +268,7 @@ public final class DeepCheck {
                         autoLog("non riuscita (esito " + result + ", tentativo " + n + " di " + MAX_TRIES + ")");
                     }
                 }
-            }, "automatico (versione " + ver + ", tentativo " + n + ")");
+            }, "automatico (versione " + ver + ", tentativo " + n + ")", false);
         };
         autoTask = task[0];
         AUTO.postDelayed(task[0], first);
@@ -268,6 +308,7 @@ public final class DeepCheck {
         } catch (Throwable ignored) {
         }
         if (!LogUploader.configured()) return "invio dei log non configurato in questa versione";
+        if (!LogUploader.enabled(c)) return "Invio log spento nelle impostazioni";
         return null;
     }
 

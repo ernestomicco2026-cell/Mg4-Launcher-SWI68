@@ -582,7 +582,7 @@
     <string name="set_charge_pick_wait" formatted="false">La voiture n\'est pas encore connectée : on ne sait pas quels boutons elle prend en charge. Réessayez dans un instant.</string>
     <string name="cb_heat" formatted="false">Chauffage batterie</string>
     <string name="cb_heat_title" formatted="false">Chauffage intelligent de la batterie</string>
-    <string name="cb_heat_msg" formatted="false">Pour l\'instant le launcher lit seulement l\'état et n\'envoie aucune commande à la voiture. Modifiez-le dans Réglages du véhicule → Gestion de la recharge.</string>
+    <string name="cb_heat_msg" formatted="false">Modifiable dans Réglages → Recharge (à l\'arrêt uniquement) ou dans Réglages du véhicule → Gestion de la recharge.</string>
     <string name="news_v106_4" formatted="false">Android Auto, clé USB et radio de nouveau normaux au démarrage · thème sombre avec les phares (au choix) · volet depuis le haut en plein écran (au choix) · choisissez les 5 boutons de la barre de recharge</string>
     <string name="deep_title" formatted="false">Diagnostic complet</string>
     <string name="deep_sub" formatted="false">Lit tout ce qu\'il faut pour corriger les problèmes et préparer les prochaines versions, puis envoie le journal. Lecture seule, aucune commande à la voiture. Environ une minute.</string>
@@ -604,4 +604,70 @@
     <string name="news_v107_1" formatted="false">Envoi des journaux plus sûr (via un serveur relais) · diagnostic automatique à chaque version</string>
     <string name="news_v107_2" formatted="false">Contrôle des fonctions plus précis après le démarrage · barres système correctes pendant les appels · pochette avec CarPlay</string>
     <string name="news_v107_3" formatted="false">Consommation instantanée à côté de la batterie (au choix) · animation de recharge sans cadre autour de la voiture</string>
+    <string name="charge_scheduled_at">Recharge programmée à %1$s</string>
+    <string name="src_app" formatted="false">Appli en lecture</string>
+    <string name="chk_lights_not_tested" formatted="false">Non testé (feux non allumés)</string>
+    <string name="set_temp_arrows" formatted="false">Flèches de température en couleur</string>
+    <string name="set_temp_arrows_sub" formatted="false">Flèche pour monter en orange (chaud), pour baisser en bleu (froid)</string>
+    <string name="deep_not_sent" formatted="false">Diagnostic terminé, non envoyé</string>
+    <string name="deep_ask_title" formatted="false">Envoyer le diagnostic ?</string>
+    <string name="deep_ask_msg" formatted="false">« Envoyer les journaux automatiquement » est désactivé. Envoyer quand même ce rapport ? Il ne contient que des données techniques, aucune donnée personnelle.</string>
+    <string name="deep_ask_yes" formatted="false">Envoyer</string>
+    <string name="deep_ask_no" formatted="false">Ne pas envoyer</string>
+    <string name="qm_title" formatted="false">Menu rapide</string>
+    <string name="back_floating" formatted="false">Retour</string>
+    <string name="tp_title" formatted="false">Volet rapide</string>
+    <string name="tp_brightness" formatted="false">Luminosité de l\'écran</string>
+    <string name="tp_auto_brightness" formatted="false">Luminosité automatique</string>
+    <string name="sec_bar2" formatted="false">Barre du bas</string>
+    <string name="sec_charge" formatted="false">Recharge</string>
+    <string name="sec_media" formatted="false">Médias et navigation</string>
+    <string name="sec_gestures" formatted="false">Gestes</string>
+    <string name="sec_look2" formatted="false">Apparence et langue</string>
+    <string name="sec_car_sub2" formatted="false">Couleur, jantes, toit, conduite, extinction</string>
+    <string name="sec_home_sub2" formatted="false">Panneaux, informations, pneus</string>
+    <string name="sec_bar_sub2" formatted="false">Boutons, LKA et OPD, bouton 360</string>
+    <string name="sec_charge_sub" formatted="false">Animation, limite, boutons, batterie</string>
+    <string name="sec_media_sub" formatted="false">Sources, navigateur, logos radio, CarPlay/AA</string>
+    <string name="sec_gestures_sub" formatted="false">Bord bas, volet, menu rapide, Retour</string>
+    <string name="sec_look_sub2" formatted="false">Thème, tailles, langue, unités</string>
+    <string name="sec_system_sub2" formatted="false">Mises à jour, démarrage, tests et diagnostic</string>
+    <string name="set_launch_more" formatted="false">Autres options de démarrage</string>
+    <string name="set_launch_more_sub" formatted="false">Appuyer sur Accueil tout seul, accueil d’origine, après la marche arrière</string>
+    <string name="set_tests" formatted="false">Tests et diagnostic</string>
+    <string name="set_tests_sub" formatted="false">Contrôle des fonctions, simulations, diagnostic, journaux</string>
+    <string name="set_tests_card" formatted="false">TESTS</string>
+    <string name="set_log_card" formatted="false">JOURNAUX</string>
+    <string name="set_home_panels" formatted="false">PANNEAUX</string>
+    <string name="set_home_info" formatted="false">INFORMATIONS</string>
+    <string name="set_home_tyres" formatted="false">PNEUS</string>
+    <string name="set_units" formatted="false">UNITÉS</string>
+    <string name="set_charge_card" formatted="false">RECHARGE</string>
+    <string name="set_battery_card" formatted="false">BATTERIE</string>
+    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt.</string>
+    <string name="heat_not_changed" formatted="false">Chauffage de la batterie non modifié (la voiture doit être à l\'arrêt)</string>
+    <string name="gest_swipe_title" formatted="false">MG4 Swipe est actif</string>
+    <string name="gest_swipe_sub" formatted="false">Tant que MG4 Swipe est actif, les gestes du launcher restent désactivés pour éviter les conflits. Son service n\'est pas touché.</string>
+    <string name="gest_bottom_card" formatted="false">BORD BAS</string>
+    <string name="gest_bottom" formatted="false">Gestes depuis le bord bas</string>
+    <string name="gest_bottom_sub" formatted="false">Dans les autres applis, glissez vers le haut depuis le bord bas : à gauche retour, à droite retour au launcher</string>
+    <string name="gest_bottom_sub_rhd" formatted="false">Dans les autres applis, glissez vers le haut depuis le bord bas : à droite retour, à gauche retour au launcher (conduite à droite)</string>
+    <string name="gest_right" formatted="false">La zone du launcher ouvre</string>
+    <string name="gest_right_sub" formatted="false">Le launcher, ou une appli choisie si elle est déjà ouverte (remise au premier plan, jamais lancée de zéro)</string>
+    <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
+    <string name="gest_right_app" formatted="false">Ouvrir…</string>
+    <string name="gest_right_pick_sub" formatted="false">Appli à remettre au premier plan avec la zone du launcher</string>
+    <string name="gest_projection" formatted="false">Aussi par-dessus Android Auto et CarPlay</string>
+    <string name="gest_projection_sub" formatted="false">Désactivé par défaut : au-dessus du téléphone le bord bas reste libre</string>
+    <string name="gest_other_card" formatted="false">AUTRES GESTES</string>
+    <string name="gest_top" formatted="false">Volet depuis le haut</string>
+    <string name="gest_top_sub" formatted="false">Glissez vers le bas depuis le bord haut : le volet du launcher s\'ouvre avec la luminosité de l\'écran</string>
+    <string name="gest_quick_sub" formatted="false">Glissez depuis le bord gauche : grandes touches pour launcher comme accueil, thème, LKA, One Pedal et Éteindre la voiture</string>
+    <string name="gest_back" formatted="false">Bouton Retour flottant</string>
+    <string name="gest_back_sub" formatted="false">Un bouton Retour au-dessus des autres applis : faites-le glisser où vous voulez, la position est gardée</string>
+    <string name="aa_window_test" formatted="false">Test : Android Auto / CarPlay en fenêtre</string>
+    <string name="aa_window_test_sub" formatted="false">Expérimental, désactivé par défaut : téléphone connecté, il essaie de mettre AA/CarPlay dans le panneau carte. Jamais pendant un appel ni en marche arrière.</string>
+    <string name="news_v108_1" formatted="false">Réglages en 8 sections · tests et diagnostic dans Système → Tests et diagnostic</string>
+    <string name="news_v108_2" formatted="false">Gestes depuis le bord, menu rapide et volet depuis le haut (dans Réglages → Gestes) · LKA et One Pedal aussi en roulant</string>
+    <string name="news_v108_3" formatted="false">Plus de question « Toujours / Juste une fois » · la radio ne démarre plus sous Android Auto · source Appli en lecture</string>
 </resources>

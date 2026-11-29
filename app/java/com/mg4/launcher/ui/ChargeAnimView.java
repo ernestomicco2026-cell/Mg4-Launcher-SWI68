@@ -35,6 +35,11 @@ import java.io.File;
  */
 public final class ChargeAnimView extends View {
     public static final int IDLE = 0, AGGANCIO = 1, LOOP = 2, FINITA = 3, SGANCIO = 4;
+    /**
+     * 1.0.8 (punto 11, issue #48): cavo inserito ma corrente ferma (sotto circa 1,4 kW, per esempio ricarica programmata):
+     * resta fermo l'ultimo fotogramma dell'aggancio, senza il flusso verde. Non è una clip (NAMES serve per le clip).
+     */
+    public static final int ATTESA = 5;
     private static final String[] NAMES = {"ferma", "aggancio", "loop", "finita", "sgancio"};
     private static final float CLIP_W = 1312, CLIP_H = 400, CLIP_WHEEL_X1 = 358, CLIP_WHEEL_X2 = 973, CLIP_WHEEL_Y = 288;
     private static final long FRAME_MS = 1000 / 30;
@@ -68,6 +73,9 @@ public final class ChargeAnimView extends View {
     private boolean day = true;
     private boolean fresh = true;            // prima valutazione dopo l'accensione dello schermo
     private volatile boolean finishAfterLoop;
+    /** 1.0.8: corrente ferma durante il loop → alla fine del giro si passa all'attesa (stesso fotogramma). */
+    private volatile boolean waitAfterLoop;
+    private boolean lastFlow = true;
     private Source source;
     private String reason = "";
     private Runnable afterTest;
@@ -86,7 +94,7 @@ public final class ChargeAnimView extends View {
     }
 
     public static String name(int st) {
-        return NAMES[st];
+        return st == ATTESA ? "attesa (corrente ferma)" : NAMES[st];
     }
 
     /** 1.0.6: inizio di una simulazione di ricarica: il cavo "nuovo" parte dall'aggancio. */
@@ -132,13 +140,14 @@ public final class ChargeAnimView extends View {
      *
      * @param stopWhy motivo per cui l'animazione non deve girare ("" = può girare): spenta, pacchetto assente, READY...
      */
-    public void update(Source src, boolean dayTheme, boolean plugged, boolean done, String stopWhy) {
+    public void update(Source src, boolean dayTheme, boolean plugged, boolean done, boolean flowing, String stopWhy) {
         if (afterTest != null) return;   // durante la prova si ignorano i segnali dell'auto
         boolean themeChanged = dayTheme != day;
         day = dayTheme;
         source = src;
         lastPlugged = plugged;
         lastDone = done;
+        lastFlow = flowing;
         if (!stopWhy.isEmpty()) {
             reason = stopWhy;
             // con il cavo già inserito, alla ripartenza si va dritti al loop; l'aggancio solo per un inserimento nuovo
@@ -172,19 +181,29 @@ public final class ChargeAnimView extends View {
         switch (state) {
             case IDLE:
                 if (!plugged) break;
-                if (wasFresh) play(done ? FINITA : LOOP);
-                else play(AGGANCIO);
+                if (wasFresh && (done || flowing)) play(done ? FINITA : LOOP);
+                else play(AGGANCIO);   // 1.0.8: senza corrente si aggancia e poi si resta in attesa
                 break;
             case AGGANCIO:
                 break;   // si decide alla fine dell'aggancio
             case LOOP:
                 if (!plugged) play(SGANCIO);
                 else if (done) finishAfterLoop = true;   // "finita" parte alla fine del giro del loop (stesso fotogramma)
-                else if (themeChanged) play(LOOP);
+                else if (!flowing) waitAfterLoop = true;   // 1.0.8: corrente ferma → attesa alla fine del giro
+                else {
+                    waitAfterLoop = false;
+                    if (themeChanged) play(LOOP);
+                }
+                break;
+            case ATTESA:
+                if (!plugged) play(SGANCIO);
+                else if (done) play(FINITA);
+                else if (flowing) play(LOOP);
+                else if (themeChanged) play(AGGANCIO);
                 break;
             case FINITA:
                 if (!plugged) play(SGANCIO);
-                else if (!done) play(LOOP);
+                else if (!done && flowing) play(LOOP);
                 else if (themeChanged) play(FINITA);
                 break;
             case SGANCIO:
@@ -199,6 +218,7 @@ public final class ChargeAnimView extends View {
         if (state != IDLE) {
             state = IDLE;
             finishAfterLoop = false;
+            waitAfterLoop = false;
             writeLog();
         }
         release();
@@ -213,13 +233,21 @@ public final class ChargeAnimView extends View {
         switch (phase) {
             case AGGANCIO:
                 if (!lastPlugged) play(SGANCIO);
-                else play(lastDone ? FINITA : LOOP);
+                else if (lastDone) play(FINITA);
+                else if (lastFlow) play(LOOP);
+                else toWait();
                 break;
-            case LOOP:   // solo con il loop non più ripetuto: arriva la fase "finita"
+            case LOOP: {   // solo con il loop non più ripetuto: arriva la fase "finita" o l'attesa
+                boolean wait = waitAfterLoop && !finishAfterLoop;
                 finishAfterLoop = false;
+                waitAfterLoop = false;
                 if (!lastPlugged) play(SGANCIO);
+                else if (lastDone) play(FINITA);
+                else if (wait && !lastFlow) toWait();
+                else if (wait) play(LOOP);   // la corrente è ripartita durante l'ultimo giro
                 else play(FINITA);
                 break;
+            }
             case FINITA:
                 break;   // l'ultimo fotogramma resta fermo
             case SGANCIO:
@@ -344,7 +372,7 @@ public final class ChargeAnimView extends View {
                     shown = true;
                 });
                 i++;
-                boolean looping = phase == LOOP && (afterTest != null ? testLoops < 2 : !finishAfterLoop);
+                boolean looping = phase == LOOP && (afterTest != null ? testLoops < 2 : !finishAfterLoop && !waitAfterLoop);
                 if (i >= n) {
                     if (looping) {
                         if (afterTest != null) testLoops++;
@@ -440,8 +468,14 @@ public final class ChargeAnimView extends View {
 
     private String lastLog = "";
 
+    /** 1.0.8: attesa con il cavo inserito e la corrente ferma: l'ultimo fotogramma dell'aggancio resta fermo. */
+    private void toWait() {
+        state = ATTESA;
+        writeLog();
+    }
+
     private void writeLog() {
-        String txt = "fase " + NAMES[state] + (reason.isEmpty() ? "" : " · " + reason) + (afterTest != null ? " · prova" : "");
+        String txt = "fase " + name(state) + (reason.isEmpty() ? "" : " · " + reason) + (afterTest != null ? " · prova" : "");
         if (!txt.equals(lastLog)) {
             lastLog = txt;
             phaseTxt = txt;

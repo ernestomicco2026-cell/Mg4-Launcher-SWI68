@@ -39,6 +39,8 @@ public final class SelfCheck {
         public String detail = "";
         /** Dettaglio senza parole (numeri, °C, porte) mostrato a schermo accanto alla frase tradotta. */
         public String shown = "";
+        /** 1.0.8: frase a schermo al posto di quella dello stato (0 = quella dello stato), es. "Non provato". */
+        public int phrase;
 
         Item(String key, int label) {
             this.key = key;
@@ -79,7 +81,7 @@ public final class SelfCheck {
         logs = l;
     }
 
-    static VehicleClient vehicle() {
+    public static VehicleClient vehicle() {
         return vehicle;
     }
 
@@ -303,7 +305,9 @@ public final class SelfCheck {
                     seenOn = VehicleClient.lights() == 1;
                 }
                 if (p != null) main.post(() -> p.onLightsCountdown(0));
-                set(it, seenOn ? OK : FAIL, (seenOn ? "accensione vista" : "nessuna accensione vista in 10 s") + " · "
+                // 1.0.8 (punto 15): fari non accesi nei 10 s = prova non fatta, non un errore (non conta nel riepilogo)
+                if (!seenOn) it.phrase = R.string.chk_lights_not_tested;
+                set(it, seenOn ? OK : SKIPPED, (seenOn ? "accensione vista" : "non provato (fari non accesi in 10 s)") + " · "
                         + VehicleClient.lightsDescription(), "");
                 break;
             }

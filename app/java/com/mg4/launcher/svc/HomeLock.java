@@ -120,9 +120,13 @@ public final class HomeLock {
             app.getPackageManager().setComponentEnabledSetting(HomeDefault.MG,
                     PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
             Diag.put("home.avvioSicuro", "home MG riattivata (" + why + ")");
+            HomeDefault.noteCause("home MG riattivata (" + why + ")");
         } catch (Throwable e) {
             Diag.put("home.avvioSicuro", "riattivazione non riuscita: " + e);
         }
+        // 1.0.8 (punto 1): con due home attive Android dimentica quella predefinita e alla prossima Home chiede
+        // "Sempre / Solo questa volta". Si riconferma SUBITO la nostra (se il launcher è attivo come home).
+        if (HomeMode.active(app) && !uninstalling(app)) HomeDefault.ensure(app, "home MG riattivata (" + why + ")");
     }
 
     /** Altri launcher installati (non nostri, non MG, non di sistema Android): possono contendersi la home. */

@@ -21,6 +21,11 @@ import com.mg4.launcher.ui.Prefs;
  * scorrendo in giù per almeno 60 dp si apre la tendina di sistema (impostazioni rapide, con la luminosità) con il
  * comando di Android per i servizi di accessibilità. La barra di stato e la tendina si richiudono da sole come sempre.
  * Mai sopra i pannelli di sistema e la telecamera/360. Log tendina.gesto.
+ * <p>
+ * 1.0.8 (punto 6): sulla SWI68 il comando di Android per le impostazioni rapide risponde "fatto" ma il sistema SAIC non
+ * mostra niente: ora si apre la tendina del launcher ({@link com.mg4.launcher.ui.TopPanel}). Log: una riga all'avvio,
+ * una a ogni cambio dell'opzione e una a ogni uso (prima "attiva sopra …" si ripeteva a ogni cambio di app). Con il
+ * menu rapido acceso la striscia lascia libero l'angolo in alto a sinistra.
  */
 public final class TopSwipe {
     private static final int STRIP_DP = 12, SWIPE_DP = 60;
@@ -41,6 +46,11 @@ public final class TopSwipe {
     /** Opzione cambiata nelle impostazioni: con l'opzione spenta la striscia sparisce subito. */
     public static void refresh(Context c) {
         if (!new Prefs(c).topSwipe()) hide("opzione spenta");
+        else if (strip != null && owner != null) {   // menu rapido acceso/spento: l'angolo morto cambia
+            AccessibilityService svc = owner;
+            hide(null);
+            show(svc, "");
+        }
     }
 
     private static String blockedBy(Context c, String pkg) {
@@ -54,10 +64,7 @@ public final class TopSwipe {
     }
 
     private static void show(AccessibilityService svc, String pkg) {
-        if (strip != null && owner == svc) {
-            log("attiva sopra " + pkg);
-            return;
-        }
+        if (strip != null && owner == svc) return;
         hide(null);
         try {
             WindowManager wm = (WindowManager) svc.getSystemService(Context.WINDOW_SERVICE);
@@ -82,16 +89,18 @@ public final class TopSwipe {
                         return true;
                 }
             });
-            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, h,
+            int gap = new Prefs(svc).quickMenu() ? Math.round(72 * d) : 0;   // angolo morto verso il menu rapido
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(svc.getResources().getDisplayMetrics().widthPixels - gap, h,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT);
-            lp.gravity = Gravity.TOP;
+            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.x = gap;
             wm.addView(v, lp);
             strip = v;
             owner = svc;
-            log("attiva sopra " + pkg);
+            log("attiva");
         } catch (Throwable e) {
             log("striscia non aggiunta: " + e.getClass().getSimpleName());
         }
@@ -106,21 +115,15 @@ public final class TopSwipe {
         }
         strip = null;
         owner = null;
-        if (why != null) log("nascosta: " + why);
+        // nel log solo lo stato dell'opzione, non ogni app sopra cui la striscia si nasconde
+        if ("opzione spenta".equals(why)) log("spenta (opzione)");
     }
 
-    /** Tendina con le impostazioni rapide (luminosità); se il sistema non la apre, la tendina delle notifiche. */
+    /** 1.0.8: tendina del launcher (luminosità e le voci che l'auto lascia comandare). */
     private static void openPanel(AccessibilityService svc) {
-        boolean qs = false, nt = false;
-        try {
-            qs = svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS);
-            if (!qs) nt = svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS);
-        } catch (Throwable e) {
-            Diag.put("tendina.gesto", "apertura non riuscita: " + e.getClass().getSimpleName());
-            return;
-        }
-        Diag.put("tendina.gesto", "usato: " + (qs ? "impostazioni rapide aperte" : nt ? "tendina delle notifiche aperta" : "il sistema non ha aperto la tendina"));
-        lastLog = "";
+        if (com.mg4.launcher.ui.TopPanel.isOpen()) return;
+        Diag.put("tendina.gesto", "usato: tendina del launcher aperta");
+        com.mg4.launcher.ui.TopPanel.open(svc);
     }
 
     private static void log(String txt) {

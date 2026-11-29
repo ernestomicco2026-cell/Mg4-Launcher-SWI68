@@ -61,18 +61,24 @@ public final class SettingsView extends FrameLayout {
         com.mg4.launcher.svc.VehicleClient vehicle();
     }
 
-    // 1.0.0 (punto 11): 7 sezioni nello stesso ordine su tutte le versioni - Auto, Home, Barra e pulsanti,
-    // Radio e loghi, Aspetto, Avvio e app, Sistema. SEC_DRIVE è stato rinominato SEC_LAUNCH (ora "Avvio e app":
-    // il lato guida si è spostato in Auto, i loghi radio si sono spostati qui sotto in SEC_LOGOS).
-    public static final int SEC_CAR = 0, SEC_HOME = 1, SEC_BAR = 2, SEC_LOGOS = 3, SEC_LOOK = 4, SEC_LAUNCH = 5, SEC_SYSTEM = 6;
+    // 1.0.8 (punto 4): 8 sezioni nello stesso ordine su tutte le versioni - Auto, Home, Barra in basso, Ricarica,
+    // Media e navigazione, Gesti, Aspetto e lingua, Sistema. Le chiavi delle preferenze non cambiano: cambia solo dove
+    // stanno a schermo. In Sistema due sottomenu: "Altre opzioni di avvio ›" e "Prove e diagnostica ›".
+    public static final int SEC_CAR = 0, SEC_HOME = 1, SEC_BAR = 2, SEC_CHARGE = 3, SEC_MEDIA = 4, SEC_GESTURES = 5,
+            SEC_LOOK = 6, SEC_SYSTEM = 7;
+    /** Sottomenu di Sistema (0 = nessuno). SUB_DIAG = "Diagnostica servizi auto", dentro Prove e diagnostica. */
+    private static final int SUB_NONE = 0, SUB_LAUNCH_MORE = 1, SUB_TESTS = 2, SUB_DIAG = 3;
 
     /** Sezione da mostrare alla prossima apertura (es. Sistema dal popup degli aggiornamenti). */
     public static void openAt(int s) {
         section = s;
     }
-    private static final int[] SEC_ICON = {R.drawable.ic_car, R.drawable.ic_home, R.drawable.ic_buttons, R.drawable.ic_radio, R.drawable.ic_palette, R.drawable.ic_play, R.drawable.ic_gear};
-    private static final int[] SEC_NAME = {R.string.sec_car, R.string.sec_home, R.string.sec_bar, R.string.sec_logos, R.string.sec_look, R.string.sec_launch, R.string.sec_system};
-    private static final int[] SEC_SUB = {R.string.sec_car_sub, R.string.sec_home_sub, R.string.sec_bar_sub, R.string.sec_logos_sub, R.string.sec_look_sub, R.string.sec_launch_sub, R.string.sec_system_sub};
+    private static final int[] SEC_ICON = {R.drawable.ic_car, R.drawable.ic_home, R.drawable.ic_buttons, R.drawable.ic_bolt,
+            R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_gear};
+    private static final int[] SEC_NAME = {R.string.sec_car, R.string.sec_home, R.string.sec_bar2, R.string.sec_charge,
+            R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_system};
+    private static final int[] SEC_SUB = {R.string.sec_car_sub2, R.string.sec_home_sub2, R.string.sec_bar_sub2, R.string.sec_charge_sub,
+            R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_system_sub2};
     /** Spazio in alto a sinistra per la spia luci del sistema (come nella home). */
     private static final int SYSTEM_LIGHT_INSET = 64;
     private static final long QUIET_CHECK_MS = 30 * 60_000L;
@@ -99,7 +105,8 @@ public final class SettingsView extends FrameLayout {
     private boolean revealPending = true;
     private final FrameLayout footer;
     private final LinearLayout content;
-    private boolean diagOpen;
+    /** Sottomenu aperto (SUB_*): ricordato come la sezione, così resta aperto se la pagina si ricostruisce. */
+    private static int sub = SUB_NONE;
 
     // viste aggiornate di continuo
     private TextView diagText, logUploadSub, logSaveSub, updSub;
@@ -202,9 +209,10 @@ public final class SettingsView extends FrameLayout {
             item.setBackground(Ui.pressable(c, on ? t.chip : 0x00000000, 20, t));
             item.setClickable(true);
             item.setOnClickListener(v -> {
-                if (section == idx && !diagOpen) return;
+                if (section == idx && sub == SUB_NONE) return;
                 section = idx;
-                diagOpen = false;
+                sub = SUB_NONE;
+                logOpen(idx, SUB_NONE);
                 curScroll = null;      // sezione nuova: si parte in cima
                 keptSection = -1;
                 buildMenu();
@@ -335,7 +343,8 @@ public final class SettingsView extends FrameLayout {
 
     private void showSection(int s) {
         Context c = getContext();
-        int key = s + (diagOpen ? 100 : 0);
+        if (s != SEC_SYSTEM) sub = SUB_NONE;   // i sottomenu esistono solo in Sistema
+        int key = s + sub * 100;
         int keep = 0;
         if (curScroll != null && curKey == key) keep = curScroll.getScrollY();
         else if (curScroll == null && keptSection == key && SystemClock.uptimeMillis() - keptAt < 5000) keep = keptY;
@@ -349,17 +358,30 @@ public final class SettingsView extends FrameLayout {
 
         // intestazione: titolo + chiudi
         LinearLayout head = Ui.row(c);
-        if (diagOpen) {
-            head.addView(Ui.iconButton(c, t, R.drawable.ic_chev_left, t.text, t.chip, 64, 30, 32, L.s(R.string.btn_back), v -> {
-                diagOpen = false;
+        if (sub != SUB_NONE) {
+            // "‹ Sistema" (o "‹ Prove e diagnostica" dalla pagina dei servizi auto) per tornare indietro
+            int back = sub == SUB_DIAG ? SUB_TESTS : SUB_NONE;
+            String backName = L.s(back == SUB_TESTS ? R.string.set_tests : SEC_NAME[s]);
+            TextView bk = Ui.text(c, "‹ " + backName, Ui.ts(20), t.text, Ui.MEDIUM);
+            bk.setGravity(Gravity.CENTER_VERTICAL);
+            bk.setPadding(tp(18), 0, tp(22), 0);
+            bk.setBackground(Ui.pressable(c, t.chip, 32 * Ui.K, t));
+            bk.setClickable(true);
+            bk.setContentDescription(L.s(R.string.btn_back) + " " + backName);
+            bk.setOnClickListener(v -> {
+                sub = back;
+                curScroll = null;
                 showSection(section);
-            }), Ui.margins(Ui.lp(tp(64), tp(64)), 0, 0, dp(20), 0));
+            });
+            head.addView(bk, Ui.margins(Ui.lp(-2, tp(64)), 0, 0, dp(20), 0));
         }
-        head.addView(Ui.oneLine(Ui.text(c, L.s(diagOpen ? R.string.set_diag_title : SEC_NAME[s]), 34, t.text, Ui.MEDIUM)), Ui.lpWeight(0, -2, 1));
+        int titleRes = sub == SUB_LAUNCH_MORE ? R.string.set_launch_more : sub == SUB_TESTS ? R.string.set_tests
+                : sub == SUB_DIAG ? R.string.set_diag_title : SEC_NAME[s];
+        head.addView(Ui.oneLine(Ui.text(c, L.s(titleRes), 34, t.text, Ui.MEDIUM)), Ui.lpWeight(0, -2, 1));
         head.addView(Ui.iconButton(c, t, R.drawable.ic_close, t.text, t.chip, 64, 30, 32, L.s(R.string.close), v -> host.closeSettings()));
         content.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
-        if (diagOpen) {
+        if (sub == SUB_DIAG) {
             buildDiag(c);
             refreshTick.run();
             return;
@@ -390,10 +412,15 @@ public final class SettingsView extends FrameLayout {
             case SEC_CAR: buildCar(c, col); break;
             case SEC_HOME: buildHome(c, col); break;
             case SEC_BAR: buildBar(c, col); break;
-            case SEC_LOGOS: buildLogos(c, col); break;
+            case SEC_CHARGE: buildCharge(c, col); break;
+            case SEC_MEDIA: buildMedia(c, col); break;
+            case SEC_GESTURES: buildGestures(c, col); break;
             case SEC_LOOK: buildLook(c, col); break;
-            case SEC_LAUNCH: buildLaunch(c, col); break;
-            default: buildSystem(c, col); break;
+            default:
+                if (sub == SUB_LAUNCH_MORE) buildLaunchMore(c, col);
+                else if (sub == SUB_TESTS) buildTests(c, col);
+                else buildSystem(c, col);
+                break;
         }
         refreshTick.run();
     }
@@ -406,24 +433,15 @@ public final class SettingsView extends FrameLayout {
             final int idx = i;
             sw.addView(swatch(c, Prefs.CAR_COLOR_VALUES[i], i == sel, Prefs.CAR_COLORS[i], v -> {
                 prefs.setCarColorIndex(idx);
+                com.mg4.launcher.svc.CarColorShare.publish(c, Prefs.CAR_COLORS[idx]);   // 1.0.8: per le altre app MG4
                 // 1.0.4: col nuovo colore si scarica il suo pacchetto e si cancella il vecchio
                 if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[idx], true);
                 host.settingsChanged(false);
-                showSection(SEC_CAR);
+                reshow();
             }), Ui.margins(Ui.lp(tp(72), tp(72)), 0, 0, dp(16), 0));
         }
         col.addView(sw, top(14));
         col.addView(Ui.text(c, Prefs.CAR_COLORS[sel], 18, t.sub, Ui.REGULAR), top(14));
-        // 1.0.4 (punto F): animazione di ricarica (pacchetto del colore scelto, scaricato a parte)
-        LinearLayout animCard = card(c);
-        animCard.addView(row(c, L.s(R.string.set_charge_anim), L.s(R.string.set_charge_anim_sub),
-                toggle(c, prefs.chargeAnim(), on -> {
-                    prefs.setChargeAnim(on);
-                    if (on) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], true);
-                    host.settingsChanged(false);
-                }), true));
-        col.addView(animCard, top(14));
-
         // cerchi (0.9.3): miniature come i colori, quelli della foto sono "di serie"
         col.addView(label(c, L.s(R.string.set_wheels).toUpperCase(java.util.Locale.getDefault())), top(30));
         LinearLayout wr = Ui.row(c);
@@ -433,7 +451,7 @@ public final class SettingsView extends FrameLayout {
             wr.addView(wheelThumb(c, i, i == wsel, v -> {
                 prefs.setWheelIndex(idx);
                 host.settingsChanged(false);
-                showSection(SEC_CAR);
+                reshow();
             }), Ui.margins(Ui.lp(tp(92), tp(92)), 0, 0, dp(18), 0));
         }
         col.addView(wr, top(14));
@@ -445,21 +463,9 @@ public final class SettingsView extends FrameLayout {
                 toggle(c, prefs.blackRoof(), on -> {
                     prefs.setBlackRoof(on);
                     host.settingsChanged(false);
-                    showSection(SEC_CAR);
+                    reshow();
                 }), true));
         col.addView(card, topFull(14));
-        // 1.0.5: Spegni la vettura (solo in P, conferma in basso)
-        LinearLayout pc = card(c);
-        TextView pb = Ui.text(c, L.s(R.string.power_off_btn), Ui.ts(20), 0xFFFFFFFF, Ui.MEDIUM);
-        pb.setGravity(Gravity.CENTER);
-        pb.setPadding(tp(28), 0, tp(28), 0);
-        pb.setBackground(Ui.pressable(c, Confirm.DANGER, 16 * Ui.K, t));
-        pb.setClickable(true);
-        pb.setOnClickListener(v -> PowerOff.ask(this, t, host.vehicle()));
-        pb.setLayoutParams(new LinearLayout.LayoutParams(-2, tp(60)));
-        pc.addView(row(c, L.s(R.string.power_off), L.s(R.string.power_off_sub), pb, true));
-        col.addView(pc, topFull(14));
-
         // anteprima dell'auto con colore e tetto scelti
         CarView car = new CarView(c);
         car.setLook(Prefs.CAR_COLOR_VALUES[sel], prefs.blackRoof(), prefs.wheelIndex(), t);
@@ -485,10 +491,23 @@ public final class SettingsView extends FrameLayout {
         }
         col.addView(fd, topFull(14));
         col.addView(Ui.text(c, L.s(R.string.drive_hint), 17, t.sub, Ui.REGULAR), top(14));
+        col.addView(label(c, L.s(R.string.power_off)), top(30));
+        // 1.0.5: Spegni la vettura (solo in P, conferma in basso)
+        LinearLayout pc = card(c);
+        TextView pb = Ui.text(c, L.s(R.string.power_off_btn), Ui.ts(20), 0xFFFFFFFF, Ui.MEDIUM);
+        pb.setGravity(Gravity.CENTER);
+        pb.setPadding(tp(28), 0, tp(28), 0);
+        pb.setBackground(Ui.pressable(c, Confirm.DANGER, 16 * Ui.K, t));
+        pb.setClickable(true);
+        pb.setOnClickListener(v -> PowerOff.ask(this, t, host.vehicle()));
+        pb.setLayoutParams(new LinearLayout.LayoutParams(-2, tp(60)));
+        pc.addView(row(c, L.s(R.string.power_off), L.s(R.string.power_off_sub), pb, true));
+        col.addView(pc, topFull(14));
     }
 
     private void buildHome(Context c, LinearLayout col) {
-        col.addView(label(c, L.s(R.string.set_home_card)));
+        // 1.0.8 (punto 4): riquadri della home (riquadro dell'auto visibile di serie)
+        col.addView(label(c, L.s(R.string.set_home_panels)));
         LinearLayout card = card(c);
         // 1.0.5 (issue SWI132 #4): riquadro auto Mostra / Nascondi, e cosa mettere al suo posto
         card.addView(row(c, L.s(R.string.set_car_panel), L.s(R.string.set_car_panel_sub),
@@ -514,20 +533,34 @@ public final class SettingsView extends FrameLayout {
                         host.settingsChanged(true);
                     }), false));
         }
-        // 1.0.6 (issue SWI69 #2): striscia invisibile sul bordo basso sopra le altre app
-        card.addView(row(c, L.s(R.string.set_swipe_back), L.s(R.string.set_swipe_back_sub),
-                toggle(c, prefs.swipeBack(), on -> {
-                    prefs.setSwipeBack(on);
-                    com.mg4.launcher.svc.Diag.put("home.gesto", "opzione " + (on ? "accesa" : "spenta"));
-                    com.mg4.launcher.svc.SwipeBack.refresh(c);
-                }), false));
-        // 1.0.6 (issue #42): tendina dall'alto a schermo intero
-        card.addView(row(c, L.s(R.string.set_top_swipe), L.s(R.string.set_top_swipe_sub),
-                toggle(c, prefs.topSwipe(), on -> {
-                    prefs.setTopSwipe(on);
-                    com.mg4.launcher.svc.Diag.put("tendina.gesto", "opzione " + (on ? "accesa" : "spenta"));
-                    com.mg4.launcher.svc.TopSwipe.refresh(c);
-                }), false));
+        // 1.0.2 (issue #23): pulsante in alto a destra del riquadro: CarPlay/Android Auto (come prima), un'app, nessuno
+        String top = prefs.topButton();
+        boolean topApp = top.startsWith(Prefs.TOP_APP);
+        String topAppLabel = topApp ? Cam360.label(c, top.substring(Prefs.TOP_APP.length())) : L.s(R.string.top_app);
+        // 1.0.4: il pulsante sta accanto a Mappa/Media, in basso; CarPlay/Android Auto sono nella barra in basso a destra
+        String[] topNames = {L.s(R.string.top_none), topAppLabel};
+        int topSel = topApp ? 1 : 0;
+        LinearLayout topRow = Ui.row(c);
+        for (int i = 0; i < topNames.length; i++) {
+            final int idx = i;
+            boolean on = i == topSel;
+            TextView ch = choice(c, topNames[i], on, v -> {
+                if (idx == 1) { pickTopApp(c); return; }   // apre sempre l'elenco, anche se già scelto
+                if (idx == topSel) return;
+                prefs.setTopButton(Prefs.TOP_NONE);
+                host.settingsChanged(true);
+                reshow();
+            });
+            ch.setPadding(tp(20), 0, tp(20), 0);
+            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+            topRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
+        }
+        card.addView(row(c, L.s(R.string.set_top_button), L.s(R.string.set_top_button_sub), topRow, true));
+        col.addView(card, topFull(14));
+
+        // informazioni accanto all'orologio e alla batteria
+        col.addView(label(c, L.s(R.string.set_home_info)), top(30));
+        card = card(c);
         card.addView(row(c, L.s(R.string.set_show_date), L.s(R.string.set_show_date_sub),
                 toggle(c, prefs.showDate(), on -> {
                     prefs.setShowDate(on);
@@ -561,33 +594,6 @@ public final class SettingsView extends FrameLayout {
                         }), false));
             } else com.mg4.launcher.svc.Diag.putQuiet("consumo.opzione", "non mostrata: potenza della batteria non letta");
         }
-        // 1.0.0 (punto 2): unità distanza (autonomia e distanze), prima del resto della scheda
-        String[] distVals = {Prefs.DIST_AUTO, Prefs.DIST_KM, Prefs.DIST_MI};
-        String[] distNames = {L.s(R.string.unit_auto), "km", "mi"};
-        int distSel = java.util.Arrays.asList(distVals).indexOf(prefs.distUnit());
-        card.addView(row(c, L.s(R.string.set_dist_unit), L.s(R.string.set_dist_unit_sub),
-                choices(c, distNames, distSel, i -> {
-                    prefs.setDistUnit(distVals[i]);
-                    host.settingsChanged(true);
-                    showSection(SEC_HOME);
-                }), false));
-        card.addView(row(c, L.s(R.string.set_tpms_title), L.s(R.string.set_tpms_sub),
-                toggle(c, prefs.showTpms(), on -> {
-                    prefs.setShowTpms(on);
-                    host.settingsChanged(true);
-                    showSection(SEC_HOME);
-                }), false));
-        if (prefs.showTpms()) {
-            String[] units = {Prefs.TYRE_AUTO, Prefs.TYRE_BAR, Prefs.TYRE_KPA, Prefs.TYRE_PSI};
-            String[] names = {L.s(R.string.unit_auto), "bar", "kPa", "psi"};
-            int sel = java.util.Arrays.asList(units).indexOf(prefs.tyreUnit());
-            card.addView(row(c, L.s(R.string.set_tyre_unit), L.s(R.string.set_tyre_unit_sub),
-                    choices(c, names, sel, i -> {
-                        prefs.setTyreUnit(units[i]);
-                        host.settingsChanged(false);
-                        showSection(SEC_HOME);
-                    }), false));
-        }
         // 1.0.2 (issue #8): temperatura interna come opzione, mai l'esterna.
         // 1.0.3: Automatico / Mostra / Nascondi; se l'auto non ha la proprietà la riga non si vede proprio
         // (se era su "Mostra" la riga resta, così si può sempre passare a Nascondi)
@@ -599,96 +605,20 @@ public final class SettingsView extends FrameLayout {
                     choices(c, inNames, inSel, i -> {
                         prefs.setInsideTempMode(inVals[i]);
                         host.settingsChanged(true);
-                        showSection(SEC_HOME);
+                        reshow();
                     }), false));
         }
-        // 1.0.2 (issue SWI69 #2): limite di ricarica Automatico (solo se l'auto lo supporta) / Mostra / Nascondi
-        String[] limVals = {Prefs.LIMIT_AUTO, Prefs.LIMIT_SHOW, Prefs.LIMIT_HIDE};
-        String[] limNames = {L.s(R.string.limit_auto), L.s(R.string.limit_show), L.s(R.string.limit_hide)};
-        int limSel = java.util.Arrays.asList(limVals).indexOf(prefs.chargeLimitMode());
-        card.addView(row(c, L.s(R.string.set_charge_limit), L.s(R.string.set_charge_limit_sub),
-                choices(c, limNames, limSel, i -> {
-                    prefs.setChargeLimitMode(limVals[i]);
-                    host.settingsChanged(false);
-                    showSection(SEC_HOME);
-                }), true));
         col.addView(card, topFull(14));
 
-        // 1.0.0 (punto 11): riquadro mappa/media/CarPlay/AA - il navigatore che si apre dal riquadro di casa
-        col.addView(label(c, L.s(R.string.set_nav_default)), top(30));
+        // pneumatici
+        col.addView(label(c, L.s(R.string.set_home_tyres)), top(30));
         card = card(c);
-        // 1.0.4 (issue #27): app di navigazione: MG (predefinita), quella del telefono, oppure un'app installata
-        String navPref = prefs.navApp();
-        boolean navOther = !Prefs.NAV_AUTO.equals(navPref) && !Prefs.NAV_MG.equals(navPref) && !Prefs.NAV_PHONE.equals(navPref);
-        String otherName = navOther ? com.mg4.launcher.ui.Cam360.label(c, navPref) : L.s(R.string.nav_other_app);
-        String[] navNames = {L.s(R.string.nav_default_mg), L.s(R.string.nav_default_phone), otherName, L.s(R.string.unit_auto)};
-        int navSel = navOther ? 2 : Prefs.NAV_PHONE.equals(navPref) ? 1 : Prefs.NAV_AUTO.equals(navPref) ? 3 : 0;
-        LinearLayout navRow = Ui.row(c);
-        for (int i = 0; i < navNames.length; i++) {
-            final int idx = i;
-            TextView ch = choice(c, navNames[i], i == navSel, v -> {
-                if (idx == 2) {   // apre sempre la scelta dell'app
-                    pickNavApp(c);
-                    return;
-                }
-                if (idx == navSel) return;
-                prefs.setNavApp(idx == 0 ? Prefs.NAV_MG : idx == 1 ? Prefs.NAV_PHONE : Prefs.NAV_AUTO);
-                host.settingsChanged(false);
-                showSection(SEC_HOME);
-            });
-            ch.setPadding(tp(20), 0, tp(20), 0);
-            if (i != navSel) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-            navRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
-        }
-        card.addView(row(c, L.s(R.string.set_nav_default), L.s(R.string.set_nav_default_sub), navRow, false));
-        // 1.0.4 (issue #28): sorgenti audio da mostrare (almeno una)
-        int[] srcIds = {com.mg4.launcher.svc.MediaClient.SRC_RADIO, com.mg4.launcher.svc.MediaClient.SRC_USB,
-                com.mg4.launcher.svc.MediaClient.SRC_BT, com.mg4.launcher.svc.MediaClient.SRC_ONLINE};
-        String[] srcNames = {L.s(R.string.src_radio), "USB", "Bluetooth", L.s(R.string.src_online)};
-        LinearLayout srcSel = Ui.row(c);
-        for (int i = 0; i < srcIds.length; i++) {
-            final int src = srcIds[i];
-            boolean on = prefs.sourceShown(src);
-            TextView ch = choice(c, srcNames[i], on, v -> {
-                boolean now = prefs.sourceShown(src);
-                if (now) {   // almeno una sorgente deve restare
-                    int left = 0;
-                    for (int x : srcIds) if (prefs.sourceShown(x)) left++;
-                    if (left <= 1) return;
-                }
-                prefs.setSourceShown(src, !now);
-                com.mg4.launcher.svc.Diag.put("home.sorgenti", sourcesTxt(srcIds, srcNames));
-                host.settingsChanged(true);
-                showSection(SEC_HOME);
-            });
-            ch.setPadding(tp(20), 0, tp(20), 0);
-            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-            srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
-        }
-        card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
-        // 1.0.2 (issue #23): pulsante in alto a destra del riquadro: CarPlay/Android Auto (come prima), un'app, nessuno
-        String top = prefs.topButton();
-        boolean topApp = top.startsWith(Prefs.TOP_APP);
-        String topAppLabel = topApp ? Cam360.label(c, top.substring(Prefs.TOP_APP.length())) : L.s(R.string.top_app);
-        // 1.0.4: il pulsante sta accanto a Mappa/Media, in basso; CarPlay/Android Auto sono nella barra in basso a destra
-        String[] topNames = {L.s(R.string.top_none), topAppLabel};
-        int topSel = topApp ? 1 : 0;
-        LinearLayout topRow = Ui.row(c);
-        for (int i = 0; i < topNames.length; i++) {
-            final int idx = i;
-            boolean on = i == topSel;
-            TextView ch = choice(c, topNames[i], on, v -> {
-                if (idx == 1) { pickTopApp(c); return; }   // apre sempre l'elenco, anche se già scelto
-                if (idx == topSel) return;
-                prefs.setTopButton(Prefs.TOP_NONE);
-                host.settingsChanged(true);
-                showSection(SEC_HOME);
-            });
-            ch.setPadding(tp(20), 0, tp(20), 0);
-            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-            topRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
-        }
-        card.addView(row(c, L.s(R.string.set_top_button), L.s(R.string.set_top_button_sub), topRow, true));
+        card.addView(row(c, L.s(R.string.set_tpms_title), L.s(R.string.set_tpms_sub),
+                toggle(c, prefs.showTpms(), on -> {
+                    prefs.setShowTpms(on);
+                    host.settingsChanged(true);
+                    reshow();
+                }), true));
         col.addView(card, topFull(14));
     }
 
@@ -706,7 +636,7 @@ public final class SettingsView extends FrameLayout {
         Confirm.pick(this, t, L.s(R.string.top_pick_app), "", names, sel, L.s(R.string.btn_cancel), i -> {
             prefs.setTopButton(Prefs.TOP_APP + apps.get(i).packageName);
             host.settingsChanged(true);
-            showSection(SEC_HOME);
+            reshow();
         });
     }
 
@@ -733,18 +663,6 @@ public final class SettingsView extends FrameLayout {
                     prefs.setShowRearFog(on);
                     host.settingsChanged(true);
                 }), false));
-        card.addView(row(c, L.s(R.string.set_charge_buttons), L.s(R.string.set_charge_buttons_sub),
-                toggle(c, prefs.chargeButtons(), on -> {
-                    prefs.setChargeButtons(on);
-                    host.settingsChanged(true);   // 1.0.6: ricostruisce anche questa pagina (compare la scelta dei pulsanti)
-                }), false));
-        // 1.0.6 (issue #37): quali 5 pulsanti nella barra di ricarica
-        if (prefs.chargeButtons()) {
-            TextView pickBtn = choice(c, L.s(R.string.set_charge_pick_btn), false, v -> pickChargeBar(c));
-            pickBtn.setBackground(Ui.pressable(c, t.chip, 16 * Ui.K, t));
-            pickBtn.setLayoutParams(new LinearLayout.LayoutParams(-2, tp(60)));
-            card.addView(row(c, L.s(R.string.set_charge_pick), chargeBarNames(prefs.chargeBar()), pickBtn, false));
-        }
         card.addView(row(c, L.s(R.string.set_power_btn), L.s(R.string.set_power_btn_sub),
                 toggle(c, prefs.powerButton(), on -> {
                     prefs.setPowerButton(on);
@@ -764,7 +682,7 @@ public final class SettingsView extends FrameLayout {
                 if (idx == tileSel) return;
                 prefs.setTileMode(Prefs.TILE_MEDIA);
                 host.settingsChanged(true);
-                showSection(SEC_BAR);
+                reshow();
             });
             ch.setPadding(tp(20), 0, tp(20), 0);
             if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
@@ -786,7 +704,7 @@ public final class SettingsView extends FrameLayout {
                 if (idx == camSel) return;
                 prefs.setCam360(idx == 0 ? Prefs.CAM_ORIGINAL : idx == 1 ? Prefs.CAM_MG4 : Prefs.CAM_HIDDEN);
                 host.settingsChanged(false);
-                showSection(SEC_BAR);
+                reshow();
             });
             ch.setPadding(tp(20), 0, tp(20), 0);
             if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
@@ -817,7 +735,7 @@ public final class SettingsView extends FrameLayout {
                 if (all.isEmpty()) {
                     prefs.setTileMode(Prefs.TILE_PHONE);
                     host.settingsChanged(true);
-                    showSection(SEC_BAR);
+                    reshow();
                     android.widget.Toast.makeText(c, L.s(R.string.tile_no_contacts), android.widget.Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -837,7 +755,7 @@ public final class SettingsView extends FrameLayout {
                             prefs.setTileMode(Prefs.TILE_PHONE);
                             com.mg4.launcher.svc.Diag.put("home.riquadro", "Preferiti telefono · " + out.size() + " preferiti scelti");
                             host.settingsChanged(true);
-                            showSection(SEC_BAR);
+                            reshow();
                         });
             });
         }, "mg4-rubrica").start();
@@ -886,7 +804,7 @@ public final class SettingsView extends FrameLayout {
             prefs.setNavApp(apps.get(i).packageName);
             com.mg4.launcher.svc.Diag.put("nav.appScelta", apps.get(i).packageName + " (dalle impostazioni)");
             host.settingsChanged(false);
-            showSection(SEC_HOME);
+            reshow();
         });
     }
 
@@ -904,19 +822,19 @@ public final class SettingsView extends FrameLayout {
         Confirm.pick(this, t, L.s(R.string.cam360_pick_app), "", names, sel, L.s(R.string.btn_cancel), i -> {
             prefs.setCam360(Prefs.CAM_APP + apps.get(i).packageName);
             host.settingsChanged(false);
-            showSection(SEC_BAR);
+            reshow();
         });
     }
 
     // ---- loghi radio -----------------------------------------------------------------------
 
     private final com.mg4.launcher.svc.LogoPacks.Listener logoListener = () -> {
-        if (section == SEC_LOGOS && !diagOpen && isAttachedToWindow()) showSection(SEC_LOGOS);
+        if (section == SEC_MEDIA && sub == SUB_NONE && isAttachedToWindow()) reshow();
     };
 
-    private void buildLogos(Context c, LinearLayout col) {
+    private void logosCards(Context c, LinearLayout col) {
         com.mg4.launcher.svc.LogoPacks lp = com.mg4.launcher.svc.LogoPacks.get(c);
-        col.addView(label(c, L.s(R.string.set_logos_card)));
+        col.addView(label(c, L.s(R.string.set_logos_card)), top(30));
         LinearLayout card = card(c);
         java.util.List<String> chosen = lp.chosen();
         StringBuilder names = new StringBuilder();
@@ -986,7 +904,7 @@ public final class SettingsView extends FrameLayout {
                             if (p.length() == 2 && v2.indexOf(p) < 0) v2.append(v2.length() == 0 ? "" : ",").append(p);
                         }
                         lp.setChoice(v2.length() == 0 ? com.mg4.launcher.svc.LogoPacks.AUTO : v2.toString());
-                        showSection(SEC_LOGOS);
+                        reshow();
                     });
         }), Ui.margins(Ui.lp(-2, tp(60)), dp(12), 0, 0, 0));
         return b;
@@ -1016,7 +934,7 @@ public final class SettingsView extends FrameLayout {
                     StringBuilder v = new StringBuilder();
                     for (int i : idx) v.append(v.length() == 0 ? "" : ",").append(codes[order[i - 1]]);
                     lp.setChoice(v.length() == 0 ? com.mg4.launcher.svc.LogoPacks.AUTO : v.toString());
-                    showSection(SEC_LOGOS);
+                    reshow();
                 });
     }
 
@@ -1100,6 +1018,267 @@ public final class SettingsView extends FrameLayout {
         return r;
     }
 
+    /**
+     * 1.0.8 (punto 4): Ricarica. Animazione, limite, pulsanti della barra di ricarica e scelta dei 5, riscaldamento
+     * intelligente della batteria (punto 9, come l'app originale). "Simula ricarica" sta in Prove e diagnostica.
+     */
+    private void buildCharge(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.set_charge_anim)));
+        // 1.0.4 (punto F): animazione di ricarica (pacchetto del colore scelto, scaricato a parte)
+        LinearLayout animCard = card(c);
+        animCard.addView(row(c, L.s(R.string.set_charge_anim), L.s(R.string.set_charge_anim_sub),
+                toggle(c, prefs.chargeAnim(), on -> {
+                    prefs.setChargeAnim(on);
+                    if (on) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], true);
+                    host.settingsChanged(false);
+                }), true));
+        col.addView(animCard, topFull(14));
+
+
+        col.addView(label(c, L.s(R.string.set_charge_card)), top(30));
+        LinearLayout card = card(c);
+        // 1.0.2 (issue SWI69 #2): limite di ricarica Automatico (solo se l'auto lo supporta) / Mostra / Nascondi
+        String[] limVals = {Prefs.LIMIT_AUTO, Prefs.LIMIT_SHOW, Prefs.LIMIT_HIDE};
+        String[] limNames = {L.s(R.string.limit_auto), L.s(R.string.limit_show), L.s(R.string.limit_hide)};
+        int limSel = java.util.Arrays.asList(limVals).indexOf(prefs.chargeLimitMode());
+        card.addView(row(c, L.s(R.string.set_charge_limit), L.s(R.string.set_charge_limit_sub),
+                choices(c, limNames, limSel, i -> {
+                    prefs.setChargeLimitMode(limVals[i]);
+                    host.settingsChanged(false);
+                    reshow();
+                }), false));
+        card.addView(row(c, L.s(R.string.set_charge_buttons), L.s(R.string.set_charge_buttons_sub),
+                toggle(c, prefs.chargeButtons(), on -> {
+                    prefs.setChargeButtons(on);
+                    host.settingsChanged(true);   // 1.0.6: ricostruisce anche questa pagina (compare la scelta dei pulsanti)
+                }), !prefs.chargeButtons()));
+        // 1.0.6 (issue #37): quali 5 pulsanti nella barra di ricarica
+        if (prefs.chargeButtons()) {
+            TextView pickBtn = choice(c, L.s(R.string.set_charge_pick_btn), false, v -> pickChargeBar(c));
+            pickBtn.setBackground(Ui.pressable(c, t.chip, 16 * Ui.K, t));
+            pickBtn.setLayoutParams(new LinearLayout.LayoutParams(-2, tp(60)));
+            card.addView(row(c, L.s(R.string.set_charge_pick), chargeBarNames(prefs.chargeBar()), pickBtn, true));
+        }
+        col.addView(card, topFull(14));
+
+        // 1.0.8 (punto 9): riscaldamento intelligente della batteria. Riletto ogni volta che si apre la sezione (se lo si
+        // cambia nell'app originale qui si vede al ritorno); voce nascosta se l'auto non ha la funzione.
+        com.mg4.launcher.svc.VehicleClient vc = host.vehicle();
+        int heat = vc == null ? Integer.MIN_VALUE : vc.last().batteryHeat;
+        if (heat != Integer.MIN_VALUE) {
+            col.addView(label(c, L.s(R.string.set_battery_card)), top(30));
+            LinearLayout hc = card(c);
+            hc.addView(row(c, L.s(R.string.cb_heat_title), L.s(R.string.set_heat_sub),
+                    toggle(c, heat == 1, on -> vc.setBatteryHeat(on, (val, changed) -> {
+                        if (!changed) android.widget.Toast.makeText(c, L.s(R.string.heat_not_changed), android.widget.Toast.LENGTH_LONG).show();
+                        if (isAttachedToWindow() && section == SEC_CHARGE) reshow();
+                    })), true));
+            col.addView(hc, topFull(14));
+        }
+        if (vc != null && !heatReread) {
+            heatReread = true;
+            new Thread(() -> {
+                int now = vc.batteryHeat();
+                post(() -> {
+                    if (now != Integer.MIN_VALUE && now != vc.last().batteryHeat) vc.last().batteryHeat = now;
+                    if (isAttachedToWindow() && section == SEC_CHARGE && sub == SUB_NONE && now != heat) reshow();
+                });
+            }, "mg4-riscaldamento").start();
+        }
+    }
+
+    /** Rilettura del riscaldamento batteria: una volta per apertura della sezione Ricarica (si azzera in logOpen). */
+    private boolean heatReread;
+
+    /** 1.0.8 (punto 4): Media e navigazione - sorgenti, navigatore predefinito, loghi radio, CarPlay/AA con dongle. */
+    private void buildMedia(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.set_nav_default)));
+        LinearLayout card = card(c);
+        // 1.0.4 (issue #27): app di navigazione: MG (predefinita), quella del telefono, oppure un'app installata
+        String navPref = prefs.navApp();
+        boolean navOther = !Prefs.NAV_AUTO.equals(navPref) && !Prefs.NAV_MG.equals(navPref) && !Prefs.NAV_PHONE.equals(navPref);
+        String otherName = navOther ? com.mg4.launcher.ui.Cam360.label(c, navPref) : L.s(R.string.nav_other_app);
+        String[] navNames = {L.s(R.string.nav_default_mg), L.s(R.string.nav_default_phone), otherName, L.s(R.string.unit_auto)};
+        int navSel = navOther ? 2 : Prefs.NAV_PHONE.equals(navPref) ? 1 : Prefs.NAV_AUTO.equals(navPref) ? 3 : 0;
+        LinearLayout navRow = Ui.row(c);
+        for (int i = 0; i < navNames.length; i++) {
+            final int idx = i;
+            TextView ch = choice(c, navNames[i], i == navSel, v -> {
+                if (idx == 2) {   // apre sempre la scelta dell'app
+                    pickNavApp(c);
+                    return;
+                }
+                if (idx == navSel) return;
+                prefs.setNavApp(idx == 0 ? Prefs.NAV_MG : idx == 1 ? Prefs.NAV_PHONE : Prefs.NAV_AUTO);
+                host.settingsChanged(false);
+                reshow();
+            });
+            ch.setPadding(tp(20), 0, tp(20), 0);
+            if (i != navSel) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+            navRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
+        }
+        card.addView(row(c, L.s(R.string.set_nav_default), L.s(R.string.set_nav_default_sub), navRow, false));
+        // 1.0.4 (issue #28): sorgenti audio da mostrare (almeno una)
+        int[] srcIds = {com.mg4.launcher.svc.MediaClient.SRC_RADIO, com.mg4.launcher.svc.MediaClient.SRC_USB,
+                com.mg4.launcher.svc.MediaClient.SRC_BT, com.mg4.launcher.svc.MediaClient.SRC_ONLINE};
+        String[] srcNames = {L.s(R.string.src_radio), "USB", "Bluetooth", L.s(R.string.src_online)};
+        LinearLayout srcSel = Ui.row(c);
+        for (int i = 0; i < srcIds.length; i++) {
+            final int src = srcIds[i];
+            boolean on = prefs.sourceShown(src);
+            TextView ch = choice(c, srcNames[i], on, v -> {
+                boolean now = prefs.sourceShown(src);
+                if (now) {   // almeno una sorgente deve restare
+                    int left = 0;
+                    for (int x : srcIds) if (prefs.sourceShown(x)) left++;
+                    if (left <= 1) return;
+                }
+                prefs.setSourceShown(src, !now);
+                com.mg4.launcher.svc.Diag.put("home.sorgenti", sourcesTxt(srcIds, srcNames));
+                host.settingsChanged(true);
+                reshow();
+            });
+            ch.setPadding(tp(20), 0, tp(20), 0);
+            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+            srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
+        }
+        card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, true));
+        col.addView(card, topFull(14));
+        logosCards(c, col);
+        // CarPlay / Android Auto: riavvio del dongle wireless che non si collega
+        com.mg4.launcher.svc.DongleWatch dw = com.mg4.launcher.svc.DongleWatch.peek();
+        if (dw != null) {
+            col.addView(label(c, L.s(R.string.set_projection_card)), top(30));
+            LinearLayout pc = card(c);
+            pc.addView(row(c, L.s(R.string.set_dongle), L.s(R.string.set_dongle_sub),
+                    toggle(c, dw.enabled(), on -> {
+                        dw.setEnabled(on);
+                        reshow();
+                    }), false));
+            if (dw.enabled()) {
+                int[] ds = {15, 20, 30, 45};
+                String[] dn = new String[ds.length];
+                int dsel = 1;
+                for (int i = 0; i < ds.length; i++) {
+                    dn[i] = ds[i] + " s";
+                    if (ds[i] == dw.delaySeconds()) dsel = i;
+                }
+                pc.addView(row(c, L.s(R.string.set_dongle_delay), L.s(R.string.set_dongle_delay_sub), choices(c, dn, dsel, i -> {
+                    dw.setDelaySeconds(ds[i]);
+                    reshow();
+                }), false));
+            }
+            pc.addView(row(c, L.s(R.string.set_dongle_now), L.s(R.string.set_dongle_now_sub), button(c, L.s(R.string.btn_restart), v -> {
+                if (dw.inCall()) {
+                    Confirm.notice(this, t, L.s(R.string.set_dongle_now), "", new String[]{L.s(R.string.dongle_in_call)}, L.s(R.string.btn_ok), null);
+                    return;
+                }
+                Confirm.show(this, t, L.s(R.string.set_dongle_now), L.s(R.string.dongle_confirm), L.s(R.string.btn_cancel),
+                        L.s(R.string.btn_restart), () -> dw.restartNow(null));
+            }), true));
+            col.addView(pc, topFull(14));
+        }
+    }
+
+    /**
+     * 1.0.8 (punti 4-7): Gesti - zone del bordo basso, app della zona destra, sopra AA/CarPlay, tendina dall'alto, menu
+     * rapido, Indietro galleggiante. Con MG4 Swipe attivo i nostri gesti restano spenti: in cima c'è l'avviso.
+     */
+    private void buildGestures(Context c, LinearLayout col) {
+        boolean swipe = com.mg4.launcher.svc.EdgeGestures.mg4SwipeActive(c);
+        if (swipe) {
+            LinearLayout wc = card(c);
+            TextView warn = Ui.text(c, "⚠", 26, t.warm, Ui.MEDIUM);
+            wc.addView(row(c, L.s(R.string.gest_swipe_title), L.s(R.string.gest_swipe_sub), warn, true));
+            col.addView(wc, topFull(0));
+        }
+        col.addView(label(c, L.s(R.string.gest_bottom_card)), top(swipe ? 30 : 0));
+        LinearLayout card = card(c);
+        card.addView(row(c, L.s(R.string.gest_bottom), L.s(rhd ? R.string.gest_bottom_sub_rhd : R.string.gest_bottom_sub),
+                toggle(c, prefs.swipeBack(), on -> {
+                    prefs.setSwipeBack(on);
+                    com.mg4.launcher.svc.Diag.put("home.gesto", "opzione bordo basso " + (on ? "accesa" : "spenta"));
+                    com.mg4.launcher.svc.EdgeGestures.refresh(c);
+                    reshow();
+                }), !prefs.swipeBack()));
+        if (prefs.swipeBack()) {
+            // "Apertura…": la zona destra riporta davanti il launcher oppure un'altra app (mai il launcher stesso)
+            String app = prefs.gestureApp();
+            boolean other = !app.isEmpty();
+            String[] names = {L.s(R.string.gest_right_launcher), other ? Cam360.label(c, app) : L.s(R.string.gest_right_app)};
+            LinearLayout r = Ui.row(c);
+            for (int i = 0; i < names.length; i++) {
+                final int idx = i;
+                boolean on = idx == (other ? 1 : 0);
+                TextView ch = choice(c, names[i], on, v -> {
+                    if (idx == 1) {
+                        pickGestureApp(c);
+                        return;
+                    }
+                    if (!prefs.gestureApp().isEmpty()) {
+                        prefs.setGestureApp("");
+                        com.mg4.launcher.svc.Diag.put("home.gesto", "zona destra → launcher");
+                        reshow();
+                    }
+                });
+                ch.setPadding(tp(20), 0, tp(20), 0);
+                if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+                r.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
+            }
+            card.addView(row(c, L.s(R.string.gest_right), L.s(R.string.gest_right_sub), r, false));
+            card.addView(row(c, L.s(R.string.gest_projection), L.s(R.string.gest_projection_sub),
+                    toggle(c, prefs.gestureOverProjection(), on -> {
+                        prefs.setGestureOverProjection(on);
+                        com.mg4.launcher.svc.EdgeGestures.refresh(c);
+                    }), true));
+        }
+        col.addView(card, topFull(14));
+
+        col.addView(label(c, L.s(R.string.gest_other_card)), top(30));
+        card = card(c);
+        // 1.0.6 (issue #42), 1.0.8 (punto 6): tendina del launcher dal bordo alto
+        card.addView(row(c, L.s(R.string.gest_top), L.s(R.string.gest_top_sub),
+                toggle(c, prefs.topSwipe(), on -> {
+                    prefs.setTopSwipe(on);
+                    com.mg4.launcher.svc.Diag.put("tendina.gesto", "opzione " + (on ? "accesa" : "spenta"));
+                    com.mg4.launcher.svc.TopSwipe.refresh(c);
+                }), false));
+        // 1.0.8 (punto 7): menu rapido dal bordo sinistro
+        card.addView(row(c, L.s(R.string.qm_title), L.s(R.string.gest_quick_sub),
+                toggle(c, prefs.quickMenu(), on -> {
+                    prefs.setQuickMenu(on);
+                    com.mg4.launcher.svc.Diag.put("menuRapido", "opzione " + (on ? "accesa" : "spenta"));
+                    com.mg4.launcher.svc.EdgeGestures.refresh(c);
+                    com.mg4.launcher.svc.TopSwipe.refresh(c);   // angolo morto in alto a sinistra
+                }), false));
+        // 1.0.8 (punto 5): Indietro galleggiante
+        card.addView(row(c, L.s(R.string.gest_back), L.s(R.string.gest_back_sub),
+                toggle(c, prefs.floatingBack(), on -> {
+                    prefs.setFloatingBack(on);
+                    com.mg4.launcher.svc.Diag.put("home.gesto", "opzione Indietro galleggiante " + (on ? "accesa" : "spenta"));
+                    com.mg4.launcher.svc.EdgeGestures.refresh(c);
+                }), true));
+        col.addView(card, topFull(14));
+    }
+
+    /** App per la zona destra del bordo basso: tutte le app avviabili tranne il launcher. */
+    private void pickGestureApp(Context c) {
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> all = host.allLaunchableApps();
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> apps = new java.util.ArrayList<>();
+        for (com.mg4.launcher.apps.AppCatalog.App a : all) if (!c.getPackageName().equals(a.packageName)) apps.add(a);
+        String[] names = new String[apps.size()];
+        int sel = -1;
+        for (int i = 0; i < apps.size(); i++) {
+            names[i] = apps.get(i).label;
+            if (apps.get(i).packageName.equals(prefs.gestureApp())) sel = i;
+        }
+        Confirm.pick(this, t, L.s(R.string.gest_right_app), L.s(R.string.gest_right_pick_sub), names, sel, L.s(R.string.btn_cancel), i -> {
+            prefs.setGestureApp(apps.get(i).packageName);
+            com.mg4.launcher.svc.Diag.put("home.gesto", "zona destra → " + apps.get(i).packageName);
+            reshow();
+        });
+    }
+
     private void buildLook(Context c, LinearLayout col) {
         col.addView(label(c, L.s(R.string.set_theme)));
         String mode = prefs.themeMode();
@@ -1125,7 +1304,7 @@ public final class SettingsView extends FrameLayout {
                         prefs.setThemeAutoSource(srcVals[i]);
                         com.mg4.launcher.svc.Diag.put("tema.fonteScelta", srcVals[i]);
                         com.mg4.launcher.svc.DayNight.redecideNow("fonte scelta: " + srcVals[i]);
-                        showSection(SEC_LOOK);
+                        reshow();
                     }), true));
             col.addView(srcCard, topFull(14));
         }
@@ -1165,6 +1344,39 @@ public final class SettingsView extends FrameLayout {
             f.addView(choice(c, L.NAMES[i], code.equals(cur), v -> setLang(code)));
         }
         col.addView(f, topFull(14));
+
+        // 1.0.8 (punto 4): unità (distanza e pressione degli pneumatici) e frecce della temperatura
+        col.addView(label(c, L.s(R.string.set_units)), top(28));
+        LinearLayout card = card(c);
+        // 1.0.0 (punto 2): unità distanza (autonomia e distanze), prima del resto della scheda
+        String[] distVals = {Prefs.DIST_AUTO, Prefs.DIST_KM, Prefs.DIST_MI};
+        String[] distNames = {L.s(R.string.unit_auto), "km", "mi"};
+        int distSel = java.util.Arrays.asList(distVals).indexOf(prefs.distUnit());
+        card.addView(row(c, L.s(R.string.set_dist_unit), L.s(R.string.set_dist_unit_sub),
+                choices(c, distNames, distSel, i -> {
+                    prefs.setDistUnit(distVals[i]);
+                    host.settingsChanged(true);
+                    reshow();
+                }), false));
+        {
+            String[] units = {Prefs.TYRE_AUTO, Prefs.TYRE_BAR, Prefs.TYRE_KPA, Prefs.TYRE_PSI};
+            String[] tyreNames = {L.s(R.string.unit_auto), "bar", "kPa", "psi"};
+            int sel = java.util.Arrays.asList(units).indexOf(prefs.tyreUnit());
+            card.addView(row(c, L.s(R.string.set_tyre_unit), L.s(R.string.set_tyre_unit_sub),
+                    choices(c, tyreNames, sel, i -> {
+                        prefs.setTyreUnit(units[i]);
+                        host.settingsChanged(false);
+                        reshow();
+                    }), true));
+        }
+        col.addView(card, topFull(14));
+        LinearLayout ac = card(c);
+        ac.addView(row(c, L.s(R.string.set_temp_arrows), L.s(R.string.set_temp_arrows_sub),
+                toggle(c, prefs.tempArrowsColored(), on -> {
+                    prefs.setTempArrowsColored(on);
+                    host.settingsChanged(true);
+                }), true));
+        col.addView(ac, topFull(14));
     }
 
     private void setLang(String code) {
@@ -1176,139 +1388,10 @@ public final class SettingsView extends FrameLayout {
     private static int officinaDays = 3;
 
     /** 1.0.0 (punto 11): "Avvio e app" - avvio sicuro, premi Home da solo, altri launcher, app originali, dongle. */
-    private void buildLaunch(Context c, LinearLayout col) {
-        // home predefinita e modalità officina
-        Context app = c.getApplicationContext();
-        boolean officina = com.mg4.launcher.svc.HomeMode.officina(app);
-        col.addView(label(c, L.s(R.string.set_start_section)));
-        LinearLayout hc = card(c);
-        String homeSub = officina ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
-                : L.s(com.mg4.launcher.svc.HomeMode.enabled(app) ? R.string.home_default_sub : R.string.home_default_off_sub);
-        hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, com.mg4.launcher.svc.HomeMode.enabled(app), on -> {
-            if (on) {
-                com.mg4.launcher.svc.HomeMode.setEnabled(app, true);
-                showSection(SEC_LAUNCH);
-            } else {
-                Confirm.show(this, t, L.s(R.string.confirm_home_off_title), L.s(R.string.confirm_home_off_msg),
-                        L.s(R.string.btn_cancel), L.s(R.string.btn_turn_off), () -> com.mg4.launcher.svc.HomeMode.setEnabled(app, false));
-                showSection(SEC_LAUNCH);   // finché non si conferma l'interruttore resta acceso
-            }
-        }), false));
-        // 0.9.6: avvio sicuro (la schermata della home MG si disattiva, come fa MG4Dash) e avviso altri launcher
-        if (com.mg4.launcher.svc.HomeLock.mgExists(app)) {
-            String safeSub = com.mg4.launcher.svc.CrashGuard.tripped(app) ? L.s(R.string.set_safe_start_tripped)
-                    : L.s(R.string.set_safe_start_sub);
-            hc.addView(row(c, L.s(R.string.set_safe_start), safeSub, toggle(c, com.mg4.launcher.svc.HomeLock.option(app), on -> {
-                if (on) com.mg4.launcher.svc.CrashGuard.reset(app);
-                com.mg4.launcher.svc.HomeLock.setOption(app, on);
-                postDelayed(() -> showSection(SEC_LAUNCH), 400);
-            }), false));
-        }
-        java.util.List<String> others = com.mg4.launcher.svc.HomeLock.otherLaunchers(app);
-        if (!others.isEmpty()) {
-            TextView warn = Ui.text(c, "⚠", 26, 0xFFFFB020, Ui.MEDIUM);
-            hc.addView(row(c, L.s(R.string.set_other_launchers), L.f(R.string.set_other_launchers_sub, android.text.TextUtils.join(", ", others)),
-                    warn, false));
-        }
-        LinearLayout oc = Ui.row(c);
-        if (officina) {
-            oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
-                com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                showSection(SEC_LAUNCH);
-            }));
-        } else {
-            int[] days = {1, 3, 7};
-            int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
-            for (int i = 0; i < 3; i++) {
-                final int d = days[i];
-                TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
-                    officinaDays = d;
-                    showSection(SEC_LAUNCH);
-                });
-                // sulla scheda (sfondo chip) le scelte non selezionate hanno lo sfondo del pannello
-                if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-                oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
-            }
-            TextView act = button(c, L.s(R.string.btn_activate), v -> {
-                String until = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US)
-                        .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
-                Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, until),
-                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays));
-            });
-            act.setTextColor(t.panel);
-            act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
-            oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
-        }
-        hc.addView(row(c, L.s(R.string.officina_title), officina
-                ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
-        // premi Home da solo dopo l'accensione (servizio di accessibilità)
-        int[] secs = Prefs.AUTO_HOME_SECONDS;
-        String[] secNames = new String[secs.length];
-        int secSel = 0;
-        for (int i = 0; i < secs.length; i++) {
-            secNames[i] = secs[i] == 0 ? L.s(R.string.off) : secs[i] + " s";
-            if (secs[i] == prefs.autoHomeSeconds()) secSel = i;
-        }
-        LinearLayout ah = Ui.column(c);
-        ah.setPadding(dp(28), dp(18), dp(28), dp(20));
-        ah.addView(Ui.text(c, L.s(R.string.set_auto_home), 24, t.text, Ui.REGULAR));
-        ah.addView(Ui.text(c, L.s(R.string.set_auto_home_sub), 17, t.sub, Ui.REGULAR), Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(6), 0, 0));
-        ah.addView(choices(c, secNames, secSel, i -> {
-            prefs.setAutoHomeSeconds(secs[i]);
-            showSection(SEC_LAUNCH);
-        }), Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(14), 0, 0));
-        hc.addView(ah);
-        col.addView(hc, topFull(14));
-
-        // app originali (apri la home MG per verifiche/officina)
-        col.addView(label(c, L.s(R.string.set_original_label)), top(30));
-        LinearLayout oac = card(c);
-        oac.addView(row(c, L.s(R.string.set_open_original), L.s(R.string.set_original_sub),
-                button(c, L.s(R.string.btn_open), v -> host.openOriginalHome()), true));
-        col.addView(oac, topFull(14));
-
-        // 1.0.2 (punto 5): dopo la retromarcia si torna all'app di prima (CarPlay, Android Auto, navigatore...)
-        col.addView(label(c, L.s(R.string.set_retro_label)), top(30));
-        LinearLayout rc = card(c);
-        rc.addView(row(c, L.s(R.string.set_retro_return), L.s(R.string.set_retro_return_sub),
-                toggle(c, prefs.retroReturn(), on -> prefs.setRetroReturn(on)), true));
-        col.addView(rc, topFull(14));
-
-        // CarPlay / Android Auto: riavvio del dongle wireless che non si collega
-        com.mg4.launcher.svc.DongleWatch dw = com.mg4.launcher.svc.DongleWatch.peek();
-        if (dw != null) {
-            col.addView(label(c, L.s(R.string.set_projection_card)), top(30));
-            LinearLayout pc = card(c);
-            pc.addView(row(c, L.s(R.string.set_dongle), L.s(R.string.set_dongle_sub),
-                    toggle(c, dw.enabled(), on -> {
-                        dw.setEnabled(on);
-                        showSection(SEC_LAUNCH);
-                    }), false));
-            if (dw.enabled()) {
-                int[] ds = {15, 20, 30, 45};
-                String[] dn = new String[ds.length];
-                int dsel = 1;
-                for (int i = 0; i < ds.length; i++) {
-                    dn[i] = ds[i] + " s";
-                    if (ds[i] == dw.delaySeconds()) dsel = i;
-                }
-                pc.addView(row(c, L.s(R.string.set_dongle_delay), L.s(R.string.set_dongle_delay_sub), choices(c, dn, dsel, i -> {
-                    dw.setDelaySeconds(ds[i]);
-                    showSection(SEC_LAUNCH);
-                }), false));
-            }
-            pc.addView(row(c, L.s(R.string.set_dongle_now), L.s(R.string.set_dongle_now_sub), button(c, L.s(R.string.btn_restart), v -> {
-                if (dw.inCall()) {
-                    Confirm.notice(this, t, L.s(R.string.set_dongle_now), "", new String[]{L.s(R.string.dongle_in_call)}, L.s(R.string.btn_ok), null);
-                    return;
-                }
-                Confirm.show(this, t, L.s(R.string.set_dongle_now), L.s(R.string.dongle_confirm), L.s(R.string.btn_cancel),
-                        L.s(R.string.btn_restart), () -> dw.restartNow(null));
-            }), true));
-            col.addView(pc, topFull(14));
-        }
-    }
-
+    /**
+     * 1.0.8 (punto 4): Sistema - aggiornamenti e MG4 Store, avvio (con "Altre opzioni di avvio ›"), "Prove e
+     * diagnostica ›", Disinstalla in rosso in fondo.
+     */
     private void buildSystem(Context c, LinearLayout col) {
         Updater up = host.updater();
         col.addView(label(c, L.s(R.string.set_updates)));
@@ -1327,26 +1410,6 @@ public final class SettingsView extends FrameLayout {
         card.addView(ur);
         col.addView(card, topFull(14));
 
-        col.addView(label(c, L.s(R.string.set_diag_section)), top(30));
-        card = card(c);
-        LinearLayout lr = row(c, L.s(R.string.log_upload_on), "", toggle(c, host.logs().enabled(), on -> host.logs().setEnabled(on)), false);
-        if (!LogUploader.configured()) lr.getChildAt(1).setEnabled(false);
-        logUploadSub = (TextView) ((ViewGroup) lr.getChildAt(0)).getChildAt(1);
-        card.addView(lr);
-        logSaveBtn = button(c, L.s(R.string.btn_save), v -> saveLog());
-        LinearLayout sr = row(c, L.s(R.string.save_log), L.s(R.string.save_log_sub), logSaveBtn, false);
-        logSaveSub = (TextView) ((ViewGroup) sr.getChildAt(0)).getChildAt(1);
-        card.addView(sr);
-        LinearLayout dr = row(c, L.s(R.string.set_diag_title), L.s(R.string.set_diag_sub),
-                Ui.icon(c, R.drawable.ic_chev_right, t.sub, Math.round(30 * Ui.K)), true);
-        dr.setBackground(Ui.pressable(c, 0x00000000, 0, t));
-        dr.setClickable(true);
-        dr.setOnClickListener(v -> {
-            diagOpen = true;
-            showSection(SEC_SYSTEM);
-        });
-        card.addView(dr);
-        col.addView(card, topFull(14));
 
         // 1.0.4 (punto D): MG4 Store. Se l'utente l'ha tolto il launcher non lo rimette da solo: si reinstalla da qui
         if (com.mg4.launcher.svc.StoreSetup.installedCode(c) < 0
@@ -1357,25 +1420,173 @@ public final class SettingsView extends FrameLayout {
                 com.mg4.launcher.svc.StoreSetup.install(c, true, (ok, msg) -> post(() -> {
                     com.mg4.launcher.svc.Diag.put("store", ok ? "installato ora dalle impostazioni" : "installazione non riuscita (" + msg + ")");
                     android.widget.Toast.makeText(c, L.s(ok ? R.string.store_installed : R.string.store_failed), android.widget.Toast.LENGTH_LONG).show();
-                    if (isAttachedToWindow()) showSection(SEC_SYSTEM);
+                    if (isAttachedToWindow()) reshow();
                 }));
             });
             card.addView(row(c, L.s(R.string.store_install), L.s(R.string.store_install_sub), stBtn, true));
             col.addView(card, topFull(14));
         }
 
-        // 1.0.4 (punto F5): prova dell'animazione di ricarica (modalità tecnica): pacchetto scaricato oppure zip su chiavetta
+
+        // home predefinita e modalità officina
+        Context app = c.getApplicationContext();
+        boolean officina = com.mg4.launcher.svc.HomeMode.officina(app);
+        col.addView(label(c, L.s(R.string.set_start_section)), top(30));
+        LinearLayout hc = card(c);
+        String homeSub = officina ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
+                : L.s(com.mg4.launcher.svc.HomeMode.enabled(app) ? R.string.home_default_sub : R.string.home_default_off_sub);
+        hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, com.mg4.launcher.svc.HomeMode.enabled(app), on -> {
+            if (on) {
+                com.mg4.launcher.svc.HomeMode.setEnabled(app, true);
+                reshow();
+            } else {
+                Confirm.show(this, t, L.s(R.string.confirm_home_off_title), L.s(R.string.confirm_home_off_msg),
+                        L.s(R.string.btn_cancel), L.s(R.string.btn_turn_off), () -> com.mg4.launcher.svc.HomeMode.setEnabled(app, false));
+                reshow();   // finché non si conferma l'interruttore resta acceso
+            }
+        }), false));
+        // 0.9.6: avvio sicuro (la schermata della home MG si disattiva, come fa MG4Dash) e avviso altri launcher
+        if (com.mg4.launcher.svc.HomeLock.mgExists(app)) {
+            String safeSub = com.mg4.launcher.svc.CrashGuard.tripped(app) ? L.s(R.string.set_safe_start_tripped)
+                    : L.s(R.string.set_safe_start_sub);
+            hc.addView(row(c, L.s(R.string.set_safe_start), safeSub, toggle(c, com.mg4.launcher.svc.HomeLock.option(app), on -> {
+                if (on) com.mg4.launcher.svc.CrashGuard.reset(app);
+                com.mg4.launcher.svc.HomeLock.setOption(app, on);
+                postDelayed(() -> reshow(), 400);
+            }), false));
+        }
+        java.util.List<String> others = com.mg4.launcher.svc.HomeLock.otherLaunchers(app);
+        if (!others.isEmpty()) {
+            TextView warn = Ui.text(c, "⚠", 26, 0xFFFFB020, Ui.MEDIUM);
+            hc.addView(row(c, L.s(R.string.set_other_launchers), L.f(R.string.set_other_launchers_sub, android.text.TextUtils.join(", ", others)),
+                    warn, false));
+        }
+        LinearLayout oc = Ui.row(c);
+        if (officina) {
+            oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
+                com.mg4.launcher.svc.HomeMode.end(app, "annullata");
+                reshow();
+            }));
+        } else {
+            int[] days = {1, 3, 7};
+            int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
+            for (int i = 0; i < 3; i++) {
+                final int d = days[i];
+                TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
+                    officinaDays = d;
+                    reshow();
+                });
+                // sulla scheda (sfondo chip) le scelte non selezionate hanno lo sfondo del pannello
+                if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+                oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
+            }
+            TextView act = button(c, L.s(R.string.btn_activate), v -> {
+                String until = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US)
+                        .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
+                Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, until),
+                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays));
+            });
+            act.setTextColor(t.panel);
+            act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
+            oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
+        }
+        hc.addView(row(c, L.s(R.string.officina_title), officina
+                ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
+        hc.addView(subRow(c, L.s(R.string.set_launch_more), L.s(R.string.set_launch_more_sub), SUB_LAUNCH_MORE, true));
+        col.addView(hc, topFull(14));
+
+        LinearLayout tc = card(c);
+        tc.addView(subRow(c, L.s(R.string.set_tests), L.s(R.string.set_tests_sub), SUB_TESTS, true));
+        col.addView(tc, topFull(14));
+
+        // 0.8.6-beta: disinstallazione dall'auto (rimette la home MG e toglie il launcher)
         card = card(c);
+        TextView unBtn = button(c, L.s(R.string.btn_uninstall), v -> askUninstall());
+        unBtn.setTextColor(0xFFFFFFFF);
+        unBtn.setBackground(Ui.pressable(c, Confirm.DANGER, 16 * Ui.K, t));
+        card.addView(row(c, L.s(R.string.uninstall_title), L.s(R.string.uninstall_sub), unBtn, false));
+        col.addView(card, topFull(14));
+
+        refreshUpdateViews(up.isBusy());
+    }
+
+    /** Riga che apre un sottomenu di Sistema (con la freccia, come "Altre opzioni di avvio ›"). */
+    private LinearLayout subRow(Context c, String title, String subTxt, int which, boolean last) {
+        LinearLayout r = row(c, title, subTxt, Ui.icon(c, R.drawable.ic_chev_right, t.sub, Math.round(30 * Ui.K)), last);
+        r.setBackground(Ui.pressable(c, 0x00000000, 0, t));
+        r.setClickable(true);
+        r.setOnClickListener(v -> {
+            sub = which;
+            curScroll = null;
+            logOpen(section, which);
+            showSection(section);
+        });
+        return r;
+    }
+
+    /** 1.0.8: Sistema › Altre opzioni di avvio - premi Home da solo, home originale, retromarcia. */
+    private void buildLaunchMore(Context c, LinearLayout col) {
+        LinearLayout hc = card(c);
+        // premi Home da solo dopo l'accensione (servizio di accessibilità)
+        int[] secs = Prefs.AUTO_HOME_SECONDS;
+        String[] secNames = new String[secs.length];
+        int secSel = 0;
+        for (int i = 0; i < secs.length; i++) {
+            secNames[i] = secs[i] == 0 ? L.s(R.string.off) : secs[i] + " s";
+            if (secs[i] == prefs.autoHomeSeconds()) secSel = i;
+        }
+        LinearLayout ah = Ui.column(c);
+        ah.setPadding(dp(28), dp(18), dp(28), dp(20));
+        ah.addView(Ui.text(c, L.s(R.string.set_auto_home), 24, t.text, Ui.REGULAR));
+        ah.addView(Ui.text(c, L.s(R.string.set_auto_home_sub), 17, t.sub, Ui.REGULAR), Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(6), 0, 0));
+        ah.addView(choices(c, secNames, secSel, i -> {
+            prefs.setAutoHomeSeconds(secs[i]);
+            reshow();
+        }), Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(14), 0, 0));
+        hc.addView(ah);
+        col.addView(hc, topFull(0));
+
+        // app originali (apri la home MG per verifiche/officina)
+        col.addView(label(c, L.s(R.string.set_original_label)), top(30));
+        LinearLayout oac = card(c);
+        oac.addView(row(c, L.s(R.string.set_open_original), L.s(R.string.set_original_sub),
+                button(c, L.s(R.string.btn_open), v -> host.openOriginalHome()), true));
+        col.addView(oac, topFull(14));
+
+        // 1.0.2 (punto 5): dopo la retromarcia si torna all'app di prima (CarPlay, Android Auto, navigatore...)
+        col.addView(label(c, L.s(R.string.set_retro_label)), top(30));
+        LinearLayout rc = card(c);
+        rc.addView(row(c, L.s(R.string.set_retro_return), L.s(R.string.set_retro_return_sub),
+                toggle(c, prefs.retroReturn(), on -> prefs.setRetroReturn(on)), true));
+        col.addView(rc, topFull(14));
+
+    }
+
+    /**
+     * 1.0.8 (punto 4): Sistema › Prove e diagnostica. PROVE: Controllo funzioni, Simula ricarica, Prova animazione,
+     * prova di Android Auto/CarPlay in finestra (punto 18). DIAGNOSTICA: completa (Avvia), automatica, servizi auto.
+     * LOG: invio dei log anonimi (con l'ora dell'ultimo invio), Salva log (anche su chiavetta USB).
+     */
+    private void buildTests(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.set_tests_card)));
+        LinearLayout card = card(c);
+        View chkBtn = button(c, L.s(R.string.check_start), v -> CheckPanel.show(this, t));
+        card.addView(row(c, L.s(R.string.check_title), L.s(R.string.check_sub), chkBtn, false));
         View animBtn = button(c, L.s(R.string.anim_test), v -> host.testChargeAnimation());
         card.addView(row(c, L.s(R.string.anim_test), L.s(R.string.anim_test_sub), animBtn, false));
         View simBtn = button(c, L.s(R.string.anim_sim), v -> host.simulateCharge());
-        card.addView(row(c, L.s(R.string.anim_sim), L.s(R.string.anim_sim_sub), simBtn, true));
+        card.addView(row(c, L.s(R.string.anim_sim), L.s(R.string.anim_sim_sub), simBtn, false));
+        // 1.0.8 (punto 18): prima prova di Android Auto / CarPlay nel riquadro mappe (spenta di serie)
+        card.addView(row(c, L.s(R.string.aa_window_test), L.s(R.string.aa_window_test_sub),
+                toggle(c, prefs.aaWindowTest(), on -> {
+                    prefs.setAaWindowTest(on);
+                    com.mg4.launcher.svc.Diag.put("aa.finestra", "prova " + (on ? "accesa" : "spenta") + " dalle impostazioni");
+                    host.settingsChanged(false);
+                }), true));
         col.addView(card, topFull(14));
 
-        // 1.0.3 (punto 8): Controllo funzioni, in sola lettura
+        col.addView(label(c, L.s(R.string.set_diag_section)), top(30));
         card = card(c);
-        View chkBtn = button(c, L.s(R.string.check_start), v -> CheckPanel.show(this, t));
-        card.addView(row(c, L.s(R.string.check_title), L.s(R.string.check_sub), chkBtn, false));
         // 1.0.7: diagnostica completa (solo letture, invia il rapporto da sola)
         View deepBtn = button(c, L.s(R.string.deep_start), v -> startDeepCheck());
         LinearLayout deepRow = row(c, L.s(R.string.deep_title), deepStatus != null ? deepStatus : L.s(R.string.deep_sub), deepBtn, false);
@@ -1390,16 +1601,43 @@ public final class SettingsView extends FrameLayout {
         card.addView(deepRow);
         // 1.0.7: diagnostica automatica dopo ogni aggiornamento (accesa di serie)
         card.addView(row(c, L.s(R.string.deep_auto), L.s(R.string.deep_auto_sub),
-                toggle(c, com.mg4.launcher.svc.DeepCheck.autoEnabled(c), on -> com.mg4.launcher.svc.DeepCheck.setAutoEnabled(c, on)), true));
+                toggle(c, com.mg4.launcher.svc.DeepCheck.autoEnabled(c), on -> com.mg4.launcher.svc.DeepCheck.setAutoEnabled(c, on)), false));
+        LinearLayout dr = row(c, L.s(R.string.set_diag_title), L.s(R.string.set_diag_sub),
+                Ui.icon(c, R.drawable.ic_chev_right, t.sub, Math.round(30 * Ui.K)), true);
+        dr.setBackground(Ui.pressable(c, 0x00000000, 0, t));
+        dr.setClickable(true);
+        dr.setOnClickListener(v -> {
+            sub = SUB_DIAG;
+            curScroll = null;
+            showSection(SEC_SYSTEM);
+        });
+        card.addView(dr);
         col.addView(card, topFull(14));
 
-        // 0.8.6-beta: disinstallazione dall'auto (rimette la home MG e toglie il launcher)
+        col.addView(label(c, L.s(R.string.set_log_card)), top(30));
         card = card(c);
-        View unBtn = button(c, L.s(R.string.btn_uninstall), v -> askUninstall());
-        card.addView(row(c, L.s(R.string.uninstall_title), L.s(R.string.uninstall_sub), unBtn, false));
+        LinearLayout lr = row(c, L.s(R.string.log_upload_on), "", toggle(c, host.logs().enabled(), on -> host.logs().setEnabled(on)), false);
+        if (!LogUploader.configured()) lr.getChildAt(1).setEnabled(false);
+        logUploadSub = (TextView) ((ViewGroup) lr.getChildAt(0)).getChildAt(1);
+        card.addView(lr);
+        logSaveBtn = button(c, L.s(R.string.btn_save), v -> saveLog());
+        LinearLayout sr = row(c, L.s(R.string.save_log), L.s(R.string.save_log_sub), logSaveBtn, true);
+        logSaveSub = (TextView) ((ViewGroup) sr.getChildAt(0)).getChildAt(1);
+        card.addView(sr);
         col.addView(card, topFull(14));
+    }
 
-        refreshUpdateViews(up.isBusy());
+    /** Ricostruisce la sezione (o il sottomenu) aperta, tenendo la posizione. */
+    private void reshow() {
+        showSection(section);
+    }
+
+    /** Log impostazioni.apri: solo quando si apre una sezione o un sottomenu, mai a ogni disegno. */
+    private void logOpen(int sec, int which) {
+        heatReread = false;
+        String[] secs = {"Auto", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Sistema"};
+        String[] subs = {"", " › Altre opzioni di avvio", " › Prove e diagnostica", " › Diagnostica servizi auto"};
+        com.mg4.launcher.svc.Diag.put("impostazioni.apri", secs[Math.max(0, Math.min(secs.length - 1, sec))] + subs[which]);
     }
 
     private void buildDiag(Context c) {
@@ -1444,7 +1682,8 @@ public final class SettingsView extends FrameLayout {
 
             @Override
             public void done(int result) {
-                int msg = result == LogUploader.ICON_SENT ? R.string.deep_sent
+                int msg = result == com.mg4.launcher.svc.DeepCheck.NOT_SENT ? R.string.deep_not_sent
+                        : result == LogUploader.ICON_SENT ? R.string.deep_sent
                         : result == LogUploader.ICON_QUEUED || result == LogUploader.ICON_RETRY ? R.string.deep_queued
                         : result == LogUploader.ICON_NOT_CONFIGURED ? R.string.deep_no_logs : R.string.deep_failed;
                 deepStatus = L.s(msg);
@@ -1453,7 +1692,18 @@ public final class SettingsView extends FrameLayout {
                 deepButtonEnabled(true);
                 android.widget.Toast.makeText(app, deepStatus, android.widget.Toast.LENGTH_LONG).show();
             }
-        });
+
+            @Override
+            public void askSend(java.util.function.Consumer<Boolean> answer) {
+                // 1.0.8 (punto 17): "Invio log" spento → si chiede se inviare questo rapporto
+                if (!isAttachedToWindow()) {
+                    answer.accept(false);
+                    return;
+                }
+                Confirm.show2(SettingsView.this, t, L.s(R.string.deep_ask_title), L.s(R.string.deep_ask_msg),
+                        L.s(R.string.deep_ask_no), () -> answer.accept(false), L.s(R.string.deep_ask_yes), () -> answer.accept(true));
+            }
+        }, "a mano", !LogUploader.enabled(app));
     }
 
     private static void deepButtonEnabled(boolean on) {

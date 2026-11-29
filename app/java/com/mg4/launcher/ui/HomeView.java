@@ -870,8 +870,35 @@ public final class HomeView extends LinearLayout {
         if (popup != null) popup.refresh(s);
     }
 
+    /** 1.0.8 (punto 11): soglia della corrente "vera" per il flusso dell'animazione. */
+    private static final float FLOW_MIN_KW = 1.4f;
+    private String flowLog = "";
+
+    /** Corrente che passa davvero: corrente (codice 7) × tensione (codice 64) del servizio di ricarica. */
+    private static boolean chargeFlowing(VehicleClient.State s) {
+        return s.chargeKw >= FLOW_MIN_KW;
+    }
+
+    /** Ricarica programmata attiva (getReserChrgControl, codice 19) con il cavo inserito e la corrente ferma. */
+    private static boolean scheduledWaiting(VehicleClient.State s) {
+        boolean resOn = s.reserve == VehicleClient.RESERVE_ON || s.reserve == VehicleClient.RESERVE_ON_CONTINUE;
+        return resOn && s.reserveStartH >= 0 && VehicleClient.cablePlugged(s) && !VehicleClient.chargeDone(s) && !chargeFlowing(s);
+    }
+
+    /** Log ricarica.flusso: potenza calcolata e scelta, solo quando la scelta cambia. */
+    private void noteFlow(VehicleClient.State s, boolean plugged, boolean done) {
+        String choice = !plugged ? "" : done ? "carica finita" : chargeFlowing(s) ? "flusso" : scheduledWaiting(s) ? "programmata" : "attesa";
+        if (choice.equals(flowLog)) return;
+        flowLog = choice;
+        if (choice.isEmpty()) return;
+        com.mg4.launcher.svc.Diag.put("ricarica.flusso", String.format(java.util.Locale.US, "%.1f kW", s.chargeKw) + " · scelta " + choice
+                + (choice.equals("programmata") ? " · inizio " + hhmm(s.reserveStartH, s.reserveStartM) : ""));
+    }
+
     /** Testo di stato: solo durante ricarica o scarica (tipo · potenza · tempo rimanente), altrimenti vuoto. */
     private String chargeText(VehicleClient.State s) {
+        // 1.0.8 (punto 11): ricarica programmata in attesa → "Ricarica programmata alle hh:mm"
+        if (scheduledWaiting(s)) return L.f(R.string.charge_scheduled_at, hhmm(s.reserveStartH, s.reserveStartM));
         // 1.0.5: ricarica via cavo solo se anche l'animazione la vede (stessa decisione: VehicleClient.cablePlugged)
         int cs = s.chargingStatus;
         if ((cs == 1 || cs == 3 || cs == 10 || cs == 11) && !VehicleClient.cablePlugged(s)) return "";
@@ -892,6 +919,25 @@ public final class HomeView extends LinearLayout {
         if (minutes <= 0 || minutes >= 24 * 60) return "";
         int h = minutes / 60, m = minutes % 60;
         return " · " + (h > 0 ? L.f(R.string.time_h_min, h, m) : L.f(R.string.time_min, m));
+    }
+
+    private long progAnchorPos = -1, progAnchorAt, progDur;
+    private boolean progPlaying;
+    private final Runnable progressTick = new Runnable() {
+        @Override
+        public void run() {
+            // solo con il riquadro media visibile: a riquadro nascosto riparte con il prossimo stato media
+            if (!progPlaying || progDur <= 0 || mediaPanel == null || mediaPanel.getVisibility() != VISIBLE) return;
+            showProgress(Math.min(progDur, progAnchorPos + (SystemClock.uptimeMillis() - progAnchorAt)));
+            postDelayed(this, 1000);
+        }
+    };
+
+    private void showProgress(long positionMs) {
+        long pos = Math.max(0, positionMs);
+        mProgress.setValue(positionMs >= 0 ? pos / (float) progDur : 0);
+        mPos.setText(positionMs >= 0 ? time(pos) : "");
+        mDur.setText(time(progDur));
     }
 
     /** Aggiorna l'orologio (chiamato ogni minuto dall'activity). */
@@ -1079,6 +1125,7 @@ public final class HomeView extends LinearLayout {
 
     private View buildMapPanel(Context c) {
         FrameLayout f = new FrameLayout(c);
+        mapFrame = f;
         Bars.MapDecor decor = new Bars.MapDecor(c);
         decor.setColors(t.map, t.road, t.roadMinor);
         f.addView(decor, new FrameLayout.LayoutParams(-1, -1));
@@ -1481,7 +1528,8 @@ public final class HomeView extends LinearLayout {
         mTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         mTitle.setLineSpacing(0, 0.92f);
         info.addView(mTitle, Ui.margins(new LayoutParams(-1, -2), 0, dp(4), 0, 0));
-        mSub = Ui.oneLine(Ui.text(c, "", 21, t.sub, Ui.REGULAR));
+        // 1.0.8 (issue #47): artista e album più grandi (21 → 26), si leggono meglio da lontano
+        mSub = Ui.oneLine(Ui.text(c, "", 26, t.sub, Ui.REGULAR));
         info.addView(mSub, Ui.margins(new LayoutParams(-1, -2), 0, dp(4), 0, 0));
 
         progressRow = Ui.column(c);
@@ -1618,6 +1666,9 @@ public final class HomeView extends LinearLayout {
         }
     }
 
+    /** 1.0.8: nome dell'app che suona (sorgente "App in riproduzione"), aggiornato a ogni stato media. */
+    private static String appLabel = "";
+
     private static String sourceLabel(int src) {
         switch (src) {
             case MediaClient.SRC_RADIO: return L.s(R.string.src_radio);
@@ -1626,6 +1677,7 @@ public final class HomeView extends LinearLayout {
             case MediaClient.SRC_ONLINE: return L.s(R.string.src_online);
             case MediaClient.SRC_CARPLAY: return "CarPlay";
             case MediaClient.SRC_AAUTO: return "Android Auto";
+            case MediaClient.SRC_APP: return appLabel.isEmpty() ? L.s(R.string.src_app) : appLabel;
             default: return L.s(R.string.media_generic);
         }
     }
@@ -1929,6 +1981,9 @@ public final class HomeView extends LinearLayout {
             case MediaClient.SRC_AAUTO:
                 media.openProjection();
                 break;
+            case MediaClient.SRC_APP:
+                media.openApp();
+                break;
             default:
                 host.launch("com.saicmotor.hmi.music", "com.saicmotor.hmi.music.ui.activity.MusicActivity");
                 break;
@@ -1942,12 +1997,65 @@ public final class HomeView extends LinearLayout {
             case MediaClient.SRC_ONLINE: return R.drawable.ic_wave;
             case MediaClient.SRC_CARPLAY:
             case MediaClient.SRC_AAUTO: return R.drawable.ic_smartphone;
+            case MediaClient.SRC_APP: return R.drawable.ic_music;
             default: return R.drawable.ic_radio;
+        }
+    }
+
+    // ---- 1.0.8 (punto 18): PROVA di Android Auto / CarPlay nel riquadro mappe (spenta di serie) -------------------
+    private FrameLayout mapFrame;
+    private NavWindow aaWin;
+
+    /** Con la prova accesa e il telefono collegato, AA/CarPlay va nel riquadro mappe; mai in chiamata o retromarcia. */
+    private void updateAaWindow(MediaClient.State m) {
+        if (mapFrame == null) return;
+        VehicleClient.State v = lastVehicle;
+        boolean reverse = v != null && v.gearRaw == 2;
+        boolean call = inCall();
+        boolean want = prefs.aaWindowTest() && m.deviceType != 0 && !reverse && !call;
+        if (want && aaWin == null) {
+            NavWindow[] w = new NavWindow[1];
+            w[0] = new NavWindow(getContext(), prefs, new NavWindow.Listener() {
+                @Override
+                public void refused() {
+                    post(() -> {
+                        if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
+                        if (aaWin == w[0]) aaWin = null;
+                    });
+                }
+
+                @Override
+                public void openFull() {
+                    if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
+                    if (aaWin == w[0]) aaWin = null;
+                    media.openProjection();
+                }
+            }, MediaClient.projectionComponent(m.deviceType));
+            aaWin = w[0];
+            mapFrame.addView(aaWin, new FrameLayout.LayoutParams(-1, -1));
+        } else if (!want && aaWin != null) {
+            NavWindow w = aaWin;
+            aaWin = null;
+            w.release(reverse ? "retromarcia" : call ? "chiamata" : m.deviceType == 0 ? "telefono scollegato" : "prova spenta");
+            if (w.getParent() != null) ((ViewGroup) w.getParent()).removeView(w);
+        }
+    }
+
+    private boolean inCall() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            int mo = am == null ? 0 : am.getMode();
+            return mo == android.media.AudioManager.MODE_IN_CALL || mo == android.media.AudioManager.MODE_IN_COMMUNICATION
+                    || mo == android.media.AudioManager.MODE_RINGTONE;
+        } catch (Throwable e) {
+            return false;
         }
     }
 
     public void onMedia(MediaClient.State m) {
         boolean radio = m.source == MediaClient.SRC_RADIO;
+        appLabel = m.appLabel;
+        updateAaWindow(m);
         showSources(m);
         if (!m.title.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno
@@ -1987,7 +2095,7 @@ public final class HomeView extends LinearLayout {
             styleBands(SystemClock.uptimeMillis() < pendingBandUntil ? pendingBand : m.radioBand);
             showFavorites(m);
         } else {
-            mMeta.setText(sourceLabel(m.source).toUpperCase(L.locale()));
+            mMeta.setText("");   // 1.0.8 (issue #47): la sorgente è già sul pulsante scelto, qui non si ripete
         }
         // 1.0.4: banda FM/DAB sotto il pulsante Radio, solo per la Radio
         if ((bandBox.getVisibility() == VISIBLE) != radio) {
@@ -1997,17 +2105,21 @@ public final class HomeView extends LinearLayout {
             alignBand();
         }
         // con poco spazio in verticale (comandi grandi o barra grande) la riga "FM · 101,5 MHz" lascia posto alla banda
-        mMeta.setVisibility(radio && (big || Ui.K > 1.05f) ? GONE : VISIBLE);
+        mMeta.setVisibility(!radio || big || Ui.K > 1.05f ? GONE : VISIBLE);
         stationPanel.setVisibility(radio ? VISIBLE : GONE);
         if (radio) showStations(m);
         favScroll.setVisibility(radio && !m.favorites.isEmpty() ? VISIBLE : GONE);
         boolean hasProgress = !radio && m.durationMs > 0;
         progressRow.setVisibility(hasProgress ? VISIBLE : GONE);
+        // 1.0.8 (issue #46): tra un aggiornamento e l'altro la barra avanza da sola (ogni secondo, solo se suona)
+        progAnchorPos = m.positionMs;
+        progAnchorAt = SystemClock.uptimeMillis();
+        progDur = m.durationMs;
+        progPlaying = hasProgress && m.playing && m.positionMs >= 0;
+        removeCallbacks(progressTick);
         if (hasProgress) {
-            long pos = Math.max(0, m.positionMs);
-            mProgress.setValue(m.positionMs >= 0 ? pos / (float) m.durationMs : 0);
-            mPos.setText(m.positionMs >= 0 ? time(pos) : "");
-            mDur.setText(time(m.durationMs));
+            showProgress(m.positionMs);
+            if (progPlaying) postDelayed(progressTick, 1000);
         }
         playIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
         miniPlayIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
@@ -2229,7 +2341,10 @@ public final class HomeView extends LinearLayout {
             com.mg4.launcher.svc.ChargePack.ensure(getContext(), color, false);
         }
         Context c = getContext();
-        chargeAnim.update((day, phase) -> com.mg4.launcher.svc.ChargePack.clip(c, color, day, phase), t.day, plugged, done, why);
+        // 1.0.8 (punto 11, issue #48): il flusso verde solo se passa corrente davvero (sopra circa 1,4 kW)
+        boolean flowing = simStart >= 0 || chargeFlowing(s);
+        if (simStart < 0) noteFlow(s, realP, realD);
+        chargeAnim.update((day, phase) -> com.mg4.launcher.svc.ChargePack.clip(c, color, day, phase), t.day, plugged, done, flowing, why);
         if (simStart >= 0) {
             simWhy = why;
             if (simLabel != null) simLabel.setText(why.isEmpty() ? L.s(R.string.anim_sim_label) : L.s(R.string.anim_sim_label) + " · " + why);
@@ -2406,11 +2521,13 @@ public final class HomeView extends LinearLayout {
         LinearLayout tempBox = Ui.row(c);
         tempBox.setGravity(Gravity.CENTER_VERTICAL);
         tempBox.setBackground(Ui.round(t.chip, dp(big ? 24 : 20)));
-        tempBox.addView(barIcon(c, R.drawable.ic_chev_left, t.text, 0, arrow, arrowIcon, rad, L.s(R.string.temp_down), v -> changeTemp(-1)));
+        // 1.0.8 (issue #45): frecce colorate come MG4 Clima (opzione, accesa di serie): abbassare = freddo, alzare = caldo
+        boolean tint = prefs.tempArrowsColored();
+        tempBox.addView(barIcon(c, R.drawable.ic_chev_left, tint ? t.cold : t.text, 0, arrow, arrowIcon, rad, L.s(R.string.temp_down), v -> changeTemp(-1)));
         tempTv = Ui.text(c, "—", bt(40, 54), t.text, Ui.REGULAR);
         tempTv.setGravity(Gravity.CENTER);
         tempBox.addView(tempTv, new LayoutParams(bs(112, 136), -2));
-        tempBox.addView(barIcon(c, R.drawable.ic_chev_right, t.text, 0, arrow, arrowIcon, rad, L.s(R.string.temp_up), v -> changeTemp(1)));
+        tempBox.addView(barIcon(c, R.drawable.ic_chev_right, tint ? t.warm : t.text, 0, arrow, arrowIcon, rad, L.s(R.string.temp_up), v -> changeTemp(1)));
         bar.addView(tempBox, new LayoutParams(-2, btn));
 
         // ventola: ‹ livello ›, tocca l'icona = app Clima, tieni premuto = accendi/spegni il clima
@@ -2943,6 +3060,7 @@ public final class HomeView extends LinearLayout {
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(simTick);
+        removeCallbacks(progressTick);
         vehicle.clearPowerListener(powerListener);   // 1.0.7: solo se è ancora la nostra (la home nuova ha la sua)
         super.onDetachedFromWindow();
         // 1.0.6: la chiusura del riquadro (Clima/Comfort/Guida) si rimanda: togliere un'altra vista dalla radice mentre
