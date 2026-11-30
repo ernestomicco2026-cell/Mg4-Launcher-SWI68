@@ -670,4 +670,5 @@
     <string name="news_v108_1" formatted="false">Réglages en 8 sections · tests et diagnostic dans Système → Tests et diagnostic</string>
     <string name="news_v108_2" formatted="false">Gestes depuis le bord, menu rapide et volet depuis le haut (dans Réglages → Gestes) · LKA et One Pedal aussi en roulant</string>
     <string name="news_v108_3" formatted="false">Plus de question « Toujours / Juste une fois » · la radio ne démarre plus sous Android Auto · source Appli en lecture</string>
+    <string name="news_v109_1" formatted="false">La caméra 360 d\'origine est toujours rétablie si une autre appli l\'avait désactivée</string>
 </resources>

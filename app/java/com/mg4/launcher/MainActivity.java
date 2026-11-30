@@ -161,6 +161,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }, "mg4-home").start();
         com.mg4.launcher.svc.CrashGuard.install(this);
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
+        // 1.0.9: telecamera 360 originale davvero attiva (riaccesa se un'altra app l'aveva spenta e MG4 360 non c'è)
+        com.mg4.launcher.svc.OrigCamera.ensureAsync(this, "avvio del launcher");
         // 1.0.8 (punto 14): colore dell'auto per le altre app MG4 (Settings.Global mg4_car_color), solo se diverso
         com.mg4.launcher.svc.CarColorShare.publish(this, com.mg4.launcher.ui.Prefs.CAR_COLORS[prefs.carColorIndex()]);
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
@@ -480,6 +482,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.9":
+                return new int[]{R.string.news_v109_1};
             case "1.0.8":
                 return new int[]{R.string.news_v108_1, R.string.news_v108_2, R.string.news_v108_3};
             case "1.0.7":

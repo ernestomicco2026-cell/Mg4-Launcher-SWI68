@@ -801,6 +801,7 @@ public final class HomeView extends LinearLayout {
             return;
         }
         lastVehicle = s;
+        checkReverseCamera(s);
         // 1.0.0: l'autonomia arriva sempre in km; in miglia si converte (prima cambiava solo la scritta)
         boolean mi = Units.miles(prefs, s.distUnit);
         String km = s.rangeKm > 0 && s.rangeKm < 2000 ? String.valueOf(Units.range(s.rangeKm, mi)) : "—";
@@ -2670,7 +2671,7 @@ public final class HomeView extends LinearLayout {
         Cam360.Target cam = Cam360.resolve(c, prefs);
         if (cam.kind != Cam360.HIDDEN)
             // 1.0.2 (issue #23): scritta "360°" grande al posto della videocamera (non si confonde più con Video USB)
-            bar.addView(shortcut(c, 0, cam.label.isEmpty() ? L.s(R.string.app_camera) : cam.label, cam.pkg, cam.cls));
+            bar.addView(shortcut(c, 0, cam.label.isEmpty() ? L.s(R.string.app_camera) : cam.label, cam.pkg, cam.cls, v -> open360(c, cam)));
         if (!big) bar.addView(shortcut(c, R.drawable.ic_gear, L.s(R.string.app_settings), "com.saicmotor.hmi.systemsettings", "com.saicmotor.hmi.systemsettings.SettingsActivity"));
         // 1.0.5: Spegni la vettura (opzione, predefinito spento): stessa conferma delle impostazioni
         if (prefs.powerButton()) {
@@ -2885,8 +2886,13 @@ public final class HomeView extends LinearLayout {
      * pulsante resta attenuato e non fa nulla. icon = 0: scritta "360°" al posto dell'icona.
      */
     private View shortcut(Context c, int icon, String desc, String pkg, String cls) {
+        return shortcut(c, icon, desc, pkg, cls, null);
+    }
+
+    /** 1.0.9: tasto con un'azione sua (il 360): non si spegne se l'app non si apre, perché l'azione prova a sistemarla. */
+    private View shortcut(Context c, int icon, String desc, String pkg, String cls, View.OnClickListener own) {
         int size = bs(64, BIG_SHORTCUT);
-        View.OnClickListener l = v -> host.launch(pkg, cls);
+        View.OnClickListener l = own != null ? own : v -> host.launch(pkg, cls);
         View f;
         if (icon == 0) {
             TextView tv = Ui.text(c, "360°", bt(22, 30), t.text, Ui.MEDIUM);
@@ -2901,12 +2907,82 @@ public final class HomeView extends LinearLayout {
             f = barIcon(c, icon, t.text, 0, size, bs(30, BIG_ICON - 2), big ? 22 : 18 * Ui.K, desc, l);
         }
         f.setLayoutParams(Ui.margins(Ui.lp(size, size), dp(6), 0, 0, 0));
-        if (!host.canLaunch(pkg, cls)) {
+        if (own == null && !host.canLaunch(pkg, cls)) {
             f.setAlpha(0.35f);
             f.setClickable(false);
             f.setOnClickListener(null);
         }
         return f;
+    }
+
+    // ---- 1.0.9: retromarcia senza telecamera (solo log: la telecamera in retromarcia la apre il sistema) ------------
+    private boolean wasReverse;
+    private final Runnable reverseCheck = () -> {
+        VehicleClient.State v = lastVehicle;
+        if (v == null || v.gearRaw != 2) return;
+        Context app = getContext().getApplicationContext();
+        new Thread(() -> {
+            String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
+            if (com.mg4.launcher.svc.RetroReturn.isCamera(top) || (top != null && top.equals(Cam360.mg4Package(app)))) return;
+            com.mg4.launcher.svc.Diag.put("retro.nessunaTelecamera", "marcia R (" + v.gearRaw + ") da 3 s · davanti " + top
+                    + " · telecamera originale " + com.mg4.launcher.svc.OrigCamera.read(app).text()
+                    + " · MG4 360 " + (Cam360.mg4Package(app) != null ? "installata" : "assente"));
+        }, "mg4-retro").start();
+    };
+
+    /** Inserita la R: dopo 3 s si guarda se davanti c'è una telecamera (con il launcher visibile, che legge la marcia). */
+    private void checkReverseCamera(VehicleClient.State s) {
+        boolean rev = s.gearRaw == 2;
+        if (rev && !wasReverse) postDelayed(reverseCheck, 3000);
+        if (!rev) removeCallbacks(reverseCheck);
+        wasReverse = rev;
+    }
+
+    /**
+     * 1.0.9: tasto 360. Con la 360 originale prima si controlla che sia davvero attiva (e si riaccende se un'altra app
+     * l'aveva spenta e MG4 360 non c'è). Con MG4 360: se dopo 3 s non è davanti si apre l'originale. Una riga di log a
+     * ogni pressione (barra.tasto360): cosa ha aperto ed esito.
+     */
+    private void open360(Context c, Cam360.Target cam) {
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            String state = cam.kind == Cam360.ORIGINAL ? com.mg4.launcher.svc.OrigCamera.ensure(app, "tasto 360").text()
+                    : com.mg4.launcher.svc.OrigCamera.read(app).text();
+            post(() -> {
+                String what = cam.kind == Cam360.ORIGINAL ? "360 originale" : cam.kind == Cam360.MG4 ? "MG4 360 " + cam.pkg : "app " + cam.pkg;
+                String res;
+                try {
+                    boolean can = host.canLaunch(cam.pkg, cam.cls);
+                    host.launch(cam.pkg, cam.cls);
+                    res = can ? "aperta" : "NON apribile (attività non trovata o spenta)";
+                } catch (Throwable e) {
+                    res = "non aperta: " + e.getClass().getSimpleName();
+                }
+                com.mg4.launcher.svc.Diag.put("barra.tasto360", "premuto → " + what + " · " + res + " · originale " + state);
+                if (cam.kind != Cam360.MG4) return;
+                postDelayed(() -> new Thread(() -> {
+                    String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
+                    if (cam.pkg.equals(top)) return;
+                    // nel frattempo è partita la retrocamera (o c'è già un'altra telecamera davanti): non si apre niente sopra
+                    if (com.mg4.launcher.svc.RetroReturn.isCamera(top)) return;
+                    VehicleClient.State v = lastVehicle;
+                    if (v != null && v.gearRaw == 2) return;
+                    boolean orig = com.mg4.launcher.svc.OrigCamera.read(app).installed;
+                    post(() -> {
+                        String r2;
+                        if (!orig) r2 = "originale assente";
+                        else try {
+                            boolean can = host.canLaunch(Cam360.ORIG_PKG, Cam360.ORIG_CLS);
+                            host.launch(Cam360.ORIG_PKG, Cam360.ORIG_CLS);
+                            r2 = can ? "aperta la 360 originale" : "360 originale NON apribile";
+                        } catch (Throwable e) {
+                            r2 = "360 originale non aperta: " + e.getClass().getSimpleName();
+                        }
+                        com.mg4.launcher.svc.Diag.put("barra.tasto360", "MG4 360 non davanti dopo 3 s (davanti " + top + ") → " + r2);
+                    });
+                }, "mg4-tasto360").start(), 3000);
+            });
+        }, "mg4-tasto360").start();
     }
 
     // =========================================================================================
@@ -3061,6 +3137,7 @@ public final class HomeView extends LinearLayout {
     protected void onDetachedFromWindow() {
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
+        removeCallbacks(reverseCheck);
         vehicle.clearPowerListener(powerListener);   // 1.0.7: solo se è ancora la nostra (la home nuova ha la sua)
         super.onDetachedFromWindow();
         // 1.0.6: la chiusura del riquadro (Clima/Comfort/Guida) si rimanda: togliere un'altra vista dalla radice mentre

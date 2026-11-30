@@ -199,6 +199,7 @@ public final class BootAccessibility extends AccessibilityService {
             IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
             pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
             pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
+            pf.addAction(Intent.ACTION_PACKAGE_REMOVED);   // 1.0.9: telecamera originale
             pf.addDataScheme("package");
             registerReceiver(packages, pf);
             packagesRegistered = true;
@@ -351,10 +352,16 @@ public final class BootAccessibility extends AccessibilityService {
         @Override
         public void onReceive(Context c, Intent i) {
             String a = i.getAction() == null ? "" : i.getAction();
+            Context app = c.getApplicationContext();
+            String pkg = i.getData() == null ? "" : String.valueOf(i.getData().getSchemeSpecificPart());
+            // 1.0.9: telecamera originale riaccesa se un'app (MG4 360) tolta o cambiata l'aveva spenta
+            boolean removed = Intent.ACTION_PACKAGE_REMOVED.equals(a) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false);
+            if (removed || Intent.ACTION_PACKAGE_CHANGED.equals(a) && (OrigCamera.PKG.equals(pkg) || pkg.startsWith("com.mg4.")))
+                OrigCamera.ensureAsync(app, removed ? "app disinstallata (" + pkg + ")" : "app cambiata (" + pkg + ")");
+            if (Intent.ACTION_PACKAGE_REMOVED.equals(a)) return;
             String what = Intent.ACTION_PACKAGE_ADDED.equals(a) ? "app installata"
                     : Intent.ACTION_PACKAGE_REPLACED.equals(a) ? "app aggiornata" : "app cambiata";
             HomeDefault.noteCause(what);
-            Context app = c.getApplicationContext();
             new Thread(() -> HomeDefault.ensure(app, what), "mg4-home").start();
         }
     };

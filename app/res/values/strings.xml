@@ -670,4 +670,5 @@
     <string name="news_v108_1" formatted="false">Settings in 8 sections · tests and diagnostics in System → Tests and diagnostics</string>
     <string name="news_v108_2" formatted="false">Edge gestures, quick menu and panel from the top (in Settings → Gestures) · LKA and One Pedal while driving too</string>
     <string name="news_v108_3" formatted="false">No more \"Always / Just once\" question · radio no longer starts under Android Auto · Playing app source</string>
+    <string name="news_v109_1" formatted="false">The original 360 camera is always restored if another app had disabled it</string>
 </resources>

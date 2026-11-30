@@ -71,7 +71,7 @@ public final class DeepCheck {
     private static final String[] STEPS = {"controllo funzioni", "sistema", "schermi e app davanti", "permessi",
             "pacchetti", "servizi attivi", "servizi di sistema", "USB e dongle", "media", "servizi veicolo",
             "riscaldamento batteria", "proprietà CarService", "tema e fari", "impostazioni di sistema", "video (MediaCodec)",
-            "navigatore in finestra", "rete", "preferenze del launcher"};
+            "navigatore in finestra", "rete", "preferenze del launcher", "telecamera 360 originale"};
 
     public static void run(Context ctx, Listener l) {
         run(ctx, l, "a mano", false);
@@ -332,8 +332,17 @@ public final class DeepCheck {
             case 15: pip(c, r); break;
             case 16: network(c, r); break;
             case 17: prefs(c, r); break;
+            case 18: origCamera(c, r); break;
             default:
         }
+    }
+
+    // ---- 18. 1.0.9: telecamera 360 originale (app e tutti i componenti) ---------------------------------------------
+    private static void origCamera(Context c, StringBuilder r) {
+        OrigCamera.State st = OrigCamera.read(c);
+        r.append(OrigCamera.PKG).append(": ").append(st.text()).append(" · stato dell'app ").append(st.appSetting)
+                .append(" · MG4 360 ").append(com.mg4.launcher.ui.Cam360.mg4Package(c) != null ? "installata" : "assente").append('\n');
+        for (String line : st.all) r.append("  ").append(line).append('\n');
     }
 
     // ---- 0. Controllo funzioni (quello di sempre, senza le prove con i tasti) ----------------------------------

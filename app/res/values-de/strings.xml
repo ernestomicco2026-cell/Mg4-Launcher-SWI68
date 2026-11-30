@@ -670,4 +670,5 @@
     <string name="news_v108_1" formatted="false">Einstellungen in 8 Bereichen · Tests und Diagnose unter System → Tests und Diagnose</string>
     <string name="news_v108_2" formatted="false">Randgesten, Schnellmenü und Bereich von oben (unter Einstellungen → Gesten) · LKA und One Pedal auch während der Fahrt</string>
     <string name="news_v108_3" formatted="false">Keine Frage „Immer / Nur einmal“ mehr · Radio startet nicht mehr unter Android Auto · Quelle Wiedergabe-App</string>
+    <string name="news_v109_1" formatted="false">Die originale 360-Kamera ist immer wieder verfügbar, wenn eine andere App sie ausgeschaltet hatte</string>
 </resources>

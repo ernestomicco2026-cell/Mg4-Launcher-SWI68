@@ -1,6 +1,6 @@
 {
-  "version": "1.0.8",
-  "apk": "releases/MG4Launcher-1.0.8.apk",
-  "size": 1337904,
-  "notes": "Impostazioni riordinate in 8 sezioni (prove, diagnostica e log in Sistema → Prove e diagnostica); gesti dal bordo, Indietro galleggiante, menu rapido e tendina dall'alto (tutti facoltativi, in Impostazioni → Gesti); LKA e One Pedal anche in marcia; riscaldamento intelligente della batteria in Impostazioni → Ricarica; niente più domanda \"Sempre / Solo questa volta\"; tema del sistema che non torna in notte da solo; radio che non parte sotto Android Auto all'accensione; animazione di ricarica con il flusso solo quando passa corrente e ora della ricarica programmata; riquadro media più pulito, barra che avanza con Android Auto, nuova sorgente App in riproduzione; frecce della temperatura colorate; nomi radio illeggibili e coda dei log sistemati."
+  "version": "1.0.9",
+  "apk": "releases/MG4Launcher-1.0.9.apk",
+  "size": 1346096,
+  "notes": "La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta."
 }
