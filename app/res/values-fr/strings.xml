@@ -54,7 +54,7 @@
     <string name="set_diag_sub" formatted="false">Valeurs lues dans la voiture et erreurs récentes</string>
     <string name="set_diag_title" formatted="false">Diagnostic des services du véhicule</string>
     <string name="set_home_card" formatted="false">PANNEAU VOITURE</string>
-    <string name="set_inside_sub" formatted="false">Sous la température extérieure ; si la voiture ne la fournit pas, -- s\'affiche</string>
+    <string name="set_inside_sub" formatted="false">Sous la température extérieure, seulement si la voiture la fournit vraiment (beaucoup ne la fournissent pas)</string>
     <string name="set_language" formatted="false">LANGUE</string>
     <string name="set_menu_title" formatted="false">Réglages</string>
     <string name="set_open_original" formatted="false">Ouvrir l\'accueil MG d\'origine</string>
@@ -571,9 +571,7 @@
     <string name="news_v106_3" formatted="false">Menu Climat avec direction de l\'air, désembuage et lunette arrière (merci à sommistica) · Glisser vers le haut pour revenir (facultatif)</string>
     <string name="news_v104_6" formatted="false">Réglages : en changeant une option, la page reste où elle était · Applis : appui long sur une appli que vous avez installée pour la désinstaller</string>
     <string name="theme_src" formatted="false">Thème automatique</string>
-    <string name="theme_src_sub" formatted="false">Phares seuls : sombre dès que les phares sont allumés, à toute heure</string>
-    <string name="theme_src_lights_time" formatted="false">Phares et heure</string>
-    <string name="theme_src_lights" formatted="false">Phares seuls</string>
+    <string name="theme_src_sub" formatted="false">C\'est le soleil qui décide : de jour le thème reste clair même phares allumés ; soleil bas, les phares allumés avancent la nuit ; après le coucher du soleil il est sombre. Dans un tunnel il ne s\'assombrit que si le capteur de lumière de la voiture est fiable.</string>
     <string name="set_top_swipe" formatted="false">Autoriser le glissement depuis le haut en plein écran</string>
     <string name="set_top_swipe_sub" formatted="false">En glissant vers le bas depuis le bord supérieur, le volet avec la luminosité apparaît, puis se referme tout seul</string>
     <string name="set_charge_pick" formatted="false">Boutons de la barre de recharge</string>
@@ -582,7 +580,6 @@
     <string name="set_charge_pick_wait" formatted="false">La voiture n\'est pas encore connectée : on ne sait pas quels boutons elle prend en charge. Réessayez dans un instant.</string>
     <string name="cb_heat" formatted="false">Chauffage batterie</string>
     <string name="cb_heat_title" formatted="false">Chauffage intelligent de la batterie</string>
-    <string name="cb_heat_msg" formatted="false">Modifiable dans Réglages → Recharge (à l\'arrêt uniquement) ou dans Réglages du véhicule → Gestion de la recharge.</string>
     <string name="news_v106_4" formatted="false">Android Auto, clé USB et radio de nouveau normaux au démarrage · thème sombre avec les phares (au choix) · volet depuis le haut en plein écran (au choix) · choisissez les 5 boutons de la barre de recharge</string>
     <string name="deep_title" formatted="false">Diagnostic complet</string>
     <string name="deep_sub" formatted="false">Lit tout ce qu\'il faut pour corriger les problèmes et préparer les prochaines versions, puis envoie le journal. Lecture seule, aucune commande à la voiture. Environ une minute.</string>
@@ -644,7 +641,7 @@
     <string name="set_units" formatted="false">UNITÉS</string>
     <string name="set_charge_card" formatted="false">RECHARGE</string>
     <string name="set_battery_card" formatted="false">BATTERIE</string>
-    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt.</string>
+    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt ; le launcher ne l\'active jamais tout seul.</string>
     <string name="heat_not_changed" formatted="false">Chauffage de la batterie non modifié (la voiture doit être à l\'arrêt)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe est actif</string>
     <string name="gest_swipe_sub" formatted="false">Tant que MG4 Swipe est actif, les gestes du launcher restent désactivés pour éviter les conflits. Son service n\'est pas touché.</string>
@@ -665,12 +662,22 @@
     <string name="gest_quick_sub" formatted="false">Glissez depuis le bord gauche : grandes touches pour launcher comme accueil, thème, LKA, One Pedal et Éteindre la voiture</string>
     <string name="gest_back" formatted="false">Bouton Retour flottant</string>
     <string name="gest_back_sub" formatted="false">Un bouton Retour au-dessus des autres applis : faites-le glisser où vous voulez, la position est gardée</string>
-    <string name="aa_window_test" formatted="false">Test : Android Auto / CarPlay en fenêtre</string>
-    <string name="aa_window_test_sub" formatted="false">Expérimental, désactivé par défaut : téléphone connecté, il essaie de mettre AA/CarPlay dans le panneau carte. Jamais pendant un appel ni en marche arrière.</string>
     <string name="news_v108_1" formatted="false">Réglages en 8 sections · tests et diagnostic dans Système → Tests et diagnostic</string>
     <string name="news_v108_2" formatted="false">Gestes depuis le bord, menu rapide et volet depuis le haut (dans Réglages → Gestes) · LKA et One Pedal aussi en roulant</string>
     <string name="news_v108_3" formatted="false">Plus de question « Toujours / Juste une fois » · la radio ne démarre plus sous Android Auto · source Appli en lecture</string>
     <string name="news_v109_1" formatted="false">La caméra 360 d\'origine est toujours rétablie si une autre appli l\'avait désactivée</string>
-    <string name="set_aa_map">Carte Android Auto</string>
-    <string name="set_aa_map_sub">Affiche dans le panneau des cartes la carte Android Auto du téléphone quand il est connecté (MG4Link), au lieu de la vue de navigation intégrée.</string>
+    <string name="heat_refused" formatted="false">La voiture n\'a pas accepté la commande : vous pouvez le modifier dans l\'appli d\'origine</string>
+    <string name="aa_panel" formatted="false">Android Auto dans le panneau carte</string>
+    <string name="aa_panel_sub" formatted="false">Téléphone connecté, affiche Android Auto (ou CarPlay) dans le panneau carte ; un appui l\'ouvre en plein écran. Jamais pendant un appel ni en marche arrière.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher : Android Auto ou CarPlay dans le panneau, depuis le launcher. MG4Link : la carte Android Auto fournie par MG4Link. Un appui ouvre en plein écran ; jamais pendant un appel ni en marche arrière.</string>
+    <string name="aa_panel_launcher" formatted="false">Du launcher</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_hotspot" formatted="false">Point d\'accès Wi-Fi</string>
+    <string name="tp_data" formatted="false">Données mobiles</string>
+    <string name="news_v110_1" formatted="false">Chauffage intelligent de la batterie : il paraissait actif alors qu\'il était éteint. L\'état est maintenant correct et le launcher ne l\'active jamais tout seul</string>
+    <string name="news_v110_2" formatted="false">Thème automatique décidé par le soleil : de jour il reste clair même phares allumés</string>
+    <string name="news_v110_3" formatted="false">Android Auto dans le panneau carte, depuis le launcher ou avec MG4Link : Réglages → Médias et navigation</string>
+    <string name="news_v110_4" formatted="false">Volet du haut avec Wi-Fi, Bluetooth, point d\'accès et données mobiles, si la voiture les laisse commander</string>
 </resources>

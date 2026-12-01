@@ -30,6 +30,8 @@ public final class SelfCheck {
             "veicolo", "clima", "radio", "media", "bms", "carplayAA", "tempEsterna", "tempInterna", "fari", "ready",
             "riscaldamentoBatteria", "stazioni", "aggiornamento", "avvisi"));
     private static final long READY_WAIT_MS = 120_000, RETRY_MS = 3000;
+    /** 1.1.0: prove che, se dopo l'attesa non si leggono, diventano "non disponibile" e non ✗. */
+    private static final java.util.Set<String> SOFT_KEYS = new java.util.HashSet<>(java.util.Arrays.asList("tempInterna", "fari"));
 
     public static final class Item {
         public final String key;
@@ -167,6 +169,12 @@ public final class SelfCheck {
                     long sec = (android.os.SystemClock.elapsedRealtime() - t0) / 1000;
                     if (waited) it.detail += it.status == FAIL ? " · ancora così dopo " + sec + " s di attesa (120 s dall'avvio)"
                             : " · pronto dopo " + sec + " s di attesa";
+                    // 1.1.0: temperatura interna e fari che dopo l'attesa non si leggono: l'auto non li espone (o non qui).
+                    // "Non disponibile", non un errore: non contano nel riepilogo.
+                    if (it.status == FAIL && SOFT_KEYS.contains(it.key)) {
+                        it.status = ABSENT;
+                        it.detail = "non disponibile su questa auto · " + it.detail;
+                    }
                     Diag.put("controllo." + it.key, it.mark() + " " + it.detail);
                     if (p != null) main.post(() -> p.onItem(it));
                 }
@@ -255,8 +263,11 @@ public final class SelfCheck {
                     break;
                 }
                 boolean ok = s != null && !Float.isNaN(s.insideTemp) && !s.insideSource.isEmpty();
-                set(it, ok ? OK : FAIL, ok ? "letta " + s.insideTemp + " °C da " + s.insideSource : "nessun valore valido · " + Diag.value("clima.tempInterna"),
-                        ok ? Math.round(s.insideTemp) + "°C" : "");
+                // 1.1.0: nel firmware R69 l'app clima e il servizio veicolo non hanno la temperatura dell'abitacolo (l'unica
+                // fonte, HVAC_TEMPERATURE_CURRENT, su quasi tutte le SWI68 vale 0 o copia l'esterna): senza un valore valido
+                // è "non disponibile su questa auto", non un errore (182 log su 315 lo segnavano ✗)
+                if (ok) set(it, OK, "letta " + s.insideTemp + " °C da " + s.insideSource, Math.round(s.insideTemp) + "°C");
+                else set(it, FAIL, "nessun valore valido · " + Diag.value("clima.tempInterna"), "");
                 break;
             }
             case "tema": {
@@ -271,8 +282,9 @@ public final class SelfCheck {
                 } else if (day == null || Double.isNaN(sun)) {
                     set(it, FAIL, "tema non ancora deciso · " + base, "");
                 } else {
-                    boolean wrong = !day && sun > 6 || day && sun < -6;
-                    set(it, wrong ? FAIL : OK, (wrong ? "non coerente col sole · " : "coerente col sole · ") + base, "");
+                    // 1.1.0: stessa regola del tema: sole alto = giorno (tranne la galleria), sotto l'orizzonte = notte
+                    boolean wrong = !day && sun > DayNight.SUN_HIGH && !dn.tunnelNow() || day && sun < DayNight.HORIZON;
+                    set(it, wrong ? FAIL : OK, (wrong ? "non coerente col sole · " : "coerente col sole · ") + base + " · " + dn.reason(), "");
                 }
                 break;
             }
@@ -288,6 +300,13 @@ public final class SelfCheck {
             }
             case "fari": {
                 // 1.0.4 (punto B): con la prova interattiva si chiede di accendere le luci di posizione entro 10 s
+                // 1.1.0: il servizio delle luci può non essere ancora pronto: si rilegge per 10 s prima di dire qualcosa;
+                // se ancora non si legge è FAIL (l'attesa comune riprova fino a 120 s), poi "non disponibile" (sotto)
+                for (int sec = 0; sec < 10 && VehicleClient.lights() < 0; sec++) {
+                    if (v != null) v.refreshLightsNow();
+                    if (VehicleClient.lights() >= 0) break;
+                    Thread.sleep(1000);
+                }
                 if (VehicleClient.lights() < 0) {
                     set(it, FAIL, "fari non leggibili · " + VehicleClient.lightsDescription(), "");
                     break;
@@ -314,9 +333,9 @@ public final class SelfCheck {
             case "riscaldamentoBatteria": {
                 // 1.0.6 (issue #37): SOLA LETTURA, nessun comando
                 int bh = v == null ? Integer.MIN_VALUE : v.batteryHeat();
-                if (bh == Integer.MIN_VALUE) set(it, ABSENT, "getDrivingBatteryHeat non leggibile (disponibile: no)", "");
-                else set(it, OK, "disponibile: sì · getDrivingBatteryHeat " + bh + (bh == 1 ? " (acceso)" : bh == 2 || bh == 0 ? " (spento)"
-                        : " (valore sconosciuto)") + " · comando setDrivingBatteryHeat 1/2 non usato", String.valueOf(bh));
+                if (!VehicleClient.heatValid(bh)) set(it, ABSENT, bh != Integer.MIN_VALUE ? "getDrivingBatteryHeat " + bh + " (non disponibile)" : "getDrivingBatteryHeat non leggibile (disponibile: no)", "");
+                else set(it, OK, "disponibile: sì · getDrivingBatteryHeat " + bh + (!VehicleClient.heatValid(bh) ? " (valore sconosciuto)"
+                        : VehicleClient.heatOn(bh) ? " (acceso)" : " (spento)") + " · lettura 0 acceso / 1 spento · nessun comando inviato", String.valueOf(bh));
                 break;
             }
             case "spegnimento": {
@@ -460,8 +479,11 @@ public final class SelfCheck {
                 }
                 boolean on = logs == null || logs.enabled();
                 String st = LogUploader.status();
-                boolean bad = st != null && (st.contains("non riuscito") || st.contains("errore") || st.contains("chiave") || st.contains("troppo"));
+                // 1.1.0: senza internet (DNS "Unable to resolve host", nessuna rete) non è un errore del launcher
+                boolean noNet = st != null && (st.startsWith("offline") || st.contains("resolve host") || st.contains("UnknownHost"));
+                boolean bad = st != null && !noNet && (st.contains("non riuscito") || st.contains("errore") || st.contains("chiave") || st.contains("troppo"));
                 if (!on) set(it, ABSENT, "invio spento dall'utente", "");
+                else if (noNet) set(it, ABSENT, "senza internet: i log restano in coda · stato: " + st, "");
                 else set(it, bad ? FAIL : OK, "stato: " + (st == null || st.isEmpty() ? "—" : st), "");
                 break;
             }

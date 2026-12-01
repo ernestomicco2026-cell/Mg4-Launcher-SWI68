@@ -19,6 +19,15 @@ public final class SysSettings {
     private static final int SET_BRIGHTNESS = 1, SET_AUTO = 2, GET_BRIGHTNESS = 3, GET_AUTO = 4;
 
     private static ServiceLink link;
+    /**
+     * 1.1.0 (punto 7): hotspot, come la tendina di sistema SAIC (HotspotController → HotspotManager): stesso servizio,
+     * azione com.saicmotor.service.systemsettings.IHotspotService, interfaccia IHotspotService: setTetheringEnabled 4
+     * (boolean), getTetheringEnabled 5. Dipende dal firmware SWI68 (R69).
+     */
+    static final String HOT = "com.saicmotor.sdk.systemsettings.IHotspotService";
+    private static final String HOT_ACTION = "com.saicmotor.service.systemsettings.IHotspotService";
+    private static final int HOT_SET = 4, HOT_GET = 5;
+    private static ServiceLink hotLink;
 
     private SysSettings() {}
 
@@ -28,6 +37,27 @@ public final class SysSettings {
         link = new ServiceLink(c, "impostazioni.sistema", ServiceLink.byComponent(PKG, CLS, ACTION));
         link.setAutoCreate(false);
         link.start();
+        hotLink = new ServiceLink(c, "impostazioni.hotspot", ServiceLink.byComponent(PKG, CLS, HOT_ACTION));
+        hotLink.setAutoCreate(false);
+        hotLink.start();
+    }
+
+    /** 1.1.0: hotspot del sistema SAIC: 1 acceso, 0 spento, -1 non leggibile. */
+    public static int hotspot() {
+        try {
+            ServiceLink l = hotLink;
+            IBinder b = l == null ? null : l.binder();
+            return b == null ? -1 : Rpc.callBool(b, HOT, HOT_GET) ? 1 : 0;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public static void setHotspot(boolean on) throws Exception {
+        ServiceLink l = hotLink;
+        IBinder b = l == null ? null : l.binder();
+        if (b == null) throw new IllegalStateException("servizio hotspot non collegato");
+        Rpc.call(b, HOT, HOT_SET, p -> p.writeInt(on ? 1 : 0));
     }
 
     private static IBinder binder() {

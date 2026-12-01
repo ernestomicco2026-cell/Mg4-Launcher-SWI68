@@ -23,6 +23,11 @@ import java.util.List;
  * (attività, servizi, receiver, provider). Se MG4 360 NON è installata e l'originale è spenta, in tutto o in parte, si
  * riaccende (stato DEFAULT, permesso dato dalla firma platform). Si riaccende soltanto: non si spegne mai niente. Se
  * MG4 360 è installata non si tocca niente: decide lei. Log barra.tasto360 con lo stato vero, solo quando cambia.
+ * <p>
+ * 1.1.0 (decisione di Ernesto): non solo MG4 360. Se c'è QUALSIASI app 360 sostitutiva installata (MG4 360, MG4 Camera
+ * Mod com.mg4mod.view360, o l'app scelta nel tasto 360 se non è l'originale) non si riaccende niente, solo log: quelle
+ * app spengono apposta dei pezzi dell'originale (MG4 Camera Mod spegne .car.CarBroadcastReceiver) e riaccenderli
+ * faceva "la guerra" tra le due app. Si riaccende solo quando non c'è nessuna app sostitutiva.
  */
 public final class OrigCamera {
     public static final String PKG = Cam360.ORIG_PKG;
@@ -30,6 +35,60 @@ public final class OrigCamera {
     private static String lastLog = "";
 
     private OrigCamera() {}
+
+    /** 1.1.0: app 360 sostitutive conosciute (oltre a MG4 360, che si trova da Cam360.mg4Package). */
+    public static final String[] KNOWN_SUBSTITUTES = {"com.mg4mod.view360"};
+
+    /**
+     * 1.1.0: pacchetto di un'app 360 sostitutiva installata (MG4 360, quelle conosciute, l'app scelta nel tasto 360 se
+     * non è l'originale), altrimenti null.
+     */
+    public static String substitute(Context ctx) {
+        Context c = ctx.getApplicationContext();
+        String mg4 = Cam360.mg4Package(c);
+        if (mg4 != null) return mg4;
+        PackageManager pm = c.getPackageManager();
+        for (String k : KNOWN_SUBSTITUTES) {
+            try {
+                pm.getPackageInfo(k, 0);
+                return k;
+            } catch (Exception ignored) {
+            }
+        }
+        String chosen = chosenApp(c);
+        if (chosen != null) {
+            try {
+                pm.getPackageInfo(chosen, 0);
+                return chosen;
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    /** 1.1.0: pacchetto dell'app scelta nel tasto 360 ("un'altra app"), se non è l'originale; altrimenti null. */
+    private static String chosenApp(Context c) {
+        try {
+            String v = new com.mg4.launcher.ui.Prefs(c).cam360();
+            if (v == null || !v.startsWith(com.mg4.launcher.ui.Prefs.CAM_APP)) return null;
+            String pkg = v.substring(com.mg4.launcher.ui.Prefs.CAM_APP.length());
+            return pkg.isEmpty() || PKG.equals(pkg) ? null : pkg;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /**
+     * 1.1.0: true se pkg è una telecamera: quelle di sistema (RetroReturn.isCamera), MG4 360, le sostitutive conosciute e
+     * l'app scelta nel tasto 360. Per retro.nessunaTelecamera e per il ripiego del tasto 360.
+     */
+    public static boolean isAnyCamera(Context c, String pkg) {
+        if (pkg == null) return false;
+        if (RetroReturn.isCamera(pkg)) return true;
+        for (String k : KNOWN_SUBSTITUTES) if (k.equals(pkg)) return true;
+        if (pkg.equals(Cam360.mg4Package(c))) return true;
+        return pkg.equals(chosenApp(c));
+    }
 
     /** Stato dell'app originale: assente, attiva, o spenta con l'elenco di cosa è spento. */
     public static final class State {
@@ -140,9 +199,9 @@ public final class OrigCamera {
             log("telecamera originale attiva", why);
             return st;
         }
-        String mg4 = Cam360.mg4Package(c);
-        if (mg4 != null) {   // MG4 360 installata: decide lei, non si tocca niente
-            log("telecamera originale " + st.text() + " · MG4 360 installata (" + mg4 + "): non toccata", why);
+        String sub = substitute(c);
+        if (sub != null) {   // 1.1.0: c'è un'app 360 sostitutiva: decide lei, non si tocca niente
+            log("telecamera originale " + st.text() + " · non toccata: c'è " + sub, why);
             return st;
         }
         String before = st.text();

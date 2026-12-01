@@ -4,8 +4,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.content.pm.PackageInfo;
-import android.graphics.Color;
 import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
@@ -20,8 +18,6 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-
-import java.util.Locale;
 
 /**
  * Riquadro del pannello mappe che mostra l'immagine disegnata da MG4Link.
@@ -63,13 +59,15 @@ public final class AaTile extends FrameLayout {
         void openFull();
     }
 
-    /** MG4Link è installato? Il servizio può comunque mancare su versioni vecchie: si ripiega. */
+    /**
+     * 1.1.0: MG4Link ha davvero il servizio del riquadro? Si guarda che il pacchetto dichiari un servizio per l'azione
+     * PROJECTION_TILE (non il nome dell'app né la versione, che possono cambiare).
+     */
     public static boolean available(Context c) {
         try {
-            PackageInfo pi = c.getPackageManager().getPackageInfo(SERVICE_PACKAGE, 0);
-            CharSequence label = pi.applicationInfo == null ? null : pi.applicationInfo.loadLabel(c.getPackageManager());
-            if (label != null && label.toString().toLowerCase(Locale.ROOT).contains("mg4link")) return true;
-            return pi.versionName != null && pi.versionName.startsWith("2.2.");
+            java.util.List<android.content.pm.ResolveInfo> l = c.getPackageManager().queryIntentServices(
+                    new Intent(SERVICE_ACTION).setPackage(SERVICE_PACKAGE), 0);
+            return l != null && !l.isEmpty();
         } catch (Throwable e) {
             return false;
         }
@@ -87,7 +85,7 @@ public final class AaTile extends FrameLayout {
     /** Ultimo stato riferito dal servizio, per non ripetere lo stesso messaggio nei log. */
     private boolean picture;
 
-    public AaTile(Context c, Listener l) {
+    public AaTile(Context c, Theme t, Listener l) {
         super(c);
         app = c.getApplicationContext();
         listener = l;
@@ -97,13 +95,11 @@ public final class AaTile extends FrameLayout {
         addView(canvas, new LayoutParams(-1, -1));
 
         veil = new View(c);
-        veil.setBackgroundColor(0xFF101418);
+        // 1.1.0: segnaposto con la palette MG4 (fondo della mappa e testo secondario, giorno e notte)
+        veil.setBackgroundColor(t.map);
         addView(veil, new LayoutParams(-1, -1));
 
-        TextView veilLabel = new TextView(c);
-        veilLabel.setText("Android Auto");
-        veilLabel.setTextColor(Color.WHITE);
-        veilLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24);
+        TextView veilLabel = Ui.text(c, com.mg4.launcher.L.s(com.mg4.launcher.R.string.aa_tile_label), 24, t.sub, Ui.MEDIUM);
         veilLabel.setGravity(Gravity.CENTER);
         addView(veilLabel, new LayoutParams(-1, -1));
 

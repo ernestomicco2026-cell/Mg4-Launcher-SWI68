@@ -2055,17 +2055,24 @@ public final class MediaClient {
     /**
      * 1.0.8 (punto 10): radio pronta = servizio collegato e una stazione corrente OPPURE l'elenco delle stazioni arrivato
      * (dopo NOT_INITIALIZED "nessuna stazione corrente" si aspetta questo, non un tempo fisso).
+     * 1.1.0 (punto 8): "elenco arrivato" vuol dire il callback del servizio radio (onProgramListChanged) arrivato DOPO
+     * il collegamento, non il nostro elenco in memoria: quello può essere fatto dai preferiti (salvati) e c'è anche con il
+     * sintonizzatore non ancora aperto. Nei log "radio.pronta = pronta dopo 0 s" seguito da NOT_INITIALIZED veniva da lì.
      */
     private boolean radioReady() {
-        return radio.binder() != null && (currentRadioBean() != null || !stations.isEmpty());
+        return radio.binder() != null && (currentRadioBean() != null || radioListEventSeen);
     }
+
+    /** 1.1.0: il servizio radio ha mandato onProgramListChanged dopo l'ultimo collegamento (sintonizzatore attivo). */
+    private volatile boolean radioListEventSeen;
 
     /** Aspetta (a passi di 1 s, sul thread di lavoro) che il servizio radio sia collegato e abbia una stazione corrente. */
     private void waitRadioReady(long since, int gen, Runnable then) {
         long waited = android.os.SystemClock.uptimeMillis() - since;
         boolean ready = radioReady();
         if (ready || waited >= RADIO_READY_MAX_MS || bg == null || !running || gen != btGen) {
-            Diag.put("radio.pronta", (ready ? "pronta" : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0) + " s");
+            Diag.put("radio.pronta", (ready ? "pronta (" + (currentRadioBean() != null ? "stazione corrente" : "elenco dal servizio") + ")"
+                    : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0) + " s");
             then.run();
             return;
         }
@@ -2220,7 +2227,11 @@ public final class MediaClient {
                 reply.writeString(RAD_EVT);
                 return true;
             }
-            if (code == 2) refreshRadioLists("servizio radio: elenco cambiato");
+            if (code == 2) {
+                if (!radioListEventSeen) Diag.put("radio.pronta", "elenco stazioni arrivato dal servizio radio (callback)");
+                radioListEventSeen = true;
+                refreshRadioLists("servizio radio: elenco cambiato");
+            }
             else if (code == 5) refreshRadioLists("servizio radio: preferiti cambiati");
             if (reply != null) reply.writeNoException();
             return true;
@@ -2233,6 +2244,7 @@ public final class MediaClient {
             return;
         }
         try {
+            radioListEventSeen = false;   // 1.1.0: vale solo un callback arrivato dopo questo collegamento
             Rpc.call(radio.binder(), RAD, RAD_ADD_LISTENER, p -> p.writeStrongBinder(radioListener));
             radioListenerOn = true;
             Diag.put("radio.ascolto", "registrato (aggiornamento automatico di elenco e preferiti)");
@@ -2601,6 +2613,10 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
+        // schermo e non resta "agganciato" allo schermo del riquadro
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper())
+            com.mg4.launcher.ui.NavWindow.releaseActive("AA/CarPlay aperto a tutto schermo");
         int type = last.deviceType;
         Intent i = new Intent(Intent.ACTION_MAIN);
         if (type == DEV_AAUTO) {

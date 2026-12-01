@@ -27,9 +27,12 @@ import com.mg4.launcher.svc.SysSettings;
  * <li>luminosità dello schermo (SettingsService SAIC, come la tendina di sistema);</li>
  * <li>luminosità automatica (stesso servizio).</li>
  * </ul>
- * Le altre scorciatoie della tendina SAIC (Wi-Fi, Bluetooth, hotspot, dati, spegni schermo) chiedono permessi o servizi
- * che il launcher non ha: restano fuori e lo dice il log. Volume della voce del navigatore: nel firmware R69 non c'è un
- * comando pubblico, quindi non c'è. Un tocco fuori dalla tendina la chiude.
+ * 1.1.0 (punto 7, issue SWI68 #50): Wi-Fi, Bluetooth, hotspot e dati mobili con lo stato (NetToggles): solo le voci
+ * che si leggono e che hanno risposto ai comandi; quella che non cambia resta nascosta fino al prossimo avvio
+ * (log tendina.rete). Spegni schermo: resta fuori. Volume della voce del navigatore: nel firmware R69 non c'è un
+ * comando pubblico, quindi non c'è. Aprire la tendina toccando le icone di stato in alto a destra non si fa: quella
+ * zona è della barra di sistema SAIC e per sentirne i tocchi bisognerebbe coprirla (si ruberebbero i tocchi al
+ * sistema). Un tocco fuori dalla tendina la chiude.
  */
 public final class TopPanel {
     private static FrameLayout root;
@@ -51,11 +54,15 @@ public final class TopPanel {
         SysSettings.start(c);
         new Thread(() -> {
             int bright = SysSettings.brightness(), auto = SysSettings.autoBrightness();
-            MAIN.post(() -> show(svc, bright, auto));
+            int[] net = new int[4];
+            for (int k = 0; k < 4; k++) net[k] = com.mg4.launcher.svc.NetToggles.dead(k) ? -1 : com.mg4.launcher.svc.NetToggles.state(c, k);
+            MAIN.post(() -> show(svc, bright, auto, net));
         }, "mg4-tendina").start();
     }
 
-    private static void show(AccessibilityService svc, int bright, int auto) {
+    private static final int[] NET_LABELS = {R.string.tp_wifi, R.string.tp_bluetooth, R.string.tp_hotspot, R.string.tp_data};
+
+    private static void show(AccessibilityService svc, int bright, int auto, int[] net) {
         if (root != null) return;
         Context c = svc.getApplicationContext();
         Prefs p = new Prefs(c);
@@ -116,10 +123,28 @@ public final class TopPanel {
         } else {
             log.append(" · luminosità automatica no");
         }
+        // 1.1.0 (punto 7): rete, pulsanti a due per riga (con i testi grandi quattro non stanno in una); solo le voci leggibili
+        LinearLayout netRow = null;
+        for (int k = 0; k < 4; k++) {
+            log.append(" · ").append(com.mg4.launcher.svc.NetToggles.name(k)).append(net[k] < 0 ? " no" : " sì");
+            if (net[k] < 0) continue;
+            final int kind = k;
+            boolean[] on = {net[k] == 1};
+            TextView b = Ui.text(svc, netText(kind, on[0]), 20, t.text, Ui.MEDIUM);
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(Ui.dp(svc, 20), 0, Ui.dp(svc, 20), 0);
+            b.setBackground(Ui.pressable(svc, t.chip, 18, t));
+            b.setClickable(true);
+            b.setOnClickListener(v -> toggleNet(svc, b, kind, on));
+            if (netRow == null || netRow.getChildCount() == 2) {
+                netRow = Ui.row(svc);
+                panel.addView(netRow, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, Ui.dp(svc, 14), 0, 0));
+            }
+            netRow.addView(b, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(svc, 60)), netRow.getChildCount() == 0 ? 0 : Ui.dp(svc, 10), 0, 0, 0));
+        }
         if (!othersLogged) {
             othersLogged = true;
-            log.append(" · fuori: Wi-Fi, Bluetooth, hotspot, dati, spegni schermo (permessi/servizi che il launcher non ha),"
-                    + " volume voce del navigatore (nessun comando nel firmware R69)");
+            log.append(" · fuori: spegni schermo, volume voce del navigatore (nessun comando nel firmware R69)");
         }
         Diag.put("tendina.voci", log.toString());
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(svc, 900), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -182,6 +207,33 @@ public final class TopPanel {
                 a.setText(L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off));
             });
         }, "mg4-luminosita").start();
+    }
+
+    private static String netText(int kind, boolean on) {
+        return L.s(NET_LABELS[kind]) + " · " + L.s(on ? R.string.on : R.string.off);
+    }
+
+    /** 1.1.0: comando con rilettura (NetToggles); se non cambia la voce sparisce. Un comando alla volta per voce. */
+    private static void toggleNet(AccessibilityService svc, TextView b, int kind, boolean[] on) {
+        if (!b.isEnabled()) return;
+        b.setEnabled(false);
+        b.setAlpha(0.5f);
+        boolean want = !on[0];
+        Context c = svc.getApplicationContext();
+        new Thread(() -> {
+            boolean ok = com.mg4.launcher.svc.NetToggles.set(c, kind, want);
+            int now = com.mg4.launcher.svc.NetToggles.state(c, kind);
+            MAIN.post(() -> {
+                if (!ok) {
+                    b.setVisibility(View.GONE);
+                    return;
+                }
+                if (now >= 0) on[0] = now == 1;
+                b.setText(netText(kind, on[0]));
+                b.setEnabled(true);
+                b.setAlpha(1f);
+            });
+        }, "mg4-tendina-rete").start();
     }
 
     private static LinearLayout.LayoutParams top(Context c, int dp) {

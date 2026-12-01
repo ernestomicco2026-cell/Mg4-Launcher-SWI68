@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.0.9.apk"><img alt="Scarica / Download 1.0.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.1.0.apk"><img alt="Scarica / Download 1.1.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.1.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -50,6 +50,12 @@
 <sub>Dimensione comandi <b>Grande</b>: testo e pulsanti crescono insieme · <i>Control size <b>Large</b>: text and buttons grow together</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-1.0.4-molto-grande-notte.png" alt="Home con Dimensione comandi Molto grande di notte (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Molto grande</b>, di notte: tutte le sorgenti con la scritta · <i>Control size <b>Extra large</b>, at night: every source keeps its label</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.1.0-media.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
+<sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
+<td width="50%" valign="top"><img src="docs/tendina-1.1.0.png" alt="Tendina dall'alto con Wi-Fi, hotspot e dati mobili (simulazione)" width="100%"><br>
+<sub><b>Tendina dall'alto</b> con Wi-Fi, Bluetooth, hotspot e dati mobili · <i><b>Pull-down panel</b> with Wi-Fi, Bluetooth, hotspot and mobile data</i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/home-1.0.8-media.png" alt="Riquadro media senza sorgente ripetuta, frecce della temperatura colorate (simulazione)" width="100%"><br>
@@ -226,7 +232,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-1.0.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-1.1.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -242,7 +248,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-1.0.9.apk
+   adb install -r -f MG4Launcher-1.1.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -330,6 +336,20 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.1.0
+- **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
+  spento). Ora lo stato è giusto e l'interruttore funziona. Il launcher non lo accende mai da solo.
+- **Tema automatico deciso dal sole**: di giorno resta chiaro anche con i fari accesi; col sole basso i fari accesi
+  anticipano la notte; dopo il tramonto è scuro.
+- **Android Auto nel riquadro mappe** (Media e navigazione): Spento, dal launcher, oppure con **MG4Link** (grazie a
+  **lukeet332**). Un tocco lo apre a tutto schermo; mai durante una chiamata o in retromarcia.
+- **Tendina dall'alto**: Wi-Fi, Bluetooth, hotspot e dati mobili, se l'auto li lascia comandare.
+- **Telecamera 360**: se c'è un'altra app 360 (MG4 360, MG4 Camera Mod) il launcher non tocca più la telecamera originale.
+- **Controllo funzioni**: temperatura interna e fari che l'auto non fornisce, e l'assenza di internet, non contano più come errori.
+- **Pulsante "Riscald. batteria"** tra i pulsanti di ricarica della home: ora accende e spegne (solo ad auto ferma).
+- Barra del tempo che avanza anche con **Spotify**; **MG4Link** nell'elenco delle app quando è installato.
+- Invio dei log più paziente con la connessione lenta; radio all'accensione che aspetta davvero il sintonizzatore pronto.
 
 #### 1.0.9
 - La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta.
@@ -938,7 +958,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-1.0.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-1.1.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -954,7 +974,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-1.0.9.apk
+   adb install -r -f MG4Launcher-1.1.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1042,6 +1062,20 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.1.0
+- **Intelligent battery heating**: the launcher used to show it the wrong way round (it looked on when it was off). Now
+  the state is right and the switch works. The launcher never turns it on by itself.
+- **Automatic theme decided by the sun**: in daytime it stays light even with the headlights on; with the sun low,
+  headlights on bring night forward; after sunset it is dark.
+- **Android Auto in the map panel** (Media and navigation): Off, from the launcher, or with **MG4Link** (thanks to
+  **lukeet332**). A tap opens it full screen; never during a call or in reverse.
+- **Pull-down panel**: Wi-Fi, Bluetooth, hotspot and mobile data, if the car lets them be controlled.
+- **360 camera**: if another 360 app is installed (MG4 360, MG4 Camera Mod) the launcher no longer touches the original camera.
+- **Function check**: inside temperature and headlights that the car does not provide, and having no internet, no longer count as errors.
+- **"Battery heating" button** among the home charging buttons: it now turns heating on and off (only when stopped).
+- Time bar that moves with **Spotify** too; **MG4Link** in the app list when it is installed.
+- Log upload more patient on slow connections; radio at power-on waits until the tuner is really ready.
 
 #### 1.0.9
 - The original 360 camera is always restored if another app had disabled it.

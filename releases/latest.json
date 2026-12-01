@@ -1,6 +1,6 @@
 {
-  "version": "1.0.9",
-  "apk": "releases/MG4Launcher-1.0.9.apk",
-  "size": 1346096,
-  "notes": "La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta."
+  "version": "1.1.0",
+  "apk": "releases/MG4Launcher-1.1.0.apk",
+  "size": 1366576,
+  "notes": "Riscaldamento intelligente della batteria mostrato giusto (prima risultava attivo quando era spento) e pulsante nella home; il launcher non lo accende mai da solo. Tema automatico deciso dal sole; Android Auto nel riquadro mappe (dal launcher o con MG4Link); tendina con Wi-Fi, Bluetooth, hotspot e dati mobili; telecamera 360 che non disturba le altre app 360; Controllo funzioni senza falsi errori; barra del tempo con Spotify; MG4Link fra le app; invio dei log e radio all'accensione più affidabili."
 }

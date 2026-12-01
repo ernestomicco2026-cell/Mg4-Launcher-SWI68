@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
@@ -292,12 +293,65 @@ public final class AppCatalog {
                     || label.toLowerCase(Locale.ROOT).contains("task manager") || pkg.toLowerCase(Locale.ROOT).contains("taskmanager");
             out.add(new App(label, new ComponentName(pkg, ri.activityInfo.name), null, 0, mine, pkg));
         }
+        App link = mg4Link();
+        if (link != null && seen.add(link.packageName + "/" + link.component.getClassName())) out.add(link);
         final Collator col = Collator.getInstance(Locale.ITALY);
         Collections.sort(out, (x, y) -> {
             return col.compare(x.label, y.label);
         });
         Diag.put("app.installate", out.size());
         return out;
+    }
+
+    private String mg4LinkLog = "";
+
+    /**
+     * 1.1.0 (issue #54): MG4Link sostituisce l'app Android Auto dell'auto e ne tiene il pacchetto (com.allgo.app.androidauto):
+     * per questo era esclusa, come tutte le app com.allgo. (app dell'auto). La si mostra solo se è davvero MG4Link (ha il
+     * servizio del riquadro mappe, che l'Android Auto di serie non ha) e se ha una schermata da aprire: prima quella
+     * LAUNCHER, altrimenti un'attività esportata delle impostazioni. L'Android Auto di serie resta nascosta.
+     */
+    private App mg4Link() {
+        String pkg = "com.allgo.app.androidauto";
+        String why;
+        App app = null;
+        if (!com.mg4.launcher.ui.AaTile.available(ctx)) {
+            why = "non mostrata (Android Auto di serie o MG4Link assente)";
+        } else {
+            ComponentName cn = null;
+            try {
+                Intent li = pm.getLaunchIntentForPackage(pkg);
+                if (li != null) cn = li.getComponent();
+                if (cn == null) {
+                    PackageInfo pi = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES);
+                    if (pi.activities != null) for (ActivityInfo ai : pi.activities) {
+                        String n = ai.name.toLowerCase(Locale.ROOT);
+                        if (ai.exported && ai.enabled && (n.contains("setting") || n.contains("impostazion") || n.contains("config"))) {
+                            cn = new ComponentName(pkg, ai.name);
+                            break;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            if (cn == null) {
+                why = "MG4Link senza una schermata da aprire: non mostrata";
+            } else {
+                String label;
+                try {
+                    label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+                } catch (Exception e) {
+                    label = "MG4Link";
+                }
+                app = new App(label, cn, null, 0, false, pkg);
+                why = "mostrata · " + cn.getShortClassName();
+            }
+        }
+        if (!why.equals(mg4LinkLog)) {   // una riga solo quando cambia
+            mg4LinkLog = why;
+            Diag.put("app.mg4link", why);
+        }
+        return app;
     }
 
     private static boolean hidden(String pkg) {

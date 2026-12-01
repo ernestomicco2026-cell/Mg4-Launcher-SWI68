@@ -619,7 +619,7 @@ public final class DeepCheck {
         VehicleClient.State s = v == null ? null : v.last();
         if (s != null) r.append("contesto: READY ").append(s.ready).append(" · marcia ").append(s.gearRaw).append(" · accensione ").append(s.ignition)
                 .append(" · carica ").append(Math.round(s.soc)).append("% · temperatura esterna ").append(s.outsideTemp).append('\n');
-        r.append("comando setDrivingBatteryHeat (38) NON inviato (solo studio)\n");
+        r.append("lettura: 0 = acceso, 1 = spento, 2 = iniziale (spento) · comando setDrivingBatteryHeat (38): 1 accendi, 2 spegni · NON inviato qui\n");
     }
 
     // ---- 11. Proprietà del CarService -----------------------------------------------------------------------------

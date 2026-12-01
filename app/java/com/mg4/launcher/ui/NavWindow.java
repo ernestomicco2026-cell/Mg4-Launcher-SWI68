@@ -37,6 +37,10 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
         /** Tocco sul riquadro: aprire il navigatore a tutto schermo. */
         void openFull();
+
+        /** 1.1.0: Android Auto / CarPlay è partito nel riquadro (primo fotogramma arrivato). */
+        default void started() {
+        }
     }
 
     private final TextureView tv;
@@ -59,6 +63,23 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         return pkg;
     }
     private final Runnable pauseRelease = () -> release("launcher in pausa da più di 60 s");
+    /** 1.1.0: tempo massimo per il primo fotogramma di Android Auto / CarPlay nel riquadro. */
+    private static final long START_TIMEOUT_MS = 3000;
+    private long startAt;
+    private boolean firstFrame;
+    private final Runnable noFrame = this::onNoFrame;
+
+    private void onNoFrame() {
+        if (vd == null || firstFrame) return;
+        Diag.put("aa.finestra", "fonte Launcher · non partita entro 3 s (nessuna immagine) · " + nameOf() + " · " + w + "×" + h
+                + " · riquadro normale");
+        release("non partita entro 3 s");
+        listener.refused();
+    }
+
+    private String nameOf() {
+        return projection == null ? String.valueOf(pkg) : projection.flattenToShortString();
+    }
     /** Riquadro attivo (al massimo uno): va chiuso prima di aprire il navigatore in altro modo. */
     private static java.lang.ref.WeakReference<NavWindow> current;
 
@@ -134,6 +155,13 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     @Override
     public void onSurfaceTextureUpdated(SurfaceTexture st) {
+        // 1.1.0: il primo fotogramma vuol dire che Android Auto / CarPlay è partito davvero nel riquadro
+        if (projection == null || firstFrame || vd == null) return;
+        firstFrame = true;
+        removeCallbacks(noFrame);
+        Diag.put("aa.finestra", "fonte Launcher · partita · " + nameOf() + " · " + w + "×" + h + " · prima immagine dopo "
+                + (SystemClock.uptimeMillis() - startAt) + " ms");
+        listener.started();
     }
 
     private void start() {
@@ -173,12 +201,18 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
     }
 
-    /** 1.0.8 (punto 18): prova di Android Auto / CarPlay nel riquadro. Se non riesce: nessun danno, log e prova spenta. */
+    /**
+     * 1.0.8 (punto 18): Android Auto / CarPlay nel riquadro. 1.1.0: funzione vera. Se non parte entro 3 s (nessuna
+     * immagine) o va in errore: riquadro normale e log; dopo 3 errori di fila HomeView sospende l'opzione fino al
+     * prossimo avvio del launcher.
+     */
     private void startProjection() {
         long t0 = SystemClock.uptimeMillis();
+        startAt = t0;
+        firstFrame = false;
         try {
             DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
-            vd = dm.createVirtualDisplay("mg4-aa-prova", w, h, DENSITY, surface,
+            vd = dm.createVirtualDisplay("mg4-aa-riquadro", w, h, DENSITY, surface,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
                             | FLAG_DESTROY_CONTENT_ON_REMOVAL);
             int id = vd.getDisplay().getDisplayId();
@@ -188,13 +222,14 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             o.setLaunchDisplayId(id);
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
-            Diag.put("aa.finestra", "avviata · metodo schermo virtuale " + id + " (PUBLIC + OWN_CONTENT_ONLY + DESTROY_CONTENT_ON_REMOVAL) · "
-                    + projection.flattenToShortString() + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");
+            Diag.put("aa.finestra", "fonte Launcher · avviata · schermo virtuale " + id + " · " + projection.flattenToShortString()
+                    + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");
+            removeCallbacks(noFrame);
+            postDelayed(noFrame, START_TIMEOUT_MS);
         } catch (Throwable e) {
-            Diag.put("aa.finestra", "non riuscita · " + projection.flattenToShortString() + " · " + e.getClass().getSimpleName()
-                    + (e.getMessage() == null ? "" : ": " + e.getMessage()) + " · " + w + "×" + h + " · prova spenta");
-            release("prova non riuscita");
-            prefs.setAaWindowTest(false);
+            Diag.put("aa.finestra", "fonte Launcher · errore · " + projection.flattenToShortString() + " · " + e.getClass().getSimpleName()
+                    + (e.getMessage() == null ? "" : ": " + e.getMessage()) + " · " + w + "×" + h + " · riquadro normale");
+            release("errore all'avvio");
             listener.refused();
         }
     }
@@ -202,6 +237,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     /** Chiude lo schermo virtuale: il navigatore che c'era sopra si chiude con lui, non va a tutto schermo. */
     public void release(String why) {
         removeCallbacks(pauseRelease);
+        removeCallbacks(noFrame);
         if (vd == null) return;
         try {
             vd.release();

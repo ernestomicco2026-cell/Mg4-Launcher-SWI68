@@ -525,20 +525,12 @@ public final class SettingsView extends FrameLayout {
                     }), false));
         }
         // 1.0.5 (sperimentale): contenuto del pannello mappe; non compare se il navigatore MG manca o Android ha rifiutato
-        if (NavWindow.available(c, prefs)) {
+        // 1.1.0: con Android Auto nel riquadro (Launcher o MG4Link) il navigatore in finestra resta saltato
+        if (NavWindow.available(c, prefs) && !prefs.aaWindow() && !(prefs.aaMap() && AaTile.available(c))) {
             card.addView(row(c, L.s(R.string.set_map_panel), L.s(R.string.set_map_panel_sub),
                     choices(c, new String[]{L.s(R.string.map_panel_directions), L.s(R.string.map_panel_window)}, prefs.mapPanelWindow() ? 1 : 0, i -> {
                         prefs.setMapPanelWindow(i == 1);
                         com.mg4.launcher.svc.Diag.put("pip.stato", "opzione " + (i == 1 ? "accesa" : "spenta"));
-                        host.settingsChanged(true);
-                    }), false));
-        }
-        // patch 1.0.9-aa: la mappa Android Auto del telefono (MG4Link) come sorgente del pannello mappe
-        if (AaTile.available(c)) {
-            card.addView(row(c, L.s(R.string.set_aa_map), L.s(R.string.set_aa_map_sub),
-                    toggle(c, prefs.aaMap(), on -> {
-                        prefs.setAaMap(on);
-                        com.mg4.launcher.svc.Diag.put("mappa.aa", on ? "accesa" : "spenta");
                         host.settingsChanged(true);
                     }), false));
         }
@@ -606,9 +598,10 @@ public final class SettingsView extends FrameLayout {
         // 1.0.2 (issue #8): temperatura interna come opzione, mai l'esterna.
         // 1.0.3: Automatico / Mostra / Nascondi; se l'auto non ha la proprietà la riga non si vede proprio
         // (se era su "Mostra" la riga resta, così si può sempre passare a Nascondi)
-        if (!prefs.insideTempMissing() || Prefs.LIMIT_SHOW.equals(prefs.insideTempMode())) {
-            String[] inVals = {Prefs.LIMIT_AUTO, Prefs.LIMIT_SHOW, Prefs.LIMIT_HIDE};
-            String[] inNames = {L.s(R.string.limit_auto), L.s(R.string.limit_show), L.s(R.string.limit_hide)};
+        // 1.1.0: solo Automatico / Nascondi ("Mostra" anche senza valore non c'è più)
+        if (!prefs.insideTempMissing()) {
+            String[] inVals = {Prefs.LIMIT_AUTO, Prefs.LIMIT_HIDE};
+            String[] inNames = {L.s(R.string.limit_auto), L.s(R.string.limit_hide)};
             int inSel = java.util.Arrays.asList(inVals).indexOf(prefs.insideTempMode());
             card.addView(row(c, L.s(R.string.set_show_inside_temp), L.s(R.string.set_inside_sub),
                     choices(c, inNames, inSel, i -> {
@@ -985,7 +978,7 @@ public final class SettingsView extends FrameLayout {
                 case Prefs.CB_LIMIT: ok = s.limitSupported || Prefs.LIMIT_SHOW.equals(prefs.chargeLimitMode()); break;
                 case Prefs.CB_CURRENT: ok = s.currentLimit != 0; break;
                 case Prefs.CB_RESERVE: ok = s.reserveSupported; break;
-                case Prefs.CB_HEAT: ok = s.batteryHeat != Integer.MIN_VALUE; break;
+                case Prefs.CB_HEAT: ok = com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat); break;
                 default: ok = true;
             }
             if (ok) avail.add(id);
@@ -1074,12 +1067,15 @@ public final class SettingsView extends FrameLayout {
         // cambia nell'app originale qui si vede al ritorno); voce nascosta se l'auto non ha la funzione.
         com.mg4.launcher.svc.VehicleClient vc = host.vehicle();
         int heat = vc == null ? Integer.MIN_VALUE : vc.last().batteryHeat;
-        if (heat != Integer.MIN_VALUE) {
+        if (com.mg4.launcher.svc.VehicleClient.heatValid(heat)) {   // 1.1.0: solo 0 (acceso) e 1 (spento) sono validi
             col.addView(label(c, L.s(R.string.set_battery_card)), top(30));
             LinearLayout hc = card(c);
             hc.addView(row(c, L.s(R.string.cb_heat_title), L.s(R.string.set_heat_sub),
-                    toggle(c, heat == 1, on -> vc.setBatteryHeat(on, (val, changed) -> {
-                        if (!changed) android.widget.Toast.makeText(c, L.s(R.string.heat_not_changed), android.widget.Toast.LENGTH_LONG).show();
+                    toggle(c, com.mg4.launcher.svc.VehicleClient.heatOn(heat), on -> vc.setBatteryHeat(on, (val, changed, why) -> {
+                        // 1.1.0 (issue #51): il messaggio dice il vero: auto non ferma, oppure comando non accettato
+                        if (!changed && why != com.mg4.launcher.svc.VehicleClient.HEAT_OTHER)
+                            android.widget.Toast.makeText(c, L.s(why == com.mg4.launcher.svc.VehicleClient.HEAT_NOT_STOPPED
+                                    ? R.string.heat_not_changed : R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
                         if (isAttachedToWindow() && section == SEC_CHARGE) reshow();
                     })), true));
             col.addView(hc, topFull(14));
@@ -1151,7 +1147,27 @@ public final class SettingsView extends FrameLayout {
             if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
-        card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, true));
+        card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
+        // Una scelta sola: le due fonti non sono mai attive insieme.
+        boolean tile = AaTile.available(c);
+        String cur = prefs.aaPanel();
+        if (Prefs.AA_PANEL_MG4LINK.equals(cur) && !tile) cur = Prefs.AA_PANEL_OFF;   // MG4Link tolto: si vede Spento
+        java.util.List<String> aaVals = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.AA_PANEL_OFF, Prefs.AA_PANEL_LAUNCHER));
+        java.util.List<String> aaNames = new java.util.ArrayList<>(java.util.Arrays.asList(L.s(R.string.off), L.s(R.string.aa_panel_launcher)));
+        if (tile) {
+            aaVals.add(Prefs.AA_PANEL_MG4LINK);
+            aaNames.add("MG4Link");
+        }
+        card.addView(row(c, L.s(R.string.aa_panel), L.s(tile ? R.string.aa_panel_sub_tile : R.string.aa_panel_sub),
+                choices(c, aaNames.toArray(new String[0]), Math.max(0, aaVals.indexOf(cur)), i -> {
+                    String v = aaVals.get(i);
+                    if (v.equals(prefs.aaPanel())) return;
+                    prefs.setAaPanel(v);
+                    com.mg4.launcher.svc.Diag.put(Prefs.AA_PANEL_MG4LINK.equals(v) ? "mappa.aa" : "aa.finestra", "riquadro mappe: scelta " + v);
+                    host.settingsChanged(true);
+                    reshow();
+                }), true));
         col.addView(card, topFull(14));
         logosCards(c, col);
         // CarPlay / Android Auto: riavvio del dongle wireless che non si collega
@@ -1302,19 +1318,10 @@ public final class SettingsView extends FrameLayout {
             }));
         }
         col.addView(f, topFull(14));
-        // 1.0.6 (issue #43): fonte del tema automatico: fari e orario (come prima) / solo fari
+        // 1.1.0: il tema automatico lo decide il sole (niente più scelta "solo fari"): qui solo la spiegazione
         if (Prefs.THEME_AUTO.equals(mode)) {
-            String[] srcVals = {Prefs.THEME_SRC_LIGHTS_TIME, Prefs.THEME_SRC_LIGHTS};
-            String[] srcNames = {L.s(R.string.theme_src_lights_time), L.s(R.string.theme_src_lights)};
-            int srcSel = Prefs.THEME_SRC_LIGHTS.equals(prefs.themeAutoSource()) ? 1 : 0;
             LinearLayout srcCard = card(c);
-            srcCard.addView(row(c, L.s(R.string.theme_src), L.s(R.string.theme_src_sub),
-                    choices(c, srcNames, srcSel, i -> {
-                        prefs.setThemeAutoSource(srcVals[i]);
-                        com.mg4.launcher.svc.Diag.put("tema.fonteScelta", srcVals[i]);
-                        com.mg4.launcher.svc.DayNight.redecideNow("fonte scelta: " + srcVals[i]);
-                        reshow();
-                    }), true));
+            srcCard.addView(row(c, L.s(R.string.theme_src), L.s(R.string.theme_src_sub), null, true));
             col.addView(srcCard, topFull(14));
         }
 
@@ -1584,14 +1591,8 @@ public final class SettingsView extends FrameLayout {
         View animBtn = button(c, L.s(R.string.anim_test), v -> host.testChargeAnimation());
         card.addView(row(c, L.s(R.string.anim_test), L.s(R.string.anim_test_sub), animBtn, false));
         View simBtn = button(c, L.s(R.string.anim_sim), v -> host.simulateCharge());
-        card.addView(row(c, L.s(R.string.anim_sim), L.s(R.string.anim_sim_sub), simBtn, false));
-        // 1.0.8 (punto 18): prima prova di Android Auto / CarPlay nel riquadro mappe (spenta di serie)
-        card.addView(row(c, L.s(R.string.aa_window_test), L.s(R.string.aa_window_test_sub),
-                toggle(c, prefs.aaWindowTest(), on -> {
-                    prefs.setAaWindowTest(on);
-                    com.mg4.launcher.svc.Diag.put("aa.finestra", "prova " + (on ? "accesa" : "spenta") + " dalle impostazioni");
-                    host.settingsChanged(false);
-                }), true));
+        card.addView(row(c, L.s(R.string.anim_sim), L.s(R.string.anim_sim_sub), simBtn, true));
+        // 1.1.0: la prova di Android Auto nel riquadro è diventata una funzione vera (Media e navigazione)
         col.addView(card, topFull(14));
 
         col.addView(label(c, L.s(R.string.set_diag_section)), top(30));
@@ -1807,7 +1808,7 @@ public final class SettingsView extends FrameLayout {
         tx.addView(st, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(6), 0, 0));
         if (sub.isEmpty()) st.setVisibility(GONE);
         r.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), 0, 0, dp(20), 0));
-        r.addView(right);
+        if (right != null) r.addView(right);   // 1.1.0: riga solo di spiegazione (tema automatico)
         return r;
     }
 

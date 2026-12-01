@@ -54,7 +54,7 @@
     <string name="set_diag_sub" formatted="false">Valori letti dall\'auto ed errori recenti</string>
     <string name="set_diag_title" formatted="false">Diagnostica servizi auto</string>
     <string name="set_home_card" formatted="false">RIQUADRO AUTO</string>
-    <string name="set_inside_sub" formatted="false">Sotto quella esterna; se l\'auto non la fornisce si vede --</string>
+    <string name="set_inside_sub" formatted="false">Sotto quella esterna, solo se l\'auto la fornisce davvero (molte non la forniscono)</string>
     <string name="set_language" formatted="false">LINGUA</string>
     <string name="set_menu_title" formatted="false">Impostazioni</string>
     <string name="set_open_original" formatted="false">Apri la home originale MG</string>
@@ -571,9 +571,7 @@
     <string name="news_v106_3" formatted="false">Menu Clima con direzione dell\'aria, sbrinamento e lunotto (grazie a sommistica) · Scorri in su per tornare (facoltativo)</string>
     <string name="news_v104_6" formatted="false">Impostazioni: cambiando un\'opzione la pagina resta dov\'era · App: pressione lunga su un\'app installata da te per disinstallarla</string>
     <string name="theme_src" formatted="false">Tema automatico</string>
-    <string name="theme_src_sub" formatted="false">Solo fari: scuro quando i fari sono accesi, a qualunque ora</string>
-    <string name="theme_src_lights_time" formatted="false">Fari e orario</string>
-    <string name="theme_src_lights" formatted="false">Solo fari</string>
+    <string name="theme_src_sub" formatted="false">Lo decide il sole: di giorno resta chiaro anche con i fari accesi; con il sole basso i fari accesi anticipano la notte; dopo il tramonto è scuro. In galleria diventa scuro solo se il sensore di luce dell\'auto è affidabile.</string>
     <string name="set_top_swipe" formatted="false">Consenti lo scorrimento dall\'alto a schermo intero</string>
     <string name="set_top_swipe_sub" formatted="false">Scorrendo in giù dal bordo alto compare la tendina con la luminosità, poi si richiude da sola</string>
     <string name="set_charge_pick" formatted="false">Pulsanti della barra di ricarica</string>
@@ -582,7 +580,6 @@
     <string name="set_charge_pick_wait" formatted="false">L\'auto non è ancora collegata: non si sa quali pulsanti supporta. Riprova tra poco.</string>
     <string name="cb_heat" formatted="false">Riscald. batteria</string>
     <string name="cb_heat_title" formatted="false">Riscaldamento intelligente della batteria</string>
-    <string name="cb_heat_msg" formatted="false">Si cambia in Impostazioni → Ricarica (solo ad auto ferma), oppure da Impostazioni veicolo → Gestione ricarica.</string>
     <string name="news_v106_4" formatted="false">Android Auto, chiavetta USB e radio di nuovo regolari all\'accensione · tema scuro con i fari (a scelta) · tendina dall\'alto a schermo intero (a scelta) · scegli i 5 pulsanti della barra di ricarica</string>
     <string name="deep_title" formatted="false">Diagnostica completa</string>
     <string name="deep_sub" formatted="false">Legge tutto quello che serve per correggere i problemi e preparare le prossime versioni, poi invia il log. Solo letture, nessun comando all\'auto. Dura circa un minuto.</string>
@@ -644,7 +641,7 @@
     <string name="set_units" formatted="false">UNITÀ</string>
     <string name="set_charge_card" formatted="false">RICARICA</string>
     <string name="set_battery_card" formatted="false">BATTERIA</string>
-    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma.</string>
+    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma; il launcher non lo accende mai da solo.</string>
     <string name="heat_not_changed" formatted="false">Riscaldamento della batteria non cambiato (serve l\'auto ferma)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe è attivo</string>
     <string name="gest_swipe_sub" formatted="false">Finché MG4 Swipe è attivo i gesti del launcher restano spenti, così i due non si pestano i piedi. Il suo servizio non viene toccato.</string>
@@ -665,12 +662,22 @@
     <string name="gest_quick_sub" formatted="false">Scorri dal bordo sinistro: tasti grandi per launcher come home, tema, LKA, One Pedal e Spegni la vettura</string>
     <string name="gest_back" formatted="false">Indietro galleggiante</string>
     <string name="gest_back_sub" formatted="false">Un pulsante Indietro sopra le altre app: trascinalo dove vuoi, la posizione resta</string>
-    <string name="aa_window_test" formatted="false">Prova: Android Auto / CarPlay in finestra</string>
-    <string name="aa_window_test_sub" formatted="false">Sperimentale, spenta di serie: con il telefono collegato prova a mettere AA/CarPlay nel riquadro mappe. Mai in chiamata o in retromarcia.</string>
     <string name="news_v108_1" formatted="false">Impostazioni in 8 sezioni · prove e diagnostica in Sistema → Prove e diagnostica</string>
     <string name="news_v108_2" formatted="false">Gesti dal bordo, menu rapido e tendina dall\'alto (in Impostazioni → Gesti) · LKA e One Pedal anche in marcia</string>
     <string name="news_v108_3" formatted="false">Niente più domanda \"Sempre / Solo questa volta\" · radio che non parte sotto Android Auto · sorgente App in riproduzione</string>
     <string name="news_v109_1" formatted="false">La telecamera 360 originale torna sempre disponibile se un\'altra app l\'aveva spenta</string>
-    <string name="set_aa_map">Mappa Android Auto</string>
-    <string name="set_aa_map_sub">Mostra nel pannello mappe la mappa di Android Auto del telefono quando è collegato (MG4Link), al posto della vista di navigazione integrata.</string>
+    <string name="heat_refused" formatted="false">L\'auto non ha accettato il comando: puoi cambiarlo dall\'app originale</string>
+    <string name="aa_panel" formatted="false">Android Auto nel riquadro mappe</string>
+    <string name="aa_panel_sub" formatted="false">Con il telefono collegato mostra Android Auto (o CarPlay) nel riquadro mappe; un tocco lo apre a tutto schermo. Mai durante una chiamata o in retromarcia.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay nel riquadro, dal launcher. MG4Link: la mappa di Android Auto fornita da MG4Link. Un tocco apre a tutto schermo; mai durante una chiamata o in retromarcia.</string>
+    <string name="aa_panel_launcher" formatted="false">Dal launcher</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_hotspot" formatted="false">Hotspot Wi-Fi</string>
+    <string name="tp_data" formatted="false">Dati mobili</string>
+    <string name="news_v110_1" formatted="false">Riscaldamento intelligente della batteria: prima risultava attivo quando era spento. Ora lo stato è giusto e il launcher non lo accende mai da solo</string>
+    <string name="news_v110_2" formatted="false">Tema automatico deciso dal sole: di giorno resta chiaro anche con i fari accesi</string>
+    <string name="news_v110_3" formatted="false">Android Auto nel riquadro mappe, dal launcher o con MG4Link: Impostazioni → Media e navigazione</string>
+    <string name="news_v110_4" formatted="false">Tendina dall\'alto con Wi-Fi, Bluetooth, hotspot e dati mobili, se l\'auto li lascia comandare</string>
 </resources>

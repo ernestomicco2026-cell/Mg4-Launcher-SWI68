@@ -18,6 +18,10 @@
     <!-- 1.0.4: riportare davanti la finestra già aperta dopo la retromarcia -->
     <uses-permission android:name="android.permission.REORDER_TASKS" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- 1.1.0 (punto 7, issue #50): Wi-Fi, Bluetooth e dati mobili dalla tendina (comando con rilettura) -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <!-- CarService: pressione pneumatici (TPMS) e temperatura interna -->
     <uses-permission android:name="android.car.permission.CAR_TIRES" />
     <uses-permission android:name="android.car.permission.CAR_SPEED" />

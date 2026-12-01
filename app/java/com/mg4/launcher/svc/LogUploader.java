@@ -138,10 +138,89 @@ public final class LogUploader {
         }
         if (notCar()) return;
         bg.postDelayed(periodic, FIRST_DELAY_MS);
+        watchNetwork();
     }
 
     public void stop() {
         if (bg != null) bg.removeCallbacksAndMessages(null);
+        try {
+            if (netCb != null) ((android.net.ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb);
+        } catch (Throwable ignored) {
+        }
+        netCb = null;
+    }
+
+    // ---- 1.1.0 (punto 5): rete assente e connessione lenta --------------------------------------------------------
+
+    private android.net.ConnectivityManager.NetworkCallback netCb;
+
+    /** True se il sistema dice che c'è una rete collegata (senza rete non si prova: niente tentativi a vuoto). */
+    private boolean hasNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
+            return cm == null || ni != null && ni.isConnected();   // se non si sa, si prova come prima
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
+    /**
+     * Senza internet si aspetta la rete: quando torna, la coda si svuota (dopo 15 s, il tempo che il DNS sia pronto),
+     * invece di aspettare il giro dopo o la fine della pausa comune.
+     */
+    private void watchNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            netCb = new android.net.ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(android.net.Network n) {
+                    Handler h = bg;
+                    if (h == null) return;
+                    h.removeCallbacks(onNetworkBack);
+                    h.postDelayed(onNetworkBack, 15_000);
+                }
+            };
+            cm.registerNetworkCallback(new android.net.NetworkRequest.Builder()
+                    .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), netCb);
+        } catch (Throwable e) {
+            netCb = null;
+        }
+    }
+
+    private final Runnable onNetworkBack = () -> {
+        File[] q = queueDir().listFiles();
+        if (q == null || q.length == 0 || !configured() || !enabled() || notCar()) return;
+        Offline.ok();   // la rete è tornata: fine della pausa comune
+        Diag.put("log.coda", "rete tornata: invio della coda (" + q.length + " file)");
+        flushQueue();
+    };
+
+    /** Un solo nuovo tentativo dopo un timeout (30 s dopo); poi il file resta in coda per il giro dopo. */
+    private boolean timeoutRetryUsed;
+
+    private final Runnable retryAfterTimeout = () -> {
+        Diag.put("log.coda", "nuovo tentativo dopo il timeout");
+        flushQueue();
+    };
+
+    private static boolean isTimeout(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) if (t instanceof java.net.SocketTimeoutException) return true;
+        return false;
+    }
+
+    /** Connessione lenta (timeout): non è "offline". Un nuovo tentativo dopo 30 s, poi si lascia in coda. */
+    private void onTimeout(String path) {
+        status = "connessione lenta: in coda";
+        if (!timeoutRetryUsed && bg != null) {
+            timeoutRetryUsed = true;
+            bg.removeCallbacks(retryAfterTimeout);
+            bg.postDelayed(retryAfterTimeout, 30_000);
+            Diag.put("log.coda", "timeout (connessione lenta) → " + name(path) + " · nuovo tentativo tra 30 s");
+        } else {
+            Diag.put("log.coda", "timeout (connessione lenta) → " + name(path) + " · resta in coda per il giro dopo");
+        }
     }
 
     /** Invia subito un log (es. dopo "Salva log"). */
@@ -263,6 +342,7 @@ public final class LogUploader {
     private final Runnable periodic = new Runnable() {
         @Override
         public void run() {
+            timeoutRetryUsed = false;   // 1.1.0: a ogni giro di nuovo un tentativo dopo un eventuale timeout
             uploadOnce();
             bg.postDelayed(this, PERIOD_MS);
         }
@@ -317,8 +397,9 @@ public final class LogUploader {
         }
         if (data.length > MAX_BYTES) data = Arrays.copyOfRange(data, data.length - MAX_BYTES, data.length);
         String path = FOLDER + "/" + installId() + "/" + day + "/" + time + ".txt";
-        if (!Offline.canTry()) {
+        if (!Offline.canTry() || !hasNetwork()) {
             // 1.0.0: senza rete il log va in coda senza tentare (pausa comune crescente, vedi rete.offline)
+            // 1.1.0: anche quando il sistema dice che non c'è nessuna rete: si aspetta che torni (watchNetwork)
             status = "offline";
             Diag.put("log.invio", "via ponte · offline: in coda");
             enqueue(path, data);
@@ -336,7 +417,8 @@ public final class LogUploader {
             Diag.put("log.invio", "via ponte · " + code + " · inviato alle " + hhmm + " → " + path);
             flushQueue();
         } catch (Exception e) {
-            failed(path, e);
+            if (isTimeout(e)) onTimeout(path);
+            else failed(path, e);
             if (!(e instanceof RelayError && ((RelayError) e).drop())) enqueue(path, data);
         }
     }
@@ -411,6 +493,7 @@ public final class LogUploader {
     }
 
     private void flushQueue() {
+        if (!hasNetwork()) return;   // 1.1.0: senza rete niente tentativi a vuoto
         File[] files = queueDir().listFiles();
         if (files == null) return;
         Arrays.sort(files, (a, b) -> a.getName().compareTo(b.getName()));
@@ -450,7 +533,9 @@ public final class LogUploader {
                 failed(path, e);
                 return;   // riprova al prossimo invio
             } catch (Exception e) {
-                Diag.error("log.coda", e.getMessage());
+                // 1.1.0: timeout = connessione lenta (un nuovo tentativo dopo 30 s); senza internet pausa comune
+                if (isTimeout(e)) onTimeout(path);
+                else if (!Offline.failed("log", e)) Diag.error("log.coda", e.getMessage());
                 return;   // riprova al prossimo invio
             }
         }
@@ -477,11 +562,15 @@ public final class LogUploader {
         JSONObject body = new JSONObject();
         body.put("message", "log " + path);
         body.put("content", Base64.encodeToString(data, Base64.NO_WRAP));
+        byte[] bytes = body.toString().getBytes("UTF-8");
         HttpURLConnection c = (HttpURLConnection) new URL(LogConfig.relay() + "/repos/" + REPO + "/contents/" + path).openConnection();
         try {
             c.setRequestMethod("PUT");
             c.setConnectTimeout(15000);
-            c.setReadTimeout(30000);
+            // 1.1.0 (punto 5): attesa in base alla dimensione (connessione lenta, file grandi): 30 s più 1 s ogni 4 KB,
+            // al massimo 3 minuti. Il corpo si manda a lunghezza fissa, così parte subito e non resta in memoria due volte.
+            c.setReadTimeout(readTimeoutMs(bytes.length));
+            c.setFixedLengthStreamingMode(bytes.length);
             c.setDoOutput(true);
             c.setInstanceFollowRedirects(false);   // la chiave non deve seguire un rinvio verso un altro indirizzo
             c.setRequestProperty("Authorization", "Bearer " + LogConfig.token());
@@ -489,7 +578,7 @@ public final class LogUploader {
             c.setRequestProperty("User-Agent", "MG4Launcher");
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             try (OutputStream o = c.getOutputStream()) {
-                o.write(body.toString().getBytes("UTF-8"));
+                o.write(bytes);
             }
             int code = c.getResponseCode();
             if (code == 422) {
@@ -501,6 +590,12 @@ public final class LogUploader {
         } finally {
             c.disconnect();
         }
+    }
+
+    /** 1.1.0: attesa della risposta in base alla dimensione del corpo: 30 s + 1 s ogni 4 KB, massimo 180 s. */
+    static int readTimeoutMs(int bodyBytes) {
+        long ms = 30_000L + bodyBytes / 4096L * 1000L;
+        return (int) Math.min(180_000L, ms);
     }
 
     /**

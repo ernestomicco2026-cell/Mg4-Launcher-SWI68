@@ -54,7 +54,7 @@
     <string name="set_diag_sub" formatted="false">Valores leídos del coche y errores recientes</string>
     <string name="set_diag_title" formatted="false">Diagnóstico de servicios del coche</string>
     <string name="set_home_card" formatted="false">PANEL DEL COCHE</string>
-    <string name="set_inside_sub" formatted="false">Debajo de la exterior; si el coche no la da, se ve --</string>
+    <string name="set_inside_sub" formatted="false">Debajo de la exterior, solo si el coche la proporciona de verdad (muchos no lo hacen)</string>
     <string name="set_language" formatted="false">IDIOMA</string>
     <string name="set_menu_title" formatted="false">Ajustes</string>
     <string name="set_open_original" formatted="false">Abrir la pantalla de inicio original de MG</string>
@@ -571,9 +571,7 @@
     <string name="news_v106_3" formatted="false">Menú Clima con dirección del aire, desempañado y luneta (gracias a sommistica) · Desliza hacia arriba para volver (opcional)</string>
     <string name="news_v104_6" formatted="false">Ajustes: al cambiar una opción la página se queda donde estaba · Apps: mantén pulsada una app que instalaste para desinstalarla</string>
     <string name="theme_src" formatted="false">Tema automático</string>
-    <string name="theme_src_sub" formatted="false">Solo faros: oscuro cuando los faros están encendidos, a cualquier hora</string>
-    <string name="theme_src_lights_time" formatted="false">Faros y hora</string>
-    <string name="theme_src_lights" formatted="false">Solo faros</string>
+    <string name="theme_src_sub" formatted="false">Lo decide el sol: de día sigue claro aunque lleves los faros encendidos; con el sol bajo, los faros encendidos adelantan la noche; tras la puesta de sol es oscuro. En un túnel solo se oscurece si el sensor de luz del coche es fiable.</string>
     <string name="set_top_swipe" formatted="false">Permitir deslizar desde arriba a pantalla completa</string>
     <string name="set_top_swipe_sub" formatted="false">Al deslizar hacia abajo desde el borde superior aparece el panel con el brillo, luego se cierra solo</string>
     <string name="set_charge_pick" formatted="false">Botones de la barra de carga</string>
@@ -582,7 +580,6 @@
     <string name="set_charge_pick_wait" formatted="false">El coche aún no está conectado: no se sabe qué botones admite. Vuelve a intentarlo en breve.</string>
     <string name="cb_heat" formatted="false">Calefacción batería</string>
     <string name="cb_heat_title" formatted="false">Calefacción inteligente de la batería</string>
-    <string name="cb_heat_msg" formatted="false">Se cambia en Ajustes → Carga (solo con el coche parado) o en Ajustes del vehículo → Gestión de carga.</string>
     <string name="news_v106_4" formatted="false">Android Auto, memoria USB y radio vuelven a funcionar bien al arrancar · tema oscuro con los faros (opcional) · panel desde arriba a pantalla completa (opcional) · elige los 5 botones de la barra de carga</string>
     <string name="deep_title" formatted="false">Diagnóstico completo</string>
     <string name="deep_sub" formatted="false">Lee todo lo necesario para corregir problemas y preparar las próximas versiones, luego envía el registro. Solo lectura, ninguna orden al coche. Tarda un minuto aprox.</string>
@@ -644,7 +641,7 @@
     <string name="set_units" formatted="false">UNIDADES</string>
     <string name="set_charge_card" formatted="false">CARGA</string>
     <string name="set_battery_card" formatted="false">BATERÍA</string>
-    <string name="set_heat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. Solo se cambia con el coche parado.</string>
+    <string name="set_heat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. Solo se cambia con el coche parado; el launcher nunca lo activa por su cuenta.</string>
     <string name="heat_not_changed" formatted="false">Calefacción de la batería no cambiada (el coche debe estar parado)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe está activo</string>
     <string name="gest_swipe_sub" formatted="false">Mientras MG4 Swipe esté activo, los gestos del launcher quedan apagados para que no choquen. Su servicio no se toca.</string>
@@ -665,12 +662,22 @@
     <string name="gest_quick_sub" formatted="false">Desliza desde el borde izquierdo: teclas grandes para launcher como inicio, tema, LKA, One Pedal y Apagar el coche</string>
     <string name="gest_back" formatted="false">Botón Atrás flotante</string>
     <string name="gest_back_sub" formatted="false">Un botón Atrás sobre las demás apps: arrástralo donde quieras, la posición se recuerda</string>
-    <string name="aa_window_test" formatted="false">Prueba: Android Auto / CarPlay en ventana</string>
-    <string name="aa_window_test_sub" formatted="false">Experimental, apagada por defecto: con el teléfono conectado intenta poner AA/CarPlay en el panel del mapa. Nunca en llamada ni en marcha atrás.</string>
     <string name="news_v108_1" formatted="false">Ajustes en 8 secciones · pruebas y diagnóstico en Sistema → Pruebas y diagnóstico</string>
     <string name="news_v108_2" formatted="false">Gestos desde el borde, menú rápido y panel desde arriba (en Ajustes → Gestos) · LKA y One Pedal también en marcha</string>
     <string name="news_v108_3" formatted="false">Ya no aparece «Siempre / Solo una vez» · la radio ya no arranca bajo Android Auto · fuente App en reproducción</string>
     <string name="news_v109_1" formatted="false">La cámara 360 original vuelve a estar siempre disponible si otra app la había desactivado</string>
-    <string name="set_aa_map">Mapa de Android Auto</string>
-    <string name="set_aa_map_sub">Muestra en el panel de mapas el mapa de Android Auto del teléfono cuando está conectado (MG4Link), en lugar de la vista de navegación integrada.</string>
+    <string name="heat_refused" formatted="false">El coche no aceptó la orden: puedes cambiarlo desde la app original</string>
+    <string name="aa_panel" formatted="false">Android Auto en el panel de mapas</string>
+    <string name="aa_panel_sub" formatted="false">Con el teléfono conectado muestra Android Auto (o CarPlay) en el panel de mapas; un toque lo abre a pantalla completa. Nunca durante una llamada ni marcha atrás.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay en el panel, desde el launcher. MG4Link: el mapa de Android Auto que da MG4Link. Un toque abre a pantalla completa; nunca durante una llamada ni marcha atrás.</string>
+    <string name="aa_panel_launcher" formatted="false">Del launcher</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_hotspot" formatted="false">Punto de acceso Wi-Fi</string>
+    <string name="tp_data" formatted="false">Datos móviles</string>
+    <string name="news_v110_1" formatted="false">Calefacción inteligente de la batería: antes parecía activa cuando estaba apagada. Ahora el estado es correcto y el launcher nunca la activa por su cuenta</string>
+    <string name="news_v110_2" formatted="false">Tema automático decidido por el sol: de día sigue claro aunque lleves los faros encendidos</string>
+    <string name="news_v110_3" formatted="false">Android Auto en el panel de mapas, desde el launcher o con MG4Link: Ajustes → Multimedia y navegación</string>
+    <string name="news_v110_4" formatted="false">Panel desplegable con Wi-Fi, Bluetooth, punto de acceso y datos móviles, si el coche deja controlarlos</string>
 </resources>

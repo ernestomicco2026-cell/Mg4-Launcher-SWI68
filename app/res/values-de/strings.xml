@@ -54,7 +54,7 @@
     <string name="set_diag_sub" formatted="false">Vom Auto gelesene Werte und letzte Fehler</string>
     <string name="set_diag_title" formatted="false">Diagnose der Fahrzeugdienste</string>
     <string name="set_home_card" formatted="false">FAHRZEUGBEREICH</string>
-    <string name="set_inside_sub" formatted="false">Unter der Außentemperatur; liefert das Auto sie nicht, steht dort --</string>
+    <string name="set_inside_sub" formatted="false">Unter der Außentemperatur, nur wenn das Auto sie wirklich liefert (viele tun es nicht)</string>
     <string name="set_language" formatted="false">SPRACHE</string>
     <string name="set_menu_title" formatted="false">Einstellungen</string>
     <string name="set_open_original" formatted="false">Original-MG-Startbildschirm öffnen</string>
@@ -571,9 +571,7 @@
     <string name="news_v106_3" formatted="false">Klima-Menü mit Luftrichtung, Entfeuchtung und Heckscheibe (danke an sommistica) · Nach oben wischen zum Zurückkehren (optional)</string>
     <string name="news_v104_6" formatted="false">Einstellungen: beim Ändern einer Option bleibt die Seite, wo sie war · Apps: eine selbst installierte App lange drücken, um sie zu deinstallieren</string>
     <string name="theme_src" formatted="false">Automatisches Design</string>
-    <string name="theme_src_sub" formatted="false">Nur Scheinwerfer: dunkel, sobald das Licht an ist, zu jeder Uhrzeit</string>
-    <string name="theme_src_lights_time" formatted="false">Licht und Uhrzeit</string>
-    <string name="theme_src_lights" formatted="false">Nur Scheinwerfer</string>
+    <string name="theme_src_sub" formatted="false">Die Sonne entscheidet: Tagsüber bleibt es hell, auch mit eingeschaltetem Licht; bei tiefer Sonne zieht eingeschaltetes Licht die Nacht vor; nach Sonnenuntergang ist es dunkel. Im Tunnel wird es nur dunkel, wenn der Lichtsensor des Autos zuverlässig ist.</string>
     <string name="set_top_swipe" formatted="false">Wischen von oben im Vollbild erlauben</string>
     <string name="set_top_swipe_sub" formatted="false">Beim Wischen vom oberen Rand nach unten erscheint das Feld mit der Helligkeit und schließt sich danach von selbst</string>
     <string name="set_charge_pick" formatted="false">Tasten der Ladeleiste</string>
@@ -582,7 +580,6 @@
     <string name="set_charge_pick_wait" formatted="false">Das Auto ist noch nicht verbunden, daher ist unklar, welche Tasten es unterstützt. Versuche es gleich noch einmal.</string>
     <string name="cb_heat" formatted="false">Batterieheizung</string>
     <string name="cb_heat_title" formatted="false">Intelligente Batterieheizung</string>
-    <string name="cb_heat_msg" formatted="false">Ändern unter Einstellungen → Laden (nur im Stand) oder unter Fahrzeugeinstellungen → Ladeverwaltung.</string>
     <string name="news_v106_4" formatted="false">Android Auto, USB-Stick und Radio funktionieren beim Start wieder normal · dunkles Design mit Licht (optional) · Wischen von oben im Vollbild (optional) · wähle die 5 Tasten der Ladeleiste</string>
     <string name="deep_title" formatted="false">Vollständige Diagnose</string>
     <string name="deep_sub" formatted="false">Liest alles, was zum Beheben von Problemen und für die nächsten Versionen nötig ist, und sendet dann das Protokoll. Nur lesen, keine Befehle an das Auto. Dauert etwa eine Minute.</string>
@@ -644,7 +641,7 @@
     <string name="set_units" formatted="false">EINHEITEN</string>
     <string name="set_charge_card" formatted="false">LADEN</string>
     <string name="set_battery_card" formatted="false">BATTERIE</string>
-    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar.</string>
+    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar; der Launcher schaltet es nie von selbst ein.</string>
     <string name="heat_not_changed" formatted="false">Batterieheizung nicht geändert (das Auto muss stehen)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe ist aktiv</string>
     <string name="gest_swipe_sub" formatted="false">Solange MG4 Swipe aktiv ist, bleiben die Launcher-Gesten aus, damit sich beide nicht stören. Sein Dienst bleibt unberührt.</string>
@@ -665,12 +662,22 @@
     <string name="gest_quick_sub" formatted="false">Vom linken Rand wischen: große Tasten für Launcher als Startbildschirm, Design, LKA, One Pedal und Auto ausschalten</string>
     <string name="gest_back" formatted="false">Schwebende Zurück-Taste</string>
     <string name="gest_back_sub" formatted="false">Eine Zurück-Taste über anderen Apps: dorthin ziehen, wo du willst, die Position bleibt</string>
-    <string name="aa_window_test" formatted="false">Test: Android Auto / CarPlay im Fenster</string>
-    <string name="aa_window_test_sub" formatted="false">Experimentell, standardmäßig aus: bei verbundenem Telefon wird versucht, AA/CarPlay ins Kartenfeld zu legen. Nie während eines Anrufs oder beim Rückwärtsfahren.</string>
     <string name="news_v108_1" formatted="false">Einstellungen in 8 Bereichen · Tests und Diagnose unter System → Tests und Diagnose</string>
     <string name="news_v108_2" formatted="false">Randgesten, Schnellmenü und Bereich von oben (unter Einstellungen → Gesten) · LKA und One Pedal auch während der Fahrt</string>
     <string name="news_v108_3" formatted="false">Keine Frage „Immer / Nur einmal“ mehr · Radio startet nicht mehr unter Android Auto · Quelle Wiedergabe-App</string>
     <string name="news_v109_1" formatted="false">Die originale 360-Kamera ist immer wieder verfügbar, wenn eine andere App sie ausgeschaltet hatte</string>
-    <string name="set_aa_map">Android-Auto-Karte</string>
-    <string name="set_aa_map_sub">Zeigt im Kartenbereich die Android-Auto-Karte des Telefons an, solange es verbunden ist (MG4Link), statt der integrierten Navigationsansicht.</string>
+    <string name="heat_refused" formatted="false">Das Auto hat den Befehl nicht angenommen: du kannst es in der Original-App ändern</string>
+    <string name="aa_panel" formatted="false">Android Auto im Kartenfeld</string>
+    <string name="aa_panel_sub" formatted="false">Bei verbundenem Telefon zeigt es Android Auto (oder CarPlay) im Kartenfeld; ein Tippen öffnet es im Vollbild. Nie während eines Anrufs oder im Rückwärtsgang.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto oder CarPlay im Feld, vom Launcher. MG4Link: die Android-Auto-Karte von MG4Link. Ein Tippen öffnet das Vollbild; nie während eines Anrufs oder im Rückwärtsgang.</string>
+    <string name="aa_panel_launcher" formatted="false">Vom Launcher</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="tp_wifi" formatted="false">WLAN</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_hotspot" formatted="false">WLAN-Hotspot</string>
+    <string name="tp_data" formatted="false">Mobile Daten</string>
+    <string name="news_v110_1" formatted="false">Intelligente Batterieheizung: Sie wurde als aktiv angezeigt, obwohl sie aus war. Jetzt stimmt der Zustand und der Launcher schaltet sie nie von selbst ein</string>
+    <string name="news_v110_2" formatted="false">Automatisches Design nach der Sonne: Tagsüber bleibt es hell, auch mit eingeschaltetem Licht</string>
+    <string name="news_v110_3" formatted="false">Android Auto im Kartenfeld, vom Launcher oder mit MG4Link: Einstellungen → Medien und Navigation</string>
+    <string name="news_v110_4" formatted="false">Pull-down-Leiste mit WLAN, Bluetooth, Hotspot und mobilen Daten, wenn das Auto sie steuern lässt</string>
 </resources>
