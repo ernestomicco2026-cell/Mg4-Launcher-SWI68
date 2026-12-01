@@ -671,4 +671,6 @@
     <string name="news_v108_2" formatted="false">Gesty od krawędzi, szybkie menu i panel od góry (w Ustawienia → Gesty) · LKA i One Pedal także w czasie jazdy</string>
     <string name="news_v108_3" formatted="false">Koniec z pytaniem „Zawsze / Tylko raz” · radio nie startuje już pod Android Auto · źródło Aplikacja odtwarzająca</string>
     <string name="news_v109_1" formatted="false">Oryginalna kamera 360 zawsze wraca, jeśli inna aplikacja ją wyłączyła</string>
+    <string name="set_aa_map">Mapa Android Auto</string>
+    <string name="set_aa_map_sub">Pokazuje mapę Android Auto z telefonu w panelu map po podłączeniu (MG4Link), zamiast wbudowanego widoku nawigacji.</string>
 </resources>

@@ -432,6 +432,15 @@ public final class Prefs {
         sp.edit().putBoolean("pannelloMappeFinestra", b).apply();
     }
 
+    /** patch 1.0.9-aa: mappa Android Auto (MG4Link) nel pannello mappe quando il telefono e collegato. */
+    public boolean aaMap() {
+        return sp.getBoolean("mappaAa", false);
+    }
+
+    public void setAaMap(boolean b) {
+        sp.edit().putBoolean("mappaAa", b).apply();
+    }
+
     /** 1.0.5: Android ha rifiutato il navigatore in finestra su questa auto: l'opzione non compare più. */
     public boolean pipRefused(String pkg) {
         // 1.0.6: il rifiuto vale per l'app di navigazione provata (la 1.0.5 provava solo il navigatore MG)

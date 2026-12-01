@@ -533,6 +533,15 @@ public final class SettingsView extends FrameLayout {
                         host.settingsChanged(true);
                     }), false));
         }
+        // patch 1.0.9-aa: la mappa Android Auto del telefono (MG4Link) come sorgente del pannello mappe
+        if (AaTile.available(c)) {
+            card.addView(row(c, L.s(R.string.set_aa_map), L.s(R.string.set_aa_map_sub),
+                    toggle(c, prefs.aaMap(), on -> {
+                        prefs.setAaMap(on);
+                        com.mg4.launcher.svc.Diag.put("mappa.aa", on ? "accesa" : "spenta");
+                        host.settingsChanged(true);
+                    }), false));
+        }
         // 1.0.2 (issue #23): pulsante in alto a destra del riquadro: CarPlay/Android Auto (come prima), un'app, nessuno
         String top = prefs.topButton();
         boolean topApp = top.startsWith(Prefs.TOP_APP);

@@ -1115,6 +1115,7 @@ public final class HomeView extends LinearLayout {
         styleTab(tabMap, which == TAB_MAP);
         styleTab(tabMedia, which == TAB_MEDIA);
         styleTab(tabPhone, which == TAB_PHONE);
+        updateAaSource(media.last());
     }
 
     private void styleTab(TextView tv, boolean on) {
@@ -1127,6 +1128,7 @@ public final class HomeView extends LinearLayout {
     private View buildMapPanel(Context c) {
         FrameLayout f = new FrameLayout(c);
         mapFrame = f;
+        aaTile = null;
         Bars.MapDecor decor = new Bars.MapDecor(c);
         decor.setColors(t.map, t.road, t.roadMinor);
         f.addView(decor, new FrameLayout.LayoutParams(-1, -1));
@@ -1229,7 +1231,7 @@ public final class HomeView extends LinearLayout {
         cl.setMargins(dp(20 + inset), 0, dp(20), Math.round(dp(70) * Ui.K));
         f.addView(navCard, cl);
         // 1.0.5 (sperimentale): navigatore MG in finestra sopra tutto il pannello, solo da guardare
-        if (prefs.mapPanelWindow() && NavWindow.available(c, prefs)) {
+        if (!prefs.aaMap() && prefs.mapPanelWindow() && NavWindow.available(c, prefs)) {
             NavWindow[] nw = new NavWindow[1];
             nw[0] = new NavWindow(c, prefs, new NavWindow.Listener() {
                 @Override
@@ -1247,6 +1249,17 @@ public final class HomeView extends LinearLayout {
                 }
             });
             f.addView(nw[0], new FrameLayout.LayoutParams(-1, -1));
+        }
+        // patch 1.0.9-aa: mappa Android Auto (MG4Link) come sorgente del pannello mappe
+        if (prefs.aaMap() && AaTile.available(c)) {
+            aaTile = new AaTile(c, new AaTile.Listener() {
+                @Override
+                public void openFull() {
+                    media.openProjection();
+                }
+            });
+            f.addView(aaTile, new FrameLayout.LayoutParams(-1, -1));
+            updateAaSource(media.last());
         }
         // pannello stretto (guida a destra, comandi grandi): il riquadro non esce dal pannello
         f.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {
@@ -2006,6 +2019,8 @@ public final class HomeView extends LinearLayout {
     // ---- 1.0.8 (punto 18): PROVA di Android Auto / CarPlay nel riquadro mappe (spenta di serie) -------------------
     private FrameLayout mapFrame;
     private NavWindow aaWin;
+    /** patch 1.0.9-aa: mappa Android Auto (MG4Link) nel pannello mappe. */
+    private AaTile aaTile;
 
     /** Con la prova accesa e il telefono collegato, AA/CarPlay va nel riquadro mappe; mai in chiamata o retromarcia. */
     private void updateAaWindow(MediaClient.State m) {
@@ -2013,7 +2028,8 @@ public final class HomeView extends LinearLayout {
         VehicleClient.State v = lastVehicle;
         boolean reverse = v != null && v.gearRaw == 2;
         boolean call = inCall();
-        boolean want = prefs.aaWindowTest() && m.deviceType != 0 && !reverse && !call;
+        boolean want = prefs.aaWindowTest() && m.deviceType != 0 && !reverse && !call
+                && !(prefs.aaMap() && aaTile != null);
         if (want && aaWin == null) {
             NavWindow[] w = new NavWindow[1];
             w[0] = new NavWindow(getContext(), prefs, new NavWindow.Listener() {
@@ -2053,10 +2069,18 @@ public final class HomeView extends LinearLayout {
         }
     }
 
+    /** patch 1.0.9-aa: attiva la mappa Android Auto solo con il telefono collegato e il pannello mappe visibile. */
+    private void updateAaSource(MediaClient.State m) {
+        if (aaTile == null) return;
+        boolean want = prefs.aaMap() && m != null && m.deviceType == MediaClient.DEV_AAUTO && tab == TAB_MAP && !inCall();
+        aaTile.shown(want);
+    }
+
     public void onMedia(MediaClient.State m) {
         boolean radio = m.source == MediaClient.SRC_RADIO;
         appLabel = m.appLabel;
         updateAaWindow(m);
+        updateAaSource(m);
         showSources(m);
         if (!m.title.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno

@@ -671,4 +671,6 @@
     <string name="news_v108_2" formatted="false">Gestes depuis le bord, menu rapide et volet depuis le haut (dans Réglages → Gestes) · LKA et One Pedal aussi en roulant</string>
     <string name="news_v108_3" formatted="false">Plus de question « Toujours / Juste une fois » · la radio ne démarre plus sous Android Auto · source Appli en lecture</string>
     <string name="news_v109_1" formatted="false">La caméra 360 d\'origine est toujours rétablie si une autre appli l\'avait désactivée</string>
+    <string name="set_aa_map">Carte Android Auto</string>
+    <string name="set_aa_map_sub">Affiche dans le panneau des cartes la carte Android Auto du téléphone quand il est connecté (MG4Link), au lieu de la vue de navigation intégrée.</string>
 </resources>

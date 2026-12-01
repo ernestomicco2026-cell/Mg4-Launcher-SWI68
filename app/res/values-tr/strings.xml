@@ -671,4 +671,6 @@
     <string name="news_v108_2" formatted="false">Kenar hareketleri, hızlı menü ve üstten panel (Ayarlar → Hareketler) · LKA ve One Pedal sürüş sırasında da</string>
     <string name="news_v108_3" formatted="false">\"Her zaman / Yalnızca bir kez\" sorusu yok · radyo artık Android Auto altında başlamıyor · Çalan uygulama kaynağı</string>
     <string name="news_v109_1" formatted="false">Başka bir uygulama kapattıysa orijinal 360 kamera her zaman yeniden kullanılabilir</string>
+    <string name="set_aa_map">Android Auto haritası</string>
+    <string name="set_aa_map_sub">Telefon bağlıyken harita panelinde yerleşik gezinme görünümü yerine telefonun Android Auto haritasını gösterir (MG4Link).</string>
 </resources>
