@@ -671,4 +671,6 @@
     <string name="news_v108_2" formatted="false">Gesti dal bordo, menu rapido e tendina dall\'alto (in Impostazioni → Gesti) · LKA e One Pedal anche in marcia</string>
     <string name="news_v108_3" formatted="false">Niente più domanda \"Sempre / Solo questa volta\" · radio che non parte sotto Android Auto · sorgente App in riproduzione</string>
     <string name="news_v109_1" formatted="false">La telecamera 360 originale torna sempre disponibile se un\'altra app l\'aveva spenta</string>
+    <string name="set_aa_map">Mappa Android Auto</string>
+    <string name="set_aa_map_sub">Mostra nel pannello mappe la mappa di Android Auto del telefono quando è collegato (MG4Link), al posto della vista di navigazione integrata.</string>
 </resources>

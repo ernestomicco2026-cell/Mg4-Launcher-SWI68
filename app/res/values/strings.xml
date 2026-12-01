@@ -671,4 +671,6 @@
     <string name="news_v108_2" formatted="false">Edge gestures, quick menu and panel from the top (in Settings → Gestures) · LKA and One Pedal while driving too</string>
     <string name="news_v108_3" formatted="false">No more \"Always / Just once\" question · radio no longer starts under Android Auto · Playing app source</string>
     <string name="news_v109_1" formatted="false">The original 360 camera is always restored if another app had disabled it</string>
+    <string name="set_aa_map">Android Auto map</string>
+    <string name="set_aa_map_sub">Show the Android Auto map from the phone in the map panel while it is connected (MG4Link), instead of the built-in navigation view.</string>
 </resources>

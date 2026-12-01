@@ -671,4 +671,6 @@
     <string name="news_v108_2" formatted="false">Gestos a partir da margem, menu rápido e painel a partir do topo (em Definições → Gestos) · LKA e One Pedal também em andamento</string>
     <string name="news_v108_3" formatted="false">Acabou a pergunta «Sempre / Só uma vez» · o rádio já não arranca por baixo do Android Auto · fonte App em reprodução</string>
     <string name="news_v109_1" formatted="false">A câmara 360 original volta sempre a estar disponível se outra app a tiver desligado</string>
+    <string name="set_aa_map">Mapa Android Auto</string>
+    <string name="set_aa_map_sub">Mostra no painel de mapas o mapa Android Auto do telemóvel quando está ligado (MG4Link), em vez da vista de navegação integrada.</string>
 </resources>
