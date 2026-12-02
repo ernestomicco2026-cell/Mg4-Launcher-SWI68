@@ -329,6 +329,15 @@ public final class Prefs {
         sp.edit().putBoolean("riquadroAuto", b).apply();
     }
 
+    /** 1.1.1: telecamera laterale di MG4 360 nel riquadro auto mentre si mette la freccia (accesa di default). */
+    public boolean indCam() {
+        return sp.getBoolean("indicatoreCamera", true);
+    }
+
+    public void setIndCam(boolean b) {
+        sp.edit().putBoolean("indicatoreCamera", b).apply();
+    }
+
     public static final String SIDE_CLOCK = "orologio", SIDE_MAP = "mappa", SIDE_MEDIA = "media", SIDE_PHONE = "telefono";
 
     /** 1.0.5: cosa mostrare al posto dell'auto quando il riquadro auto è nascosto. */

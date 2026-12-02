@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Gleiche Bestätigung wie in den Einstellungen; nur in P</string>
     <string name="set_car_panel" formatted="false">Fahrzeugbereich</string>
     <string name="set_car_panel_sub" formatted="false">Das Auto im linken Bereich; wenn du es ausblendest, kommt ein anderer Bereich an seine Stelle</string>
+    <string name="set_ind_cam" formatted="false">Indikatorkamera im Fahrzeugbereich</string>
+    <string name="set_ind_cam_sub" formatted="false">Beim Blinken blendet der ganze Fahrzeugbereich in die seitliche Kamera von MG4 360 über und wieder zurück (erfordert MG4 360 mit Vorschau)</string>
     <string name="car_panel_show" formatted="false">Anzeigen</string>
     <string name="car_panel_hide" formatted="false">Ausblenden</string>
     <string name="set_side_widget" formatted="false">Anstelle des Autos</string>

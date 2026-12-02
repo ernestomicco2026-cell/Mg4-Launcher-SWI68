@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Mesma confirmação das definições; só funciona em P</string>
     <string name="set_car_panel" formatted="false">Painel do carro</string>
     <string name="set_car_panel_sub" formatted="false">O carro no painel esquerdo; se o esconderes, outro painel fica no seu lugar</string>
+    <string name="set_ind_cam" formatted="false">Câmara dos indicadores no painel do carro</string>
+    <string name="set_ind_cam_sub" formatted="false">Ao ligar o pisca, todo o painel do carro passa para a câmara lateral do MG4 360 e depois volta (requer o MG4 360 com pré-visualização)</string>
     <string name="car_panel_show" formatted="false">Mostrar</string>
     <string name="car_panel_hide" formatted="false">Esconder</string>
     <string name="set_side_widget" formatted="false">Em vez do carro</string>

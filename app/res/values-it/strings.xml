@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Stessa conferma delle impostazioni; funziona solo in P</string>
     <string name="set_car_panel" formatted="false">Riquadro auto</string>
     <string name="set_car_panel_sub" formatted="false">L\'auto nel pannello a sinistra; se la nascondi, al suo posto un altro riquadro</string>
+    <string name="set_ind_cam" formatted="false">Telecamera degli indicatori nel riquadro auto</string>
+    <string name="set_ind_cam_sub" formatted="false">Con la freccia tutto il riquadro dell\'auto sfuma nella telecamera laterale di MG4 360 e poi torna (serve MG4 360 con l\'anteprima)</string>
     <string name="car_panel_show" formatted="false">Mostra</string>
     <string name="car_panel_hide" formatted="false">Nascondi</string>
     <string name="set_side_widget" formatted="false">Al posto dell\'auto</string>

@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Même confirmation que dans les réglages ; fonctionne seulement en P</string>
     <string name="set_car_panel" formatted="false">Encadré voiture</string>
     <string name="set_car_panel_sub" formatted="false">La voiture dans le panneau de gauche ; si vous la masquez, un autre encadré prend sa place</string>
+    <string name="set_ind_cam" formatted="false">Caméra des clignotants dans l\'encadré voiture</string>
+    <string name="set_ind_cam_sub" formatted="false">Au clignotant, tout l\'encadré voiture se fond dans la caméra latérale de MG4 360 puis revient (nécessite MG4 360 avec aperçu)</string>
     <string name="car_panel_show" formatted="false">Afficher</string>
     <string name="car_panel_hide" formatted="false">Masquer</string>
     <string name="set_side_widget" formatted="false">À la place de la voiture</string>

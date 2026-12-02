@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">To samo potwierdzenie co w ustawieniach; działa tylko na P</string>
     <string name="set_car_panel" formatted="false">Panel auta</string>
     <string name="set_car_panel_sub" formatted="false">Auto w lewym panelu; jeśli je ukryjesz, w jego miejscu pojawi się inny panel</string>
+    <string name="set_ind_cam" formatted="false">Kamera kierunkowskazów w panelu auta</string>
+    <string name="set_ind_cam_sub" formatted="false">Po włączeniu kierunkowskazu cały panel auta przechodzi w kamerę boczną MG4 360, a potem wraca (wymaga MG4 360 z podglądem)</string>
     <string name="car_panel_show" formatted="false">Pokaż</string>
     <string name="car_panel_hide" formatted="false">Ukryj</string>
     <string name="set_side_widget" formatted="false">Zamiast auta</string>

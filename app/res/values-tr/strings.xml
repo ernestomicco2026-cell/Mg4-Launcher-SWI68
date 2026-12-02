@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Ayarlardakiyle aynı onay; yalnızca P\'de çalışır</string>
     <string name="set_car_panel" formatted="false">Araç paneli</string>
     <string name="set_car_panel_sub" formatted="false">Sol paneldeki araç; gizlerseniz yerine başka bir panel gelir</string>
+    <string name="set_ind_cam" formatted="false">Araç panelinde sinyal kamerası</string>
+    <string name="set_ind_cam_sub" formatted="false">Sinyal verildiğinde tüm araç paneli MG4 360 yan kamerasına geçer ve sonra geri döner (MG4 360 önizleme desteği gerekir)</string>
     <string name="car_panel_show" formatted="false">Göster</string>
     <string name="car_panel_hide" formatted="false">Gizle</string>
     <string name="set_side_widget" formatted="false">Araç yerine</string>
