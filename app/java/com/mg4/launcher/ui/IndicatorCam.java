@@ -323,7 +323,10 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private final Runnable hide = new Runnable() {
         @Override
         public void run() {
-            if (!started || neededSide != 0) return;
+            // Qui la leva è ancora spenta (un nuovo onSignal avrebbe rimosso questo runnable):
+            // neededSide resta il lato attivo finché releaseIndication non lo azzera, quindi il
+            // controllo giusto è "già rilasciato" (== 0), non "ancora attivo".
+            if (!started || neededSide == 0) return;
             releaseIndication(false);
         }
     };
