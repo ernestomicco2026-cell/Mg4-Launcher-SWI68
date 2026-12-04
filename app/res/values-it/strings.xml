@@ -641,7 +641,7 @@
     <string name="set_units" formatted="false">UNITÀ</string>
     <string name="set_charge_card" formatted="false">RICARICA</string>
     <string name="set_battery_card" formatted="false">BATTERIA</string>
-    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma; il launcher non lo accende mai da solo.</string>
+    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia anche in marcia; il launcher non lo accende mai da solo.</string>
     <string name="heat_not_changed" formatted="false">Riscaldamento della batteria non cambiato (serve l\'auto ferma)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe è attivo</string>
     <string name="gest_swipe_sub" formatted="false">Finché MG4 Swipe è attivo i gesti del launcher restano spenti, così i due non si pestano i piedi. Il suo servizio non viene toccato.</string>
@@ -721,7 +721,7 @@
     <string name="drv_none" formatted="false">Modalità e recupero non disponibili</string>
     <string name="drv_none_sub" formatted="false">L\'auto non li riporta adesso (per esempio a quadro spento).</string>
     <string name="set_heat_guida" formatted="false">Riscaldamento della batteria nel gruppo Guida</string>
-    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, nel colore caldo quando è acceso. Si cambia solo ad auto ferma.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, tutto rosso quando è acceso, con un puntino rosso sul pulsante Guida. Si cambia anche in marcia.</string>
     <string name="tile_batt_heat_long" formatted="false">Riscaldamento intelligente della batteria</string>
     <string name="prf_card" formatted="false">Profili di guida</string>
     <string name="prf_quick" formatted="false">Profilo</string>
@@ -802,4 +802,10 @@
     <string name="news_v121_3" formatted="false">Gesto dal bordo basso ora acceso: scorri in su a sinistra per tornare indietro, a destra per la home. Si spegne in Impostazioni → Gesti</string>
     <string name="news_v121_4" formatted="false">App rapide accanto a Mappa/Media (da 0 a 3) e app nel riquadro mappe che si comandano col tocco</string>
     <string name="chk_star_keys" formatted="false">Tasti ★ del volante (esclusi)</string>
+    <string name="set_ind_cam" formatted="false">Telecamera degli indicatori nel riquadro auto</string>
+    <string name="set_ind_cam_sub">Con la freccia tutto il riquadro dell\'auto sfuma nella telecamera laterale di %s e poi torna. Spenta di serie</string>
+    <string name="chk_ind_cam" formatted="false">Telecamera degli indicatori</string>
+    <string name="news_v122_1" formatted="false">Riscaldamento intelligente della batteria anche in marcia, come nell\'app originale: pulsante rosso quando è acceso, puntino rosso sul gruppo Guida e nuovo tasto nel menu rapido</string>
+    <string name="news_v122_2" formatted="false">Telecamera degli indicatori nel riquadro auto: con la freccia compare la telecamera laterale dell\'app 360. Serve l\'app 360, spenta di serie (Impostazioni → Home). Grazie a lukeet332</string>
+    <string name="qm_batt_heat" formatted="false">Riscaldamento batteria</string>
 </resources>

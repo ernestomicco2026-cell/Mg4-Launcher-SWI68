@@ -130,6 +130,7 @@ public final class SelfCheck {
         l.add(new Item("profili", R.string.chk_profiles));
         l.add(new Item("quadro", R.string.chk_cluster));
         l.add(new Item("tastiStella", R.string.chk_star_keys));
+        l.add(new Item("telecameraIndicatori", R.string.chk_ind_cam));
         return l;
     }
 
@@ -365,9 +366,9 @@ public final class SelfCheck {
             case "gestoBordo": {
                 // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
-                // 1.2.1: acceso una volta per tutti, anche per chi aggiorna; poi conta la scelta fatta a mano
-                if (!BottomSwipe.onForAllDone(c)) { set(it, FAIL, "accensione per tutti (1.2.1) non fatta", ""); break; }
-                if (!pr.swipeBack()) { set(it, ABSENT, "acceso per tutti, poi spento a mano (Impostazioni → Gesti)", ""); break; }
+                // 1.2.2: acceso di serie per chi non l'aveva mai scelto (anche chi aggiorna); la scelta fatta a mano resta
+                if (!BottomSwipe.onForAllDone(c)) { set(it, FAIL, "regola di serie non applicata", ""); break; }
+                if (!pr.swipeBack()) { set(it, ABSENT, "spento a mano (Impostazioni → Gesti)", ""); break; }
                 if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
                 if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
                 String over = BottomSwipe.lastShownOver();
@@ -412,6 +413,18 @@ public final class SelfCheck {
                 boolean prefs = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getAll().keySet().toString().contains("tastiStella");
                 set(it, rs.isEmpty() && !prefs ? OK : FAIL, rs.isEmpty() && !prefs ? "nessun servizio dei tasti ★ attivo (esclusi per ora)"
                         : "trovato qualcosa dei tasti ★: ricevitori " + rs.size() + (prefs ? ", impostazioni salvate" : ""), "");
+                break;
+            }
+            case "telecameraIndicatori": {
+                // 1.2.2 (PR #56 di lukeet332): anteprima laterale dell'app 360 nel riquadro auto, spenta di serie
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                if (!installed(c, "com.drivehub.kamera")) { set(it, ABSENT, "app 360 (com.drivehub.kamera) non installata: la voce non compare", ""); break; }
+                if (!pr.indCam()) { set(it, ABSENT, "spenta (di serie) · Impostazioni → Home", ""); break; }
+                if (!pr.carPanel()) { set(it, ABSENT, "riquadro auto nascosto", ""); break; }
+                String br = Diag.value("indicatore.bridge");
+                String cam = Diag.value("indicatore.camera");
+                boolean bad = br.contains("non disponibile") || br.contains("non riuscito") || br.contains("caduto");
+                set(it, bad ? FAIL : OK, "ponte: " + br + " · riquadro: " + cam, "");
                 break;
             }
             case "ripresaAudio": {

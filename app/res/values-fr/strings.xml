@@ -641,7 +641,7 @@
     <string name="set_units" formatted="false">UNITÉS</string>
     <string name="set_charge_card" formatted="false">RECHARGE</string>
     <string name="set_battery_card" formatted="false">BATTERIE</string>
-    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt ; le launcher ne l\'active jamais tout seul.</string>
+    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable aussi en roulant ; le launcher ne l\'active jamais tout seul.</string>
     <string name="heat_not_changed" formatted="false">Chauffage de la batterie non modifié (la voiture doit être à l\'arrêt)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe est actif</string>
     <string name="gest_swipe_sub" formatted="false">Tant que MG4 Swipe est actif, les gestes du launcher restent désactivés pour éviter les conflits. Son service n\'est pas touché.</string>
@@ -721,7 +721,7 @@
     <string name="drv_none" formatted="false">Modes et récupération indisponibles</string>
     <string name="drv_none_sub" formatted="false">La voiture ne les indique pas pour l\'instant (par exemple contact coupé).</string>
     <string name="set_heat_guida" formatted="false">Chauffage de la batterie dans le groupe Conduite</string>
-    <string name="set_heat_guida_sub" formatted="false">Un bouton à côté de One Pedal, en couleur chaude quand il est allumé. Modifiable uniquement à l\'arrêt.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un bouton à côté de One Pedal, tout rouge quand il est allumé, avec un point rouge sur le bouton Conduite. Modifiable aussi en roulant.</string>
     <string name="tile_batt_heat_long" formatted="false">Chauffage intelligent de la batterie</string>
     <string name="prf_card" formatted="false">Profils de conduite</string>
     <string name="prf_quick" formatted="false">Profil</string>
@@ -802,4 +802,10 @@
     <string name="news_v121_3" formatted="false">Geste depuis le bord inférieur activé : glissez vers le haut à gauche pour revenir, à droite pour l\'accueil. À désactiver dans Réglages → Gestes</string>
     <string name="news_v121_4" formatted="false">Applis rapides à côté de Carte/Média (de 0 à 3) et applis dans le panneau de carte pilotables au toucher</string>
     <string name="chk_star_keys" formatted="false">Touches ★ du volant (exclues)</string>
+    <string name="set_ind_cam" formatted="false">Caméra des clignotants dans l\'encadré voiture</string>
+    <string name="set_ind_cam_sub">Au clignotant, tout l\'encadré voiture se fond dans la caméra latérale de %s puis revient. Désactivée par défaut</string>
+    <string name="chk_ind_cam" formatted="false">Caméra des clignotants</string>
+    <string name="news_v122_1" formatted="false">Chauffage intelligent de la batterie aussi en roulant, comme dans l\'appli d\'origine : bouton rouge quand il est allumé, point rouge sur le groupe Conduite et nouvelle touche dans le menu rapide</string>
+    <string name="news_v122_2" formatted="false">Caméra des clignotants dans l\'encadré voiture : au clignotant, la caméra latérale de l\'appli 360 apparaît. Nécessite l\'appli 360, désactivée par défaut (Réglages → Accueil). Merci à lukeet332</string>
+    <string name="qm_batt_heat" formatted="false">Chauffage de la batterie</string>
 </resources>

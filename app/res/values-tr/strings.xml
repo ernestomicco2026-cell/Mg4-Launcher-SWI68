@@ -641,7 +641,7 @@
     <string name="set_units" formatted="false">BİRİMLER</string>
     <string name="set_charge_card" formatted="false">ŞARJ</string>
     <string name="set_battery_card" formatted="false">BATARYA</string>
-    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Yalnızca araç dururken değiştirilir; launcher onu asla kendiliğinden açmaz.</string>
+    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Sürüş sırasında da değiştirilebilir; launcher onu asla kendiliğinden açmaz.</string>
     <string name="heat_not_changed" formatted="false">Batarya ısıtma değişmedi (araç durmalı)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe etkin</string>
     <string name="gest_swipe_sub" formatted="false">MG4 Swipe etkin olduğu sürece launcher hareketleri kapalı kalır, böylece çakışmazlar. Onun hizmetine dokunulmaz.</string>
@@ -721,7 +721,7 @@
     <string name="drv_none" formatted="false">Modlar ve rejenerasyon kullanılamıyor</string>
     <string name="drv_none_sub" formatted="false">Araç şu anda bunları bildirmiyor (örneğin kontak kapalıyken).</string>
     <string name="set_heat_guida" formatted="false">Sürüş grubunda batarya ısıtma</string>
-    <string name="set_heat_guida_sub" formatted="false">One Pedal yanında bir düğme, açıkken sıcak renkte. Yalnızca araç dururken değişir.</string>
+    <string name="set_heat_guida_sub" formatted="false">One Pedal yanında bir düğme, açıkken tamamen kırmızı, Sürüş düğmesinde kırmızı bir nokta ile. Sürüş sırasında da değişir.</string>
     <string name="tile_batt_heat_long" formatted="false">Akıllı batarya ısıtma</string>
     <string name="prf_card" formatted="false">Sürüş profilleri</string>
     <string name="prf_quick" formatted="false">Profil</string>
@@ -802,4 +802,10 @@
     <string name="news_v121_3" formatted="false">Alt kenardan hareket artık açık: geri için solda, ana ekran için sağda yukarı kaydırın. Ayarlar → Hareketler bölümünden kapatılır</string>
     <string name="news_v121_4" formatted="false">Harita/Medya yanında hızlı uygulamalar (0 ile 3 arası) ve dokunarak kontrol edilen harita panelindeki uygulamalar</string>
     <string name="chk_star_keys" formatted="false">Direksiyon ★ tuşları (hariç)</string>
+    <string name="set_ind_cam" formatted="false">Araç panelinde sinyal kamerası</string>
+    <string name="set_ind_cam_sub">Sinyal verildiğinde tüm araç paneli %s yan kamerasına geçer ve sonra geri döner. Varsayılan olarak kapalı</string>
+    <string name="chk_ind_cam" formatted="false">Sinyal kamerası</string>
+    <string name="news_v122_1" formatted="false">Akıllı batarya ısıtma sürüş sırasında da, orijinal uygulamadaki gibi: açıkken kırmızı düğme, Sürüş grubunda kırmızı nokta ve hızlı menüde yeni tuş</string>
+    <string name="news_v122_2" formatted="false">Araç panelinde sinyal kamerası: sinyal verildiğinde 360 uygulamasının yan kamerası görünür. 360 uygulaması gerekir, varsayılan olarak kapalı (Ayarlar → Ana ekran). lukeet332\'e teşekkürler</string>
+    <string name="qm_batt_heat" formatted="false">Batarya ısıtma</string>
 </resources>

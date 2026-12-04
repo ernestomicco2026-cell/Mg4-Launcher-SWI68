@@ -876,6 +876,15 @@ public final class SettingsView extends FrameLayout {
                     prefs.setCarPanel(i == 0);
                     host.settingsChanged(true);
                 }), false));
+        if (prefs.carPanel() && IndicatorCam.bridgeInstalled(c)) {
+            // 1.2.2 (PR #56 di lukeet332): telecamera degli indicatori nel riquadro auto; senza l'app 360 la voce non c'è
+            card.addView(row(c, L.s(R.string.set_ind_cam), L.f(R.string.set_ind_cam_sub, IndicatorCam.bridgeLabel(c)),
+                    toggle(c, prefs.indCam(), on -> {
+                        prefs.setIndCam(on);
+                        Diag.put("indicatore.camera", on ? "accesa" : "spenta");
+                        host.settingsChanged(true);
+                    }), false));
+        }
         if (!prefs.carPanel()) {
             String[] sv = {Prefs.SIDE_CLOCK, Prefs.SIDE_MAP, Prefs.SIDE_MEDIA, Prefs.SIDE_PHONE};
             String[] sn = {L.s(R.string.side_clock), L.s(R.string.tab_map), L.s(R.string.tab_media), L.s(R.string.tile_phone)};
@@ -1443,10 +1452,9 @@ public final class SettingsView extends FrameLayout {
             LinearLayout hc = card(c);
             hc.addView(row(c, L.s(R.string.cb_heat_title), L.s(R.string.set_heat_sub),
                     toggle(c, com.mg4.launcher.svc.VehicleClient.heatOn(heat), on -> vc.setBatteryHeat(on, (val, changed, why) -> {
-                        // 1.1.0 (issue #51): il messaggio dice il vero: auto non ferma, oppure comando non accettato
-                        if (!changed && why != com.mg4.launcher.svc.VehicleClient.HEAT_OTHER)
-                            android.widget.Toast.makeText(c, L.s(why == com.mg4.launcher.svc.VehicleClient.HEAT_NOT_STOPPED
-                                    ? R.string.heat_not_changed : R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
+                        // 1.1.0 (issue #51): il messaggio dice il vero; 1.2.2: anche in marcia, resta solo "non accettato"
+                        if (!changed && why == com.mg4.launcher.svc.VehicleClient.HEAT_REFUSED)
+                            android.widget.Toast.makeText(c, L.s(R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
                         if (isAttachedToWindow() && section == SEC_CHARGE) reshow();
                     })), true));
             col.addView(hc, topFull(14));

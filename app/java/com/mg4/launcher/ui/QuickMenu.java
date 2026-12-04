@@ -24,6 +24,7 @@ import com.mg4.launcher.svc.VehicleClient;
  * grandi: launcher acceso/spento come home, tema Giorno/Notte/Auto, LKA, One Pedal, Spegni la vettura (solo in P e
  * ferma, con la conferma di sempre). Finestra del servizio di accessibilità sopra tutto; un tocco fuori dal pannello lo
  * chiude. LKA e One Pedal si possono cambiare anche in marcia (come nell'app originale, vedi VehicleClient).
+ * 1.2.2: anche il riscaldamento intelligente della batteria (rosso quando è acceso), pure lui anche in marcia.
  * Log menuRapido: aperto, tasto usato, esito.
  */
 public final class QuickMenu {
@@ -128,6 +129,21 @@ public final class QuickMenu {
                 close("One Pedal");
             }), top(svc));
         }
+        // 1.2.2 (issue #37, scelta di Ernesto): riscaldamento intelligente della batteria, anche in marcia come l'app
+        // originale; acceso = tasto tutto ROSSO. Stesso comando della home (stato riletto prima e dopo 2 s).
+        if (v != null && s != null && VehicleClient.heatValid(s.batteryHeat)) {
+            boolean hOn = VehicleClient.heatOn(s.batteryHeat);
+            View hk = key(svc, t, L.s(R.string.qm_batt_heat), L.s(hOn ? R.string.on : R.string.off), hOn, x -> {
+                Diag.put("menuRapido", "tasto riscaldamento batteria (prima " + (hOn ? "acceso" : "spento") + "): esito in ricarica.riscaldamento");
+                v.setBatteryHeat(!hOn, (val, changed, why) -> {
+                    if (!changed && why == VehicleClient.HEAT_REFUSED)
+                        android.widget.Toast.makeText(c, L.s(R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
+                });
+                close("riscaldamento batteria");
+            });
+            if (hOn) red(svc, t, (LinearLayout) hk);
+            panel.addView(hk, top(svc));
+        }
         // spegni la vettura: solo in P e ferma, con la conferma che c'è già (PowerOff)
         if (v != null) {
             panel.addView(key(svc, t, L.s(R.string.power_off), L.s(R.string.power_off_sub), false, x -> {
@@ -151,6 +167,13 @@ public final class QuickMenu {
         TextView st = Ui.text(c, sub, 16, t.sub, Ui.REGULAR);
         k.addView(st);
         return k;
+    }
+
+    /** 1.2.2: tasto acceso del riscaldamento della batteria: fondo rosso degli avvisi (Confirm.DANGER), scritte bianche. */
+    private static void red(Context c, Theme t, LinearLayout k) {
+        k.setBackground(Ui.pressable(c, Confirm.DANGER, 20, t));
+        ((TextView) k.getChildAt(0)).setTextColor(0xFFFFFFFF);
+        ((TextView) k.getChildAt(1)).setTextColor(0xB3FFFFFF);
     }
 
     private static LinearLayout.LayoutParams top(Context c) {

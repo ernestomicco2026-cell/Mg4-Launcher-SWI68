@@ -641,7 +641,7 @@
     <string name="set_units" formatted="false">UNIDADES</string>
     <string name="set_charge_card" formatted="false">CARGA</string>
     <string name="set_battery_card" formatted="false">BATERÍA</string>
-    <string name="set_heat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. Solo se cambia con el coche parado; el launcher nunca lo activa por su cuenta.</string>
+    <string name="set_heat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. También se cambia en marcha; el launcher nunca lo activa por su cuenta.</string>
     <string name="heat_not_changed" formatted="false">Calefacción de la batería no cambiada (el coche debe estar parado)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe está activo</string>
     <string name="gest_swipe_sub" formatted="false">Mientras MG4 Swipe esté activo, los gestos del launcher quedan apagados para que no choquen. Su servicio no se toca.</string>
@@ -721,7 +721,7 @@
     <string name="drv_none" formatted="false">Modos y regeneración no disponibles</string>
     <string name="drv_none_sub" formatted="false">El coche no los indica ahora (por ejemplo, con el contacto quitado).</string>
     <string name="set_heat_guida" formatted="false">Calefacción de la batería en el grupo Conducción</string>
-    <string name="set_heat_guida_sub" formatted="false">Un botón junto a One Pedal, en color cálido cuando está encendido. Solo se cambia con el coche parado.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un botón junto a One Pedal, todo rojo cuando está encendido, con un punto rojo en el botón Conducción. También se cambia en marcha.</string>
     <string name="tile_batt_heat_long" formatted="false">Calefacción inteligente de la batería</string>
     <string name="prf_card" formatted="false">Perfiles de conducción</string>
     <string name="prf_quick" formatted="false">Perfil</string>
@@ -802,4 +802,10 @@
     <string name="news_v121_3" formatted="false">Gesto desde el borde inferior ahora activado: desliza hacia arriba a la izquierda para volver, a la derecha para el inicio. Se desactiva en Ajustes → Gestos</string>
     <string name="news_v121_4" formatted="false">Apps rápidas junto a Mapa/Media (de 0 a 3) y apps en el panel del mapa que se controlan tocando</string>
     <string name="chk_star_keys" formatted="false">Teclas ★ del volante (excluidas)</string>
+    <string name="set_ind_cam" formatted="false">Cámara de los intermitentes en el panel del coche</string>
+    <string name="set_ind_cam_sub">Al poner el intermitente todo el panel del coche pasa a la cámara lateral de %s y luego vuelve. Apagada por defecto</string>
+    <string name="chk_ind_cam" formatted="false">Cámara de los intermitentes</string>
+    <string name="news_v122_1" formatted="false">Calefacción inteligente de la batería también en marcha, como en la app original: botón rojo cuando está encendida, punto rojo en el grupo Conducción y nueva tecla en el menú rápido</string>
+    <string name="news_v122_2" formatted="false">Cámara de los intermitentes en el panel del coche: con el intermitente aparece la cámara lateral de la app 360. Necesita la app 360, apagada por defecto (Ajustes → Inicio). Gracias a lukeet332</string>
+    <string name="qm_batt_heat" formatted="false">Calefacción de la batería</string>
 </resources>

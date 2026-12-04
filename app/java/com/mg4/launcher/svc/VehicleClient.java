@@ -1397,8 +1397,6 @@ public final class VehicleClient {
         return v == 0;
     }
 
-    /** Esito del comando del riscaldamento: nessun cambio perché l'auto non era ferma (o la velocità non si leggeva). */
-    public static final int HEAT_NOT_STOPPED = 1;
     /** Esito: comando inviato ma il valore riletto non è cambiato (l'auto non l'ha accettato). */
     public static final int HEAT_REFUSED = 2;
     /** Esito: altro (servizio assente, valore non valido, già così, errore). */
@@ -1414,9 +1412,10 @@ public final class VehicleClient {
     /**
      * 1.0.8 (punto 9, issue #37): "Riscaldamento intelligente della batteria", come l'app originale (Gestione ricarica e
      * finestra di SystemUI): setDrivingBatteryHeat (codice 38) 1 accende, 2 spegne. 1.1.0 (issue #51): il valore letto è
-     * 0 acceso / 1 spento. Solo ad auto FERMA: velocità riletta qui, subito prima del comando (se non si legge non si
-     * invia). Rilettura dopo 2 s: se non è cambiato l'interruttore torna com'era. done sul thread principale. Il launcher
-     * non lo accende mai da solo: solo quando lo chiede l'utente. Log ricarica.riscaldamento.
+     * 0 acceso / 1 spento. 1.2.2 (decisione di Ernesto, issue #37): si cambia ANCHE IN MARCIA, come nell'app originale.
+     * Stato riletto qui subito prima del comando (la velocità si legge solo per il log). Rilettura dopo 2 s: se non è
+     * cambiato l'interruttore torna com'era e il messaggio lo dice. done sul thread principale. Il launcher non lo
+     * accende mai da solo: solo quando lo chiede l'utente. Log ricarica.riscaldamento.
      */
     public void setBatteryHeat(boolean on, HeatDone done) {
         Handler main = new Handler(Looper.getMainLooper());
@@ -1432,15 +1431,15 @@ public final class VehicleClient {
             int why = HEAT_OTHER;
             try {
                 IBinder c = sub("vehiclecharging");
-                IBinder cnd = sub("vehiclecondition");
-                if (c == null || cnd == null) throw new RemoteException("servizio veicolo assente");
+                if (c == null) throw new RemoteException("servizio veicolo assente");
                 before = Rpc.callInt(c, CHG, CHG_GET_BATTERY_HEAT);
-                speed = Rpc.callFloat(cnd, COND, COND_SPEED);
+                try {   // 1.2.2: velocità solo per il log (il comando vale anche in marcia)
+                    IBinder cnd = sub("vehiclecondition");
+                    if (cnd != null) speed = Rpc.callFloat(cnd, COND, COND_SPEED);
+                } catch (Exception ignored) {
+                }
                 if (!heatValid(before)) res = "valore non valido: nessun comando";
-                else if (Float.isNaN(speed) || Math.abs(speed) >= 1f) {
-                    res = "auto non ferma: nessun comando";
-                    why = HEAT_NOT_STOPPED;
-                } else if (heatOn(before) == on) res = "già così: nessun comando";
+                else if (heatOn(before) == on) res = "già così: nessun comando";
                 else {
                     final int cmd = on ? 1 : 2;
                     Rpc.call(c, CHG, CHG_SET_BATTERY_HEAT, p -> p.writeInt(cmd));
@@ -1456,7 +1455,7 @@ public final class VehicleClient {
                         Diag.put("ricarica.riscaldamento", "prima " + b + " (" + (heatOn(b) ? "acceso" : "spento") + ") · metodo "
                                 + "IVehicleChargingService.setDrivingBatteryHeat (codice 38) valore " + cmd + " (" + (on ? "accendi" : "spegni")
                                 + ") · dopo " + (after == Integer.MIN_VALUE ? "non letto" : after + " (" + (!heatValid(after) ? "non disponibile" : heatOn(after) ? "acceso" : "spento") + ")")
-                                + " · velocità " + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · "
+                                + " · velocità " + (Float.isNaN(sp) ? "non letta" : String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h") + " · "
                                 + (ok ? "ok" : "NON accettato dall'auto: interruttore rimesso"));
                         last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
                         final int a = last.batteryHeat;

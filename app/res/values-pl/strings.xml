@@ -641,7 +641,7 @@
     <string name="set_units" formatted="false">JEDNOSTKI</string>
     <string name="set_charge_card" formatted="false">ŁADOWANIE</string>
     <string name="set_battery_card" formatted="false">BATERIA</string>
-    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.</string>
+    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Można zmieniać także w czasie jazdy; launcher nigdy nie włącza go sam.</string>
     <string name="heat_not_changed" formatted="false">Grzanie baterii nie zmienione (samochód musi stać)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe jest aktywny</string>
     <string name="gest_swipe_sub" formatted="false">Dopóki MG4 Swipe jest aktywny, gesty launchera są wyłączone, żeby się nie gryzły. Jego usługa pozostaje nietknięta.</string>
@@ -721,7 +721,7 @@
     <string name="drv_none" formatted="false">Tryby i rekuperacja niedostępne</string>
     <string name="drv_none_sub" formatted="false">Samochód ich teraz nie podaje (np. przy wyłączonym zapłonie).</string>
     <string name="set_heat_guida" formatted="false">Grzanie baterii w grupie Jazda</string>
-    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, w ciepłym kolorze gdy włączony. Zmienia się tylko na postoju.</string>
+    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, cały czerwony gdy włączony, z czerwoną kropką na przycisku Jazda. Można zmieniać także w czasie jazdy.</string>
     <string name="tile_batt_heat_long" formatted="false">Inteligentne grzanie baterii</string>
     <string name="prf_card" formatted="false">Profile jazdy</string>
     <string name="prf_quick" formatted="false">Profil</string>
@@ -802,4 +802,10 @@
     <string name="news_v121_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
     <string name="news_v121_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
     <string name="chk_star_keys" formatted="false">Przyciski ★ na kierownicy (wyłączone)</string>
+    <string name="set_ind_cam" formatted="false">Kamera kierunkowskazów w panelu auta</string>
+    <string name="set_ind_cam_sub">Po włączeniu kierunkowskazu cały panel auta przechodzi w kamerę boczną %s, a potem wraca. Domyślnie wyłączona</string>
+    <string name="chk_ind_cam" formatted="false">Kamera kierunkowskazów</string>
+    <string name="news_v122_1" formatted="false">Inteligentne grzanie baterii także w czasie jazdy, jak w oryginalnej aplikacji: czerwony przycisk gdy włączone, czerwona kropka na grupie Jazda i nowy klawisz w szybkim menu</string>
+    <string name="news_v122_2" formatted="false">Kamera kierunkowskazów w panelu auta: po włączeniu kierunkowskazu pojawia się kamera boczna aplikacji 360. Wymaga aplikacji 360, domyślnie wyłączona (Ustawienia → Ekran główny). Dzięki dla lukeet332</string>
+    <string name="qm_batt_heat" formatted="false">Ogrzewanie akumulatora</string>
 </resources>

@@ -641,7 +641,7 @@
     <string name="set_units" formatted="false">UNITS</string>
     <string name="set_charge_card" formatted="false">CHARGING</string>
     <string name="set_battery_card" formatted="false">BATTERY</string>
-    <string name="set_heat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can only be changed when the car is stopped; the launcher never turns it on by itself.</string>
+    <string name="set_heat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can be changed while driving too; the launcher never turns it on by itself.</string>
     <string name="heat_not_changed" formatted="false">Battery heating not changed (the car must be stopped)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe is active</string>
     <string name="gest_swipe_sub" formatted="false">While MG4 Swipe is active the launcher gestures stay off, so the two do not clash. Its service is left untouched.</string>
@@ -721,7 +721,7 @@
     <string name="drv_none" formatted="false">Modes and regeneration not available</string>
     <string name="drv_none_sub" formatted="false">The car is not reporting them right now (for example with the ignition off).</string>
     <string name="set_heat_guida" formatted="false">Battery heating in the Driving group</string>
-    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, in the warm colour when on. Only changes when the car is stopped.</string>
+    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, all red when on, with a red dot on the Driving button. Can be changed while driving too.</string>
     <string name="tile_batt_heat_long" formatted="false">Smart battery heating</string>
     <string name="prf_card" formatted="false">Driving profiles</string>
     <string name="prf_quick" formatted="false">Profile</string>
@@ -802,4 +802,10 @@
     <string name="news_v121_3" formatted="false">Bottom-edge gesture now on: swipe up on the left to go back, on the right for the home screen. Turn it off in Settings → Gestures</string>
     <string name="news_v121_4" formatted="false">Quick apps next to Map/Media (0 to 3) and apps in the map panel you can control by touch</string>
     <string name="chk_star_keys" formatted="false">Steering wheel ★ keys (excluded)</string>
+    <string name="set_ind_cam" formatted="false">Indicator camera in the car card</string>
+    <string name="set_ind_cam_sub">On a turn signal the whole car panel fades to the %s side camera, then back. Off by default</string>
+    <string name="chk_ind_cam" formatted="false">Indicator camera</string>
+    <string name="news_v122_1" formatted="false">Intelligent battery heating while driving too, as in the original app: red button when on, red dot on the Driving group and a new key in the quick menu</string>
+    <string name="news_v122_2" formatted="false">Indicator camera in the car card: with the turn signal on, the 360 app side camera appears. Needs the 360 app, off by default (Settings → Home). Thanks to lukeet332</string>
+    <string name="qm_batt_heat" formatted="false">Battery heating</string>
 </resources>

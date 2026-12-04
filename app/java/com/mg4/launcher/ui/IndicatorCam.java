@@ -1,0 +1,1018 @@
+package com.mg4.launcher.ui;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.graphics.Matrix;
+import android.graphics.Rect;
+import android.graphics.SurfaceTexture;
+import android.os.Binder;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.Parcel;
+import android.os.RemoteException;
+import android.os.SystemClock;
+import android.view.Surface;
+import android.view.TextureView;
+import android.view.View;
+import android.widget.FrameLayout;
+
+import com.mg4.launcher.svc.Diag;
+import com.mg4.launcher.svc.TurnSignal;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+
+/**
+ * 1.2.2 (PR #56 di lukeet332, scritta su 1.1.1): la telecamera degli indicatori dentro il riquadro dell'auto.
+ * <p>
+ * Quando la leva è a sinistra o a destra, tutto il contenuto del riquadro (orologio, autonomia, batteria, auto) sfuma
+ * nell'immagine della telecamera laterale e vi ritorna quando la leva si spegne. La telecamera la apre MG4 360, che la
+ * possiede già: il launcher le presta la superficie di una {@link TextureView} grande quanto il riquadro e lei ci
+ * disegna sopra il lato richiesto (14 = destro, 16 = sinistro). È il ponte "anteprima" di MG4 360, protetto dal
+ * permesso signature {@code com.drivehub.kamera.permission.PREVIEW_TILE}, quindi funziona solo fra app firmate con la
+ * chiave platform (come questo launcher).
+ * <p>
+ * Il client è scritto solo dal contratto documentato ({@code docs/PREVIEW_TILE_API.md} di MG4 360): bind esplicito del
+ * componente, transazioni Binder con {@code getApiVersion} per prima, poi attach/detach, e interrogazioni
+ * {@code frameAgeMs}/{@code isReady} per capire se le immagini arrivano davvero. La dissolvenza parte solo al primo
+ * fotogramma <b>nuovo</b>, così non si vede mai un fotogramma fermo del turno precedente né un buco nero. Se il servizio
+ * è occupato (l'app 360 sta mostrando la sua anteprima), se le immagini si fermano o se la telecamera non è
+ * disponibile, il riquadro torna normale da solo e si riprova alla prossima freccia.
+ * <p>
+ * Il riquadro attivo è uno solo: {@link #releaseActive} lo chiude prima della retromarcia, del tasto 360 e delle
+ * impostazioni, così la telecamera non resta mai accesa sopra un'altra schermata.
+ * <p>
+ * Provenienza: client scritto solo dal contratto documentato di MG4 360 (nomi, transazioni, parcel, codici di stato e
+ * indici delle telecamere sono dati di interoperabilità); nessun codice o commento dell'app 360, che è GPL-3.0, è stato
+ * copiato o tradotto.
+ */
+public final class IndicatorCam extends FrameLayout implements TextureView.SurfaceTextureListener {
+
+    // =========================================================================================
+    // Fatti del protocollo del ponte MG4 360 (docs/PREVIEW_TILE_API.md): tutto qui, così un cambio
+    // dell'API è una modifica sola. Sono dati di interoperabilità, non codice dell'app 360.
+    // =========================================================================================
+    private static final String BRIDGE_PACKAGE = "com.drivehub.kamera";
+    private static final String BRIDGE_SERVICE = "com.drivehub.kamera.camera.PreviewTileService";
+    private static final String BRIDGE_ACTION = "com.drivehub.kamera.action.BIND_PREVIEW_TILE";
+    /** Descrittore dell'interfaccia: prima parola di ogni parcel. */
+    private static final String DESCRIPTOR = "com.drivehub.kamera.camera.PreviewTileService";
+
+    private static final int API_VERSION = 1;
+    private static final int TX_ATTACH = 1, TX_DETACH = 2, TX_FRAME_AGE_MS = 3, TX_IS_READY = 4, TX_API_VERSION = 5;
+    /** Telecamere laterali: 16 = sinistra (lato guidatore), 14 = destra (lato passeggero). */
+    private static final int CAM_LEFT = 16, CAM_RIGHT = 14;
+
+    private static final int STATUS_OK = 0;
+    private static final int STATUS_INVALID_ARGUMENT = -1;
+    private static final int STATUS_BUSY = -2;
+    private static final int STATUS_BLOCKED = -3;
+    private static final int STATUS_CAMERA_UNAVAILABLE = -4;
+    private static final int STATUS_NOT_OWNER = -5;
+    private static final int STATUS_PERMISSION_DENIED = -6;
+    private static final int STATUS_INTERNAL_ERROR = -7;
+    /** Solo nostro: il bind è fallito, il servizio non c'è o è troppo vecchio. */
+    private static final int STATUS_BIND_FAILED = -100;
+
+    // =========================================================================================
+    // Formato e orientamento del fotogramma (docs/PREVIEW_TILE_API.md, "Frame format").
+    // =========================================================================================
+    /** Il servizio produce 720x240 RGBA (un campo del sensore), non ruotato e non specchiato. */
+    private static final int FRAME_W = 720, FRAME_H = 240;
+    /** Vista nella direzione di marcia: sinistra -90 (antioraria), destra +90 (oraria). */
+    private static final float ROTATION_LEFT = -90f, ROTATION_RIGHT = 90f;
+    /**
+     * true = riempie il riquadro ritagliando al centro, false = tutto il fotogramma con le bande.
+     * Attenzione: con il fotogramma 720x240 ruotato di 90° resterebbe visibile solo la fascia centrale
+     * (~26% dell'altezza) del riquadro 720x566; da valutare sulla macchina (rischio R-03 del piano).
+     */
+    private static final boolean COVER = true;
+
+    // =========================================================================================
+    // Tempi
+    // =========================================================================================
+    private static final long POLL_MS = 250;
+    private static final long WATCH_MS = 500;
+    private static final long FADE_IN_MS = 350, FADE_OUT_MS = 300;
+    /** Un'attesa breve prima di tornare al riquadro: la freccia dura poco e non deve far lampeggiare. */
+    private static final long HIDE_DELAY_MS = 400, MIN_ON_MS = 700;
+    /** Dopo un attach riuscito il servizio deve mandare il primo fotogramma: oltre, si rinuncia. */
+    private static final long FIRST_FRAME_MS = 2500;
+    /** attach è sincrono e può bloccare (apertura telecamera): oltre questo tempo il servizio è fermo. */
+    private static final long ATTACH_TIMEOUT_MS = 6000;
+    /** Il servizio dichiara "pronto" se ha mandato un fotogramma negli ultimi 1500 ms. */
+    private static final long STALE_FRAME_MS = 1500;
+    /** Attaccati ma senza immagini per troppo: si stacca e si riprova con la prossima freccia. */
+    private static final long STALE_MAX_MS = 30000;
+    /** Riprova mentre la leva resta accesa (servizio occupato): attesa crescente, poi si rinuncia. */
+    private static final long RETRY_MS = 900, GIVE_UP_MS = 15000;
+    /** Errore o rinuncia: il prossimo tentativo solo con un nuovo fronte della leva. */
+    private static final long QUIET_ATTACH_MS = 15000;
+    /** Servizio assente/vecchio: non insistere a ogni giro. */
+    private static final long BIND_QUIET_MS = 10000;
+    private static final long RECONNECT_MS = 1500;
+    /** Chiusura volontaria (retromarcia, tasto 360): non riaprire subito. */
+    private static final long ABORT_QUIET_MS = 30000;
+
+    // =========================================================================================
+    // Stato
+    // =========================================================================================
+    private static final int S_IDLE = 0;        // in ascolto della leva
+    private static final int S_ATTACHING = 1;   // attach in corso
+    private static final int S_WAIT_FRAME = 2;  // attaccata, aspettiamo il primo fotogramma
+    private static final int S_SHOWN = 3;       // telecamera visibile nel riquadro
+    private static final int S_STALE = 4;       // attaccata ma immagini ferme: si vede il riquadro
+
+    /** Riquadro attivo (al massimo uno): le altre telecamere lo fanno chiudere prima di aprirsi. */
+    private static java.lang.ref.WeakReference<IndicatorCam> current;
+
+    private final Context app;
+    private final TextureView tv;
+    /** Tutto il contenuto del riquadro: sfuma insieme, non solo l'auto. */
+    private final View content;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Link link = new Link();
+
+    private boolean started;
+    private int state = S_IDLE;
+
+    /** Leva letta nell'ultimo giro: serve a riconoscere il fronte. */
+    private int signal = TurnSignal.OFF;
+    /** Lato che il riquadro dovrebbe mostrare adesso (0 = nessuno). */
+    private int neededSide;
+    /** Lato attaccato al servizio (0 = nessuno). */
+    private int attachedSide;
+    /** Generazione dell'attach: i risultati arrivati in ritardo si buttano. */
+    private int attachGen;
+    private long attachSentAt, attachOkAt;
+    private long onSince, retrySince;
+    private int retryCount;
+    private long nextAttachAt, quietUntil;
+    private int staleCount;
+    private long staleSince, framesAtStale;
+
+    private boolean cameraShown;
+    /** Un attach è stato chiesto e non ancora annullato da un detach. */
+    private boolean attachIssued;
+    /** Il detach è in corso: la superficie si rilascia solo dopo. */
+    private boolean detachPending;
+    /** Fotogrammi visti dalla TextureView (cresce a ogni immagine nuova). */
+    private long framesSeen, framesAtAttach;
+
+    private Surface surface;
+    private int surfaceW, surfaceH;
+
+    public IndicatorCam(Context c, View contentView) {
+        super(c);
+        app = c.getApplicationContext();
+        content = contentView;
+        tv = new TextureView(c);
+        tv.setAlpha(0f);
+        tv.setVisibility(INVISIBLE);
+        tv.setSurfaceTextureListener(this);
+        tv.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        addView(tv, new LayoutParams(-1, -1));
+        setFocusable(false);
+        setOnClickListener(v -> {
+            // la telecamera copre i comandi del riquadro (ricarica, energia): il tocco non deve arrivare sotto
+        });
+        setOnLongClickListener(v -> content.performLongClick());   // pressione lunga = impostazioni, come prima
+        // a riquadro normale i tocchi passano al contenuto; solo mentre la telecamera è visibile il velo li prende
+        // (dopo i listener: setOnClickListener/setOnLongClickListener renderebbero la vista toccabile)
+        touchable(false);
+        current = new java.lang.ref.WeakReference<>(this);
+    }
+
+    /** 1.2.2: l'app 360 con il ponte dell'anteprima (com.drivehub.kamera) è installata. */
+    public static boolean bridgeInstalled(Context c) {
+        return Cam360.installed(c, BRIDGE_PACKAGE);
+    }
+
+    /** 1.2.2: nome dell'app 360 come lo mostra Android (per il testo dell'impostazione). */
+    public static String bridgeLabel(Context c) {
+        return Cam360.label(c, BRIDGE_PACKAGE);
+    }
+
+    /** Un'altra telecamera si apre (tasto 360, retromarcia, impostazioni): chiude il riquadro senza riaprirlo subito. */
+    public static void releaseActive(String why) {
+        releaseActive(why, ABORT_QUIET_MS);
+    }
+
+    public static void releaseActive(String why, long quietMs) {
+        IndicatorCam c = current == null ? null : current.get();
+        if (c != null) c.abort(why, quietMs);
+    }
+
+    private void abort(String why, long quietMs) {
+        quietUntil = SystemClock.elapsedRealtime() + quietMs;
+        signal = TurnSignal.OFF;
+        Diag.put("indicatore.camera", "chiusa per " + why);
+        releaseIndication(true);
+    }
+
+    // =========================================================================================
+    // Ciclo di vita
+    // =========================================================================================
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stop();
+        link.shutdown();
+        if (current != null && current.get() == this) current = null;
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE) start();
+        else stop();
+    }
+
+    /** Riquadro visibile: si collega al ponte e si aspetta la leva. */
+    private void start() {
+        if (started) return;
+        started = true;
+        if (!new Prefs(app).indCam()) {
+            Diag.put("indicatore.camera", "spenta dalle impostazioni");
+            return;
+        }
+        if (!bridgeInstalled(app)) {   // 1.2.2: senza l'app 360 il riquadro resta com'è
+            Diag.put("indicatore.camera", "app 360 assente · spenta");
+            return;
+        }
+        if (link.isDisabled()) {
+            Diag.put("indicatore.camera", "anteprima laterale non disponibile · spenta");
+            return;
+        }
+        Diag.put("indicatore.camera", "in ascolto della leva");
+        // tornando sulla home con la leva già accesa il primo giro deve accorgersene
+        signal = TurnSignal.OFF;
+        quietUntil = 0;
+        link.setWanted(true);
+        ui.post(poll);
+    }
+
+    /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
+    private void stop() {
+        if (!started) return;
+        started = false;
+        quietUntil = 0;
+        releaseIndication(true);
+        ui.removeCallbacks(poll);
+        ui.removeCallbacks(watch);
+        ui.removeCallbacks(hide);
+        ui.removeCallbacks(hideOverlay);
+        link.setWanted(false);
+    }
+
+    /** La leva è la nostra fonte: un giro ogni 250 ms (lettura della proprietà di sistema, costo minimo). */
+    private final Runnable poll = new Runnable() {
+        @Override
+        public void run() {
+            if (!started) return;
+            if (!cardOnScreen()) {
+                // pagina App o riquadro fuori schermo: niente telecamera che non si vede
+                if (neededSide != 0 || attachIssued) releaseIndication(true);
+                ui.postDelayed(this, POLL_MS);
+                return;
+            }
+            link.ensureBound();
+            long now = SystemClock.elapsedRealtime();
+            if (now < quietUntil) {   // errore o chiusura volontaria: la leva non si registra
+                ui.postDelayed(this, POLL_MS);
+                return;
+            }
+            int lever = TurnSignal.read();
+            Diag.putQuiet("indicatore.leva", String.valueOf(lever));   // 1.2.2: solo valore, niente riga a ogni giro
+            if (lever != signal) {
+                signal = lever;
+                onSignal(lever);
+            } else if (neededSide != 0 && state == S_IDLE && now >= nextAttachAt) {
+                attachNow();   // servizio collegato dopo, oppure si riprova dopo BUSY/BLOCKED
+            }
+            ui.postDelayed(this, POLL_MS);
+        }
+    };
+
+    private void onSignal(int lever) {
+        if (lever == TurnSignal.HAZARD) return;   // quattro frecce: si lascia com'è, non è una svolta
+        if (lever == TurnSignal.OFF) {
+            scheduleHide();
+            return;
+        }
+        int side = lever == TurnSignal.LEFT ? CAM_LEFT : CAM_RIGHT;
+        ui.removeCallbacks(hide);
+        if (neededSide == side) return;
+        long now = SystemClock.elapsedRealtime();
+        if (neededSide == 0) onSince = now;
+        retrySince = now;
+        retryCount = 0;
+        nextAttachAt = 0;
+        neededSide = side;
+        Diag.put("indicatore.camera", side == CAM_LEFT ? "sinistra" : "destra");
+        // cambio lato: intanto si rivede il riquadro, la telecamera nuova si mostra al primo fotogramma
+        if (cameraShown) fadeCameraOut(false);
+        attachNow();
+    }
+
+    /** La freccia si è spenta: si tiene l'immagine ancora per un attimo (min-on), poi si torna al riquadro. */
+    private void scheduleHide() {
+        if (neededSide == 0) return;
+        ui.removeCallbacks(hide);
+        long waited = SystemClock.elapsedRealtime() - onSince;
+        ui.postDelayed(hide, HIDE_DELAY_MS + Math.max(0, MIN_ON_MS - waited));
+    }
+
+    private final Runnable hide = new Runnable() {
+        @Override
+        public void run() {
+            // Qui la leva è ancora spenta (un nuovo onSignal avrebbe rimosso questo runnable):
+            // neededSide resta il lato attivo finché releaseIndication non lo azzera, quindi il
+            // controllo giusto è "già rilasciato" (== 0), non "ancora attivo".
+            if (!started || neededSide == 0) return;
+            releaseIndication(false);
+        }
+    };
+
+    /** Chiude l'indicazione: si torna al riquadro e si stacca la telecamera (il detach è sincrono sul worker). */
+    private void releaseIndication(boolean immediate) {
+        ui.removeCallbacks(watch);
+        ui.removeCallbacks(hide);
+        neededSide = 0;
+        attachedSide = 0;
+        state = S_IDLE;
+        attachGen++;   // i risultati in volo non valgono più
+        fadeCameraOut(immediate);
+        requestDetach();
+    }
+
+    /** Errore o servizio occupato: il riquadro torna normale e si riprova alla prossima freccia. */
+    private void giveUp(String why) {
+        Diag.put("indicatore.camera", why + " · riquadro normale");
+        quietUntil = SystemClock.elapsedRealtime() + QUIET_ATTACH_MS;
+        releaseIndication(false);
+    }
+
+    /** Errore temporaneo (BUSY/BLOCKED): la leva è ancora accesa, si riprova fra poco. */
+    private void retryLater(long now, String why) {
+        if (now - retrySince > GIVE_UP_MS) {
+            giveUp(why);
+            return;
+        }
+        state = S_IDLE;
+        attachedSide = 0;
+        nextAttachAt = now + RETRY_MS * Math.min(4, ++retryCount);
+        Diag.put("indicatore.camera", why + " · riprovo");
+    }
+
+    // =========================================================================================
+    // Attach / detach
+    // =========================================================================================
+
+    private void attachNow() {
+        if (!started || neededSide == 0) return;
+        long now = SystemClock.elapsedRealtime();
+        if (now < nextAttachAt) return;
+        final int side = neededSide;
+        if (state == S_ATTACHING) return;
+        if (attachedSide == side && (state == S_WAIT_FRAME || state == S_SHOWN || state == S_STALE)) return;
+        if (!link.ready()) return;   // servizio/API non ancora disponibili: ci pensa il giro dopo
+        if (tv.getVisibility() != VISIBLE) {
+            // la superficie nasce quando la vista è visibile: appena c'è, onSurfaceTextureAvailable riprova
+            tv.setVisibility(VISIBLE);
+            return;
+        }
+        Surface s = surface;
+        int w = surfaceW, h = surfaceH;
+        if (w <= 0 || h <= 0) {
+            w = tv.getWidth();
+            h = tv.getHeight();
+        }
+        if (s == null || !s.isValid() || w <= 0 || h <= 0) return;
+        applyTransform(side);
+        attachGen++;
+        final int gen = attachGen;
+        state = S_ATTACHING;
+        attachSentAt = now;
+        attachedSide = 0;
+        attachIssued = true;
+        framesAtAttach = framesSeen;   // il primo fotogramma deve essere successivo a questo attach
+        link.attachAsync(side, gen, s, w, h);
+        ui.removeCallbacks(watch);
+        ui.postDelayed(watch, WATCH_MS);
+    }
+
+    /** Stacca se c'è un attach da annullare. Il detach non blocca mai il thread grafico. */
+    private void requestDetach() {
+        if (!attachIssued) return;
+        attachIssued = false;
+        detachPending = true;
+        link.detachAsync(() -> detachPending = false);
+    }
+
+    private void onAttachResult(int gen, int side, int status) {
+        if (gen != attachGen) return;   // risultato di un attach ormai vecchio
+        long now = SystemClock.elapsedRealtime();
+        long latency = now - attachSentAt;
+        if (status != STATUS_OK) {
+            Diag.put("indicatore.bridge", "attach " + side + " → " + status + " · " + latency + " ms");
+        }
+        if (status == STATUS_OK) {
+            attachedSide = side;
+            state = S_WAIT_FRAME;
+            attachOkAt = now;
+            staleCount = 0;
+            framesAtAttach = framesSeen;
+            Diag.put("indicatore.camera", (side == CAM_LEFT ? "sinistra" : "destra") + " attaccata · " + latency + " ms");
+            return;
+        }
+        if (status == STATUS_PERMISSION_DENIED) {
+            link.disable("permesso signature negato · funzione spenta");
+            giveUp("permesso negato");
+            started = false;               // funzione spenta per questo processo: si smette di leggere la leva
+            ui.removeCallbacks(poll);
+            return;
+        }
+        if (status == STATUS_NOT_OWNER) {
+            // stato di attacco vecchio: si stacca e si riprova una volta
+            attachIssued = true;
+            requestDetach();
+            if (retryCount < 1) {
+                retryLater(now, "stato di attacco non valido");
+                return;
+            }
+            giveUp("stato di attacco non valido");
+            return;
+        }
+        if (status == STATUS_BUSY || status == STATUS_BLOCKED) {
+            // l'app 360 sta mostrando la sua anteprima (o la telecamera è occupata): si riprova mentre la leva è accesa
+            retryLater(now, status == STATUS_BUSY ? "anteprima occupata" : "telecamera occupata");
+            return;
+        }
+        if (status == STATUS_INVALID_ARGUMENT) {
+            giveUp("richiesta di anteprima non valida");
+            return;
+        }
+        if (status == STATUS_CAMERA_UNAVAILABLE) {
+            giveUp("telecamera laterale non disponibile");
+            return;
+        }
+        if (status == STATUS_BIND_FAILED) {
+            giveUp("servizio MG4 360 perso");
+            return;
+        }
+        // -7 errore interno del servizio: si rinuncia a questa freccia
+        giveUp("errore dell'anteprima MG4 360 (" + status + ")");
+    }
+
+    // =========================================================================================
+    // Guardiano delle immagini
+    // =========================================================================================
+
+    private final Runnable watch = new Runnable() {
+        @Override
+        public void run() {
+            if (!started) return;
+            long now = SystemClock.elapsedRealtime();
+            if (state == S_ATTACHING) {
+                if (now - attachSentAt > ATTACH_TIMEOUT_MS) {
+                    giveUp("il servizio non risponde");
+                    return;
+                }
+                ui.postDelayed(this, WATCH_MS);
+                return;
+            }
+            if (state == S_WAIT_FRAME || state == S_SHOWN || state == S_STALE) {
+                final int gen = attachGen, side = attachedSide;
+                ui.postDelayed(this, WATCH_MS);
+                link.queryAsync(gen, side);
+            }
+        }
+    };
+
+    /** Risposta di frameAgeMs/isReady: decide se mostrare, nascondere o rinunciare. */
+    private void onFrameQuery(int gen, int side, long ageMs, boolean ready) {
+        if (gen != attachGen || !started || side == 0 || side != attachedSide) return;
+        long now = SystemClock.elapsedRealtime();
+        boolean fresh = ready && ageMs >= 0 && ageMs <= STALE_FRAME_MS;
+        if (state == S_WAIT_FRAME) {
+            boolean newFrame = framesSeen > framesAtAttach;
+            if (fresh && newFrame) {
+                state = S_SHOWN;
+                staleCount = 0;
+                fadeCameraIn();
+                Diag.put("indicatore.camera.prima", "prima immagine · " + (now - attachOkAt) + " ms");
+            } else if (now - attachOkAt > FIRST_FRAME_MS) {
+                giveUp("nessuna immagine dalla telecamera");
+            }
+            return;
+        }
+        if (state == S_SHOWN) {
+            if (!fresh) {
+                if (++staleCount >= 2) {   // due letture di fila: l'app 360 ha ceduto la telecamera
+                    state = S_STALE;
+                    staleSince = now;
+                    framesAtStale = framesSeen;
+                    fadeCameraOut(false);
+                    Diag.put("indicatore.camera", "immagine ferma · si rivede il riquadro");
+                }
+            } else {
+                staleCount = 0;
+            }
+            return;
+        }
+        if (state == S_STALE) {
+            if (fresh && framesSeen > framesAtStale) {
+                state = S_SHOWN;
+                staleCount = 0;
+                fadeCameraIn();
+                Diag.put("indicatore.camera", "immagine di nuovo presente");
+            } else if (now - staleSince > STALE_MAX_MS) {
+                giveUp("immagine ferma da troppo");
+            }
+        }
+    }
+
+    // =========================================================================================
+    // Dissolvenza e tocchi
+    // =========================================================================================
+
+    private void fadeCameraIn() {
+        ui.removeCallbacks(hideOverlay);
+        tv.animate().cancel();
+        content.animate().cancel();
+        tv.setVisibility(VISIBLE);
+        touchable(true);
+        tv.animate().alpha(1f).setDuration(FADE_IN_MS).start();
+        content.animate().alpha(0f).setDuration(FADE_IN_MS).start();
+        cameraShown = true;
+    }
+
+    private void fadeCameraOut(boolean immediate) {
+        touchable(false);
+        tv.animate().cancel();
+        content.animate().cancel();
+        cameraShown = false;
+        if (immediate) {
+            ui.removeCallbacks(hideOverlay);
+            tv.setAlpha(0f);
+            tv.setVisibility(INVISIBLE);
+            content.setAlpha(1f);
+            return;
+        }
+        // la TextureView tiene l'ultimo fotogramma mentre sfuma: non si vede un buco nero
+        tv.animate().alpha(0f).setDuration(FADE_OUT_MS).start();
+        content.animate().alpha(1f).setDuration(FADE_OUT_MS).start();
+        ui.removeCallbacks(hideOverlay);
+        ui.postDelayed(hideOverlay, FADE_OUT_MS + 50);
+    }
+
+    private final Runnable hideOverlay = new Runnable() {
+        @Override
+        public void run() {
+            if (cameraShown) return;
+            tv.setAlpha(0f);
+            tv.setVisibility(INVISIBLE);
+        }
+    };
+
+    /** Solo mentre la telecamera è visibile il velo prende i tocchi (sotto restano comandi di ricarica). */
+    private void touchable(boolean on) {
+        setClickable(on);
+        setLongClickable(on);
+    }
+
+    /** Il riquadro è davvero sullo schermo? (pagina App o riquadro nascosto: no). */
+    private boolean cardOnScreen() {
+        if (content.getVisibility() != VISIBLE || !content.isShown()) return false;
+        int height = content.getHeight();
+        Rect r = new Rect();
+        if (!content.getGlobalVisibleRect(r)) return false;
+        return height <= 0 || r.height() * 2 >= height;
+    }
+
+    // =========================================================================================
+    // Superficie del riquadro
+    // =========================================================================================
+
+    @Override
+    public void onSurfaceTextureAvailable(SurfaceTexture st, int width, int height) {
+        surfaceW = width;
+        surfaceH = height;
+        if (surface != null) {
+            // superficie sostituita: quella vecchia si rilascia solo dopo il detach (il servizio ci sta ancora scrivendo)
+            final Surface old = surface;
+            if (attachIssued || detachPending || state == S_ATTACHING) link.detachAsync(old::release);
+            else old.release();
+        }
+        surface = new Surface(st);
+        applyTransform(neededSide != 0 ? neededSide : CAM_RIGHT);
+        if (started && neededSide != 0) attachNow();
+    }
+
+    @Override
+    public void onSurfaceTextureSizeChanged(SurfaceTexture st, int width, int height) {
+        if (width <= 0 || height <= 0) return;
+        surfaceW = width;
+        surfaceH = height;
+        applyTransform(neededSide != 0 ? neededSide : CAM_RIGHT);
+    }
+
+    @Override
+    public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
+        // il servizio non deve più disegnare su una superficie che sparisce: si stacca e solo dopo si rilascia
+        boolean waitDetach = attachIssued || detachPending || state == S_ATTACHING;
+        releaseIndication(true);
+        Surface s = surface;
+        surface = null;
+        surfaceW = surfaceH = 0;
+        if (!waitDetach) {
+            if (s != null) s.release();
+            return true;   // la SurfaceTexture la rilascia la TextureView
+        }
+        // sullo stesso worker: prima il detach (anche quello già in coda), poi il rilascio della superficie
+        link.detachAsync(() -> {
+            if (s != null) s.release();
+            st.release();
+        });
+        return false;
+    }
+
+    @Override
+    public void onSurfaceTextureUpdated(SurfaceTexture st) {
+        framesSeen++;
+    }
+
+    // =========================================================================================
+    // Rotazione e scala: il fotogramma è 3:1 orizzontale; per la direzione di marcia il lato
+    // sinistro va ruotato di -90° (antiorario) e il destro di +90° (orario) e poi si riempie il
+    // riquadro ritagliando al centro. Tutti i numeri sono costanti in cima al file.
+    // =========================================================================================
+
+    private void applyTransform(int side) {
+        int vw = tv.getWidth(), vh = tv.getHeight();
+        if (vw <= 0 || vh <= 0) return;
+        float deg = side == CAM_LEFT ? ROTATION_LEFT : ROTATION_RIGHT;
+        boolean quarter = Math.abs(deg % 360f) == 90f;
+        float shownW = quarter ? FRAME_H : FRAME_W;   // ingombro del fotogramma dopo la rotazione
+        float shownH = quarter ? FRAME_W : FRAME_H;
+        float scale = COVER ? Math.max(vw / shownW, vh / shownH) : Math.min(vw / shownW, vh / shownH);
+        Matrix m = new Matrix();
+        // la TextureView stira il fotogramma sui suoi bordi: si torna alle coordinate del fotogramma, si centra,
+        // si applicano scala e rotazione, si riporta al centro della vista
+        m.setScale(FRAME_W / (float) vw, FRAME_H / (float) vh);
+        m.postTranslate(-FRAME_W / 2f, -FRAME_H / 2f);
+        m.postScale(scale, scale);
+        m.postRotate(deg);
+        m.postTranslate(vw / 2f, vh / 2f);
+        tv.setTransform(m);
+    }
+
+    // =========================================================================================
+    // Collegamento al servizio di MG4 360 (pattern del riquadro MG4Link: ServiceConnection +
+    // transazioni Binder a mano). attach/detach girano su un worker: possono bloccare.
+    // =========================================================================================
+
+    private final class Link implements ServiceConnection {
+        private static final int BIND_NONE = 0, BIND_BINDING = 1, BIND_BOUND = 2;
+
+        private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "mg4-indicatore");
+            t.setDaemon(true);
+            return t;
+        });
+        private final IBinder deathToken = new Binder();   // il servizio lo guarda: se moriamo, molla la telecamera
+
+        private volatile IBinder service;   // letto dal worker, scritto qui
+        private int bindState = BIND_NONE;
+        private boolean want, disabled, destroyed;
+        private boolean apiOk;
+        private int apiFailures;
+        private long quietUntil;
+
+        boolean ready() {
+            return bindState == BIND_BOUND && apiOk && service != null;
+        }
+
+        boolean isDisabled() {
+            return disabled;
+        }
+
+        /** Accende o spegne il collegamento (dal thread grafico). */
+        void setWanted(boolean on) {
+            want = on;
+            if (on) ensureBound();
+            else release();
+        }
+
+        /** Riprova il bind se serve: chiamato a ogni giro del poll, ma con finestra di quiete. */
+        void ensureBound() {
+            if (!want || disabled || destroyed || bindState != BIND_NONE) return;
+            long now = SystemClock.elapsedRealtime();
+            if (now < quietUntil) return;
+            Intent i = new Intent(BRIDGE_ACTION).setComponent(new ComponentName(BRIDGE_PACKAGE, BRIDGE_SERVICE));
+            try {
+                if (!app.bindService(i, this, Context.BIND_AUTO_CREATE)) {
+                    // componente assente: MG4 360 non installata o versione senza anteprima
+                    quietUntil = now + BIND_QUIET_MS;
+                    Diag.put("indicatore.bridge", "servizio anteprima MG4 360 non disponibile");
+                    return;
+                }
+                bindState = BIND_BINDING;
+            } catch (SecurityException denied) {
+                // 360 installata ma firma diversa o permesso non dichiarato: la funzione resta spenta
+                disable("permesso anteprima MG4 360 mancante (firma) · funzione spenta");
+            } catch (Throwable e) {
+                quietUntil = now + BIND_QUIET_MS;
+                Diag.put("indicatore.bridge", "collegamento all'anteprima MG4 360 non riuscito · "
+                        + e.getClass().getSimpleName());
+            }
+        }
+
+        /** Stacca (se serve) e chiude il collegamento; il detach viene prima dell'unbind. */
+        void release() {
+            want = false;
+            if (bindState == BIND_NONE) return;
+            if (bindState == BIND_BINDING) {
+                unbindNow();
+                return;
+            }
+            attachIssued = false;
+            detachPending = true;
+            ioExecute(() -> {
+                detachOnce();
+                ui.post(() -> {
+                    detachPending = false;
+                    if (!want) unbindNow();   // nel frattempo è tornato visibile: il collegamento resta
+                });
+            });
+        }
+
+        /** Chiusura definitiva (vista distrutta): stacca, chiude il collegamento e ferma il worker. */
+        void shutdown() {
+            destroyed = true;
+            want = false;
+            try {
+                io.execute(() -> {
+                    detachOnce();
+                    ui.post(() -> {
+                        unbindNow();
+                        io.shutdown();
+                    });
+                });
+            } catch (RejectedExecutionException e) {
+                unbindNow();
+                io.shutdown();
+            }
+        }
+
+        /** Spegne la funzione per questo processo (permesso mancante): niente più tentativi. */
+        void disable(String why) {
+            disabled = true;
+            Diag.put("indicatore.bridge", why);
+            release();
+        }
+
+        private void unbindNow() {
+            boolean bound = bindState != BIND_NONE;
+            bindState = BIND_NONE;
+            apiOk = false;
+            service = null;
+            if (bound) {
+                try {
+                    app.unbindService(this);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (want && !destroyed) ensureBound();   // se nel frattempo è tornato utile
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder binder) {
+            if (bindState != BIND_BINDING) {   // chiuso mentre si collegava
+                try {
+                    app.unbindService(this);
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
+            bindState = BIND_BOUND;
+            service = binder;
+            Diag.put("indicatore.bridge", "collegata a MG4 360");
+            checkApi(binder);
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            // 1.2.2: già scollegati (unbind fatto da noi): niente da fare, così non si ripete in giro
+            if (bindState == BIND_NONE && service == null) return;
+            service = null;
+            apiOk = false;
+            bindState = BIND_NONE;
+            try {
+                app.unbindService(this);
+            } catch (Throwable ignored) {
+            }
+            quietUntil = SystemClock.elapsedRealtime() + RECONNECT_MS;
+            Diag.put("indicatore.bridge", "MG4 360 scollegata");
+            if (started) abort("servizio MG4 360 caduto", RECONNECT_MS);
+        }
+
+        @Override
+        public void onBindingDied(ComponentName name) {
+            if (bindState == BIND_NONE && service == null) return;   // 1.2.2: già chiuso da noi
+            service = null;
+            apiOk = false;
+            Diag.put("indicatore.bridge", "collegamento a MG4 360 caduto");
+            bindState = BIND_NONE;
+            try {
+                app.unbindService(this);
+            } catch (Throwable ignored) {
+            }
+            quietUntil = SystemClock.elapsedRealtime() + RECONNECT_MS;
+            if (started) abort("collegamento a MG4 360 caduto", RECONNECT_MS);
+            ensureBound();
+        }
+
+        @Override
+        public void onNullBinding(ComponentName name) {
+            onBindingDied(name);
+        }
+
+        /** Prima di tutto la versione dell'API: un 360 senza anteprima non va usato. */
+        private void checkApi(IBinder binder) {
+            ioExecute(() -> {
+                int v = apiVersion(binder);
+                ui.post(() -> {
+                    if (binder != service || bindState != BIND_BOUND) return;
+                    if (v < API_VERSION) {
+                        apiFailures++;
+                        quietUntil = SystemClock.elapsedRealtime() + BIND_QUIET_MS;
+                        Diag.put("indicatore.bridge", "anteprima non disponibile in questa MG4 360 (API " + v + ")");
+                        if (apiFailures >= 3) disabled = true;
+                        unbindNow();
+                        return;
+                    }
+                    apiOk = true;
+                    Diag.put("indicatore.bridge", "anteprima MG4 360 disponibile (API " + v + ")");
+                    if (want && started && neededSide != 0) attachNow();
+                });
+            });
+        }
+
+        void attachAsync(int videoIndex, int gen, Surface target, int width, int height) {
+            final IBinder binder = service;
+            if (binder == null) {
+                ui.post(() -> onAttachResult(gen, videoIndex, STATUS_BIND_FAILED));
+                return;
+            }
+            ioExecute(() -> {
+                int status = attach(binder, videoIndex, width, height, target, deathToken);
+                ui.post(() -> onAttachResult(gen, videoIndex, status));
+            });
+        }
+
+        void detachAsync(Runnable after) {
+            try {
+                if (destroyed) throw new RejectedExecutionException();
+                io.execute(() -> {
+                    detachOnce();
+                    if (after != null) ui.post(after);
+                });
+            } catch (RejectedExecutionException e) {
+                // worker già fermo (vista in chiusura): si stacca qui e si prosegue, senza lasciare la superficie appesa
+                detachOnce();
+                if (after != null) after.run();
+            }
+        }
+
+        /** Interrogazione leggera (frameAgeMs/isReady) per il guardiano: mai sul thread grafico. */
+        void queryAsync(int gen, int videoIndex) {
+            final IBinder binder = service;
+            if (binder == null) {
+                ui.post(() -> onFrameQuery(gen, videoIndex, -1L, false));
+                return;
+            }
+            ioExecute(() -> {
+                long age = frameAgeMs(binder, videoIndex);
+                boolean ready = isReady(binder);
+                ui.post(() -> onFrameQuery(gen, videoIndex, age, ready));
+            });
+        }
+
+        /** Sincrono sul worker: quando torna, il servizio non disegna più sulla nostra superficie. */
+        private void detachOnce() {
+            IBinder binder = service;
+            if (binder == null) return;
+            int status = detach(binder);
+            if (status != STATUS_OK && status != STATUS_NOT_OWNER) {
+                Diag.put("indicatore.bridge", "detach → " + status);
+            }
+        }
+
+        private void ioExecute(Runnable r) {
+            if (destroyed) return;
+            try {
+                io.execute(r);
+            } catch (RejectedExecutionException ignored) {
+                // vista già chiusa
+            }
+        }
+    }
+
+    // =========================================================================================
+    // Transazioni Binder del ponte (parcel scritti a mano: il servizio non ha AIDL)
+    // =========================================================================================
+
+    private static int apiVersion(IBinder binder) {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            if (!binder.transact(TX_API_VERSION, data, reply, 0)) return -1;
+            return reply.readInt();
+        } catch (RemoteException | RuntimeException e) {
+            return -1;   // servizio più vecchio: la transazione non esiste
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    private static int attach(IBinder binder, int videoIndex, int width, int height, Surface surface, IBinder deathToken) {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            data.writeInt(videoIndex);
+            data.writeInt(width);
+            data.writeInt(height);
+            data.writeParcelable(surface, 0);
+            data.writeStrongBinder(deathToken);
+            if (!binder.transact(TX_ATTACH, data, reply, 0)) return STATUS_INTERNAL_ERROR;
+            return reply.readInt();
+        } catch (RemoteException | RuntimeException e) {
+            return STATUS_INTERNAL_ERROR;
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    private static int detach(IBinder binder) {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            if (!binder.transact(TX_DETACH, data, reply, 0)) return STATUS_INTERNAL_ERROR;
+            return reply.readInt();
+        } catch (RemoteException | RuntimeException e) {
+            return STATUS_INTERNAL_ERROR;
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    private static long frameAgeMs(IBinder binder, int videoIndex) {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            data.writeInt(videoIndex);
+            if (!binder.transact(TX_FRAME_AGE_MS, data, reply, 0)) return -1;
+            return reply.readLong();
+        } catch (RemoteException | RuntimeException e) {
+            return -1;
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    private static boolean isReady(IBinder binder) {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            if (!binder.transact(TX_IS_READY, data, reply, 0)) return false;
+            return reply.readInt() != 0;
+        } catch (RemoteException | RuntimeException e) {
+            return false;
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+}

@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
-  "apk": "releases/MG4Launcher-1.2.1.apk",
-  "size": 1464880,
-  "notes": "Gesto dal bordo basso acceso anche per chi aggiorna: scorri in su a sinistra per tornare indietro, a destra per la home (si spegne in Impostazioni → Gesti; con MG4 Swipe attiva resta spento). Popup delle novità giusto; voce del modulo nel quadro nascosta sulle auto senza l'app del quadro; nuova riga nel Controllo funzioni."
+  "version": "1.2.2",
+  "apk": "releases/MG4Launcher-1.2.2.apk",
+  "size": 1481264,
+  "notes": "Riscaldamento intelligente della batteria anche in marcia, come nell'app originale: pulsante e spia rossi quando è acceso, nuovo tasto nel menu rapido. Telecamera degli indicatori nel riquadro auto (grazie a lukeet332; spenta di serie, serve l'app 360). Gesto dal bordo basso: chi l'aveva spento a mano lo trova spento."
 }

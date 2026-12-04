@@ -400,7 +400,27 @@ public final class HomeView extends LinearLayout {
             p.addView(chargeRow, new LayoutParams(-1, -2));
             styleChargeButtons(new VehicleClient.State());
         }
-        return p;
+        if (!carShown) return p;
+        // 1.2.2: opzione spenta o app 360 assente → riquadro esattamente come prima (nessuna vista in più)
+        if (!prefs.indCam() || !IndicatorCam.bridgeInstalled(c)) {
+            com.mg4.launcher.svc.Diag.put("indicatore.camera", !prefs.indCam() ? "spenta dalle impostazioni" : "app 360 assente · spenta");
+            return p;
+        }
+        // 1.2.2 (PR #56): la telecamera degli indicatori copre tutto il riquadro (orologio, autonomia, batteria compresi): il
+        // contenuto sfuma, la telecamera sta sopra e resta ritagliata agli angoli del riquadro. La vista si collega al
+        // servizio di anteprima di MG4 360 solo quando serve; senza quel servizio il riquadro resta com'è.
+        FrameLayout cardWrap = new FrameLayout(c);
+        cardWrap.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        cardWrap.addView(new IndicatorCam(c, p), new FrameLayout.LayoutParams(-1, -1));
+        final int radius = dp(24);
+        cardWrap.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        cardWrap.setClipToOutline(true);
+        return cardWrap;
     }
 
     // =========================================================================================
@@ -642,8 +662,8 @@ public final class HomeView extends LinearLayout {
 
     /**
      * 1.1.0 (issue #51): tocco sul pulsante del riscaldamento della batteria = stesso comando dell'interruttore nelle
-     * impostazioni (VehicleClient.setBatteryHeat: solo ad auto ferma, velocità riletta subito prima, rilettura dopo 2 s).
-     * Il messaggio dice il vero: auto non ferma, oppure l'auto non ha accettato il comando. Il launcher non lo accende
+     * impostazioni (VehicleClient.setBatteryHeat: 1.2.2 anche in marcia, stato riletto subito prima, rilettura dopo 2 s).
+     * Il messaggio dice il vero: l'auto non ha accettato il comando. Il launcher non lo accende
      * mai da solo: solo con questo tocco.
      */
     private void heatToggle() {
@@ -661,9 +681,8 @@ public final class HomeView extends LinearLayout {
             VehicleClient.State st = lastVehicle;
             if (st != null) styleChargeButtons(st);
             if (popup != null) popup.refresh(vehicle.last());
-            if (!changed && why != VehicleClient.HEAT_OTHER)
-                android.widget.Toast.makeText(getContext(), L.s(why == VehicleClient.HEAT_NOT_STOPPED ? R.string.heat_not_changed
-                        : R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
+            if (!changed && why == VehicleClient.HEAT_REFUSED)
+                android.widget.Toast.makeText(getContext(), L.s(R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
         });
     }
 
@@ -674,8 +693,11 @@ public final class HomeView extends LinearLayout {
         boolean heatOk = VehicleClient.heatValid(s.batteryHeat);
         heatBtn.setVisibility(heatOk ? VISIBLE : GONE);
         heatVal.setText(!VehicleClient.heatValid(s.batteryHeat) ? "—" : VehicleClient.heatOn(s.batteryHeat) ? L.s(R.string.on) : L.s(R.string.off));
-        // 1.1.0 (issue #51): acceso in caldo, come i sedili riscaldati (palette MG4: warm)
-        heatVal.setTextColor(VehicleClient.heatOn(s.batteryHeat) ? t.warm : t.text);
+        // 1.2.2 (issue #37): acceso = pulsante tutto ROSSO (rosso degli avvisi della palette, Confirm.DANGER), scritte bianche
+        boolean heatOn = heatOk && VehicleClient.heatOn(s.batteryHeat);
+        heatBtn.setBackground(Ui.pressable(getContext(), heatOn ? Confirm.DANGER : t.chip, 14, t));
+        ((TextView) ((ViewGroup) heatBtn).getChildAt(0)).setTextColor(heatOn ? 0xFFFFFFFF : t.sub);
+        heatVal.setTextColor(heatOn ? 0xFFFFFFFF : t.text);
         limitBtn.setVisibility(showLimit(s) ? VISIBLE : GONE);
         limitVal.setText(s.chargeLimitCode >= 1 ? LIMIT_LABELS[s.chargeLimitCode - 1] : "—");
         enable(limitBtn, ok && s.chargeLimitCode >= 1);
@@ -3072,8 +3094,12 @@ public final class HomeView extends LinearLayout {
     /** Inserita la R: dopo 3 s si guarda se davanti c'è una telecamera (con il launcher visibile, che legge la marcia). */
     private void checkReverseCamera(VehicleClient.State s) {
         boolean rev = s.gearRaw == 2;
-        // 1.2.0: la telecamera originale si apre in circa 5 s: attesa 6 s prima di scrivere retro.nessunaTelecamera
-        if (rev && !wasReverse) postDelayed(reverseCheck, 6000);
+        if (rev && !wasReverse) {
+            // 1.2.2 (PR #56 di lukeet332): la telecamera del riquadro si stacca subito (la retrocamera è un'altra cosa)
+            IndicatorCam.releaseActive("retromarcia");
+            // 1.2.0: la telecamera originale si apre in circa 5 s: attesa 6 s prima di scrivere retro.nessunaTelecamera
+            postDelayed(reverseCheck, 6000);
+        }
         if (!rev) removeCallbacks(reverseCheck);
         wasReverse = rev;
     }
@@ -3085,6 +3111,8 @@ public final class HomeView extends LinearLayout {
      */
     private void open360(Context c, Cam360.Target cam) {
         Context app = c.getApplicationContext();
+        // 1.1.1: la telecamera del riquadro si stacca prima di aprire la vista 360 (le telecamere sono le stesse)
+        IndicatorCam.releaseActive("tasto 360");
         new Thread(() -> {
             String state = cam.kind == Cam360.ORIGINAL ? com.mg4.launcher.svc.OrigCamera.ensure(app, "tasto 360").text()
                     : com.mg4.launcher.svc.OrigCamera.read(app).text();
@@ -3232,9 +3260,10 @@ public final class HomeView extends LinearLayout {
         f.addView(Ui.icon(c, R.drawable.ic_lanes, t.text, 28), cl);
         guidaDots = Ui.row(c);
         guidaDots.setGravity(Gravity.CENTER);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             View d = new View(c);
-            d.setBackground(Ui.round(t.text, dp(3)));
+            // 1.2.2: il quarto puntino è il riscaldamento della batteria, ROSSO (come il puntino caldo dei sedili)
+            d.setBackground(Ui.round(i == 3 ? Confirm.DANGER : t.text, dp(3)));
             d.setVisibility(GONE);
             guidaDots.addView(d, Ui.margins(new LayoutParams(bs(6, 9), bs(6, 9)), i == 0 ? 0 : bs(4, 6), 0, 0, 0));
         }
@@ -3249,7 +3278,11 @@ public final class HomeView extends LinearLayout {
         boolean any = s.lka >= 0 || s.opd >= 0 || s.accTja >= 0 || s.pedal >= 0 || s.driveMode >= 0 || s.regen >= 0
                 || (prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat));
         guidaGroup.setVisibility(prefs.showAssist() && any ? VISIBLE : GONE);
-        showDots(guidaDots, (s.lka == 1 ? 1 : 0) + (s.opd == 1 ? 1 : 0) + (s.accTja == 1 || s.accTja == 2 ? 1 : 0));
+        int aids = (s.lka == 1 ? 1 : 0) + (s.opd == 1 ? 1 : 0) + (s.accTja == 1 || s.accTja == 2 ? 1 : 0);
+        for (int i = 0; i < 3; i++) guidaDots.getChildAt(i).setVisibility(i < aids ? VISIBLE : GONE);
+        // 1.2.2: puntino rosso se il riscaldamento della batteria è acceso e sta nel gruppo Guida
+        boolean heatDot = prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat) && VehicleClient.heatOn(s.batteryHeat);
+        guidaDots.getChildAt(3).setVisibility(heatDot ? VISIBLE : GONE);
     }
 
     static String accName(int v) {
@@ -3855,17 +3888,17 @@ public final class HomeView extends LinearLayout {
                 if (expandedClimate) v.setContentDescription(nm.getText() + ", " + stateText);
                 if (guida) {
                     // guida (LKA/OPD/ACC/pedale): grafica originale invariata, non è clima (punto 10 non la tocca).
-                    // 1.2.0 (punto 8): il riscaldamento della batteria acceso è nel colore caldo, come i sedili riscaldati
+                    // 1.2.2 (issue #37): il riscaldamento della batteria acceso è tutto ROSSO (rosso degli avvisi, Confirm.DANGER)
                     v.setAlpha(state < 0 ? 0.45f : 1f);
                     boolean warmOn = on && id.equals("bheat");
                     android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
                     g.setCornerRadius(rad);
-                    g.setColor(warmOn ? t.warm : on ? t.text : t.chip);
+                    g.setColor(warmOn ? Confirm.DANGER : on ? t.text : t.chip);
                     int fg = warmOn ? 0xFFFFFFFF : on ? t.panel : t.text;
                     if (tag[1] instanceof TextView) ((TextView) tag[1]).setTextColor(fg);
                     else ((ImageView) tag[1]).setColorFilter(fg);
                     nm.setTextColor(fg);
-                    st.setTextColor(on ? (t.panel & 0x00FFFFFF) | 0xB3000000 : t.sub);
+                    st.setTextColor(warmOn ? 0xB3FFFFFF : on ? (t.panel & 0x00FFFFFF) | 0xB3000000 : t.sub);
                     LinearLayout notches = (LinearLayout) tag[4];
                     for (int i = 0; i < notches.getChildCount(); i++) {
                         notches.getChildAt(i).setBackground(Ui.round(i < level ? t.text : t.track, dp(3)));

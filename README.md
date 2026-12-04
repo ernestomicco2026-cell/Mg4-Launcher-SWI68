@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.2.1.apk"><img alt="Scarica / Download 1.2.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.2.2.apk"><img alt="Scarica / Download 1.2.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -40,6 +40,18 @@
 <p align="center"><sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza e tempo restante accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power and time left next to the temperature</i></sub></p>
 
 <table>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-1.2.2-guida-riscaldamento.png" alt="Gruppo Guida con il riscaldamento della batteria acceso in rosso (simulazione)" width="100%"><br>
+<sub><b>Riscaldamento della batteria</b> acceso: pulsante rosso e puntino rosso sul pulsante Guida · <i><b>Battery heating</b> on: red button and red dot on the Driving button</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.2.2-barra-ricarica.png" alt="Barra di ricarica con il riscaldamento della batteria acceso in rosso (simulazione)" width="100%"><br>
+<sub>Barra di ricarica: il riscaldamento acceso è rosso · <i>Charging bar: heating on is red</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/menu-rapido-1.2.2.png" alt="Menu rapido con il tasto del riscaldamento della batteria (simulazione)" width="100%"><br>
+<sub><b>Menu rapido</b> con il riscaldamento della batteria · <i><b>Quick menu</b> with battery heating</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.2.2-telecamera.png" alt="Impostazioni, telecamera degli indicatori nel riquadro auto (simulazione)" width="100%"><br>
+<sub><b>Telecamera degli indicatori</b> nel riquadro auto (di lukeet332), spenta di serie · <i><b>Indicator camera</b> in the car card (by lukeet332), off by default</i></sub></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/home-1.2.0-guida-notte.png" alt="Gruppo Guida con modalità, recupero, profili e voci Custom (simulazione)" width="100%"><br>
 <sub>Gruppo <b>Guida</b>: modalità di guida, recupero, profili e, in Custom, potenza, sterzo e pedale del freno · <i><b>Driving</b> group: drive mode, regeneration, profiles and, in Custom, power, steering and brake pedal</i></sub></td>
@@ -232,6 +244,9 @@ Sostituisce la schermata home originale mantenendone le funzioni, con una grafic
   **5 profili di guida** che si applicano all'accensione, quando colleghi il tuo telefono o con un tocco, solo ad auto
   ferma. Sulle auto con l'app del quadro, un **modulo nel quadro strumenti** (consumo, potenza o pneumatici) al posto
   della pagina Navigazione o Media. Idee prese da [MG4 Control](https://github.com/SliDeeN/MG4Control) di **SliDeeN**.
+  Il **riscaldamento intelligente della batteria** si cambia anche in marcia (dalla 1.2.2) ed è rosso quando è acceso.
+- **Telecamera degli indicatori** (dalla 1.2.2, di **lukeet332**): con la freccia il riquadro dell'auto mostra la
+  telecamera laterale dell'app 360. Facoltativa, spenta di serie; serve l'app 360 con l'anteprima.
 - **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (idea presa da
   [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) di **Tommasov**). Acceso di serie; si spegne in Impostazioni → Gesti.
 - **In alto a destra**: indicatori di **Bluetooth**, **Wi-Fi** e rete **4G** della T-Box (con le tacche del segnale).
@@ -365,6 +380,19 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.2.2
+- **Riscaldamento intelligente della batteria anche in marcia**, come nell'app originale (issue #37, grazie a
+  **confor1max**). Stato riletto prima del comando e dopo 2 s; se l'auto non lo accetta, il messaggio lo dice. Quando è
+  acceso il pulsante è tutto **rosso** (barra di ricarica, gruppo Guida, menu rapido) e sul pulsante Guida c'è un
+  puntino rosso. Nuovo tasto nel **menu rapido**.
+- **Telecamera degli indicatori nel riquadro auto** (PR #56 di **lukeet332**, grazie!): con la freccia il riquadro
+  dell'auto sfuma nella telecamera laterale dell'app 360 e poi torna. Spenta di serie (Impostazioni → Home); la voce
+  compare solo se c'è l'app 360 con l'anteprima (MG4 360 di **jamakr4**, solo per
+  interoperabilità: nessun codice copiato). La telecamera originale non viene mai toccata. Nuova riga nel Controllo
+  funzioni.
+- **Gesto dal bordo basso**: chi l'aveva spento a mano lo trova spento (la 1.2.1 lo riaccendeva a tutti); resta acceso
+  di serie per chi non l'aveva mai scelto, come sulle altre versioni.
 
 #### 1.2.1
 - Gesto dal bordo basso acceso anche per chi aggiorna (si spegne da Impostazioni → Gesti); con MG4 Swipe attiva resta
@@ -999,6 +1027,9 @@ It replaces the original home screen, keeping its features, with a new, clean de
   profiles** applied at start-up, when your phone connects or with one tap, only when stopped. On cars with the cluster
   app, a **module in the instrument cluster** (consumption, power or tyres) instead of the Navigation or Media page.
   Ideas taken from [MG4 Control](https://github.com/SliDeeN/MG4Control) by **SliDeeN**.
+  **Intelligent battery heating** can be changed while driving too (since 1.2.2) and is red when on.
+- **Indicator camera** (since 1.2.2, by **lukeet332**): with the turn signal on, the car card shows the 360 app side
+  camera. Optional, off by default; needs the 360 app with the preview.
 - **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (idea taken from
   [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) by **Tommasov**). On by default; turn it off in Settings → Gestures.
 - **Settings** (long-press the car): full screen, with a menu of nine sections (Car, Driving, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and language, System) and the version with the update status
@@ -1128,6 +1159,18 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.2.2
+- **Intelligent battery heating while driving too**, as in the original app (issue #37, thanks to **confor1max**). State
+  re-read before the command and after 2 s; if the car does not accept it, the message says so. When on, the button is
+  all **red** (charging bar, Driving group, quick menu) and the Driving button shows a red dot. New key in the **quick
+  menu**.
+- **Indicator camera in the car card** (PR #56 by **lukeet332**, thank you!): with the turn signal on, the car card fades
+  into the 360 app side camera and then back. Off by default (Settings → Home); the setting appears only if the 360 app
+  with the preview is installed (MG4 360 by **jamakr4**, for interoperability only: no code
+  copied). The original camera is never touched. New line in the Function check.
+- **Bottom-edge gesture**: if you had turned it off by hand it stays off (1.2.1 turned it back on for everyone); it is
+  still on by default for those who never chose, as on the other versions.
 
 #### 1.2.1
 - Bottom-edge gesture on for those who update too (turn it off in Settings → Gestures); with MG4 Swipe active it stays
