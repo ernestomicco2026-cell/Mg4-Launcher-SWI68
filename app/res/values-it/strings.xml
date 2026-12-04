@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modalità e recupero</string>
     <string name="chk_profiles" formatted="false">Profili di guida</string>
     <string name="chk_cluster" formatted="false">Modulo nel quadro</string>
+    <string name="news_v121_1" formatted="false">Il tasto Home non accende più la radio sopra CarPlay o Android Auto e non cambia stazione: l\'audio riparte una volta sola, ad auto accesa</string>
+    <string name="news_v121_2" formatted="false">Nuova sezione Guida: modalità di guida, recupero, voci Custom e profili di guida (Impostazioni → Guida)</string>
+    <string name="news_v121_3" formatted="false">Gesto dal bordo basso ora acceso: scorri in su a sinistra per tornare indietro, a destra per la home. Si spegne in Impostazioni → Gesti</string>
+    <string name="news_v121_4" formatted="false">App rapide accanto a Mappa/Media (da 0 a 3) e app nel riquadro mappe che si comandano col tocco</string>
+    <string name="chk_star_keys" formatted="false">Tasti ★ del volante (esclusi)</string>
 </resources>

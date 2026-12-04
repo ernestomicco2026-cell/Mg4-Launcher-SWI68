@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modes and regeneration</string>
     <string name="chk_profiles" formatted="false">Driving profiles</string>
     <string name="chk_cluster" formatted="false">Cluster module</string>
+    <string name="news_v121_1" formatted="false">The Home button no longer starts the radio over CarPlay or Android Auto and no longer changes station: audio resumes only once, with the car on</string>
+    <string name="news_v121_2" formatted="false">New Driving section: drive mode, regeneration, Custom settings and driving profiles (Settings → Driving)</string>
+    <string name="news_v121_3" formatted="false">Bottom-edge gesture now on: swipe up on the left to go back, on the right for the home screen. Turn it off in Settings → Gestures</string>
+    <string name="news_v121_4" formatted="false">Quick apps next to Map/Media (0 to 3) and apps in the map panel you can control by touch</string>
+    <string name="chk_star_keys" formatted="false">Steering wheel ★ keys (excluded)</string>
 </resources>

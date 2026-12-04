@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modos e regeneração</string>
     <string name="chk_profiles" formatted="false">Perfis de condução</string>
     <string name="chk_cluster" formatted="false">Módulo no quadrante</string>
+    <string name="news_v121_1" formatted="false">O botão Início já não liga o rádio sobre o CarPlay ou Android Auto nem muda de estação: o áudio retoma uma só vez, com o carro ligado</string>
+    <string name="news_v121_2" formatted="false">Nova secção Condução: modo de condução, regeneração, opções Custom e perfis de condução (Definições → Condução)</string>
+    <string name="news_v121_3" formatted="false">Gesto da margem inferior agora ligado: desliza para cima à esquerda para voltar, à direita para o início. Desliga-se em Definições → Gestos</string>
+    <string name="news_v121_4" formatted="false">Apps rápidas ao lado de Mapa/Média (de 0 a 3) e apps no painel do mapa que se controlam com toque</string>
+    <string name="chk_star_keys" formatted="false">Teclas ★ do volante (excluídas)</string>
 </resources>

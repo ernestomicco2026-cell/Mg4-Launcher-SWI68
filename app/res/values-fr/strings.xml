@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modes et récupération</string>
     <string name="chk_profiles" formatted="false">Profils de conduite</string>
     <string name="chk_cluster" formatted="false">Module du combiné</string>
+    <string name="news_v121_1" formatted="false">Le bouton Accueil ne lance plus la radio par-dessus CarPlay ou Android Auto et ne change plus de station : l\'audio reprend une seule fois, voiture allumée</string>
+    <string name="news_v121_2" formatted="false">Nouvelle section Conduite : mode de conduite, récupération, réglages Custom et profils de conduite (Réglages → Conduite)</string>
+    <string name="news_v121_3" formatted="false">Geste depuis le bord inférieur activé : glissez vers le haut à gauche pour revenir, à droite pour l\'accueil. À désactiver dans Réglages → Gestes</string>
+    <string name="news_v121_4" formatted="false">Applis rapides à côté de Carte/Média (de 0 à 3) et applis dans le panneau de carte pilotables au toucher</string>
+    <string name="chk_star_keys" formatted="false">Touches ★ du volant (exclues)</string>
 </resources>

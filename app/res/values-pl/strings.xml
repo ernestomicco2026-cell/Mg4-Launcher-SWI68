@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Tryby i rekuperacja</string>
     <string name="chk_profiles" formatted="false">Profile jazdy</string>
     <string name="chk_cluster" formatted="false">Moduł w zestawie wskaźników</string>
+    <string name="news_v121_1" formatted="false">Przycisk Home nie włącza już radia nad CarPlay ani Android Auto i nie zmienia stacji: dźwięk wznawia się tylko raz, przy włączonym aucie</string>
+    <string name="news_v121_2" formatted="false">Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)</string>
+    <string name="news_v121_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
+    <string name="news_v121_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
+    <string name="chk_star_keys" formatted="false">Przyciski ★ na kierownicy (wyłączone)</string>
 </resources>

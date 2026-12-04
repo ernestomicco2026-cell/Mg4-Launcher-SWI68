@@ -41,6 +41,7 @@ import com.mg4.launcher.ui.Ui;
  * <li>riconoscimento: scorrimento verso l'alto di almeno 48 dp, oppure di 24 dp con velocità di almeno 400 dp/s
  * (misure in dp, provate sullo schermo 1920×720). Un tocco semplice passa all'app sotto (iniettato di nuovo con la
  * striscia resa "non toccabile" per un attimo);</li>
+ * <li>(1.2.1) acceso di serie per tutti, anche per chi aggiorna, una volta sola (vedi defaultForNewInstall);</li>
  * <li>il ritorno al launcher riporta davanti quello già aperto (REORDER_TO_FRONT), mai uno nuovo; "Apertura…" in basso
  * finché la finestra arriva davanti, al massimo 4 s;</li>
  * <li>si nasconde con tastiera, chiamata, retromarcia/360, sopra il launcher e (di serie) sopra AA/CarPlay; con MG4
@@ -85,18 +86,26 @@ public final class BottomSwipe {
         H.post(BottomSwipe::check);
     }
 
-    /** Nuova installazione (mai aggiornata): acceso di serie. Chi aggiorna lo trova come l'aveva. */
+    /** 1.2.1: segno che l'accensione per tutti è già stata fatta (una volta sola). */
+    static final String K_ON_121 = "gestoBordoAcceso121";
+
+    /**
+     * 1.2.1 (decisione di Ernesto del 04/12, come la SWI69 0.5.1): il gesto dal bordo basso si accende per tutti, una
+     * volta sola, anche per chi aggiorna (nella 1.2.0 era acceso solo sulle nuove installazioni). L'avviso con il modo
+     * per spegnerlo è nelle novità della 1.2.1 (Impostazioni → Gesti). Chi poi lo spegne lo trova spento: il segno
+     * K_ON_121 non fa ripetere l'accensione. Con MG4 Swipe attiva la striscia resta spenta da sola (hiddenWhy).
+     */
     private static void defaultForNewInstall(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-        if (sp.contains("scorriPerTornare")) return;
-        boolean fresh = false;
-        try {
-            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            fresh = pi.firstInstallTime == pi.lastUpdateTime;
-        } catch (Exception ignored) {
-        }
-        sp.edit().putBoolean("scorriPerTornare", fresh).apply();
-        Diag.put("home.gesto", "opzione bordo basso di serie: " + (fresh ? "accesa (nuova installazione)" : "come prima (aggiornamento)"));
+        if (sp.getBoolean(K_ON_121, false)) return;
+        String before = !sp.contains("scorriPerTornare") ? "mai scelto" : sp.getBoolean("scorriPerTornare", false) ? "acceso" : "spento";
+        sp.edit().putBoolean("scorriPerTornare", true).putBoolean(K_ON_121, true).apply();
+        Diag.put("home.gesto", "1.2.1: gesto dal bordo basso acceso per tutti (prima " + before + "), avviso nelle novità");
+    }
+
+    /** 1.2.1: per il controllo automatico, l'accensione per tutti è stata fatta. */
+    public static boolean onForAllDone(Context c) {
+        return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_ON_121, false);
     }
 
     public static String lastShownOver() {

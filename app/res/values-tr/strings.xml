@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modlar ve rejenerasyon</string>
     <string name="chk_profiles" formatted="false">Sürüş profilleri</string>
     <string name="chk_cluster" formatted="false">Gösterge modülü</string>
+    <string name="news_v121_1" formatted="false">Ana ekran tuşu artık CarPlay veya Android Auto üzerinde radyoyu açmıyor ve istasyon değiştirmiyor: ses yalnızca bir kez, araç açıkken devam eder</string>
+    <string name="news_v121_2" formatted="false">Yeni Sürüş bölümü: sürüş modu, rejenerasyon, Custom ayarları ve sürüş profilleri (Ayarlar → Sürüş)</string>
+    <string name="news_v121_3" formatted="false">Alt kenardan hareket artık açık: geri için solda, ana ekran için sağda yukarı kaydırın. Ayarlar → Hareketler bölümünden kapatılır</string>
+    <string name="news_v121_4" formatted="false">Harita/Medya yanında hızlı uygulamalar (0 ile 3 arası) ve dokunarak kontrol edilen harita panelindeki uygulamalar</string>
+    <string name="chk_star_keys" formatted="false">Direksiyon ★ tuşları (hariç)</string>
 </resources>

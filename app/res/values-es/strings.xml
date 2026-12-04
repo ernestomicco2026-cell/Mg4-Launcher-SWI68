@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modos y regeneración</string>
     <string name="chk_profiles" formatted="false">Perfiles de conducción</string>
     <string name="chk_cluster" formatted="false">Módulo en el cuadro</string>
+    <string name="news_v121_1" formatted="false">El botón Inicio ya no enciende la radio sobre CarPlay o Android Auto ni cambia de emisora: el audio se reanuda una sola vez, con el coche encendido</string>
+    <string name="news_v121_2" formatted="false">Nueva sección Conducción: modo de conducción, regeneración, ajustes Custom y perfiles de conducción (Ajustes → Conducción)</string>
+    <string name="news_v121_3" formatted="false">Gesto desde el borde inferior ahora activado: desliza hacia arriba a la izquierda para volver, a la derecha para el inicio. Se desactiva en Ajustes → Gestos</string>
+    <string name="news_v121_4" formatted="false">Apps rápidas junto a Mapa/Media (de 0 a 3) y apps en el panel del mapa que se controlan tocando</string>
+    <string name="chk_star_keys" formatted="false">Teclas ★ del volante (excluidas)</string>
 </resources>

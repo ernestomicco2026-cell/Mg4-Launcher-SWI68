@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "apk": "releases/MG4Launcher-1.2.0.apk",
-  "size": 1456688,
-  "notes": "La radio non parte più con l'auto spenta e riparte una volta sola per viaggio, mai sopra CarPlay o Android Auto. Nuova sezione Guida: modalità di guida, recupero e voci Custom; profili di guida (all'accensione, col telefono o a mano); da 0 a 3 app rapide accanto a Mappa/Media; riscaldamento della batteria nel gruppo Guida; gesto dal bordo basso come MG4 Swipe sopra qualunque app; modulo nel quadro strumenti (consumo, potenza o pneumatici). App nel riquadro mappe comandabili col tocco."
+  "version": "1.2.1",
+  "apk": "releases/MG4Launcher-1.2.1.apk",
+  "size": 1464880,
+  "notes": "Gesto dal bordo basso acceso anche per chi aggiorna: scorri in su a sinistra per tornare indietro, a destra per la home (si spegne in Impostazioni → Gesti; con MG4 Swipe attiva resta spento). Popup delle novità giusto; voce del modulo nel quadro nascosta sulle auto senza l'app del quadro; nuova riga nel Controllo funzioni."
 }

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.2.0.apk"><img alt="Scarica / Download 1.2.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.2.1.apk"><img alt="Scarica / Download 1.2.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -231,8 +231,9 @@ Sostituisce la schermata home originale mantenendone le funzioni, con una grafic
   marcia come fa l'auto; con Custom anche potenza, sterzo e **risposta del pedale del freno** (ad auto ferma). Fino a
   **5 profili di guida** che si applicano all'accensione, quando colleghi il tuo telefono o con un tocco, solo ad auto
   ferma. Sulle auto con l'app del quadro, un **modulo nel quadro strumenti** (consumo, potenza o pneumatici) al posto
-  della pagina Navigazione o Media. Idee prese da **MG4 Control** di **SliDeeN**.
-- **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (come MG4 Swipe).
+  della pagina Navigazione o Media. Idee prese da [MG4 Control](https://github.com/SliDeeN/MG4Control) di **SliDeeN**.
+- **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (idea presa da
+  [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) di **Tommasov**). Acceso di serie; si spegne in Impostazioni → Gesti.
 - **In alto a destra**: indicatori di **Bluetooth**, **Wi-Fi** e rete **4G** della T-Box (con le tacche del segnale).
 - **App**: scorri la home verso sinistra per le app dell'auto e quelle che installi tu,
   con le icone tutte nello stesso stile; scorri verso destra per tornare. Con **Modifica** scegli quali app mostrare, anche quelle dell'auto.
@@ -365,6 +366,13 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.2.1
+- Gesto dal bordo basso acceso anche per chi aggiorna (si spegne da Impostazioni → Gesti); con MG4 Swipe attiva resta
+  spento da solo.
+- Popup delle novità con quelle giuste della versione.
+- Modulo nel quadro: la voce non compare sulle auto senza l'app del quadro (come sulle altre varianti).
+- Controllo funzioni: nuova riga "Tasti ★ del volante (esclusi)".
+
 #### 1.2.0
 Correzioni
 - **Radio con l'auto spenta**: se l'infotainment si sveglia da solo con l'auto spenta (per esempio in carica) non parte
@@ -385,7 +393,7 @@ Novità
 - **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
   serie sulle nuove installazioni.
 - **Modulo nel quadro strumenti**: consumo, potenza o pneumatici al posto della pagina Navigazione o Media.
-- Idee prese da **MG4 Control** di **SliDeeN**.
+- Idee prese da [MG4 Control](https://github.com/SliDeeN/MG4Control) di **SliDeeN** e da [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) di **Tommasov**.
 
 #### 1.1.0
 - **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
@@ -990,8 +998,9 @@ It replaces the original home screen, keeping its features, with a new, clean de
   too, as the car does; with Custom also power, steering and **brake pedal response** (when stopped). Up to **5 driving
   profiles** applied at start-up, when your phone connects or with one tap, only when stopped. On cars with the cluster
   app, a **module in the instrument cluster** (consumption, power or tyres) instead of the Navigation or Media page.
-  Ideas taken from **MG4 Control** by **SliDeeN**.
-- **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (like MG4 Swipe).
+  Ideas taken from [MG4 Control](https://github.com/SliDeeN/MG4Control) by **SliDeeN**.
+- **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (idea taken from
+  [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) by **Tommasov**). On by default; turn it off in Settings → Gestures.
 - **Settings** (long-press the car): full screen, with a menu of nine sections (Car, Driving, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and language, System) and the version with the update status
   always visible at the bottom (with **Install** when a new version is out):
   - **Car**: car colour (with preview) and black roof;
@@ -1120,6 +1129,13 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 ### Changelog
 
+#### 1.2.1
+- Bottom-edge gesture on for those who update too (turn it off in Settings → Gestures); with MG4 Swipe active it stays
+  off by itself.
+- What's new popup with the right notes for the version.
+- Cluster module: the setting is hidden on cars without the cluster app (as on the other variants).
+- Function check: new line "Steering wheel ★ keys (excluded)".
+
 #### 1.2.0
 Fixes
 - **Radio with the car off**: if the infotainment wakes up by itself with the car off (for example while charging),
@@ -1140,7 +1156,7 @@ New
 - **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default on new
   installs.
 - **Instrument cluster module**: consumption, power or tyres instead of the Navigation or Media page.
-- Ideas taken from **MG4 Control** by **SliDeeN**.
+- Ideas taken from [MG4 Control](https://github.com/SliDeeN/MG4Control) by **SliDeeN** and from [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) by **Tommasov**.
 
 #### 1.1.0
 - **Intelligent battery heating**: the launcher used to show it the wrong way round (it looked on when it was off). Now

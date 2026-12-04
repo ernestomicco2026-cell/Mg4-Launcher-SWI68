@@ -677,16 +677,13 @@ public final class SettingsView extends FrameLayout {
 
     /** 1.2.0 (punto 13): modulo nel quadro strumenti (vedi ClusterModule). */
     private void buildClusterModule(Context c, LinearLayout col) {
+        // 1.2.1 (come la SWI69): senza schermo 1 o senza l'app del quadro la voce resta NASCOSTA; il Controllo funzioni
+        // scrive "non disponibile su questa auto" (riga quadro)
+        String missing = com.mg4.launcher.svc.ClusterModule.missing(c);
+        if (missing != null) return;
         col.addView(label(c, L.s(R.string.cl_card)));
         LinearLayout cc = card(c);
-        String missing = com.mg4.launcher.svc.ClusterModule.missing(c);
         boolean control = com.mg4.launcher.svc.DriveProfiles.controlInstalled(c);
-        if (missing != null) {
-            // SWI69/SWI132 e auto senza app del quadro: la voce resta, ma dice che qui non c'è
-            cc.addView(row(c, L.s(R.string.cl_title), L.s(R.string.cl_unavailable), spacer0(c), true));
-            col.addView(cc, topFull(14));
-            return;
-        }
         if (control) {
             cc.addView(row(c, L.s(R.string.cl_title), L.s(R.string.cl_control), spacer0(c), true));
             col.addView(cc, topFull(14));

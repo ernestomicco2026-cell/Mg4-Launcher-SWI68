@@ -797,4 +797,9 @@
     <string name="chk_drive" formatted="false">Modi und Rekuperation</string>
     <string name="chk_profiles" formatted="false">Fahrprofile</string>
     <string name="chk_cluster" formatted="false">Modul im Kombiinstrument</string>
+    <string name="news_v121_1" formatted="false">Die Home-Taste startet das Radio nicht mehr über CarPlay oder Android Auto und wechselt keinen Sender: Audio wird nur einmal fortgesetzt, bei eingeschaltetem Auto</string>
+    <string name="news_v121_2" formatted="false">Neuer Bereich Fahren: Fahrmodus, Rekuperation, Custom-Einstellungen und Fahrprofile (Einstellungen → Fahren)</string>
+    <string name="news_v121_3" formatted="false">Wischgeste vom unteren Rand jetzt an: links nach oben wischen für Zurück, rechts für den Startbildschirm. Ausschalten unter Einstellungen → Gesten</string>
+    <string name="news_v121_4" formatted="false">Schnell-Apps neben Karte/Medien (0 bis 3) und Apps im Kartenfeld, die sich per Berührung steuern lassen</string>
+    <string name="chk_star_keys" formatted="false">Lenkrad-★-Tasten (ausgeschlossen)</string>
 </resources>
