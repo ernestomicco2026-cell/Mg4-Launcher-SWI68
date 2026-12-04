@@ -105,6 +105,15 @@ public final class CarProps {
         return connected;
     }
 
+    /** 1.2.0 (punto 13): un altro manager del CarService (es. "vendor_instrument_cluster"), o null. */
+    public Object carManager(String name) {
+        try {
+            return car != null && connected ? car.getClass().getMethod("getCarManager", String.class).invoke(car, name) : null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     private Object pm() throws Exception {
         if (propertyManager == null && car != null && connected) {
             propertyManager = car.getClass().getMethod("getCarManager", String.class).invoke(car, "property");

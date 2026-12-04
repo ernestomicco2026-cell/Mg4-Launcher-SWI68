@@ -146,9 +146,10 @@ public final class HomeView extends LinearLayout {
     /** 1.0.4: 0 spazi normali, 1 stretti, 2 strettissimi, 3 solo icone (ultima risorsa, mai vista finora). */
     private int srcFit;
     private View topRightBox;
-    /** 1.0.2 (issue #23): pulsante in alto a destra: 0 CarPlay/Android Auto, 1 app scelta, 2 nessuno. */
+    /** 1.0.2 (issue #23): pulsante in alto a destra: 0 CarPlay/Android Auto, 2 nessuno (1.2.0: le app rapide sono a parte). */
     private int topMode;
-    private String topPkg;
+    /** 1.2.0: ultima riga home.appRapide scritta (la home si ricostruisce spesso: si scrive solo quando cambia). */
+    private static String lastQuickLog;
 
     // telefono
     private TextView phoneTitle, phoneSub, phoneNavDist, phoneNavRoad;
@@ -651,14 +652,15 @@ public final class HomeView extends LinearLayout {
         if (!VehicleClient.heatValid(v) || heatBusy) return;
         boolean want = !VehicleClient.heatOn(v);
         heatBusy = true;
-        enable(heatBtn, false);
+        if (heatBtn != null) enable(heatBtn, false);   // 1.2.0: dal gruppo Guida la barra di ricarica può non esserci
         com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "tocco sul pulsante della home · valore " + v + " ("
                 + (VehicleClient.heatOn(v) ? "acceso" : "spento") + ") · richiesto " + (want ? "acceso" : "spento"));
         vehicle.setBatteryHeat(want, (val, changed, why) -> {
             heatBusy = false;
-            enable(heatBtn, true);
+            if (heatBtn != null) enable(heatBtn, true);
             VehicleClient.State st = lastVehicle;
             if (st != null) styleChargeButtons(st);
+            if (popup != null) popup.refresh(vehicle.last());
             if (!changed && why != VehicleClient.HEAT_OTHER)
                 android.widget.Toast.makeText(getContext(), L.s(why == VehicleClient.HEAT_NOT_STOPPED ? R.string.heat_not_changed
                         : R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
@@ -1042,26 +1044,34 @@ public final class HomeView extends LinearLayout {
         // 1.0.4 (punto E5): CarPlay / Android Auto non sono più una scheda: compaiono nella barra in basso a destra
         // con l'icona originale. La terza scheda resta solo per l'app scelta nelle impostazioni (issue #23).
         tabPhone.setVisibility(GONE);
-        // 1.0.2 (issue #23): il pulsante in alto a destra si sceglie nelle impostazioni (CarPlay/AA come prima, un'app, nessuno)
-        String top = prefs.topButton();
-        topMode = Prefs.TOP_NONE.equals(top) ? 2 : top.startsWith(Prefs.TOP_APP) ? 1 : 2;
-        if (topMode == 1) {
-            topPkg = top.substring(Prefs.TOP_APP.length());
-            String label = Cam360.label(c, topPkg);
-            // 1.0.3: se l'app scelta non c'è più (o non si apre) torna il pulsante predefinito CarPlay/Android Auto
-            boolean installed = Cam360.installed(c, topPkg) && Cam360.launchable(c, topPkg);
-            if (installed) {
-                tabPhone.setText(label);
-                tabPhone.setContentDescription(label);
-                tabPhone.setOnClickListener(v -> openTopApp());
-                tabPhone.setVisibility(VISIBLE);
-            } else {
-                topMode = 2;
-                topPkg = null;
-            }
+        // 1.0.2 (issue #23): il pulsante accanto a Mappa/Media si sceglie nelle impostazioni.
+        // 1.2.0 (issue #53): diventano da 0 a 3 app rapide. Un'app tolta o che non si apre si salta.
+        topMode = 2;
+        java.util.List<String> quick = prefs.quickApps();
+        int quickWant = Math.min(prefs.quickCount(), quick.size());
+        StringBuilder ql = new StringBuilder();
+        int shownQuick = 0;
+        for (int i = 0; i < quickWant; i++) {
+            String pkg = quick.get(i);
+            boolean ok = Cam360.installed(c, pkg) && Cam360.launchable(c, pkg);
+            if (ql.length() > 0) ql.append(", ");
+            ql.append(pkg).append(ok ? "" : " (non apribile: saltata)");
+            if (!ok) continue;
+            String label = Cam360.label(c, pkg);
+            TextView qt = addTab(c, tabs, label, -1);
+            qt.setSingleLine(true);
+            qt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            qt.setMaxWidth(tp(220));
+            qt.setContentDescription(label);
+            qt.setOnClickListener(v -> openQuickApp(pkg));
+            styleTab(qt, false);
+            shownQuick++;
         }
-        com.mg4.launcher.svc.Diag.put("home.pulsanteAltoDestra", topMode == 1 ? "app " + topPkg : "nessuno"
-                + (top.startsWith(Prefs.TOP_APP) ? " (app scelta non installata)" : "") + " · CarPlay/Android Auto nella barra in basso");
+        String qlog = "mostrate " + shownQuick + " di " + quickWant + " scelte" + (ql.length() > 0 ? " · " + ql : "");
+        if (!qlog.equals(lastQuickLog)) {
+            lastQuickLog = qlog;
+            com.mg4.launcher.svc.Diag.put("home.appRapide", qlog);
+        }
         // indicatori Bluetooth / Wi-Fi / 4G in alto a destra, alti come i pulsanti delle sorgenti
         LinearLayout topRight = Ui.row(c);
         topRight.setGravity(Gravity.CENTER_VERTICAL);
@@ -1114,14 +1124,9 @@ public final class HomeView extends LinearLayout {
         return f;
     }
 
-    private void openTopApp() {
-        if (topPkg == null) return;
-        try {
-            android.content.Intent i = getContext().getPackageManager().getLaunchIntentForPackage(topPkg);
-            if (i != null) getContext().startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            com.mg4.launcher.svc.Diag.error("home.pulsanteAltoDestra", e.toString());
-        }
+    private void openQuickApp(String pkg) {
+        com.mg4.launcher.svc.Diag.put("home.appRapide", "aperta " + pkg);
+        host.launch(pkg, null);
     }
 
     private TextView addTab(Context c, LinearLayout parent, String label, int which) {
@@ -1321,6 +1326,15 @@ public final class HomeView extends LinearLayout {
 
         // non è una mappa in miniatura ma una scorciatoia: lo dice un'etichetta in basso a destra
         f.addView(shortcutHint(c, L.s(R.string.map_shortcut_hint)), hintLp());
+        // 1.2.0 (issue SWI69 #2): con un'app nel riquadro nessun elemento del launcher sopra la sua finestra
+        // (indicazioni, arrivo, etichetta "scorciatoia"): il riquadro va sopra a tutto
+        for (int i = f.getChildCount() - 1; i >= 0; i--) {
+            View ch = f.getChildAt(i);
+            if (ch instanceof NavWindow || ch instanceof AaTile) {
+                ch.bringToFront();
+                break;
+            }
+        }
         return f;
     }
 
@@ -1761,9 +1775,9 @@ public final class HomeView extends LinearLayout {
                     pendingSourceUntil = SystemClock.uptimeMillis() + 3000;
                     styleSources(src);
                     if (isProjection(src)) {
-                        // porta davanti CarPlay / Android Auto e fa ripartire il suo audio
-                        media.openProjection();
-                        media.playProjection();
+                        // 1.2.0 (issue #28): tra le sorgenti audio il chip passa SOLO l'audio ad Android Auto / CarPlay,
+                        // senza aprirlo a tutto schermo (per aprirlo c'è la sua icona nella barra in basso)
+                        media.projectionAudio(src);
                     } else {
                         media.selectSource(src);
                     }
@@ -3049,7 +3063,7 @@ public final class HomeView extends LinearLayout {
             // 1.1.0: contano anche MG4 360, le app 360 sostitutive (MG4 Camera Mod) e l'app scelta nel tasto 360
             if (com.mg4.launcher.svc.OrigCamera.isAnyCamera(app, top)) return;
             String sub = com.mg4.launcher.svc.OrigCamera.substitute(app);
-            com.mg4.launcher.svc.Diag.put("retro.nessunaTelecamera", "marcia R (" + v.gearRaw + ") da 3 s · davanti " + top
+            com.mg4.launcher.svc.Diag.put("retro.nessunaTelecamera", "marcia R (" + v.gearRaw + ") da 6 s · davanti " + top
                     + " · telecamera originale " + com.mg4.launcher.svc.OrigCamera.read(app).text()
                     + " · app 360 sostitutiva " + (sub == null ? "nessuna" : sub));
         }, "mg4-retro").start();
@@ -3058,7 +3072,8 @@ public final class HomeView extends LinearLayout {
     /** Inserita la R: dopo 3 s si guarda se davanti c'è una telecamera (con il launcher visibile, che legge la marcia). */
     private void checkReverseCamera(VehicleClient.State s) {
         boolean rev = s.gearRaw == 2;
-        if (rev && !wasReverse) postDelayed(reverseCheck, 3000);
+        // 1.2.0: la telecamera originale si apre in circa 5 s: attesa 6 s prima di scrivere retro.nessunaTelecamera
+        if (rev && !wasReverse) postDelayed(reverseCheck, 6000);
         if (!rev) removeCallbacks(reverseCheck);
         wasReverse = rev;
     }
@@ -3231,18 +3246,10 @@ public final class HomeView extends LinearLayout {
     }
 
     private void styleGuida(VehicleClient.State s) {
-        boolean any = s.lka >= 0 || s.opd >= 0 || s.accTja >= 0 || s.pedal >= 0;
+        boolean any = s.lka >= 0 || s.opd >= 0 || s.accTja >= 0 || s.pedal >= 0 || s.driveMode >= 0 || s.regen >= 0
+                || (prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat));
         guidaGroup.setVisibility(prefs.showAssist() && any ? VISIBLE : GONE);
         showDots(guidaDots, (s.lka == 1 ? 1 : 0) + (s.opd == 1 ? 1 : 0) + (s.accTja == 1 || s.accTja == 2 ? 1 : 0));
-    }
-
-    /** Pedale: Comfort 1 tacca, Medium 2, Sport 3 (valori dell'auto 1, 0, 2). */
-    static int pedalNotches(int v) {
-        return v == 1 ? 1 : v == 0 ? 2 : v == 2 ? 3 : 0;
-    }
-
-    static String pedalName(int v) {
-        return v == 1 ? "Comfort" : v == 0 ? "Medium" : v == 2 ? "Sport" : "—";
     }
 
     static String accName(int v) {
@@ -3254,8 +3261,48 @@ public final class HomeView extends LinearLayout {
             android.widget.Toast.makeText(getContext(), L.s(R.string.guida_stopped), android.widget.Toast.LENGTH_LONG).show();
             return;
         }
-        if (pedal) vehicle.cyclePedal();
-        else vehicle.cycleAccTja();
+        vehicle.cycleAccTja();
+    }
+
+    /** 1.2.0 (punto 10): nome di un valore di modalità, recupero o voce Custom (come l'app Impostazioni veicolo). */
+    static String driveName(int kind, int v) {
+        switch (kind) {
+            case VehicleClient.DRV_MODE:
+                return L.s(v == 2 ? R.string.drv_eco : v == 3 ? R.string.drv_normal : v == 4 ? R.string.drv_sport : v == 6 ? R.string.drv_snow : R.string.drv_custom);
+            case VehicleClient.DRV_REGEN:
+                return L.s(v == 0 ? R.string.drv_low : v == 1 ? R.string.drv_medium : v == 2 ? R.string.drv_high : R.string.drv_adaptive);
+            case VehicleClient.DRV_POWER:
+                return L.s(v == 1 ? R.string.drv_eco : v == 2 ? R.string.drv_normal : R.string.drv_sport);
+            case VehicleClient.DRV_STEER:
+                return L.s(v == 1 ? R.string.drv_comfort : v == 2 ? R.string.drv_normal : R.string.drv_sport);
+            default:
+                return L.s(v == 1 ? R.string.drv_comfort : v == 0 ? R.string.drv_normal : R.string.drv_sport);
+        }
+    }
+
+    private boolean driveBusy;
+
+    /**
+     * 1.2.0 (punto 10): un tocco su una modalità, un livello di recupero o una voce Custom. Il valore vero si rilegge
+     * nel comando (VehicleClient.setDriveSync); il messaggio dice il vero se l'auto non l'accetta.
+     */
+    private void driveTap(int kind, int value) {
+        if (driveBusy) return;
+        driveBusy = true;
+        vehicle.setDrive(kind, value, "tocco sulla home", (val, res) -> {
+            driveBusy = false;
+            if (popup != null) popup.refresh(vehicle.last());
+            int msg = res == VehicleClient.DRV_REFUSED ? R.string.drv_refused : res == VehicleClient.DRV_LOCKED ? R.string.drv_regen_locked
+                    : res == VehicleClient.DRV_NOT_STOPPED ? R.string.guida_stopped : res == VehicleClient.DRV_UNAVAILABLE ? R.string.drv_refused : 0;
+            if (msg != 0) android.widget.Toast.makeText(getContext(), L.s(msg), android.widget.Toast.LENGTH_LONG).show();
+        });
+    }
+
+    /** 1.2.0: un tocco sulla home rimanda la ripresa dell'app nel riquadro (non si ruba il fuoco mentre la si usa). */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) NavWindow.launcherTouched();
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override
@@ -3491,6 +3538,7 @@ public final class HomeView extends LinearLayout {
             head.addView(Ui.text(c, L.s(R.string.tap_outside_close), 15, t.sub, Ui.REGULAR), Ui.margins(new LayoutParams(-2, -2), dp(40), 0, 0, 0));
             card.addView(head, new LayoutParams(-1, -2));
             if (expandedClimate) buildClimate(c);
+            else if (guida) buildGuida(c);
             else {
                 tiles = Ui.row(c);
                 card.addView(tiles, Ui.margins(new LayoutParams(-2, -2), 0, dp(24), 0, 0));
@@ -3553,6 +3601,132 @@ public final class HomeView extends LinearLayout {
                     v -> vehicle.toggleRearDefrost());
         }
 
+        // ---- 1.2.0 (punto 10): gruppo Guida con modalità, recupero e voci Custom -----------------------
+
+        /** Scelte a pulsanti per modalità, recupero e voci Custom: {tipo DRV_*, pulsanti}. */
+        final java.util.List<Object[]> driveChips = new java.util.ArrayList<>();
+        LinearLayout customBox;
+        TextView regenNote;
+
+        /**
+         * Caselle di sempre (LKA, One Pedal, assistente, riscaldamento della batteria se scelto) e sotto, se l'auto le
+         * riporta, MODALITÀ DI GUIDA e RECUPERO (un tocco sceglie, anche in marcia) e, solo in Custom, POTENZA, STERZO e
+         * PEDALE DEL FRENO (ad auto ferma). Tutto in un riquadro che scorre se non ci sta (testi grandi).
+         */
+        private void buildGuida(Context c) {
+            climateScroll = new android.widget.ScrollView(c);
+            climateScroll.setFillViewport(false);
+            LinearLayout body = Ui.column(c);
+            climateScroll.addView(body, new android.widget.ScrollView.LayoutParams(-2, -2));
+            card.addView(climateScroll, new LayoutParams(-2, -2));
+            tiles = Ui.row(c);
+            body.addView(tiles, Ui.margins(new LayoutParams(-2, -2), 0, dp(24), 0, 0));
+            buildTiles(c);
+            VehicleClient.State s = vehicle.last();
+            if (tiles.getChildCount() == 0) tiles.setVisibility(GONE);
+            // modalità, recupero e profilo sulla stessa riga (scorre di lato se non ci sta)
+            LinearLayout r1 = Ui.row(c);
+            if (s.driveMode >= 0) r1.addView(driveGroup(c, VehicleClient.DRV_MODE, R.string.drv_mode), new LayoutParams(-2, -2));
+            if (s.regen >= 0) {
+                LinearLayout rg = driveGroup(c, VehicleClient.DRV_REGEN, R.string.drv_regen);
+                regenNote = Ui.oneLine(Ui.text(c, L.s(R.string.drv_regen_locked), 14, t.sub, Ui.REGULAR));
+                rg.addView(regenNote, Ui.margins(new LayoutParams(-2, -2), 0, dp(6), 0, 0));
+                r1.addView(rg, Ui.margins(new LayoutParams(-2, -2), r1.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
+            }
+            // 1.2.0 (punto 11): scelta rapida del profilo di guida, accanto alle caselle (solo ad auto ferma: lo controlla
+            // DriveProfiles). Due colonne, così 5 profili stanno nell'altezza delle caselle.
+            java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> prf = com.mg4.launcher.svc.DriveProfiles.load(c);
+            if (!prf.isEmpty()) {
+                LinearLayout g = Ui.column(c);
+                g.addView(Ui.text(c, L.s(R.string.prf_quick).toUpperCase(L.locale()), 14, t.sub, Ui.MEDIUM), Ui.margins(new LayoutParams(-2, -2), 0, 0, 0, dp(10)));
+                LinearLayout row = null;
+                for (int i = 0; i < prf.size(); i++) {
+                    final int idx = i;
+                    if (i % 2 == 0) {
+                        row = Ui.row(c);
+                        g.addView(row, Ui.margins(new LayoutParams(-2, -2), 0, i == 0 ? 0 : dp(8), 0, 0));
+                    }
+                    String nm = prf.get(i).name.trim().isEmpty() ? L.f(R.string.prf_default_name, i + 1) : prf.get(i).name.trim();
+                    if (nm.length() > 16) nm = nm.substring(0, 15) + "…";
+                    TextView ch = Ui.text(c, nm, big ? 20 : ts(18), t.text, Ui.MEDIUM);
+                    ch.setGravity(Gravity.CENTER);
+                    ch.setSingleLine(true);
+                    ch.setPadding(tp(20), 0, tp(20), 0);
+                    ch.setMinWidth(tp(150));
+                    ch.setBackground(Ui.pressable(c, t.chip, 14 * Ui.K, t));
+                    ch.setClickable(true);
+                    ch.setOnClickListener(v -> {
+                        touched();
+                        com.mg4.launcher.svc.DriveProfiles.apply(getContext(), idx, com.mg4.launcher.svc.DriveProfiles.WHY_MANUAL, (ok, why) -> {
+                            int msg = ok ? R.string.prf_applied : "moving".equals(why) ? R.string.prf_stopped : "busy".equals(why) ? R.string.prf_busy
+                                    : R.string.prf_partial;
+                            android.widget.Toast.makeText(getContext(), L.s(msg), android.widget.Toast.LENGTH_LONG).show();
+                        });
+                    });
+                    row.addView(ch, Ui.margins(new LayoutParams(-2, big ? dp(56) : tp(48)), i % 2 == 0 ? 0 : dp(8), 0, 0, 0));
+                }
+                tiles.setVisibility(VISIBLE);
+                tiles.setGravity(Gravity.BOTTOM);
+                tiles.addView(g, Ui.margins(new LayoutParams(-2, -2), tiles.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
+            }
+            if (r1.getChildCount() > 0) body.addView(r1, Ui.margins(new LayoutParams(-2, -2), 0, dp(22), 0, 0));
+            customBox = Ui.row(c);
+            if (s.powertrain >= 0) customBox.addView(driveGroup(c, VehicleClient.DRV_POWER, R.string.drv_power), new LayoutParams(-2, -2));
+            if (s.steering >= 0) customBox.addView(driveGroup(c, VehicleClient.DRV_STEER, R.string.drv_steer),
+                    Ui.margins(new LayoutParams(-2, -2), customBox.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
+            if (s.pedal >= 0) customBox.addView(driveGroup(c, VehicleClient.DRV_PEDAL, R.string.drv_pedal),
+                    Ui.margins(new LayoutParams(-2, -2), customBox.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
+            body.addView(customBox, Ui.margins(new LayoutParams(-2, -2), 0, dp(22), 0, 0));
+        }
+
+        /** Titolo piccolo e una fila di pulsanti, uno per valore che l'auto conosce. */
+        private LinearLayout driveGroup(Context c, int kind, int title) {
+            LinearLayout g = Ui.column(c);
+            TextView label = Ui.text(c, L.s(title).toUpperCase(L.locale()), 14, t.sub, Ui.MEDIUM);
+            g.addView(label, Ui.margins(new LayoutParams(-2, -2), 0, 0, 0, dp(10)));
+            LinearLayout row = Ui.row(c);
+            int[] vals = VehicleClient.DRV_VALUES[kind];
+            TextView[] chips = new TextView[vals.length];
+            for (int i = 0; i < vals.length; i++) {
+                final int value = vals[i];
+                TextView ch = Ui.text(c, driveName(kind, value), big ? 20 : ts(18), t.text, Ui.MEDIUM);
+                ch.setGravity(Gravity.CENTER);
+                ch.setSingleLine(true);
+                ch.setPadding(tp(20), 0, tp(20), 0);
+                ch.setMinWidth(tp(96));
+                ch.setClickable(true);
+                ch.setOnClickListener(v -> {
+                    touched();
+                    driveTap(kind, value);
+                });
+                row.addView(ch, Ui.margins(new LayoutParams(-2, big ? dp(64) : tp(56)), i == 0 ? 0 : dp(8), 0, 0, 0));
+                chips[i] = ch;
+            }
+            g.addView(row, new LayoutParams(-2, -2));
+            driveChips.add(new Object[]{kind, chips});
+            return g;
+        }
+
+        void refreshDrive(VehicleClient.State s) {
+            if (customBox != null) customBox.setVisibility(s.driveMode == 7 && customBox.getChildCount() > 0 ? VISIBLE : GONE);
+            if (regenNote != null) regenNote.setVisibility(s.regenLocked ? VISIBLE : GONE);
+            for (Object[] o : driveChips) {
+                int kind = (Integer) o[0];
+                TextView[] chips = (TextView[]) o[1];
+                int cur = kind == VehicleClient.DRV_MODE ? s.driveMode : kind == VehicleClient.DRV_REGEN ? s.regen
+                        : kind == VehicleClient.DRV_POWER ? s.powertrain : kind == VehicleClient.DRV_STEER ? s.steering : s.pedal;
+                boolean usable = s.connected && cur >= 0 && !(kind == VehicleClient.DRV_REGEN && s.regenLocked);
+                int[] vals = VehicleClient.DRV_VALUES[kind];
+                for (int i = 0; i < chips.length; i++) {
+                    boolean sel = vals[i] == cur;
+                    chips[i].setTextColor(sel ? t.panel : t.text);
+                    chips[i].setBackground(sel ? Ui.round(t.text, tp(14)) : Ui.pressable(getContext(), t.chip, 14 * Ui.K, t));
+                    chips[i].setAlpha(usable ? 1f : 0.45f);
+                    chips[i].setEnabled(usable);
+                }
+            }
+        }
+
         private void climateSection(Context c, LinearLayout body, int text) {
             TextView label = Ui.text(c, L.s(text).toUpperCase(L.locale()), 14, t.sub, Ui.MEDIUM);
             body.addView(label, Ui.margins(new LayoutParams(-1, -2), 0, dp(18), 0, dp(10)));
@@ -3570,7 +3744,10 @@ public final class HomeView extends LinearLayout {
                     vehicle.toggleOpd();
                 });
                 if (s.accTja >= 0) addTile(c, "acc", accName(s.accTja), 0, L.s(R.string.tile_acc), v -> guidaTap(false));
-                if (s.pedal >= 0) addTile(c, "pedal", null, R.drawable.ic_pedal, L.s(R.string.tile_pedal), v -> guidaTap(true));
+                // 1.2.0 (punto 10): il "Pedale freno" è la risposta del pedale della modalità Custom: sta sotto, in Custom.
+                // 1.2.0 (punto 8, issue #37/#51): riscaldamento intelligente della batteria, se scelto nelle impostazioni
+                if (prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat))
+                    addTile(c, "bheat", null, R.drawable.ic_thermo, L.s(R.string.tile_batt_heat), v -> heatToggle());
             } else {
                 // 0.9.6: caselle nell'ordine fisico dei sedili (sinistro, volante, destro). Con la guida a destra il guidatore
                 // è sul sedile destro: cambiano le etichette, non i comandi (ogni casella comanda il sedile che ha davanti).
@@ -3619,7 +3796,7 @@ public final class HomeView extends LinearLayout {
             st.setGravity(Gravity.CENTER);
             col.addView(st, Ui.margins(new LayoutParams(expandedClimate ? -1 : w - dp(10), -2), 0, dp(4), 0, 0));
             LinearLayout notches = Ui.row(c);
-            if (!clima || id.equals("pedal")) {
+            if (!clima) {
                 int n = id.equals("wheel") ? 1 : 3;
                 for (int i = 0; i < n; i++) {
                     View d = new View(c);
@@ -3654,7 +3831,7 @@ public final class HomeView extends LinearLayout {
                     case "lka": state = s.lka; break;
                     case "opd": state = s.opd; break;
                     case "acc": state = s.accTja < 0 ? -1 : s.accTja == 4 ? 0 : 1; break;
-                    case "pedal": state = s.pedal < 0 ? -1 : 0; level = pedalNotches(s.pedal); break;
+                    case "bheat": state = !VehicleClient.heatValid(s.batteryHeat) ? -1 : VehicleClient.heatOn(s.batteryHeat) ? 1 : 0; break;
                     case "wheel": state = s.wheelHeat; level = s.wheelHeat > 0 ? 1 : 0; break;
                     default:
                         level = id.equals("seatL") ? s.seatLeft : s.seatRight;
@@ -3674,16 +3851,17 @@ public final class HomeView extends LinearLayout {
                     stateText = s.accTja == 4 ? L.s(R.string.tile_off_m) : accName(s.accTja);
                     ((TextView) tag[1]).setText(accName(s.accTja));
                 }
-                if (state >= 0 && id.equals("pedal")) stateText = pedalName(s.pedal);
                 st.setText(stateText);
                 if (expandedClimate) v.setContentDescription(nm.getText() + ", " + stateText);
                 if (guida) {
-                    // guida (LKA/OPD/ACC/pedale): grafica originale invariata, non è clima (punto 10 non la tocca)
+                    // guida (LKA/OPD/ACC/pedale): grafica originale invariata, non è clima (punto 10 non la tocca).
+                    // 1.2.0 (punto 8): il riscaldamento della batteria acceso è nel colore caldo, come i sedili riscaldati
                     v.setAlpha(state < 0 ? 0.45f : 1f);
+                    boolean warmOn = on && id.equals("bheat");
                     android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
                     g.setCornerRadius(rad);
-                    g.setColor(on ? t.text : t.chip);
-                    int fg = on ? t.panel : t.text;
+                    g.setColor(warmOn ? t.warm : on ? t.text : t.chip);
+                    int fg = warmOn ? 0xFFFFFFFF : on ? t.panel : t.text;
                     if (tag[1] instanceof TextView) ((TextView) tag[1]).setTextColor(fg);
                     else ((ImageView) tag[1]).setColorFilter(fg);
                     nm.setTextColor(fg);
@@ -3718,6 +3896,7 @@ public final class HomeView extends LinearLayout {
                             android.content.res.ColorStateList.valueOf(t.day ? 0x22000000 : 0x33FFFFFF), g, null));
                 }
             }
+            if (guida) refreshDrive(s);
         }
 
         /** Riquadro centrato sopra il pulsante del gruppo (dentro lo schermo), punta sul pulsante, buco nello scuro. */

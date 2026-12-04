@@ -64,20 +64,26 @@ public final class SettingsView extends FrameLayout {
     // 1.0.8 (punto 4): 8 sezioni nello stesso ordine su tutte le versioni - Auto, Home, Barra in basso, Ricarica,
     // Media e navigazione, Gesti, Aspetto e lingua, Sistema. Le chiavi delle preferenze non cambiano: cambia solo dove
     // stanno a schermo. In Sistema due sottomenu: "Altre opzioni di avvio ›" e "Prove e diagnostica ›".
-    public static final int SEC_CAR = 0, SEC_HOME = 1, SEC_BAR = 2, SEC_CHARGE = 3, SEC_MEDIA = 4, SEC_GESTURES = 5,
-            SEC_LOOK = 6, SEC_SYSTEM = 7;
-    /** Sottomenu di Sistema (0 = nessuno). SUB_DIAG = "Diagnostica servizi auto", dentro Prove e diagnostica. */
-    private static final int SUB_NONE = 0, SUB_LAUNCH_MORE = 1, SUB_TESTS = 2, SUB_DIAG = 3;
+    // 1.2.0 (punto 10): 9 sezioni, "Guida" subito dopo "Auto".
+    public static final int SEC_CAR = 0, SEC_DRIVE = 1, SEC_HOME = 2, SEC_BAR = 3, SEC_CHARGE = 4, SEC_MEDIA = 5, SEC_GESTURES = 6,
+            SEC_LOOK = 7, SEC_SYSTEM = 8;
+    /**
+     * Sottomenu di Sistema (0 = nessuno). SUB_DIAG = "Diagnostica servizi auto", dentro Prove e diagnostica.
+     * 1.2.0: SUB_PROFILE = un profilo di guida aperto, dentro Guida.
+     */
+    private static final int SUB_NONE = 0, SUB_LAUNCH_MORE = 1, SUB_TESTS = 2, SUB_DIAG = 3, SUB_PROFILE = 4;
+    /** 1.2.0: profilo aperto in SUB_PROFILE. */
+    private static int profileIdx = -1;
 
     /** Sezione da mostrare alla prossima apertura (es. Sistema dal popup degli aggiornamenti). */
     public static void openAt(int s) {
         section = s;
     }
-    private static final int[] SEC_ICON = {R.drawable.ic_car, R.drawable.ic_home, R.drawable.ic_buttons, R.drawable.ic_bolt,
+    private static final int[] SEC_ICON = {R.drawable.ic_car, R.drawable.ic_steering, R.drawable.ic_home, R.drawable.ic_buttons, R.drawable.ic_bolt,
             R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_gear};
-    private static final int[] SEC_NAME = {R.string.sec_car, R.string.sec_home, R.string.sec_bar2, R.string.sec_charge,
+    private static final int[] SEC_NAME = {R.string.sec_car2, R.string.sec_drive, R.string.sec_home, R.string.sec_bar2, R.string.sec_charge,
             R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_system};
-    private static final int[] SEC_SUB = {R.string.sec_car_sub2, R.string.sec_home_sub2, R.string.sec_bar_sub2, R.string.sec_charge_sub,
+    private static final int[] SEC_SUB = {R.string.sec_car_sub2, R.string.sec_drive_sub, R.string.sec_home_sub2, R.string.sec_bar_sub2, R.string.sec_charge_sub,
             R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_system_sub2};
     /** Spazio in alto a sinistra per la spia luci del sistema (come nella home). */
     private static final int SYSTEM_LIGHT_INSET = 64;
@@ -343,7 +349,7 @@ public final class SettingsView extends FrameLayout {
 
     private void showSection(int s) {
         Context c = getContext();
-        if (s != SEC_SYSTEM) sub = SUB_NONE;   // i sottomenu esistono solo in Sistema
+        if (s != SEC_SYSTEM && !(s == SEC_DRIVE && sub == SUB_PROFILE)) sub = SUB_NONE;   // sottomenu: Sistema, e il profilo in Guida
         int key = s + sub * 100;
         int keep = 0;
         if (curScroll != null && curKey == key) keep = curScroll.getScrollY();
@@ -377,7 +383,8 @@ public final class SettingsView extends FrameLayout {
         }
         int titleRes = sub == SUB_LAUNCH_MORE ? R.string.set_launch_more : sub == SUB_TESTS ? R.string.set_tests
                 : sub == SUB_DIAG ? R.string.set_diag_title : SEC_NAME[s];
-        head.addView(Ui.oneLine(Ui.text(c, L.s(titleRes), 34, t.text, Ui.MEDIUM)), Ui.lpWeight(0, -2, 1));
+        String title = sub == SUB_PROFILE ? profileTitle(profileIdx) : L.s(titleRes);
+        head.addView(Ui.oneLine(Ui.text(c, title, 34, t.text, Ui.MEDIUM)), Ui.lpWeight(0, -2, 1));
         head.addView(Ui.iconButton(c, t, R.drawable.ic_close, t.text, t.chip, 64, 30, 32, L.s(R.string.close), v -> host.closeSettings()));
         content.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
@@ -410,6 +417,10 @@ public final class SettingsView extends FrameLayout {
 
         switch (s) {
             case SEC_CAR: buildCar(c, col); break;
+            case SEC_DRIVE:
+                if (sub == SUB_PROFILE) buildProfile(c, col);
+                else buildDrive(c, col);
+                break;
             case SEC_HOME: buildHome(c, col); break;
             case SEC_BAR: buildBar(c, col); break;
             case SEC_CHARGE: buildCharge(c, col); break;
@@ -505,6 +516,359 @@ public final class SettingsView extends FrameLayout {
         col.addView(pc, topFull(14));
     }
 
+    // =========================================================================================
+    // 1.2.0 (punti 8, 10, 11, 13): sezione Guida
+    // =========================================================================================
+
+    /** Riga con titolo e spiegazione sopra e il comando sotto, che scorre di lato se non ci sta. */
+    private LinearLayout rowBelow(Context c, String title, String subTxt, View below, boolean last) {
+        LinearLayout r = row(c, title, subTxt, null, last);
+        r.setOrientation(LinearLayout.VERTICAL);
+        r.setGravity(Gravity.START);
+        r.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(-1, -2));   // in colonna: testo a tutta larghezza
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(c);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.addView(below);
+        r.addView(hs, Ui.margins(new LinearLayout.LayoutParams(-1, -2), 0, dp(14), 0, 0));
+        return r;
+    }
+
+    /** Nomi dei valori di una voce di guida, nell'ordine di VehicleClient.DRV_VALUES. */
+    private static String[] driveNames(int kind) {
+        int[] v = com.mg4.launcher.svc.VehicleClient.DRV_VALUES[kind];
+        String[] out = new String[v.length];
+        for (int i = 0; i < v.length; i++) out[i] = HomeView.driveName(kind, v[i]);
+        return out;
+    }
+
+    private static int indexOf(int[] a, int v) {
+        for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
+        return -1;
+    }
+
+    /** Comando dal pulsante delle impostazioni: stesso comando della home, messaggio vero se l'auto non lo accetta. */
+    private void driveFromSettings(int kind, int value) {
+        com.mg4.launcher.svc.VehicleClient v = host.vehicle();
+        if (v == null) return;
+        v.setDrive(kind, value, "impostazioni", (val, res) -> {
+            int msg = res == com.mg4.launcher.svc.VehicleClient.DRV_REFUSED || res == com.mg4.launcher.svc.VehicleClient.DRV_UNAVAILABLE
+                    ? R.string.drv_refused : res == com.mg4.launcher.svc.VehicleClient.DRV_LOCKED ? R.string.drv_regen_locked
+                    : res == com.mg4.launcher.svc.VehicleClient.DRV_NOT_STOPPED ? R.string.guida_stopped : 0;
+            if (msg != 0) android.widget.Toast.makeText(getContext(), L.s(msg), android.widget.Toast.LENGTH_LONG).show();
+            reshow();
+        });
+    }
+
+    private void buildDrive(Context c, LinearLayout col) {
+        com.mg4.launcher.svc.VehicleClient v = host.vehicle();
+        com.mg4.launcher.svc.VehicleClient.State s = v == null ? new com.mg4.launcher.svc.VehicleClient.State() : v.last();
+        // modalità, recupero e voci Custom: lo stato vero dell'auto, un tocco cambia (come il gruppo Guida della home)
+        col.addView(label(c, L.s(R.string.drv_mode_card)));
+        LinearLayout card = card(c);
+        boolean any = false;
+        int[][] vals = com.mg4.launcher.svc.VehicleClient.DRV_VALUES;
+        if (s.driveMode >= 0) {
+            card.addView(rowBelow(c, L.s(R.string.drv_mode), L.s(R.string.drv_mode_sub),
+                    choices(c, driveNames(0), indexOf(vals[0], s.driveMode), i -> driveFromSettings(0, vals[0][i])), false));
+            any = true;
+        }
+        if (s.regen >= 0) {
+            LinearLayout r = rowBelow(c, L.s(R.string.drv_regen), L.s(s.regenLocked ? R.string.drv_regen_locked : R.string.drv_regen_sub),
+                    choices(c, driveNames(1), indexOf(vals[1], s.regen), i -> {
+                        if (!host.vehicle().last().regenLocked) driveFromSettings(1, vals[1][i]);
+                    }), false);
+            if (s.regenLocked) r.getChildAt(1).setAlpha(0.45f);
+            card.addView(r);
+            any = true;
+        }
+        if (s.driveMode == 7) {
+            int[] kinds = {2, 3, 4};
+            int[] names = {R.string.drv_power, R.string.drv_steer, R.string.drv_pedal};
+            int[] cur = {s.powertrain, s.steering, s.pedal};
+            for (int k = 0; k < 3; k++) {
+                if (cur[k] < 0) continue;
+                final int kind = kinds[k];
+                card.addView(rowBelow(c, L.s(names[k]), k == 2 ? L.s(R.string.drv_pedal_sub) : L.s(R.string.drv_custom_sub),
+                        choices(c, driveNames(kind), indexOf(vals[kind], cur[k]), i -> driveFromSettings(kind, vals[kind][i])), false));
+            }
+        }
+        if (!any) card.addView(row(c, L.s(R.string.drv_none), L.s(R.string.drv_none_sub), spacer0(c), false));
+        // 1.2.0 (punto 8): pulsante del riscaldamento della batteria nel gruppo Guida
+        card.addView(row(c, L.s(R.string.set_heat_guida), L.s(R.string.set_heat_guida_sub),
+                toggle(c, prefs.heatGuidaButton(), on -> {
+                    prefs.setHeatGuidaButton(on);
+                    com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (on ? "acceso" : "spento"));
+                    host.settingsChanged(true);
+                }), true));
+        col.addView(card, topFull(14));
+
+        // profili di guida (punto 11)
+        col.addView(label(c, L.s(R.string.prf_card)));
+        LinearLayout pc = card(c);
+        java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> list = com.mg4.launcher.svc.DriveProfiles.load(c);
+        int def = com.mg4.launcher.svc.DriveProfiles.defaultIndex(c);
+        for (int i = 0; i < list.size(); i++) {
+            final int idx = i;
+            com.mg4.launcher.svc.DriveProfiles.Profile p = list.get(i);
+            StringBuilder sum = new StringBuilder(profileSummary(p));
+            if (i == def) sum.insert(0, L.s(R.string.prf_is_default) + " · ");
+            if (!p.phone.isEmpty()) sum.append(" · ").append(L.s(R.string.prf_has_phone));
+            LinearLayout btns = Ui.row(c);
+            btns.addView(button(c, L.s(R.string.prf_apply), b -> com.mg4.launcher.svc.DriveProfiles.apply(c, idx,
+                    com.mg4.launcher.svc.DriveProfiles.WHY_MANUAL, (ok, why) -> profileToast(ok, why))));
+            btns.addView(button(c, L.s(R.string.prf_edit), b -> {
+                profileIdx = idx;
+                sub = SUB_PROFILE;
+                curScroll = null;
+                showSection(section);
+            }), Ui.margins(Ui.lp(-2, tp(60)), dp(8), 0, 0, 0));
+            pc.addView(row(c, profileTitle(i), sum.toString(), btns, false));
+        }
+        if (list.size() < com.mg4.launcher.svc.DriveProfiles.MAX) {
+            pc.addView(row(c, L.s(R.string.prf_new), L.f(R.string.prf_new_sub, com.mg4.launcher.svc.DriveProfiles.MAX),
+                    button(c, L.s(R.string.prf_add), b -> {
+                        java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> l = com.mg4.launcher.svc.DriveProfiles.load(c);
+                        com.mg4.launcher.svc.DriveProfiles.Profile np = new com.mg4.launcher.svc.DriveProfiles.Profile();
+                        np.name = L.f(R.string.prf_default_name, l.size() + 1);
+                        l.add(np);
+                        com.mg4.launcher.svc.DriveProfiles.save(c, l);
+                        com.mg4.launcher.svc.Diag.put("profilo.salvati", "nuovo profilo " + l.size());
+                        profileIdx = l.size() - 1;
+                        sub = SUB_PROFILE;
+                        curScroll = null;
+                        showSection(section);
+                    }), false));
+        }
+        if (!list.isEmpty()) {
+            String[] dn = new String[list.size() + 1];
+            dn[0] = L.s(R.string.prf_none);
+            for (int i = 0; i < list.size(); i++) dn[i + 1] = profileTitle(i);
+            pc.addView(rowBelow(c, L.s(R.string.prf_default), L.s(R.string.prf_default_sub), choices(c, dn, def + 1, i -> {
+                com.mg4.launcher.svc.DriveProfiles.setDefaultIndex(c, i - 1);
+                com.mg4.launcher.svc.Diag.put("profilo.salvati", "predefinito: " + (i == 0 ? "nessuno" : "profilo " + i));
+                reshow();
+            }), false));
+        }
+        boolean control = com.mg4.launcher.svc.DriveProfiles.controlInstalled(c);
+        pc.addView(row(c, L.s(R.string.prf_auto), L.s(control ? R.string.prf_auto_control : R.string.prf_auto_sub),
+                toggle(c, com.mg4.launcher.svc.DriveProfiles.autoOn(c), on -> {
+                    com.mg4.launcher.svc.DriveProfiles.setAutoOn(c, on);
+                    com.mg4.launcher.svc.Diag.put("profilo.salvati", "profili automatici: " + (on ? "accesi" : "spenti") + (control ? " (MG4 Control installata)" : ""));
+                }), false));
+        LinearLayout fileBtns = Ui.row(c);
+        fileBtns.addView(button(c, L.s(R.string.prf_export), b -> new Thread(() -> {
+            String path = com.mg4.launcher.svc.DriveProfiles.exportFile(c);
+            main.post(() -> android.widget.Toast.makeText(c, path != null ? L.f(R.string.prf_exported, path) : L.s(R.string.prf_file_failed),
+                    android.widget.Toast.LENGTH_LONG).show());
+        }, "mg4-profili-file").start()));
+        fileBtns.addView(button(c, L.s(R.string.prf_import), b -> Confirm.show(this, t, L.s(R.string.prf_import), L.s(R.string.prf_import_confirm),
+                L.s(R.string.btn_cancel), L.s(R.string.prf_import), () -> new Thread(() -> {
+                    int n = com.mg4.launcher.svc.DriveProfiles.importFile(c);
+                    main.post(() -> {
+                        android.widget.Toast.makeText(c, n >= 0 ? L.f(R.string.prf_imported, n) : L.s(R.string.prf_file_failed),
+                                android.widget.Toast.LENGTH_LONG).show();
+                        reshow();
+                    });
+                }, "mg4-profili-file").start())), Ui.margins(Ui.lp(-2, tp(60)), dp(8), 0, 0, 0));
+        pc.addView(row(c, L.s(R.string.prf_file), L.s(R.string.prf_file_sub), fileBtns, true));
+        col.addView(pc, topFull(14));
+        buildClusterModule(c, col);
+    }
+
+    /** 1.2.0 (punto 13): modulo nel quadro strumenti (vedi ClusterModule). */
+    private void buildClusterModule(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.cl_card)));
+        LinearLayout cc = card(c);
+        String missing = com.mg4.launcher.svc.ClusterModule.missing(c);
+        boolean control = com.mg4.launcher.svc.DriveProfiles.controlInstalled(c);
+        if (missing != null) {
+            // SWI69/SWI132 e auto senza app del quadro: la voce resta, ma dice che qui non c'è
+            cc.addView(row(c, L.s(R.string.cl_title), L.s(R.string.cl_unavailable), spacer0(c), true));
+            col.addView(cc, topFull(14));
+            return;
+        }
+        if (control) {
+            cc.addView(row(c, L.s(R.string.cl_title), L.s(R.string.cl_control), spacer0(c), true));
+            col.addView(cc, topFull(14));
+            return;
+        }
+        boolean on = prefs.clusterModule();
+        cc.addView(row(c, L.s(R.string.cl_title), L.s(R.string.cl_sub), toggle(c, on, v -> {
+            prefs.setClusterModule(v);
+            com.mg4.launcher.svc.Diag.put("quadro.modulo", "opzione " + (v ? "accesa" : "spenta"));
+            com.mg4.launcher.svc.ClusterModule.refresh();
+            reshow();
+        }), !on));
+        if (on) {
+            String[] pn = {L.s(R.string.cl_page_nav), L.s(R.string.cl_page_media), L.s(R.string.cl_page_both)};
+            cc.addView(rowBelow(c, L.s(R.string.cl_pages), L.s(R.string.cl_pages_sub), choices(c, pn, prefs.clusterPages() - 1, i -> {
+                prefs.setClusterPages(i + 1);
+                com.mg4.launcher.svc.ClusterModule.refresh();
+                reshow();
+            }), false));
+            String[] kn = {L.s(R.string.cl_consumption), L.s(R.string.cl_power), L.s(R.string.cl_tires)};
+            cc.addView(rowBelow(c, L.s(R.string.cl_kind), L.s(R.string.cl_kind_sub), choices(c, kn, prefs.clusterKind(), i -> {
+                prefs.setClusterKind(i);
+                com.mg4.launcher.svc.Diag.put("quadro.modulo", "modulo scelto: " + kn[i]);
+                com.mg4.launcher.svc.ClusterModule.refresh();
+                reshow();
+            }), prefs.clusterKind() != Prefs.CLUSTER_CONSUMPTION));
+            if (prefs.clusterKind() == Prefs.CLUSTER_CONSUMPTION) {
+                cc.addView(rowBelow(c, L.s(R.string.cl_unit), "", choices(c, new String[]{"kWh/100 km", "Wh/km"}, prefs.clusterPer100() ? 0 : 1, i -> {
+                    prefs.setClusterPer100(i == 0);
+                    com.mg4.launcher.svc.ClusterModule.refresh();
+                    reshow();
+                }), true));
+            }
+        }
+        col.addView(cc, topFull(14));
+    }
+
+    /** Nome del profilo per lo schermo ("Profilo N" se è vuoto). */
+    private String profileTitle(int idx) {
+        java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> l = com.mg4.launcher.svc.DriveProfiles.load(getContext());
+        String n = idx >= 0 && idx < l.size() ? l.get(idx).name.trim() : "";
+        return n.isEmpty() ? L.f(R.string.prf_default_name, idx + 1) : n;
+    }
+
+    private String profileSummary(com.mg4.launcher.svc.DriveProfiles.Profile p) {
+        StringBuilder sb = new StringBuilder();
+        if (p.drive) {
+            if (p.mode >= 0) sb.append(HomeView.driveName(0, p.mode));
+            if (p.regen >= 0) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.drv_regen)).append(' ').append(HomeView.driveName(1, p.regen));
+            if (p.opd >= 0) sb.append(sb.length() > 0 ? " · " : "").append("One Pedal ").append(L.s(p.opd == 1 ? R.string.on : R.string.off));
+        }
+        if (p.assist && (p.lka >= 0 || p.acc >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_assist));
+        if (p.comfort && (p.heat >= 0 || p.temp >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_comfort));
+        return sb.length() == 0 ? L.s(R.string.prf_empty) : sb.toString();
+    }
+
+    private void profileToast(boolean ok, String why) {
+        int msg = ok ? R.string.prf_applied : "moving".equals(why) ? R.string.prf_stopped : "level".equals(why) ? R.string.prf_level
+                : "busy".equals(why) ? R.string.prf_busy : R.string.prf_partial;
+        android.widget.Toast.makeText(getContext(), L.s(msg), android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    /** Scelte "Non cambiare" + valori: indice 0 = -1. */
+    private LinearLayout keepChoices(Context c, String[] names, int[] values, int cur, OnChoice l) {
+        String[] all = new String[names.length + 1];
+        all[0] = L.s(R.string.prf_keep);
+        System.arraycopy(names, 0, all, 1, names.length);
+        int sel = cur < 0 ? 0 : indexOf(values, cur) + 1;
+        return choices(c, all, sel, i -> l.chosen(i == 0 ? -1 : values[i - 1]));
+    }
+
+    private interface ProfileEdit {
+        void edit(com.mg4.launcher.svc.DriveProfiles.Profile p);
+    }
+
+    /** Cambia il profilo aperto, lo salva e ridisegna la pagina. */
+    private void editProfile(ProfileEdit e) {
+        java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> l = com.mg4.launcher.svc.DriveProfiles.load(getContext());
+        if (profileIdx < 0 || profileIdx >= l.size()) return;
+        e.edit(l.get(profileIdx));
+        com.mg4.launcher.svc.DriveProfiles.save(getContext(), l);
+        reshow();
+    }
+
+    private void buildProfile(Context c, LinearLayout col) {
+        java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> l = com.mg4.launcher.svc.DriveProfiles.load(c);
+        if (profileIdx < 0 || profileIdx >= l.size()) {
+            sub = SUB_NONE;
+            main.post(() -> showSection(section));
+            return;
+        }
+        com.mg4.launcher.svc.DriveProfiles.Profile p = l.get(profileIdx);
+        int[][] vals = com.mg4.launcher.svc.VehicleClient.DRV_VALUES;
+        LinearLayout nc = card(c);
+        nc.addView(row(c, L.s(R.string.prf_name), profileTitle(profileIdx), button(c, L.s(R.string.prf_rename),
+                b -> Confirm.input(this, t, L.s(R.string.prf_name), L.s(R.string.prf_name_sub), p.name, L.f(R.string.prf_default_name, profileIdx + 1),
+                        L.s(R.string.btn_cancel), L.s(R.string.btn_save), txt -> editProfile(x -> x.name = txt.trim().length() > 30
+                                ? txt.trim().substring(0, 30) : txt.trim()))), false));
+        // telefono legato: si riconosce dal Bluetooth; il nome del telefono si vede solo qui, mai nei log
+        String[] ph = com.mg4.launcher.svc.DriveProfiles.connectedPhone();
+        String phoneSub = !p.phone.isEmpty() ? (ph != null && com.mg4.launcher.svc.DriveProfiles.phoneKey(ph[0]).equals(p.phone)
+                ? L.f(R.string.prf_phone_linked_now, ph[1]) : L.s(R.string.prf_phone_linked))
+                : ph != null ? L.f(R.string.prf_phone_can_link, ph[1]) : L.s(R.string.prf_phone_none);
+        View phBtn = !p.phone.isEmpty() ? button(c, L.s(R.string.prf_phone_unlink), b -> editProfile(x -> x.phone = ""))
+                : ph != null ? button(c, L.s(R.string.prf_phone_link), b -> {
+                    String key = com.mg4.launcher.svc.DriveProfiles.phoneKey(ph[0]);
+                    java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> all = com.mg4.launcher.svc.DriveProfiles.load(c);
+                    for (int i = 0; i < all.size(); i++) if (i != profileIdx && key.equals(all.get(i).phone)) all.get(i).phone = "";   // un telefono, un profilo
+                    all.get(profileIdx).phone = key;
+                    com.mg4.launcher.svc.DriveProfiles.save(c, all);
+                    com.mg4.launcher.svc.Diag.put("profilo.salvati", "profilo " + (profileIdx + 1) + " legato al telefono collegato");
+                    reshow();
+                }) : spacer0(c);
+        nc.addView(row(c, L.s(R.string.prf_phone), phoneSub, phBtn, false));
+        nc.addView(row(c, L.s(R.string.prf_delete), "", button(c, L.s(R.string.prf_delete), b -> Confirm.show(this, t, L.s(R.string.prf_delete),
+                profileTitle(profileIdx), L.s(R.string.btn_cancel), L.s(R.string.prf_delete), () -> {
+                    java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> all = com.mg4.launcher.svc.DriveProfiles.load(c);
+                    if (profileIdx < all.size()) all.remove(profileIdx);
+                    int d = com.mg4.launcher.svc.DriveProfiles.defaultIndex(c);
+                    if (d == profileIdx) com.mg4.launcher.svc.DriveProfiles.setDefaultIndex(c, -1);
+                    else if (d > profileIdx) com.mg4.launcher.svc.DriveProfiles.setDefaultIndex(c, d - 1);
+                    com.mg4.launcher.svc.DriveProfiles.save(c, all);
+                    com.mg4.launcher.svc.Diag.put("profilo.salvati", "profilo " + (profileIdx + 1) + " tolto");
+                    sub = SUB_NONE;
+                    profileIdx = -1;
+                    curScroll = null;
+                    showSection(section);
+                })), true));
+        col.addView(nc, topFull(0));
+
+        // Guida
+        col.addView(label(c, L.s(R.string.prf_part_drive)));
+        LinearLayout dc = card(c);
+        dc.addView(row(c, L.s(R.string.prf_part_drive), L.s(R.string.prf_part_drive_sub), toggle(c, p.drive, on -> editProfile(x -> x.drive = on)), !p.drive));
+        if (p.drive) {
+            dc.addView(rowBelow(c, L.s(R.string.drv_mode), "", keepChoices(c, driveNames(0), vals[0], p.mode, v -> editProfile(x -> x.mode = v)), false));
+            dc.addView(rowBelow(c, L.s(R.string.drv_regen), "", keepChoices(c, driveNames(1), vals[1], p.regen, v -> editProfile(x -> x.regen = v)), false));
+            dc.addView(rowBelow(c, "One Pedal", "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.opd,
+                    v -> editProfile(x -> x.opd = v)), p.mode != 7));
+            if (p.mode == 7) {
+                dc.addView(rowBelow(c, L.s(R.string.drv_power), "", keepChoices(c, driveNames(2), vals[2], p.power, v -> editProfile(x -> x.power = v)), false));
+                dc.addView(rowBelow(c, L.s(R.string.drv_steer), "", keepChoices(c, driveNames(3), vals[3], p.steer, v -> editProfile(x -> x.steer = v)), false));
+                dc.addView(rowBelow(c, L.s(R.string.drv_pedal), "", keepChoices(c, driveNames(4), vals[4], p.pedal, v -> editProfile(x -> x.pedal = v)), true));
+            }
+        }
+        col.addView(dc, topFull(14));
+        // Assistenza
+        col.addView(label(c, L.s(R.string.prf_part_assist)));
+        LinearLayout ac = card(c);
+        ac.addView(row(c, L.s(R.string.prf_part_assist), L.s(R.string.prf_part_assist_sub), toggle(c, p.assist, on -> editProfile(x -> x.assist = on)), !p.assist));
+        if (p.assist) {
+            ac.addView(rowBelow(c, "LKA", "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.lka,
+                    v -> editProfile(x -> x.lka = v)), false));
+            ac.addView(rowBelow(c, L.s(R.string.tile_acc), "", keepChoices(c, new String[]{"ACC", "TJA", L.s(R.string.off)}, new int[]{1, 2, 4}, p.acc,
+                    v -> editProfile(x -> x.acc = v)), true));
+        }
+        col.addView(ac, topFull(14));
+        // Comfort
+        col.addView(label(c, L.s(R.string.prf_part_comfort)));
+        LinearLayout cc = card(c);
+        cc.addView(row(c, L.s(R.string.prf_part_comfort), L.s(R.string.prf_part_comfort_sub), toggle(c, p.comfort, on -> editProfile(x -> x.comfort = on)), !p.comfort));
+        if (p.comfort) {
+            cc.addView(rowBelow(c, L.s(R.string.tile_batt_heat_long), "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.heat,
+                    v -> editProfile(x -> x.heat = v)), false));
+            int n = com.mg4.launcher.svc.VehicleClient.TEMP_MAX - com.mg4.launcher.svc.VehicleClient.TEMP_MIN + 1;
+            String[] tn = new String[n];
+            int[] tv = new int[n];
+            for (int i = 0; i < n; i++) {
+                tv[i] = com.mg4.launcher.svc.VehicleClient.TEMP_MIN + i;
+                tn[i] = tv[i] == com.mg4.launcher.svc.VehicleClient.TEMP_MIN ? "LO" : tv[i] == com.mg4.launcher.svc.VehicleClient.TEMP_MAX ? "HI" : tv[i] + "°";
+            }
+            cc.addView(row(c, L.s(R.string.prf_temp), "", button(c, p.temp < 0 ? L.s(R.string.prf_keep) : tn[p.temp - tv[0]], b -> {
+                String[] opts = new String[n + 1];
+                opts[0] = L.s(R.string.prf_keep);
+                System.arraycopy(tn, 0, opts, 1, n);
+                Confirm.pick(this, t, L.s(R.string.prf_temp), "", opts, p.temp < 0 ? 0 : p.temp - tv[0] + 1, L.s(R.string.btn_cancel),
+                        i -> editProfile(x -> x.temp = i == 0 ? -1 : tv[i - 1]));
+            }), true));
+        }
+        col.addView(cc, topFull(14));
+    }
+
     private void buildHome(Context c, LinearLayout col) {
         // 1.0.8 (punto 4): riquadri della home (riquadro dell'auto visibile di serie)
         col.addView(label(c, L.s(R.string.set_home_panels)));
@@ -532,31 +896,38 @@ public final class SettingsView extends FrameLayout {
                         prefs.setMapPanelWindow(i == 1);
                         com.mg4.launcher.svc.Diag.put("pip.stato", "opzione " + (i == 1 ? "accesa" : "spenta"));
                         host.settingsChanged(true);
+                        reshow();
                     }), false));
+            // 1.2.0 (issue SWI69 #2): tocco nel riquadro: comanda l'app (di serie) / apre a tutto schermo
+            if (prefs.mapPanelWindow()) {
+                card.addView(row(c, L.s(R.string.pip_touch), L.s(R.string.pip_touch_sub),
+                        choices(c, new String[]{L.s(R.string.pip_touch_control), L.s(R.string.pip_touch_full)}, prefs.pipTouchControl() ? 0 : 1, i -> {
+                            prefs.setPipTouchControl(i == 0);
+                            com.mg4.launcher.svc.Diag.put("riquadro.app", "tocco nel riquadro: " + (i == 0 ? "comanda l'app" : "apre a tutto schermo"));
+                            host.settingsChanged(true);
+                        }), false));
+            }
         }
-        // 1.0.2 (issue #23): pulsante in alto a destra del riquadro: CarPlay/Android Auto (come prima), un'app, nessuno
-        String top = prefs.topButton();
-        boolean topApp = top.startsWith(Prefs.TOP_APP);
-        String topAppLabel = topApp ? Cam360.label(c, top.substring(Prefs.TOP_APP.length())) : L.s(R.string.top_app);
-        // 1.0.4: il pulsante sta accanto a Mappa/Media, in basso; CarPlay/Android Auto sono nella barra in basso a destra
-        String[] topNames = {L.s(R.string.top_none), topAppLabel};
-        int topSel = topApp ? 1 : 0;
-        LinearLayout topRow = Ui.row(c);
-        for (int i = 0; i < topNames.length; i++) {
-            final int idx = i;
-            boolean on = i == topSel;
-            TextView ch = choice(c, topNames[i], on, v -> {
-                if (idx == 1) { pickTopApp(c); return; }   // apre sempre l'elenco, anche se già scelto
-                if (idx == topSel) return;
-                prefs.setTopButton(Prefs.TOP_NONE);
-                host.settingsChanged(true);
-                reshow();
-            });
-            ch.setPadding(tp(20), 0, tp(20), 0);
-            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-            topRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
+        // 1.2.0 (issue #53): app rapide accanto a Mappa/Media, da 0 a 3 (prima un solo pulsante, issue #23)
+        int qn = prefs.quickCount();
+        card.addView(row(c, L.s(R.string.set_quick_count), L.s(R.string.set_quick_count_sub),
+                choices(c, new String[]{"0", "1", "2", "3"}, qn, i -> {
+                    prefs.setQuickCount(i);
+                    com.mg4.launcher.svc.Diag.put("home.appRapide", "numero scelto: " + i);
+                    host.settingsChanged(true);
+                    if (i > prefs.quickApps().size()) pickQuickApps(c);
+                    else reshow();
+                }), qn == 0));
+        if (qn > 0) {
+            java.util.List<String> qa = prefs.quickApps();
+            StringBuilder names = new StringBuilder();
+            for (int i = 0; i < Math.min(qn, qa.size()); i++) {
+                if (names.length() > 0) names.append(" · ");
+                names.append(Cam360.label(c, qa.get(i)));
+            }
+            card.addView(row(c, L.s(R.string.set_quick_apps), names.length() > 0 ? names.toString() : L.s(R.string.set_quick_apps_none),
+                    button(c, L.s(R.string.set_quick_apps_pick), v -> pickQuickApps(c)), true));
         }
-        card.addView(row(c, L.s(R.string.set_top_button), L.s(R.string.set_top_button_sub), topRow, true));
         col.addView(card, topFull(14));
 
         // informazioni accanto all'orologio e alla batteria
@@ -624,22 +995,25 @@ public final class SettingsView extends FrameLayout {
         col.addView(card, topFull(14));
     }
 
-    /** Elenco delle app installate per il pulsante in alto a destra. */
-    private void pickTopApp(Context c) {
+    /** 1.2.0 (issue #53): scelta delle app rapide, nell'ordine in cui si toccano, quante ne dice il numero scelto. */
+    private void pickQuickApps(Context c) {
         java.util.List<com.mg4.launcher.apps.AppCatalog.App> apps = host.allLaunchableApps();
         String[] names = new String[apps.size()];
         for (int i = 0; i < apps.size(); i++) names[i] = apps.get(i).label;
-        String cur = prefs.topButton();
-        int sel = -1;
-        if (cur.startsWith(Prefs.TOP_APP)) {
-            String pkg = cur.substring(Prefs.TOP_APP.length());
-            for (int i = 0; i < apps.size(); i++) if (apps.get(i).packageName.equals(pkg)) sel = i;
-        }
-        Confirm.pick(this, t, L.s(R.string.top_pick_app), "", names, sel, L.s(R.string.btn_cancel), i -> {
-            prefs.setTopButton(Prefs.TOP_APP + apps.get(i).packageName);
-            host.settingsChanged(true);
-            reshow();
-        });
+        java.util.List<Integer> preset = new java.util.ArrayList<>();
+        for (String pkg : prefs.quickApps()) for (int i = 0; i < apps.size(); i++) if (apps.get(i).packageName.equals(pkg)) { preset.add(i); break; }
+        int max = Math.max(1, prefs.quickCount());
+        while (preset.size() > max) preset.remove(preset.size() - 1);
+        Confirm.pickMany(this, t, L.s(R.string.set_quick_apps), L.f(R.string.set_quick_pick_sub, max), names, preset, max,
+                L.s(R.string.btn_cancel), L.s(R.string.btn_save), chosen -> {
+                    java.util.List<String> out = new java.util.ArrayList<>();
+                    for (int i : chosen) if (!out.contains(apps.get(i).packageName)) out.add(apps.get(i).packageName);
+                    prefs.setQuickApps(out);
+                    if (out.size() < prefs.quickCount()) prefs.setQuickCount(out.size());
+                    com.mg4.launcher.svc.Diag.put("home.appRapide", "scelte " + out.size() + ": " + android.text.TextUtils.join(", ", out));
+                    host.settingsChanged(true);
+                    reshow();
+                });
     }
 
     private void buildBar(Context c, LinearLayout col) {
@@ -1148,6 +1522,11 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 1.2.0 (issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
+        card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
+            prefs.setResumeAudio(on);
+            com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
+        }), false));
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
         boolean tile = AaTile.available(c);
@@ -1251,6 +1630,9 @@ public final class SettingsView extends FrameLayout {
                 r.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
             }
             card.addView(row(c, L.s(R.string.gest_right), L.s(R.string.gest_right_sub), r, false));
+            // 1.2.0 (punto 9): "Apertura…" come MG4 Swipe
+            card.addView(row(c, L.s(R.string.gest_opening_opt), L.s(R.string.gest_opening_sub),
+                    toggle(c, prefs.gestureOpening(), on -> prefs.setGestureOpening(on)), false));
             card.addView(row(c, L.s(R.string.gest_projection), L.s(R.string.gest_projection_sub),
                     toggle(c, prefs.gestureOverProjection(), on -> {
                         prefs.setGestureOverProjection(on);
@@ -1645,9 +2027,10 @@ public final class SettingsView extends FrameLayout {
     /** Log impostazioni.apri: solo quando si apre una sezione o un sottomenu, mai a ogni disegno. */
     private void logOpen(int sec, int which) {
         heatReread = false;
-        String[] secs = {"Auto", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Sistema"};
-        String[] subs = {"", " › Altre opzioni di avvio", " › Prove e diagnostica", " › Diagnostica servizi auto"};
-        com.mg4.launcher.svc.Diag.put("impostazioni.apri", secs[Math.max(0, Math.min(secs.length - 1, sec))] + subs[which]);
+        String[] secs = {"Auto", "Guida", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Sistema"};
+        String[] subs = {"", " › Altre opzioni di avvio", " › Prove e diagnostica", " › Diagnostica servizi auto", " › profilo"};
+        com.mg4.launcher.svc.Diag.put("impostazioni.apri", secs[Math.max(0, Math.min(secs.length - 1, sec))]
+                + subs[Math.max(0, Math.min(subs.length - 1, which))]);
     }
 
     private void buildDiag(Context c) {

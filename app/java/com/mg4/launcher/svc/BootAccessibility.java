@@ -160,6 +160,7 @@ public final class BootAccessibility extends AccessibilityService {
             return;
         }
         StartGuard.markA11y();
+        BottomSwipe.start(this);   // 1.2.0 (punto 9): la striscia c'è anche prima che si apra il launcher
         hvacPanel = SysHvacPanel.supported(this);
         if (hvacPanel) SysHvacPanel.bind(this);
         CrashGuard.install(this);

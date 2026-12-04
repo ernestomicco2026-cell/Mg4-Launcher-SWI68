@@ -17,6 +17,8 @@
     <uses-permission android:name="android.car.permission.CAR_EXTERIOR_LIGHTS" />
     <!-- 1.0.4: riportare davanti la finestra già aperta dopo la retromarcia -->
     <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <!-- 1.2.0 (issue SWI69 #2): tocchi inoltrati all'app nel riquadro (InputForwarder, firma platform) -->
+    <uses-permission android:name="android.permission.INJECT_EVENTS" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- 1.1.0 (punto 7, issue #50): Wi-Fi, Bluetooth e dati mobili dalla tendina (comando con rilettura) -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
@@ -45,6 +47,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- loghi radio dell'utente (cartella MG4Launcher/loghi su memoria o chiavetta): il permesso si concede da solo -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 1.2.0 (punto 11): esporta i profili di guida in MG4Launcher/profili-guida.json: il permesso si concede da solo -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <!-- 1.0.2: alba e tramonto per il tema automatico, calcolati senza internet dall'ultima posizione nota -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -60,6 +64,8 @@
     <uses-permission android:name="android.permission.DELETE_PACKAGES" />
     <!-- 1.0.5 (sperimentale): navigatore in finestra su uno schermo virtuale del launcher (firma platform) -->
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+    <!-- 1.2.0 (punto 9): striscia del bordo basso sopra tutte le app (come MG4 Swipe), concesso dalla firma platform -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACTIVITY_EMBEDDING" />
     <!-- 1.0.6: app davanti sullo schermo centrale (stack del display 0), non quelle del quadro -->
     <uses-permission android:name="android.permission.MANAGE_ACTIVITY_STACKS" />

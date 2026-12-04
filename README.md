@@ -1,4 +1,4 @@
-# MG4 Launcher — SWI68 SAIC 1.0+
+# MG4 Launcher
 
 <p align="center"><img src="docs/hero.png" alt="MG4 Launcher per l'infotainment SWI68 SAIC 1.0+, tema notte e giorno (simulazione) · MG4 Launcher for the SWI68 SAIC 1.0+ infotainment, night and day theme (mock-up)" width="100%"></p>
 
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.1.0.apk"><img alt="Scarica / Download 1.1.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.1.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.2.0.apk"><img alt="Scarica / Download 1.2.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -24,8 +24,13 @@
 > Per gli altri software usa la versione dedicata · for the other software use the dedicated version:
 > **SWI69 Color Radio** → [Mg4-Launcher-SWI69](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI69) · **SWI132 (MG4 MY24)** → [Mg4-Launcher-SWI132](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI132) ·
 > **SWI133 (MG4 Luxury MY24)** → [Mg4-Launcher-SWI133](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI133).
+> **DBI68** (modello turco): non ancora provato, se ce l'hai scrivici · not tested yet, let us know if you have it.
 
 <sub>⚠️ To remove the launcher always use <b>Settings → Uninstall</b> in the launcher, not the Android Apps menu. If the car stays on "Smartphone starting", install <a href="releases/MG4HomeRescue-1.0.apk">MG4 Ripristino Home</a> from a USB stick and open it: it turns the original home back on.</sub>
+
+> 🛍️ **Nuovo: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — lo store delle nostre app MG4, direttamente sull'auto: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser e MG4 Games si installano e si aggiornano con un tocco, senza chiavetta USB. Il launcher lo installa da solo: lo trovi nell'icona **Store**.
+>
+> 🛍️ **New: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — the store for our MG4 apps, right in the car: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser and MG4 Games install and update with one tap, no USB stick needed. The launcher installs it by itself: you find it under the **Store** icon.
 
 ---
 
@@ -35,6 +40,24 @@
 <p align="center"><sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza e tempo restante accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power and time left next to the temperature</i></sub></p>
 
 <table>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-1.2.0-guida-notte.png" alt="Gruppo Guida con modalità, recupero, profili e voci Custom (simulazione)" width="100%"><br>
+<sub>Gruppo <b>Guida</b>: modalità di guida, recupero, profili e, in Custom, potenza, sterzo e pedale del freno · <i><b>Driving</b> group: drive mode, regeneration, profiles and, in Custom, power, steering and brake pedal</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.2.0-app-rapide.png" alt="Home con tre app rapide accanto a Mappa/Media (simulazione)" width="100%"><br>
+<sub>Fino a <b>3 app rapide</b> accanto a Mappa/Media · <i>Up to <b>3 quick apps</b> next to Map/Media</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.2.0-guida.png" alt="Impostazioni, sezione Guida (simulazione)" width="100%"><br>
+<sub>Sezione <b>Guida</b> delle impostazioni: modalità, recupero e voci Custom con lo stato vero dell'auto · <i><b>Driving</b> settings section: modes, regeneration and Custom settings with the car's real state</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.2.0-profili.png" alt="Impostazioni, profili di guida (simulazione)" width="100%"><br>
+<sub><b>Profili di guida</b>: all'accensione, col telefono o a mano · <i><b>Driving profiles</b>: at start-up, with the phone or by hand</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.2.0-profilo.png" alt="Impostazioni, un profilo di guida aperto (simulazione)" width="100%"><br>
+<sub>Un <b>profilo</b>: ogni voce può restare "Non cambiare" · <i>A <b>profile</b>: every setting can stay "Don't change"</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.2.0-gesti.png" alt="Impostazioni, gesti dal bordo basso (simulazione)" width="100%"><br>
+<sub><b>Gesti</b>: scorri in su dal bordo basso sopra qualunque app · <i><b>Gestures</b>: swipe up from the bottom edge over any app</i></sub></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/home-1.0.4-giorno-radio.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
 <sub>Tema <b>giorno</b> con la radio: <b>FM/DAB</b> sotto Radio, <b>Mappa/Media</b> in basso prima dei preferiti · <i><b>Day</b> theme with the radio: <b>FM/DAB</b> under Radio, <b>Map/Media</b> at the bottom before the favourites</i></sub></td>
@@ -131,10 +154,6 @@
 
 <sub>Simulazioni della grafica: valori, stazioni e loghi sono di esempio · Design mock-ups: values, stations and logos are examples.</sub>
 
-> 🛍️ **Nuovo: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — lo store delle nostre app MG4, direttamente sull'auto: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser e MG4 Games si installano e si aggiornano con un tocco, senza chiavetta USB. Il launcher lo installa da solo: lo trovi nell'icona **Store**.
->
-> 🛍️ **New: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — the store for our MG4 apps, right in the car: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser and MG4 Games install and update with one tap, no USB stick needed. The launcher installs it by itself: you find it under the **Store** icon.
-
 ---
 
 ## Quale versione installare? / Which version should I install?
@@ -207,11 +226,18 @@ Sostituisce la schermata home originale mantenendone le funzioni, con una grafic
   i gruppi **Clima** (A/C, AUTO, ricircolo) e **Comfort** (sedili riscaldati a 3 livelli e volante riscaldato, solo quelli che l'auto ha):
   un tocco apre sopra la barra le caselle grandi, la pressione lunga accende l'A/C o il sedile guida —, il gruppo **Guida** (LKA, One Pedal, assistente Spento/ACC/TJA e pedale del freno, solo i comandi che l'auto ha), mini-player, **fendinebbia** (anteriori se presenti e retronebbia, che si può nascondere), Telefono, Radio,
   **360°**, Impostazioni. Con **Barra grande** i pulsanti diventano più grandi; con *Pulsanti raggruppati* spento torna la barra con i pulsanti separati.
+- **Guida** (dalla 1.2.0): nel gruppo Guida della barra e nella nuova sezione **Guida** delle impostazioni scegli
+  **modalità di guida** (Eco, Normal, Sport, Neve, Custom) e **recupero** (Basso, Medio, Alto, Adattivo), anche in
+  marcia come fa l'auto; con Custom anche potenza, sterzo e **risposta del pedale del freno** (ad auto ferma). Fino a
+  **5 profili di guida** che si applicano all'accensione, quando colleghi il tuo telefono o con un tocco, solo ad auto
+  ferma. Sulle auto con l'app del quadro, un **modulo nel quadro strumenti** (consumo, potenza o pneumatici) al posto
+  della pagina Navigazione o Media. Idee prese da **MG4 Control** di **SliDeeN**.
+- **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (come MG4 Swipe).
 - **In alto a destra**: indicatori di **Bluetooth**, **Wi-Fi** e rete **4G** della T-Box (con le tacche del segnale).
 - **App**: scorri la home verso sinistra per le app dell'auto e quelle che installi tu,
   con le icone tutte nello stesso stile; scorri verso destra per tornare. Con **Modifica** scegli quali app mostrare, anche quelle dell'auto.
   Tra le app dell'auto ci sono anche **Impostazioni Android** e **File Android** (se l'auto li ha).
-- **Impostazioni** (tieni premuta l'auto): a schermo intero, con un menu di cinque sezioni e la versione con lo stato
+- **Impostazioni** (tieni premuta l'auto): a schermo intero, con un menu di nove sezioni (Auto, Guida, Home, Barra in basso, Ricarica, Media e navigazione, Gesti, Aspetto e lingua, Sistema) e la versione con lo stato
   degli aggiornamenti sempre visibile in basso (con **Installa** quando c'è una versione nuova):
   - **Auto**: colore dell'auto (con anteprima) e tetto nero;
   - **Home**: data, percentuale batteria con decimali, pressione pneumatici e sua unità, pulsanti di ricarica, barra grande, pulsante retronebbia, pulsanti raggruppati, gruppo Guida, **loghi radio** (paese, stato dei pacchetti, Aggiorna, Elimina);
@@ -338,6 +364,28 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.2.0
+Correzioni
+- **Radio con l'auto spenta**: se l'infotainment si sveglia da solo con l'auto spenta (per esempio in carica) non parte
+  più niente. La sorgente salvata riparte solo con l'auto accesa davvero, **una volta per viaggio**, mai sopra CarPlay o
+  Android Auto; il tasto Home non tocca la sorgente. Nuova opzione "Riprendi l'audio all'accensione".
+- Il chip **CarPlay/Android Auto** tra le sorgenti passa solo l'audio, senza aprire la schermata.
+- **App nel riquadro mappe** (ABRP, Waze…): i tocchi comandano l'app, un pulsante la apre a tutto schermo, l'app resta
+  viva e se salta a tutto schermo il riquadro si chiude.
+- Retromarcia: la telecamera ha 6 s per aprirsi; DriveHub Kamera conta come app 360.
+- Controllo funzioni: la riga "Log" guarda l'ultimo invio vero.
+
+Novità
+- **Sezione Guida** e gruppo Guida: modalità di guida e recupero (anche in marcia), voci Custom, risposta del pedale
+  del freno (prima "Pedale freno").
+- **Profili di guida** (fino a 5): all'accensione, col telefono o a mano; esporta/importa su file.
+- **App rapide** accanto a Mappa/Media: da 0 a 3.
+- **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso).
+- **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
+  serie sulle nuove installazioni.
+- **Modulo nel quadro strumenti**: consumo, potenza o pneumatici al posto della pagina Navigazione o Media.
+- Idee prese da **MG4 Control** di **SliDeeN**.
 
 #### 1.1.0
 - **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
@@ -937,7 +985,14 @@ It replaces the original home screen, keeping its features, with a new, clean de
 - **Apps**: swipe the home screen left for the car's apps and the ones you install,
   all with matching icons; swipe right to go back. Use **Modifica** (Edit) to choose which apps to show, car apps included.
   The car apps also include **Android settings** and **Android files** (if the car has them).
-- **Settings** (long-press the car): full screen, with a menu of five sections and the version with the update status
+- **Driving** (since 1.2.0): in the Driving group of the bar and in the new **Driving** settings section you choose
+  **drive mode** (Eco, Normal, Sport, Snow, Custom) and **regeneration** (Low, Medium, High, Adaptive), while driving
+  too, as the car does; with Custom also power, steering and **brake pedal response** (when stopped). Up to **5 driving
+  profiles** applied at start-up, when your phone connects or with one tap, only when stopped. On cars with the cluster
+  app, a **module in the instrument cluster** (consumption, power or tyres) instead of the Navigation or Media page.
+  Ideas taken from **MG4 Control** by **SliDeeN**.
+- **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (like MG4 Swipe).
+- **Settings** (long-press the car): full screen, with a menu of nine sections (Car, Driving, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and language, System) and the version with the update status
   always visible at the bottom (with **Install** when a new version is out):
   - **Car**: car colour (with preview) and black roof;
   - **Home**: date, battery percentage with decimals, tyre pressure and its unit, charging buttons, large bar, rear fog button, grouped buttons, Driving group, **radio logos** (country, pack status, Update, Delete);
@@ -1064,6 +1119,28 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.2.0
+Fixes
+- **Radio with the car off**: if the infotainment wakes up by itself with the car off (for example while charging),
+  nothing starts any more. The saved source resumes only when the car is really on, **once per trip**, never over
+  CarPlay or Android Auto; the Home button never touches the source. New option "Resume audio at start-up".
+- The **CarPlay/Android Auto** chip among the sources switches only the audio, without opening the screen.
+- **Apps in the map panel** (ABRP, Waze…): taps control the app, a button opens it full screen, the app stays alive and
+  if it jumps to full screen the panel closes.
+- Reverse: the camera has 6 s to open; DriveHub Kamera counts as a 360 app.
+- Function check: the "Log" line looks at the last real upload.
+
+New
+- **Driving section** and Driving group: drive mode and regeneration (while driving too), Custom settings, brake pedal
+  response (formerly "Brake pedal").
+- **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
+- **Quick apps** next to Map/Media: from 0 to 3.
+- **Battery heating** in the Driving group too (optional, in the warm colour when on).
+- **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default on new
+  installs.
+- **Instrument cluster module**: consumption, power or tyres instead of the Navigation or Media page.
+- Ideas taken from **MG4 Control** by **SliDeeN**.
 
 #### 1.1.0
 - **Intelligent battery heating**: the launcher used to show it the wrong way round (it looked on when it was off). Now

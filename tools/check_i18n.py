@@ -8,15 +8,15 @@ LANGS = ['it', 'es', 'de', 'pt', 'fr', 'tr', 'pl']
 # testi che restano uguali in tutte le lingue: nomi propri, sigle, unità, simboli
 SAME_OK = re.compile(r"^(CarPlay|Android Auto|One Pedal Drive|MG4 Launcher|MG4 Store|MG4 Clima|MG4 360|MG|USB|Bluetooth|FM|DAB\+?|AM|"
                      r"OK|A/C|ACC|LKA|OPD|TJA|V2L|BMS|km|mi|bar|psi|kPa|°C|°F|360°?|Wi-?Fi|GPS|SOS|Online|Radio|Media|Auto|"
-                     r"Spotify|Amazon Music|Telegram|GitHub|Dongle|Log|Info|Test|Video|Start|Stop|Standard|Normal|Max|Min|"
+                     r"Spotify|Amazon Music|Telegram|GitHub|Dongle|Log|Info|Test|Video|Start|Stop|Standard|Normal|Max|Min|Eco|Sport|"
                      r"CarPlay / Android Auto|One Pedal Drive \(OPD\)|18″ .*|[\d\s%$a-z.:·/+-]{0,6}|%1\$d h %2\$d min|%1\$d min)$")
 # parole uguali all'inglese ma giuste anche nella lingua (controllate a mano)
 SAME_WORD = {
-    'it': {'sec_home', 'app_account', 'group_comfort'},
+    'it': {'sec_home', 'app_account', 'group_comfort', 'drv_custom', 'drv_comfort', 'prf_part_comfort'},
     'es': {'apps_title', 'app_manual', 'upd_error_code'},
-    'de': {'sec_system', 'set_updates', 'apps_title', 'app_navigator', 'btn_logo_code', 'cam360_original', 'anim_sim_label', 'set_tests_card'},
+    'de': {'cl_page_nav', 'prf_name', 'sec_system', 'set_updates', 'apps_title', 'app_navigator', 'btn_logo_code', 'cam360_original', 'anim_sim_label', 'set_tests_card'},
     'pt': {'apps_title', 'app_manual'},
-    'fr': {'app_navigator', 'logos_pack_state', 'tile_acc', 'btn_logo_code', 'anim_sim_label', 'set_tests_card'},
+    'fr': {'cl_page_nav', 'cl_kind', 'prf_part_assist', 'app_navigator', 'logos_pack_state', 'tile_acc', 'btn_logo_code', 'anim_sim_label', 'set_tests_card'},
     'tr': {'app_usb_video'},
     'pl': {'sec_system'},
 }

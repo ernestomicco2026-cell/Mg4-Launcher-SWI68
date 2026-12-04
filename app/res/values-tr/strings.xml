@@ -34,7 +34,7 @@
     <string name="sec_look" formatted="false">Görünüm</string>
     <string name="sec_look_sub" formatted="false">Tema, boyut, dil</string>
     <string name="sec_drive" formatted="false">Sürüş</string>
-    <string name="sec_drive_sub" formatted="false">Direksiyon konumu, MG ana ekranı</string>
+    <string name="sec_drive_sub" formatted="false">Modlar, rejenerasyon, profiller, gösterge</string>
     <string name="sec_system" formatted="false">Sistem</string>
     <string name="sec_system_sub" formatted="false">Güncellemeler, günlükler, tanılama</string>
     <string name="btn_back" formatted="false">Geri</string>
@@ -652,7 +652,7 @@
     <string name="gest_right" formatted="false">Launcher bölgesi açar</string>
     <string name="gest_right_sub" formatted="false">Launcher\'ı ya da açıksa seçilen uygulamayı (öne getirilir, sıfırdan başlatılmaz)</string>
     <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
-    <string name="gest_right_app" formatted="false">Aç…</string>
+    <string name="gest_right_app" formatted="false">Bir uygulama…</string>
     <string name="gest_right_pick_sub" formatted="false">Launcher bölgesiyle öne getirilecek uygulama</string>
     <string name="gest_projection" formatted="false">Android Auto ve CarPlay üzerinde de</string>
     <string name="gest_projection_sub" formatted="false">Varsayılan olarak kapalı: telefonun üzerinde alt kenar serbest kalır</string>
@@ -680,4 +680,121 @@
     <string name="news_v110_2" formatted="false">Otomatik temaya güneş karar verir: gündüz farlar açık olsa da açık kalır</string>
     <string name="news_v110_3" formatted="false">Harita panelinde Android Auto, launcher\'dan veya MG4Link ile: Ayarlar → Medya ve navigasyon</string>
     <string name="news_v110_4" formatted="false">Üstten açılan panelde Wi-Fi, Bluetooth, erişim noktası ve mobil veri; araç izin verirse</string>
+    <string name="set_resume_audio" formatted="false">Açılışta sesi sürdür</string>
+    <string name="set_resume_audio_sub" formatted="false">Yalnızca araç gerçekten açıkken, her yolculukta bir kez. Araç kapalıyken sistem kendiliğinden uyanırsa hiçbir şey başlamaz.</string>
+    <string name="chk_resume" formatted="false">Ses sürdürme</string>
+    <string name="pip_touch" formatted="false">Paneldeki dokunuş</string>
+    <string name="pip_touch_sub" formatted="false">Uygulamayı kontrol et: dokunuşlar paneldeki uygulamaya gider, köşedeki düğme tam ekran açar. Tam ekran aç: bir dokunuş açar.</string>
+    <string name="pip_touch_control" formatted="false">Uygulamayı kontrol et</string>
+    <string name="pip_touch_full" formatted="false">Tam ekran açar</string>
+    <string name="pip_full" formatted="false">Tam ekran aç</string>
+    <string name="pip_jumped" formatted="false">Bu uygulama bu araçta panelde kalmıyor: panel eski haline dönüyor</string>
+    <string name="set_quick_count" formatted="false">Harita/Medya yanında hızlı uygulamalar</string>
+    <string name="set_quick_count_sub" formatted="false">Kaç düğme gösterileceği, hiç yoktan 3\'e kadar. CarPlay ve Android Auto alt çubukta.</string>
+    <string name="set_quick_apps" formatted="false">Hızlı uygulamalar</string>
+    <string name="set_quick_apps_none" formatted="false">Uygulama seçilmedi</string>
+    <string name="set_quick_apps_pick" formatted="false">Seç</string>
+    <string name="set_quick_pick_sub">En fazla %d uygulama, dokunduğunuz sırayla</string>
+    <string name="drv_mode" formatted="false">Sürüş modu</string>
+    <string name="drv_regen" formatted="false">Rejenerasyon</string>
+    <string name="drv_power" formatted="false">Güç</string>
+    <string name="drv_steer" formatted="false">Direksiyon</string>
+    <string name="drv_pedal" formatted="false">Fren pedalı tepkisi</string>
+    <string name="drv_eco" formatted="false">Eco</string>
+    <string name="drv_normal" formatted="false">Normal</string>
+    <string name="drv_sport" formatted="false">Sport</string>
+    <string name="drv_snow" formatted="false">Kar</string>
+    <string name="drv_custom" formatted="false">Özel</string>
+    <string name="drv_comfort" formatted="false">Konfor</string>
+    <string name="drv_low" formatted="false">Düşük</string>
+    <string name="drv_medium" formatted="false">Orta</string>
+    <string name="drv_high" formatted="false">Yüksek</string>
+    <string name="drv_adaptive" formatted="false">Uyarlanabilir</string>
+    <string name="drv_regen_locked" formatted="false">Rejenerasyon araç tarafından kilitlendi (örneğin enerji tasarrufunda)</string>
+    <string name="drv_refused" formatted="false">Araç komutu kabul etmedi</string>
+    <string name="tile_batt_heat" formatted="false">Batarya ısıtma</string>
+    <string name="drv_mode_card" formatted="false">Modlar ve rejenerasyon</string>
+    <string name="drv_mode_sub" formatted="false">Araç ayarlarındaki gibi. Sürüş sırasında da değiştirilebilir.</string>
+    <string name="drv_regen_sub" formatted="false">Rejeneratif frenleme. Sürüş sırasında da değiştirilebilir.</string>
+    <string name="drv_pedal_sub" formatted="false">Frenin ne kadar yumuşak veya keskin olduğu. Özel mod ayarı, yalnızca araç dururken.</string>
+    <string name="drv_custom_sub" formatted="false">Özel mod ayarı, yalnızca araç dururken.</string>
+    <string name="drv_none" formatted="false">Modlar ve rejenerasyon kullanılamıyor</string>
+    <string name="drv_none_sub" formatted="false">Araç şu anda bunları bildirmiyor (örneğin kontak kapalıyken).</string>
+    <string name="set_heat_guida" formatted="false">Sürüş grubunda batarya ısıtma</string>
+    <string name="set_heat_guida_sub" formatted="false">One Pedal yanında bir düğme, açıkken sıcak renkte. Yalnızca araç dururken değişir.</string>
+    <string name="tile_batt_heat_long" formatted="false">Akıllı batarya ısıtma</string>
+    <string name="prf_card" formatted="false">Sürüş profilleri</string>
+    <string name="prf_quick" formatted="false">Profil</string>
+    <string name="prf_is_default" formatted="false">Açılışta</string>
+    <string name="prf_has_phone" formatted="false">bir telefona bağlı</string>
+    <string name="prf_apply" formatted="false">Uygula</string>
+    <string name="prf_edit" formatted="false">Düzenle</string>
+    <string name="prf_new" formatted="false">Yeni profil</string>
+    <string name="prf_new_sub">En fazla %d profil, örneğin Şehir, Otoyol, Kış veya her sürücü için bir tane</string>
+    <string name="prf_add" formatted="false">Ekle</string>
+    <string name="prf_default_name">Profil %d</string>
+    <string name="prf_none" formatted="false">Hiçbiri</string>
+    <string name="prf_default" formatted="false">Açılış profili</string>
+    <string name="prf_default_sub" formatted="false">Aracı açtığınızda, P\'de dururken uygulanır. Bir profile bağlı telefon ve elle seçim önceliklidir.</string>
+    <string name="prf_auto" formatted="false">Otomatik profiller</string>
+    <string name="prf_auto_sub" formatted="false">Açılışta ve bağlı bir telefon bağlandığında. Kapalıyken profiller yalnızca elle uygulanır.</string>
+    <string name="prf_auto_control" formatted="false">MG4 Control yüklü ve kendi profilleri var: burada varsayılan olarak kapalı, ikisi birlikte uygulanmasın diye. Yalnızca bunları kullanıyorsanız açabilirsiniz.</string>
+    <string name="prf_export" formatted="false">Dışa aktar</string>
+    <string name="prf_exported">Profiller %s konumuna kaydedildi</string>
+    <string name="prf_file_failed" formatted="false">Dosya başarısız: belleği veya USB belleği kontrol edin</string>
+    <string name="prf_import" formatted="false">İçe aktar</string>
+    <string name="prf_import_confirm" formatted="false">Mevcut profiller MG4Launcher/profili-guida.json dosyasındakilerle değiştirilir (bellek veya USB bellek).</string>
+    <string name="prf_imported">%d profil içe aktarıldı</string>
+    <string name="prf_file" formatted="false">Dışa ve içe aktar</string>
+    <string name="prf_file_sub" formatted="false">Aracın belleğinde MG4Launcher/profili-guida.json dosyası veya içe aktarmak için USB bellekte. Bağlı telefon dışa aktarılmaz.</string>
+    <string name="prf_part_drive" formatted="false">Sürüş</string>
+    <string name="prf_part_drive_sub" formatted="false">Mod, rejenerasyon, One Pedal ve Özel ayarlar</string>
+    <string name="prf_part_assist" formatted="false">Yardım</string>
+    <string name="prf_part_assist_sub" formatted="false">Şerit takibi ve ACC/TJA asistanı</string>
+    <string name="prf_part_comfort" formatted="false">Konfor</string>
+    <string name="prf_part_comfort_sub" formatted="false">Batarya ısıtma ve sürücü tarafı sıcaklığı</string>
+    <string name="prf_empty" formatted="false">Hiçbir şeyi değiştirmez</string>
+    <string name="prf_applied" formatted="false">Profil uygulandı</string>
+    <string name="prf_stopped" formatted="false">Profil yalnızca araç dururken uygulanır: durduruldu</string>
+    <string name="prf_level" formatted="false">Bu yolculukta önceden seçilmiş bir profil zaten var</string>
+    <string name="prf_busy" formatted="false">Bir profil zaten uygulanıyor</string>
+    <string name="prf_partial" formatted="false">Bazı ayarlar değişmedi: araç kabul etmedi</string>
+    <string name="prf_keep" formatted="false">Değiştirme</string>
+    <string name="prf_name" formatted="false">Ad</string>
+    <string name="prf_name_sub" formatted="false">Örneğin Şehir, Otoyol, Kış</string>
+    <string name="prf_rename" formatted="false">Yeniden adlandır</string>
+    <string name="prf_phone" formatted="false">Telefon</string>
+    <string name="prf_phone_linked_now">%s cihazına bağlı, şu anda bağlı</string>
+    <string name="prf_phone_linked" formatted="false">Bir telefona bağlı: bağlandığında uygulanır</string>
+    <string name="prf_phone_can_link">Şu anda bağlı: %s</string>
+    <string name="prf_phone_none" formatted="false">Şu anda bağlı telefon yok: profile bağlamak için bağlayın</string>
+    <string name="prf_phone_link" formatted="false">Bağla</string>
+    <string name="prf_phone_unlink" formatted="false">Kaldır</string>
+    <string name="prf_delete" formatted="false">Profili sil</string>
+    <string name="prf_temp" formatted="false">Sürücü tarafı sıcaklığı</string>
+    <string name="gest_opening" formatted="false">Açılıyor…</string>
+    <string name="gest_opening_opt" formatted="false">\"Açılıyor…\" göster</string>
+    <string name="gest_opening_sub" formatted="false">Sağa kaydırdıktan sonra, pencere öne gelene kadar (en fazla 4 saniye)</string>
+    <string name="cl_card" formatted="false">Gösterge paneli</string>
+    <string name="cl_title" formatted="false">Gösterge panelinde modül</string>
+    <string name="cl_sub" formatted="false">Göstergedeki Navigasyon veya Medya sayfası yerine tüketim, güç veya lastik gösteren bir launcher paneli. Diğer sayfalar aracın kendisinin kalır.</string>
+    <string name="cl_unavailable" formatted="false">Bu araçta kullanılamıyor: ikinci ekran veya gösterge uygulaması yok</string>
+    <string name="cl_control" formatted="false">MG4 Control yüklü ve göstergede kendi modülü var: bu kapalı kalır, ikisi asla birlikte çalışmaz</string>
+    <string name="cl_pages" formatted="false">Gösterge sayfası</string>
+    <string name="cl_pages_sub" formatted="false">Modülün göründüğü yer. Diğer tüm sayfalar aracın kendisinin kalır.</string>
+    <string name="cl_page_nav" formatted="false">Navigasyon</string>
+    <string name="cl_page_media" formatted="false">Medya</string>
+    <string name="cl_page_both" formatted="false">İkisi de</string>
+    <string name="cl_kind" formatted="false">Modül</string>
+    <string name="cl_kind_sub" formatted="false">Anlık tüketim (dururken kW), kullanılan veya geri kazanılan güç, lastik basıncı ve sıcaklığı</string>
+    <string name="cl_consumption" formatted="false">Tüketim</string>
+    <string name="cl_power" formatted="false">Güç</string>
+    <string name="cl_tires" formatted="false">Lastikler</string>
+    <string name="cl_unit" formatted="false">Tüketim birimi</string>
+    <string name="sec_car2" formatted="false">Araç</string>
+    <string name="chk_quick_apps" formatted="false">Hızlı uygulamalar</string>
+    <string name="chk_swipe" formatted="false">Alt kenardan kaydırma</string>
+    <string name="chk_drive" formatted="false">Modlar ve rejenerasyon</string>
+    <string name="chk_profiles" formatted="false">Sürüş profilleri</string>
+    <string name="chk_cluster" formatted="false">Gösterge modülü</string>
 </resources>

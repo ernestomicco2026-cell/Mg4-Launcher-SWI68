@@ -34,7 +34,7 @@
     <string name="sec_look" formatted="false">Appearance</string>
     <string name="sec_look_sub" formatted="false">Theme, size, language</string>
     <string name="sec_drive" formatted="false">Driving</string>
-    <string name="sec_drive_sub" formatted="false">Driving side, MG home</string>
+    <string name="sec_drive_sub" formatted="false">Modes, regeneration, profiles, cluster</string>
     <string name="sec_system" formatted="false">System</string>
     <string name="sec_system_sub" formatted="false">Updates, logs, diagnostics</string>
     <string name="btn_back" formatted="false">Back</string>
@@ -652,7 +652,7 @@
     <string name="gest_right" formatted="false">Launcher zone opens</string>
     <string name="gest_right_sub" formatted="false">The launcher, or a chosen app if it is already open (brought to the front, never started from scratch)</string>
     <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
-    <string name="gest_right_app" formatted="false">Open…</string>
+    <string name="gest_right_app" formatted="false">An app…</string>
     <string name="gest_right_pick_sub" formatted="false">App to bring to the front with the launcher zone</string>
     <string name="gest_projection" formatted="false">Also over Android Auto and CarPlay</string>
     <string name="gest_projection_sub" formatted="false">Off by default: over the phone the bottom edge stays free</string>
@@ -680,4 +680,121 @@
     <string name="news_v110_2" formatted="false">Automatic theme decided by the sun: in daytime it stays light even with the headlights on</string>
     <string name="news_v110_3" formatted="false">Android Auto in the map panel, from the launcher or with MG4Link: Settings → Media and navigation</string>
     <string name="news_v110_4" formatted="false">Pull-down panel with Wi-Fi, Bluetooth, hotspot and mobile data, if the car lets them be controlled</string>
+    <string name="set_resume_audio" formatted="false">Resume audio at start-up</string>
+    <string name="set_resume_audio_sub" formatted="false">Only when the car is really on, once per trip. If the infotainment wakes up by itself with the car off, nothing starts.</string>
+    <string name="chk_resume" formatted="false">Audio resume</string>
+    <string name="pip_touch" formatted="false">Tap in the panel</string>
+    <string name="pip_touch_sub" formatted="false">Control the app: taps go to the app in the panel and the corner button opens it full screen. Open full screen: a tap opens it.</string>
+    <string name="pip_touch_control" formatted="false">Control the app</string>
+    <string name="pip_touch_full" formatted="false">Opens full screen</string>
+    <string name="pip_full" formatted="false">Open full screen</string>
+    <string name="pip_jumped" formatted="false">This app does not stay in the panel on this car: the panel goes back to how it was</string>
+    <string name="set_quick_count" formatted="false">Quick apps next to Map/Media</string>
+    <string name="set_quick_count_sub" formatted="false">How many buttons to show, from none to 3. CarPlay and Android Auto are in the bottom bar.</string>
+    <string name="set_quick_apps" formatted="false">Quick apps</string>
+    <string name="set_quick_apps_none" formatted="false">No app chosen</string>
+    <string name="set_quick_apps_pick" formatted="false">Choose</string>
+    <string name="set_quick_pick_sub">Up to %d apps, in the order you tap them</string>
+    <string name="drv_mode" formatted="false">Drive mode</string>
+    <string name="drv_regen" formatted="false">Regeneration</string>
+    <string name="drv_power" formatted="false">Power</string>
+    <string name="drv_steer" formatted="false">Steering</string>
+    <string name="drv_pedal" formatted="false">Brake pedal response</string>
+    <string name="drv_eco" formatted="false">Eco</string>
+    <string name="drv_normal" formatted="false">Normal</string>
+    <string name="drv_sport" formatted="false">Sport</string>
+    <string name="drv_snow" formatted="false">Snow</string>
+    <string name="drv_custom" formatted="false">Custom</string>
+    <string name="drv_comfort" formatted="false">Comfort</string>
+    <string name="drv_low" formatted="false">Low</string>
+    <string name="drv_medium" formatted="false">Medium</string>
+    <string name="drv_high" formatted="false">High</string>
+    <string name="drv_adaptive" formatted="false">Adaptive</string>
+    <string name="drv_regen_locked" formatted="false">Regeneration locked by the car (for example in energy saving)</string>
+    <string name="drv_refused" formatted="false">The car did not accept the command</string>
+    <string name="tile_batt_heat" formatted="false">Battery heating</string>
+    <string name="drv_mode_card" formatted="false">Modes and regeneration</string>
+    <string name="drv_mode_sub" formatted="false">As in the car\'s settings. Can be changed while driving too.</string>
+    <string name="drv_regen_sub" formatted="false">Regenerative braking. Can be changed while driving too.</string>
+    <string name="drv_pedal_sub" formatted="false">How soft or sharp the brake feels. Custom mode setting, only when stopped.</string>
+    <string name="drv_custom_sub" formatted="false">Custom mode setting, only when stopped.</string>
+    <string name="drv_none" formatted="false">Modes and regeneration not available</string>
+    <string name="drv_none_sub" formatted="false">The car is not reporting them right now (for example with the ignition off).</string>
+    <string name="set_heat_guida" formatted="false">Battery heating in the Driving group</string>
+    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, in the warm colour when on. Only changes when the car is stopped.</string>
+    <string name="tile_batt_heat_long" formatted="false">Smart battery heating</string>
+    <string name="prf_card" formatted="false">Driving profiles</string>
+    <string name="prf_quick" formatted="false">Profile</string>
+    <string name="prf_is_default" formatted="false">At start-up</string>
+    <string name="prf_has_phone" formatted="false">linked to a phone</string>
+    <string name="prf_apply" formatted="false">Apply</string>
+    <string name="prf_edit" formatted="false">Edit</string>
+    <string name="prf_new" formatted="false">New profile</string>
+    <string name="prf_new_sub">Up to %d profiles, for example City, Motorway, Winter or one per driver</string>
+    <string name="prf_add" formatted="false">Add</string>
+    <string name="prf_default_name">Profile %d</string>
+    <string name="prf_none" formatted="false">None</string>
+    <string name="prf_default" formatted="false">Profile at start-up</string>
+    <string name="prf_default_sub" formatted="false">Applied as soon as you switch the car on, stopped in P. A phone linked to a profile and a manual choice take priority.</string>
+    <string name="prf_auto" formatted="false">Automatic profiles</string>
+    <string name="prf_auto_sub" formatted="false">At start-up and when a linked phone connects. When off, profiles are only applied by hand.</string>
+    <string name="prf_auto_control" formatted="false">MG4 Control is installed and has its own profiles: here they are off by default, so two are never applied together. You can turn them on if you only use these.</string>
+    <string name="prf_export" formatted="false">Export</string>
+    <string name="prf_exported">Profiles saved to %s</string>
+    <string name="prf_file_failed" formatted="false">File failed: check the storage or USB stick</string>
+    <string name="prf_import" formatted="false">Import</string>
+    <string name="prf_import_confirm" formatted="false">The current profiles are replaced by those in MG4Launcher/profili-guida.json (storage or USB stick).</string>
+    <string name="prf_imported">%d profiles imported</string>
+    <string name="prf_file" formatted="false">Export and import</string>
+    <string name="prf_file_sub" formatted="false">File MG4Launcher/profili-guida.json in the car\'s storage, or on a USB stick to import it. The linked phone is not exported.</string>
+    <string name="prf_part_drive" formatted="false">Driving</string>
+    <string name="prf_part_drive_sub" formatted="false">Mode, regeneration, One Pedal and Custom settings</string>
+    <string name="prf_part_assist" formatted="false">Assistance</string>
+    <string name="prf_part_assist_sub" formatted="false">Lane keeping and ACC/TJA assistant</string>
+    <string name="prf_part_comfort" formatted="false">Comfort</string>
+    <string name="prf_part_comfort_sub" formatted="false">Battery heating and driver-side temperature</string>
+    <string name="prf_empty" formatted="false">Changes nothing</string>
+    <string name="prf_applied" formatted="false">Profile applied</string>
+    <string name="prf_stopped" formatted="false">Profiles only apply when the car is stopped: stopped</string>
+    <string name="prf_level" formatted="false">A profile chosen earlier already applies to this trip</string>
+    <string name="prf_busy" formatted="false">A profile is already being applied</string>
+    <string name="prf_partial" formatted="false">Some settings did not change: the car did not accept them</string>
+    <string name="prf_keep" formatted="false">Don\'t change</string>
+    <string name="prf_name" formatted="false">Name</string>
+    <string name="prf_name_sub" formatted="false">For example City, Motorway, Winter</string>
+    <string name="prf_rename" formatted="false">Rename</string>
+    <string name="prf_phone" formatted="false">Phone</string>
+    <string name="prf_phone_linked_now">Linked to %s, connected now</string>
+    <string name="prf_phone_linked" formatted="false">Linked to a phone: applied when it connects</string>
+    <string name="prf_phone_can_link">Connected now: %s</string>
+    <string name="prf_phone_none" formatted="false">No phone connected now: connect it to link it to the profile</string>
+    <string name="prf_phone_link" formatted="false">Link</string>
+    <string name="prf_phone_unlink" formatted="false">Unlink</string>
+    <string name="prf_delete" formatted="false">Delete profile</string>
+    <string name="prf_temp" formatted="false">Driver-side temperature</string>
+    <string name="gest_opening" formatted="false">Opening…</string>
+    <string name="gest_opening_opt" formatted="false">Show \"Opening…\"</string>
+    <string name="gest_opening_sub" formatted="false">After the right-hand swipe, until the window is in front (4 seconds at most)</string>
+    <string name="cl_card" formatted="false">Instrument cluster</string>
+    <string name="cl_title" formatted="false">Module in the instrument cluster</string>
+    <string name="cl_sub" formatted="false">Instead of the cluster\'s Navigation or Media page, a launcher panel with consumption, power or tyres. The other cluster pages stay the car\'s own.</string>
+    <string name="cl_unavailable" formatted="false">Not available on this car: the second screen or the cluster app is missing</string>
+    <string name="cl_control" formatted="false">MG4 Control is installed and has its own cluster module: this one stays off so the two never run together</string>
+    <string name="cl_pages" formatted="false">Cluster page</string>
+    <string name="cl_pages_sub" formatted="false">Where the module appears. All other pages stay the car\'s own.</string>
+    <string name="cl_page_nav" formatted="false">Navigation</string>
+    <string name="cl_page_media" formatted="false">Media</string>
+    <string name="cl_page_both" formatted="false">Both</string>
+    <string name="cl_kind" formatted="false">Module</string>
+    <string name="cl_kind_sub" formatted="false">Instant consumption (kW when stopped), power used or recovered, tyre pressure and temperature</string>
+    <string name="cl_consumption" formatted="false">Consumption</string>
+    <string name="cl_power" formatted="false">Power</string>
+    <string name="cl_tires" formatted="false">Tyres</string>
+    <string name="cl_unit" formatted="false">Consumption unit</string>
+    <string name="sec_car2" formatted="false">Car</string>
+    <string name="chk_quick_apps" formatted="false">Quick apps</string>
+    <string name="chk_swipe" formatted="false">Bottom edge swipe</string>
+    <string name="chk_drive" formatted="false">Modes and regeneration</string>
+    <string name="chk_profiles" formatted="false">Driving profiles</string>
+    <string name="chk_cluster" formatted="false">Cluster module</string>
 </resources>

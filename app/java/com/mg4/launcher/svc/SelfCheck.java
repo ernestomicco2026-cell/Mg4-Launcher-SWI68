@@ -122,6 +122,13 @@ public final class SelfCheck {
         l.add(new Item("ready", R.string.chk_ready));
         l.add(new Item("spegnimento", R.string.chk_power));
         l.add(new Item("riscaldamentoBatteria", R.string.chk_batt_heat));
+        l.add(new Item("ripresaAudio", R.string.chk_resume));
+        // 1.2.0 (punto 15): un controllo per ogni novità della versione
+        l.add(new Item("appRapide", R.string.chk_quick_apps));
+        l.add(new Item("gestoBordo", R.string.chk_swipe));
+        l.add(new Item("guida", R.string.chk_drive));
+        l.add(new Item("profili", R.string.chk_profiles));
+        l.add(new Item("quadro", R.string.chk_cluster));
         return l;
     }
 
@@ -338,6 +345,71 @@ public final class SelfCheck {
                         : VehicleClient.heatOn(bh) ? " (acceso)" : " (spento)") + " · lettura 0 acceso / 1 spento · nessun comando inviato", String.valueOf(bh));
                 break;
             }
+            case "appRapide": {
+                // 1.2.0 (punto 7): app rapide scelte e apribili
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                int n = pr.quickCount();
+                java.util.List<String> qa = pr.quickApps();
+                if (n == 0) { set(it, ABSENT, "nessuna app rapida scelta (0)", ""); break; }
+                int ok = 0;
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < Math.min(n, qa.size()); i++) {
+                    boolean open = c.getPackageManager().getLaunchIntentForPackage(qa.get(i)) != null;
+                    if (open) ok++;
+                    sb.append(i == 0 ? "" : ", ").append(qa.get(i)).append(open ? "" : " (non apribile)");
+                }
+                set(it, ok == Math.min(n, qa.size()) && ok > 0 ? OK : FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
+                break;
+            }
+            case "gestoBordo": {
+                // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta", ""); break; }
+                if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
+                if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
+                String over = BottomSwipe.lastShownOver();
+                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
+                        + (over.isEmpty() ? " · non ancora mostrata sopra un'altra app" : " · ultima volta attiva sopra " + over)
+                        : "striscia non ancora mostrata (launcher sempre davanti)", "");
+                break;
+            }
+            case "guida": {
+                // 1.2.0 (punto 10): sola lettura di modalità, recupero e voci Custom
+                if (s == null || !s.connected) { set(it, ABSENT, "servizio dell'auto non collegato", ""); break; }
+                if (s.driveMode < 0 && s.regen < 0) { set(it, ABSENT, "modalità e recupero non riportati dall'auto", ""); break; }
+                set(it, OK, "modalità " + s.driveMode + " · recupero " + s.regen + (s.regenLocked ? " (bloccato)" : "") + " · frenata rigenerativa "
+                        + s.regenSwitch + " · potenza " + s.powertrain + " · sterzo " + s.steering + " · pedale " + s.pedal, "");
+                break;
+            }
+            case "profili": {
+                // 1.2.0 (punto 11): esito dell'ultima applicazione (rilettura di ogni voce)
+                int n = DriveProfiles.load(c).size();
+                if (n == 0) { set(it, ABSENT, "nessun profilo salvato", ""); break; }
+                int lo = DriveProfiles.lastOk();
+                String head = "profili " + n + " · predefinito " + (DriveProfiles.defaultIndex(c) + 1) + " · automatici "
+                        + (DriveProfiles.autoOn(c) ? "accesi" : "spenti") + (DriveProfiles.controlInstalled(c) ? " (MG4 Control installata)" : "");
+                if (lo < 0) set(it, OK, head + " · nessuna applicazione ancora", "");
+                else set(it, lo == 1 ? OK : FAIL, head + " · ultima: " + DriveProfiles.lastText(), "");
+                break;
+            }
+            case "quadro": {
+                // 1.2.0 (punto 13): secondo schermo e app del quadro presenti
+                String miss = ClusterModule.missing(c);
+                if (miss != null) { set(it, ABSENT, "non disponibile su questa auto: " + miss, ""); break; }
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                set(it, OK, "secondo schermo e app del quadro presenti · modulo " + (pr.clusterModule() ? "acceso" : "spento")
+                        + (ClusterModule.shown() ? " · finestra aperta" : "") + " · ultima pagina letta " + ClusterModule.tabName(ClusterModule.lastTab()), "");
+                break;
+            }
+            case "ripresaAudio": {
+                // 1.2.0 (issue #55, SWI69 #7/#8): ripresa solo ad auto accesa e al massimo una volta per viaggio
+                int n = MediaClient.tripResumes();
+                String last = MediaClient.tripLast();
+                if (n > 1) set(it, FAIL, "ripresa scattata " + n + " volte nello stesso viaggio · " + last, "");
+                else if (last.isEmpty()) set(it, ABSENT, "nessun viaggio seguito da quando il launcher è partito", "");
+                else set(it, OK, "riprese in questo viaggio: " + n + " · " + last + " · " + VehicleClient.powerText(), "");
+                break;
+            }
             case "spegnimento": {
                 // 1.0.6: SOLA LETTURA, non spegne niente: metodo del servizio veicolo presente sì/no
                 // (getPowerModeSwitch vale 0 sulle auto e non decide più niente: si scrive solo nel log)
@@ -481,10 +553,16 @@ public final class SelfCheck {
                 String st = LogUploader.status();
                 // 1.1.0: senza internet (DNS "Unable to resolve host", nessuna rete) non è un errore del launcher
                 boolean noNet = st != null && (st.startsWith("offline") || st.contains("resolve host") || st.contains("UnknownHost"));
-                boolean bad = st != null && !noNet && (st.contains("non riuscito") || st.contains("errore") || st.contains("chiave") || st.contains("troppo"));
+                // 1.2.0 (punto 6): conta l'esito dell'ultimo invio VERO (risposta del ponte), non lo stato del momento:
+                // prima un errore vecchio o un tentativo in coda segnava ✗ anche dopo un invio riuscito
+                int last = LogUploader.lastSendOk();
+                String detail = "ultimo invio: " + (last < 0 ? "nessuno ancora" : (last == 1 ? "riuscito (" : "NON riuscito (") + LogUploader.lastSendText() + ")")
+                        + " · stato: " + (st == null || st.isEmpty() ? "—" : st);
                 if (!on) set(it, ABSENT, "invio spento dall'utente", "");
-                else if (noNet) set(it, ABSENT, "senza internet: i log restano in coda · stato: " + st, "");
-                else set(it, bad ? FAIL : OK, "stato: " + (st == null || st.isEmpty() ? "—" : st), "");
+                else if (last == 1) set(it, OK, detail, "");
+                else if (noNet || st != null && st.startsWith("connessione lenta")) set(it, ABSENT, "senza internet o connessione lenta: i log restano in coda · " + detail, "");
+                else if (last == 0) set(it, FAIL, detail, "");
+                else set(it, OK, detail, "");
                 break;
             }
             default:

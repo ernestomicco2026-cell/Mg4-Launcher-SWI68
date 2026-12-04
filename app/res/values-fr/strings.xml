@@ -34,7 +34,7 @@
     <string name="sec_look" formatted="false">Apparence</string>
     <string name="sec_look_sub" formatted="false">Thème, taille, langue</string>
     <string name="sec_drive" formatted="false">Conduite</string>
-    <string name="sec_drive_sub" formatted="false">Position de conduite, accueil MG</string>
+    <string name="sec_drive_sub" formatted="false">Modes, récupération, profils, combiné</string>
     <string name="sec_system" formatted="false">Système</string>
     <string name="sec_system_sub" formatted="false">Mises à jour, journaux, diagnostic</string>
     <string name="btn_back" formatted="false">Retour</string>
@@ -652,7 +652,7 @@
     <string name="gest_right" formatted="false">La zone du launcher ouvre</string>
     <string name="gest_right_sub" formatted="false">Le launcher, ou une appli choisie si elle est déjà ouverte (remise au premier plan, jamais lancée de zéro)</string>
     <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
-    <string name="gest_right_app" formatted="false">Ouvrir…</string>
+    <string name="gest_right_app" formatted="false">Une appli…</string>
     <string name="gest_right_pick_sub" formatted="false">Appli à remettre au premier plan avec la zone du launcher</string>
     <string name="gest_projection" formatted="false">Aussi par-dessus Android Auto et CarPlay</string>
     <string name="gest_projection_sub" formatted="false">Désactivé par défaut : au-dessus du téléphone le bord bas reste libre</string>
@@ -680,4 +680,121 @@
     <string name="news_v110_2" formatted="false">Thème automatique décidé par le soleil : de jour il reste clair même phares allumés</string>
     <string name="news_v110_3" formatted="false">Android Auto dans le panneau carte, depuis le launcher ou avec MG4Link : Réglages → Médias et navigation</string>
     <string name="news_v110_4" formatted="false">Volet du haut avec Wi-Fi, Bluetooth, point d\'accès et données mobiles, si la voiture les laisse commander</string>
+    <string name="set_resume_audio" formatted="false">Reprendre l\'audio au démarrage</string>
+    <string name="set_resume_audio_sub" formatted="false">Uniquement quand la voiture est vraiment allumée, une fois par trajet. Si l\'écran se réveille tout seul voiture éteinte, rien ne démarre.</string>
+    <string name="chk_resume" formatted="false">Reprise de l\'audio</string>
+    <string name="pip_touch" formatted="false">Appui dans le panneau</string>
+    <string name="pip_touch_sub" formatted="false">Commander l\'appli : les appuis vont à l\'appli du panneau et le bouton dans le coin l\'ouvre en plein écran. Ouvrir en plein écran : un appui l\'ouvre.</string>
+    <string name="pip_touch_control" formatted="false">Commander l\'appli</string>
+    <string name="pip_touch_full" formatted="false">Ouvre en plein écran</string>
+    <string name="pip_full" formatted="false">Ouvrir en plein écran</string>
+    <string name="pip_jumped" formatted="false">Cette appli ne reste pas dans le panneau sur cette voiture : le panneau redevient comme avant</string>
+    <string name="set_quick_count" formatted="false">Applis rapides à côté de Carte/Média</string>
+    <string name="set_quick_count_sub" formatted="false">Combien de boutons afficher, de aucun à 3. CarPlay et Android Auto sont dans la barre du bas.</string>
+    <string name="set_quick_apps" formatted="false">Applis rapides</string>
+    <string name="set_quick_apps_none" formatted="false">Aucune appli choisie</string>
+    <string name="set_quick_apps_pick" formatted="false">Choisir</string>
+    <string name="set_quick_pick_sub">Jusqu\'à %d applis, dans l\'ordre où vous les touchez</string>
+    <string name="drv_mode" formatted="false">Mode de conduite</string>
+    <string name="drv_regen" formatted="false">Récupération</string>
+    <string name="drv_power" formatted="false">Puissance</string>
+    <string name="drv_steer" formatted="false">Direction</string>
+    <string name="drv_pedal" formatted="false">Réponse de la pédale de frein</string>
+    <string name="drv_eco" formatted="false">Eco</string>
+    <string name="drv_normal" formatted="false">Normal</string>
+    <string name="drv_sport" formatted="false">Sport</string>
+    <string name="drv_snow" formatted="false">Neige</string>
+    <string name="drv_custom" formatted="false">Personnalisé</string>
+    <string name="drv_comfort" formatted="false">Confort</string>
+    <string name="drv_low" formatted="false">Faible</string>
+    <string name="drv_medium" formatted="false">Moyen</string>
+    <string name="drv_high" formatted="false">Fort</string>
+    <string name="drv_adaptive" formatted="false">Adaptatif</string>
+    <string name="drv_regen_locked" formatted="false">Récupération bloquée par la voiture (par exemple en économie d\'énergie)</string>
+    <string name="drv_refused" formatted="false">La voiture n\'a pas accepté la commande</string>
+    <string name="tile_batt_heat" formatted="false">Chauffage batterie</string>
+    <string name="drv_mode_card" formatted="false">Modes et récupération</string>
+    <string name="drv_mode_sub" formatted="false">Comme dans les réglages de la voiture. Modifiable aussi en roulant.</string>
+    <string name="drv_regen_sub" formatted="false">Freinage régénératif. Modifiable aussi en roulant.</string>
+    <string name="drv_pedal_sub" formatted="false">Douceur ou réactivité du frein. Réglage du mode Personnalisé, uniquement à l\'arrêt.</string>
+    <string name="drv_custom_sub" formatted="false">Réglage du mode Personnalisé, uniquement à l\'arrêt.</string>
+    <string name="drv_none" formatted="false">Modes et récupération indisponibles</string>
+    <string name="drv_none_sub" formatted="false">La voiture ne les indique pas pour l\'instant (par exemple contact coupé).</string>
+    <string name="set_heat_guida" formatted="false">Chauffage de la batterie dans le groupe Conduite</string>
+    <string name="set_heat_guida_sub" formatted="false">Un bouton à côté de One Pedal, en couleur chaude quand il est allumé. Modifiable uniquement à l\'arrêt.</string>
+    <string name="tile_batt_heat_long" formatted="false">Chauffage intelligent de la batterie</string>
+    <string name="prf_card" formatted="false">Profils de conduite</string>
+    <string name="prf_quick" formatted="false">Profil</string>
+    <string name="prf_is_default" formatted="false">Au démarrage</string>
+    <string name="prf_has_phone" formatted="false">lié à un téléphone</string>
+    <string name="prf_apply" formatted="false">Appliquer</string>
+    <string name="prf_edit" formatted="false">Modifier</string>
+    <string name="prf_new" formatted="false">Nouveau profil</string>
+    <string name="prf_new_sub">Jusqu\'à %d profils, par exemple Ville, Autoroute, Hiver ou un par conducteur</string>
+    <string name="prf_add" formatted="false">Ajouter</string>
+    <string name="prf_default_name">Profil %d</string>
+    <string name="prf_none" formatted="false">Aucun</string>
+    <string name="prf_default" formatted="false">Profil au démarrage</string>
+    <string name="prf_default_sub" formatted="false">S\'applique dès que vous allumez la voiture, à l\'arrêt en P. Un téléphone lié à un profil et le choix manuel passent avant.</string>
+    <string name="prf_auto" formatted="false">Profils automatiques</string>
+    <string name="prf_auto_sub" formatted="false">Au démarrage et quand un téléphone lié se connecte. Désactivés, les profils ne s\'appliquent qu\'à la main.</string>
+    <string name="prf_auto_control" formatted="false">MG4 Control est installée et a ses propres profils : ici ils sont désactivés par défaut, pour ne jamais en appliquer deux à la fois. Vous pouvez les activer si vous n\'utilisez que ceux-ci.</string>
+    <string name="prf_export" formatted="false">Exporter</string>
+    <string name="prf_exported">Profils enregistrés dans %s</string>
+    <string name="prf_file_failed" formatted="false">Échec du fichier : vérifiez la mémoire ou la clé USB</string>
+    <string name="prf_import" formatted="false">Importer</string>
+    <string name="prf_import_confirm" formatted="false">Les profils actuels sont remplacés par ceux du fichier MG4Launcher/profili-guida.json (mémoire ou clé USB).</string>
+    <string name="prf_imported">%d profils importés</string>
+    <string name="prf_file" formatted="false">Exporter et importer</string>
+    <string name="prf_file_sub" formatted="false">Fichier MG4Launcher/profili-guida.json dans la mémoire de la voiture, ou sur une clé USB pour l\'importer. Le téléphone lié n\'est pas exporté.</string>
+    <string name="prf_part_drive" formatted="false">Conduite</string>
+    <string name="prf_part_drive_sub" formatted="false">Mode, récupération, One Pedal et réglages Personnalisé</string>
+    <string name="prf_part_assist" formatted="false">Assistance</string>
+    <string name="prf_part_assist_sub" formatted="false">Maintien de voie et assistant ACC/TJA</string>
+    <string name="prf_part_comfort" formatted="false">Confort</string>
+    <string name="prf_part_comfort_sub" formatted="false">Chauffage de la batterie et température côté conducteur</string>
+    <string name="prf_empty" formatted="false">Ne change rien</string>
+    <string name="prf_applied" formatted="false">Profil appliqué</string>
+    <string name="prf_stopped" formatted="false">Le profil ne s\'applique qu\'à l\'arrêt : interrompu</string>
+    <string name="prf_level" formatted="false">Un profil choisi avant est déjà appliqué pour ce trajet</string>
+    <string name="prf_busy" formatted="false">Un profil est déjà en cours d\'application</string>
+    <string name="prf_partial" formatted="false">Certains réglages n\'ont pas changé : la voiture ne les a pas acceptés</string>
+    <string name="prf_keep" formatted="false">Ne pas changer</string>
+    <string name="prf_name" formatted="false">Nom</string>
+    <string name="prf_name_sub" formatted="false">Par exemple Ville, Autoroute, Hiver</string>
+    <string name="prf_rename" formatted="false">Renommer</string>
+    <string name="prf_phone" formatted="false">Téléphone</string>
+    <string name="prf_phone_linked_now">Lié à %s, connecté maintenant</string>
+    <string name="prf_phone_linked" formatted="false">Lié à un téléphone : s\'applique quand il se connecte</string>
+    <string name="prf_phone_can_link">Connecté maintenant : %s</string>
+    <string name="prf_phone_none" formatted="false">Aucun téléphone connecté : connectez-le pour le lier au profil</string>
+    <string name="prf_phone_link" formatted="false">Lier</string>
+    <string name="prf_phone_unlink" formatted="false">Délier</string>
+    <string name="prf_delete" formatted="false">Supprimer le profil</string>
+    <string name="prf_temp" formatted="false">Température côté conducteur</string>
+    <string name="gest_opening" formatted="false">Ouverture…</string>
+    <string name="gest_opening_opt" formatted="false">Afficher « Ouverture… »</string>
+    <string name="gest_opening_sub" formatted="false">Après le glissement à droite, jusqu\'à ce que la fenêtre soit devant (4 secondes au plus)</string>
+    <string name="cl_card" formatted="false">Combiné d\'instruments</string>
+    <string name="cl_title" formatted="false">Module dans le combiné</string>
+    <string name="cl_sub" formatted="false">À la place de la page Navigation ou Média du combiné, un panneau du launcher avec consommation, puissance ou pneus. Les autres pages restent celles de la voiture.</string>
+    <string name="cl_unavailable" formatted="false">Indisponible sur cette voiture : il manque le second écran ou l\'appli du combiné</string>
+    <string name="cl_control" formatted="false">MG4 Control est installée et a son propre module dans le combiné : celui-ci reste désactivé pour qu\'ils ne s\'allument jamais ensemble</string>
+    <string name="cl_pages" formatted="false">Page du combiné</string>
+    <string name="cl_pages_sub" formatted="false">Où le module apparaît. Toutes les autres pages restent celles de la voiture.</string>
+    <string name="cl_page_nav" formatted="false">Navigation</string>
+    <string name="cl_page_media" formatted="false">Média</string>
+    <string name="cl_page_both" formatted="false">Les deux</string>
+    <string name="cl_kind" formatted="false">Module</string>
+    <string name="cl_kind_sub" formatted="false">Consommation instantanée (kW à l\'arrêt), puissance utilisée ou récupérée, pression et température des pneus</string>
+    <string name="cl_consumption" formatted="false">Consommation</string>
+    <string name="cl_power" formatted="false">Puissance</string>
+    <string name="cl_tires" formatted="false">Pneus</string>
+    <string name="cl_unit" formatted="false">Unité de consommation</string>
+    <string name="sec_car2" formatted="false">Voiture</string>
+    <string name="chk_quick_apps" formatted="false">Applis rapides</string>
+    <string name="chk_swipe" formatted="false">Geste depuis le bord inférieur</string>
+    <string name="chk_drive" formatted="false">Modes et récupération</string>
+    <string name="chk_profiles" formatted="false">Profils de conduite</string>
+    <string name="chk_cluster" formatted="false">Module du combiné</string>
 </resources>

@@ -113,6 +113,27 @@ public final class LogUploader {
     }
 
     /** Stato da mostrare nelle impostazioni (es. "ultimo invio 10:15"). */
+    /**
+     * 1.2.0 (punto 6): esito dell'ULTIMO invio vero al ponte (risposta ricevuta), per il Controllo funzioni: 1 riuscito,
+     * 0 non riuscito (il ponte ha risposto con un errore), -1 nessun invio ancora. Senza rete o con un timeout non c'è
+     * risposta: l'esito resta quello di prima (non è un errore del launcher).
+     */
+    private static volatile int lastSendOk = -1;
+    private static volatile String lastSendText = "";
+
+    private static void lastSend(boolean ok, String what) {
+        lastSendOk = ok ? 1 : 0;
+        lastSendText = what + " alle " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+    }
+
+    public static int lastSendOk() {
+        return lastSendOk;
+    }
+
+    public static String lastSendText() {
+        return lastSendText;
+    }
+
     public static String status() {
         return status;
     }
@@ -583,9 +604,14 @@ public final class LogUploader {
             int code = c.getResponseCode();
             if (code == 422) {
                 Diag.putQuiet("log.giàPresente", path);
+                lastSend(true, "422 già presente");
                 return 422;
             }
-            if (code != 200 && code != 201) throw new RelayError(code, code == 400 ? reason(c) : "");
+            if (code != 200 && code != 201) {
+                lastSend(false, "ponte " + code);
+                throw new RelayError(code, code == 400 ? reason(c) : "");
+            }
+            lastSend(true, String.valueOf(code));
             return code;
         } finally {
             c.disconnect();

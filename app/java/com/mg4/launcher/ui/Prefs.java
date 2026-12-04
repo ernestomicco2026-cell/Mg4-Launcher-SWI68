@@ -359,6 +359,15 @@ public final class Prefs {
         sp.edit().putString("gestoAppDestra", pkg == null ? "" : pkg).apply();
     }
 
+    /** 1.2.0 (punto 9): "Apertura…" dopo lo scorrimento a destra, finché la finestra arriva davanti (predefinito: sì). */
+    public boolean gestureOpening() {
+        return sp.getBoolean("gestoApertura", true);
+    }
+
+    public void setGestureOpening(boolean b) {
+        sp.edit().putBoolean("gestoApertura", b).apply();
+    }
+
     /** Gesto del bordo basso anche sopra Android Auto / CarPlay (predefinito: spento). */
     public boolean gestureOverProjection() {
         return sp.getBoolean("gestoSopraProiezione", false);
@@ -414,6 +423,15 @@ public final class Prefs {
      */
     public static final String AA_PANEL_OFF = "spento", AA_PANEL_LAUNCHER = "launcher", AA_PANEL_MG4LINK = "mg4link";
 
+    /** 1.2.0 (issue #55): "Riprendi l'audio all'accensione" (Sì di serie). Letta anche da MediaClient ("riprendiAudio"). */
+    public boolean resumeAudio() {
+        return sp.getBoolean("riprendiAudio", true);
+    }
+
+    public void setResumeAudio(boolean b) {
+        sp.edit().putBoolean("riprendiAudio", b).apply();
+    }
+
     public String aaPanel() {
         String v = sp.getString("aaRiquadro", null);
         if (AA_PANEL_OFF.equals(v) || AA_PANEL_LAUNCHER.equals(v) || AA_PANEL_MG4LINK.equals(v)) return v;
@@ -433,6 +451,15 @@ public final class Prefs {
 
     public void setMapPanelWindow(boolean b) {
         sp.edit().putBoolean("pannelloMappeFinestra", b).apply();
+    }
+
+    /** 1.2.0 (issue SWI69 #2): tocco nel riquadro dell'app: true = comanda l'app (di serie), false = apre a tutto schermo. */
+    public boolean pipTouchControl() {
+        return sp.getBoolean("riquadroToccoComanda", true);
+    }
+
+    public void setPipTouchControl(boolean b) {
+        sp.edit().putBoolean("riquadroToccoComanda", b).apply();
     }
 
     /** 1.1.0: mappa Android Auto di MG4Link (tile) scelta nel riquadro mappe (prima "Android Auto map", PR #52). */
@@ -655,6 +682,90 @@ public final class Prefs {
 
     public void setTopButton(String v) {
         sp.edit().putString("pulsanteAltoDestra", v == null ? TOP_PROJECTION : v).apply();
+    }
+
+    /** 1.2.0 (punto 8, issue #37/#51): pulsante del riscaldamento della batteria nel gruppo Guida (spento di serie). */
+    public boolean heatGuidaButton() {
+        return sp.getBoolean("pulsanteRiscaldamentoGuida", false);
+    }
+
+    public void setHeatGuidaButton(boolean b) {
+        sp.edit().putBoolean("pulsanteRiscaldamentoGuida", b).apply();
+    }
+
+    // ---- 1.2.0 (punto 13): modulo nel quadro strumenti -----------------------------------------------------------
+    public static final int CLUSTER_CONSUMPTION = 0, CLUSTER_POWER = 1, CLUSTER_TIRES = 2;
+
+    /** Modulo nel quadro (spento di serie). */
+    public boolean clusterModule() {
+        return sp.getBoolean("quadroModulo", false);
+    }
+
+    public void setClusterModule(boolean b) {
+        sp.edit().putBoolean("quadroModulo", b).apply();
+    }
+
+    /** Pagine del quadro dove compare: 1 Navigazione, 2 Media, 3 tutte e due (di serie). */
+    public int clusterPages() {
+        int v = sp.getInt("quadroPagine", 3);
+        return v >= 1 && v <= 3 ? v : 3;
+    }
+
+    public void setClusterPages(int v) {
+        sp.edit().putInt("quadroPagine", v).apply();
+    }
+
+    /** Modulo: Consumo (di serie), Potenza, Pneumatici. */
+    public int clusterKind() {
+        int v = sp.getInt("quadroTipo", CLUSTER_CONSUMPTION);
+        return v >= CLUSTER_CONSUMPTION && v <= CLUSTER_TIRES ? v : CLUSTER_CONSUMPTION;
+    }
+
+    public void setClusterKind(int v) {
+        sp.edit().putInt("quadroTipo", v).apply();
+    }
+
+    /** Consumo in kWh/100 km (di serie) oppure Wh/km. */
+    public boolean clusterPer100() {
+        return sp.getBoolean("quadroKwh100", true);
+    }
+
+    public void setClusterPer100(boolean b) {
+        sp.edit().putBoolean("quadroKwh100", b).apply();
+    }
+
+    /** 1.2.0 (issue #53): app rapide accanto a Mappa/Media, da 0 a 3. */
+    public static final int QUICK_MAX = 3;
+
+    /**
+     * Pacchetti delle app rapide scelte (al massimo 3, in ordine). Chi arriva da una versione vecchia ritrova l'app
+     * del vecchio pulsante unico ("pulsanteAltoDestra" = app:pacchetto).
+     */
+    public java.util.List<String> quickApps() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (sp.contains("appRapide")) {
+            for (String p : sp.getString("appRapide", "").split(","))
+                if (!p.trim().isEmpty() && !out.contains(p.trim()) && out.size() < QUICK_MAX) out.add(p.trim());
+        } else {
+            String top = topButton();
+            if (top.startsWith(TOP_APP) && top.length() > TOP_APP.length()) out.add(top.substring(TOP_APP.length()));
+        }
+        return out;
+    }
+
+    public void setQuickApps(java.util.List<String> pkgs) {
+        sp.edit().putString("appRapide", android.text.TextUtils.join(",", pkgs)).apply();
+    }
+
+    /** Quante app rapide mostrare (0–3). Senza scelta: quante ne aveva la versione vecchia (0 o 1). */
+    public int quickCount() {
+        int n = sp.getInt("appRapideNumero", -1);
+        if (n < 0) n = quickApps().size();
+        return Math.max(0, Math.min(QUICK_MAX, n));
+    }
+
+    public void setQuickCount(int n) {
+        sp.edit().putInt("appRapideNumero", Math.max(0, Math.min(QUICK_MAX, n))).apply();
     }
 
     /** Accesso diretto alle impostazioni (per i servizi in svc/ che salvano il proprio stato). */

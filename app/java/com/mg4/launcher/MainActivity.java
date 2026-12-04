@@ -84,6 +84,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (home != null) home.onConn(st);
         });
         media = new MediaClient(this);
+        media.setVehicle(vehicle);   // 1.2.0 (issue #55): la ripresa parte solo ad auto accesa
+        com.mg4.launcher.svc.DriveProfiles.start(this, vehicle);   // 1.2.0 (punto 11): profili di guida
+        com.mg4.launcher.svc.BottomSwipe.start(this);   // 1.2.0 (punto 9): striscia del bordo basso, finestra del launcher
+        com.mg4.launcher.svc.ClusterModule.start(this);   // 1.2.0 (punto 13): modulo nel quadro (spento di serie)
         nav = new NavClient(this);
         updater = new Updater(this);
         logs = new com.mg4.launcher.svc.LogUploader(this);
@@ -867,6 +871,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void launch(String pkg, String cls) {
+        // 1.2.0: se quell'app è nel riquadro, il riquadro si chiude prima (aperta a tutto schermo dall'utente, non un salto)
+        com.mg4.launcher.ui.NavWindow.releaseIfPkg(pkg, "app aperta a tutto schermo dall'utente");
         catalog.launchComponent(pkg, cls);
     }
 

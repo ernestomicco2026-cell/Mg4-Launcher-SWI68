@@ -37,7 +37,7 @@ public final class OrigCamera {
     private OrigCamera() {}
 
     /** 1.1.0: app 360 sostitutive conosciute (oltre a MG4 360, che si trova da Cam360.mg4Package). */
-    public static final String[] KNOWN_SUBSTITUTES = {"com.mg4mod.view360"};
+    public static final String[] KNOWN_SUBSTITUTES = {"com.mg4mod.view360", "com.drivehub.kamera"};   // 1.2.0: + DriveHub Kamera
 
     /**
      * 1.1.0: pacchetto di un'app 360 sostitutiva installata (MG4 360, quelle conosciute, l'app scelta nel tasto 360 se

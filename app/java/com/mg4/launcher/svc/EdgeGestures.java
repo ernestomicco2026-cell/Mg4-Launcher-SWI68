@@ -3,7 +3,6 @@ package com.mg4.launcher.svc;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.os.Handler;
@@ -18,7 +17,6 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.ImageView;
 
-import com.mg4.launcher.MainActivity;
 import com.mg4.launcher.R;
 import com.mg4.launcher.ui.Cam360;
 import com.mg4.launcher.ui.Prefs;
@@ -31,8 +29,7 @@ import com.mg4.launcher.ui.Ui;
  * <p>
  * Tutto con finestre del servizio di accessibilità (TYPE_ACCESSIBILITY_OVERLAY, nessun permesso in più):
  * <ul>
- * <li>striscia invisibile alta 12 dp sul bordo basso (opzione "scorriPerTornare", chiave di prima), divisa in due zone:
- * SINISTRA = Indietro, DESTRA = launcher (o l'app scelta). Con la guida a destra le zone si scambiano;</li>
+ * <li>(1.2.0: la striscia del bordo basso è passata a BottomSwipe, finestra del launcher che non dipende dal servizio);</li>
  * <li>pulsante Indietro galleggiante (spento di serie), trascinabile, posizione ricordata;</li>
  * <li>striscia sul bordo sinistro per il menu rapido (spento di serie).</li>
  * </ul>
@@ -46,12 +43,12 @@ import com.mg4.launcher.ui.Ui;
  */
 public final class EdgeGestures {
     public static final String MG4_SWIPE_PKG = "com.tommasov.mg4swipenovalauncher";
-    private static final int STRIP_DP = 12, SWIPE_DP = 80, EDGE_SWIPE_DP = 60, CORNER_DP = 72, BACK_DP = 64;
+    private static final int STRIP_DP = 12, EDGE_SWIPE_DP = 60, CORNER_DP = 72, BACK_DP = 64;
     private static final long RECHECK_MS = 1500;
 
     private static AccessibilityService owner;
-    private static View bottom, left, back;
-    private static WindowManager.LayoutParams bottomLp, leftLp, backLp;
+    private static View left, back;
+    private static WindowManager.LayoutParams leftLp, backLp;
     private static String lastPkg = "";
     private static String lastState = "";
     private static final Handler H = new Handler(Looper.getMainLooper());
@@ -105,10 +102,6 @@ public final class EdgeGestures {
         return false;
     }
 
-    private static boolean isProjection(String pkg) {
-        return pkg != null && pkg.startsWith("com.allgo.");
-    }
-
     // ---- ciclo -----------------------------------------------------------------------------------------------------
 
     /** App in primo piano cambiata (dal servizio di accessibilità). */
@@ -125,7 +118,6 @@ public final class EdgeGestures {
     private static void newOwner(AccessibilityService svc) {
         if (owner == svc) return;
         if (owner != null) {
-            bottom = null;
             left = null;
             back = null;
             QuickMenu.close("servizio di accessibilità riavviato");
@@ -145,6 +137,12 @@ public final class EdgeGestures {
     /** Opzioni cambiate nelle impostazioni. */
     public static void refresh(Context c) {
         H.post(EdgeGestures::apply);
+        BottomSwipe.refresh();
+    }
+
+    /** 1.2.0: servizio di accessibilità collegato (per Indietro), o null. */
+    static AccessibilityService service() {
+        return owner;
     }
 
     private static void recheck() {
@@ -159,7 +157,6 @@ public final class EdgeGestures {
         boolean swipe = mg4SwipeActive(c);
         String common = blockedCommon(svc, lastPkg);
         boolean ours = c.getPackageName().equals(lastPkg);
-        boolean wantBottom = p.swipeBack() && !swipe && common == null && !ours && (!isProjection(lastPkg) || p.gestureOverProjection());
         boolean wantBack = p.floatingBack() && !swipe && common == null && !ours;
         boolean wantLeft = p.quickMenu() && !swipe && common == null && !QuickMenu.isOpen();
         // menu rapido e tendina aperti non devono restare sopra retrocamera/360, chiamata o tastiera
@@ -167,9 +164,7 @@ public final class EdgeGestures {
             if (QuickMenu.isOpen()) QuickMenu.close(common);
             if (com.mg4.launcher.ui.TopPanel.isOpen()) com.mg4.launcher.ui.TopPanel.close(common);
         }
-        if (wantBottom) showBottom(svc, p);
-        else remove(bottom);
-        if (!wantBottom) bottom = null;
+        // 1.2.0 (punto 9): la striscia in basso è una finestra del launcher (BottomSwipe), non più del servizio
         if (wantBack) showBack(svc, p);
         else {
             remove(back);
@@ -181,8 +176,7 @@ public final class EdgeGestures {
             left = null;
         }
         // stato nel log solo quando cambia davvero (opzioni, MG4 Swipe), mai a ogni cambio di app
-        String st = "bordo basso " + (!p.swipeBack() ? "spento" : swipe ? "spento (MG4 Swipe attivo)" : "attivo")
-                + " · Indietro galleggiante " + (!p.floatingBack() ? "spento" : swipe ? "spento (MG4 Swipe attivo)" : "attivo")
+        String st = "Indietro galleggiante " + (!p.floatingBack() ? "spento" : swipe ? "spento (MG4 Swipe attivo)" : "attivo")
                 + " · menu rapido " + (!p.quickMenu() ? "spento" : swipe ? "spento (MG4 Swipe attivo)" : "attivo")
                 + " · sopra AA/CarPlay " + (p.gestureOverProjection() ? "sì" : "no");
         if (!st.equals(lastState)) {
@@ -191,7 +185,7 @@ public final class EdgeGestures {
         }
         H.removeCallbacks(RECHECK);
         // chiamata, retromarcia e tastiera non danno sempre un evento: con un gesto acceso si ricontrolla ogni 1,5 s
-        if (p.swipeBack() || p.floatingBack() || p.quickMenu() || p.topSwipe() || QuickMenu.isOpen()
+        if (p.floatingBack() || p.quickMenu() || p.topSwipe() || QuickMenu.isOpen()
                 || com.mg4.launcher.ui.TopPanel.isOpen()) H.postDelayed(RECHECK, RECHECK_MS);
     }
 
@@ -215,53 +209,6 @@ public final class EdgeGestures {
         return lp;
     }
 
-    // ---- striscia in basso, due zone --------------------------------------------------------------------------------
-
-    private static void showBottom(AccessibilityService svc, Prefs p) {
-        float d = svc.getResources().getDisplayMetrics().density;
-        // angolo morto a sinistra verso il bordo del menu rapido
-        int leftGap = p.quickMenu() ? Math.round(CORNER_DP * d) : 0;
-        if (bottom != null) {
-            if (bottomLp.x != leftGap) {
-                bottomLp.x = leftGap;
-                bottomLp.width = svc.getResources().getDisplayMetrics().widthPixels - leftGap;
-                try {
-                    wm(svc).updateViewLayout(bottom, bottomLp);
-                } catch (Throwable ignored) {
-                }
-            }
-            return;
-        }
-        try {
-            int h = Math.round(STRIP_DP * d), need = Math.round(SWIPE_DP * d);
-            View v = new View(svc);
-            int screenW = svc.getResources().getDisplayMetrics().widthPixels;
-            WindowManager.LayoutParams lp = overlay(screenW - leftGap, h, Gravity.BOTTOM | Gravity.START);
-            lp.x = leftGap;
-            Strip s = new Strip(svc, v, lp) {
-                @Override
-                boolean swiped(float dx, float dy) {
-                    return -dy >= need;
-                }
-
-                @Override
-                void onSwipe(float downRawX) {
-                    boolean rhd = rhd(svc);
-                    boolean leftHalf = downRawX < svc.getResources().getDisplayMetrics().widthPixels / 2f;
-                    boolean isBack = rhd != leftHalf;   // guida a destra: zone scambiate
-                    if (isBack) goBack(svc, "bordo basso, zona " + (leftHalf ? "sinistra" : "destra"));
-                    else goRight(svc, "bordo basso, zona " + (leftHalf ? "sinistra" : "destra"));
-                }
-            };
-            v.setOnTouchListener(s);
-            wm(svc).addView(v, lp);
-            bottom = v;
-            bottomLp = lp;
-        } catch (Throwable e) {
-            Diag.put("home.gesto", "striscia in basso non aggiunta: " + e.getClass().getSimpleName());
-        }
-    }
-
     static boolean rhd(Context c) {
         String side = new Prefs(c).driveSide();
         return Prefs.DRIVE_RIGHT.equals(side) || Prefs.DRIVE_AUTO.equals(side) && CarFeatures.isRightHandDrive(c);
@@ -270,27 +217,6 @@ public final class EdgeGestures {
     private static void goBack(AccessibilityService svc, String zone) {
         boolean ok = svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
         Diag.put("home.gesto", "usato: " + zone + " → Indietro " + (ok ? "ok" : "non riuscito"));
-    }
-
-    /** Zona destra: il launcher, oppure l'app scelta (solo se è già aperta: si riporta davanti, mai da zero). */
-    private static void goRight(AccessibilityService svc, String zone) {
-        Context c = svc.getApplicationContext();
-        String app = new Prefs(c).gestureApp();
-        if (!app.isEmpty() && !app.equals(c.getPackageName())) {
-            int task = runningTask(c, app);
-            if (task >= 0) {
-                try {
-                    ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).moveTaskToFront(task, 0);
-                    Diag.put("home.gesto", "usato: " + zone + " → " + app + " riportata davanti");
-                    return;
-                } catch (Throwable e) {
-                    Diag.put("home.gesto", "usato: " + zone + " → " + app + " non riportata (" + e.getClass().getSimpleName() + "): launcher");
-                }
-            } else {
-                Diag.put("home.gesto", "usato: " + zone + " → " + app + " non è aperta: launcher");
-            }
-        }
-        goLauncher(svc, zone);
     }
 
     @SuppressWarnings("deprecation")   // getRunningTasks: con REAL_GET_TASKS (firma platform) vede tutte le attività
@@ -303,17 +229,6 @@ public final class EdgeGestures {
         } catch (Throwable ignored) {
         }
         return -1;
-    }
-
-    static void goLauncher(AccessibilityService svc, String zone) {
-        try {
-            Intent i = new Intent(svc, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-            svc.startActivity(i);
-            Diag.put("home.gesto", "usato: " + zone + " → launcher");
-        } catch (Throwable e) {
-            Diag.put("home.gesto", "usato: " + zone + " → launcher non riuscito: " + e.getClass().getSimpleName());
-        }
     }
 
     // ---- bordo sinistro: menu rapido -------------------------------------------------------------------------------
