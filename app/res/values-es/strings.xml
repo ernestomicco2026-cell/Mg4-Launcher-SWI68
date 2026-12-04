@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Misma confirmación que en ajustes; solo funciona en P</string>
     <string name="set_car_panel" formatted="false">Panel del coche</string>
     <string name="set_car_panel_sub" formatted="false">El coche en el panel izquierdo; si lo ocultas, otro panel ocupa su lugar</string>
+    <string name="set_ind_cam" formatted="false">Cámara de los intermitentes en el panel del coche</string>
+    <string name="set_ind_cam_sub" formatted="false">Al poner el intermitente todo el panel del coche pasa a la cámara lateral de MG4 360 y luego vuelve (requiere MG4 360 con vista previa)</string>
     <string name="car_panel_show" formatted="false">Mostrar</string>
     <string name="car_panel_hide" formatted="false">Ocultar</string>
     <string name="set_side_widget" formatted="false">En lugar del coche</string>

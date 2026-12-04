@@ -399,7 +399,22 @@ public final class HomeView extends LinearLayout {
             p.addView(chargeRow, new LayoutParams(-1, -2));
             styleChargeButtons(new VehicleClient.State());
         }
-        return p;
+        if (!carShown) return p;
+        // 1.1.1: la telecamera degli indicatori copre tutto il riquadro (orologio, autonomia, batteria compresi): il
+        // contenuto sfuma, la telecamera sta sopra e resta ritagliata agli angoli del riquadro. La vista si collega al
+        // servizio di anteprima di MG4 360 solo quando serve; senza quel servizio il riquadro resta com'è.
+        FrameLayout cardWrap = new FrameLayout(c);
+        cardWrap.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        cardWrap.addView(new IndicatorCam(c, p), new FrameLayout.LayoutParams(-1, -1));
+        final int radius = dp(24);
+        cardWrap.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        cardWrap.setClipToOutline(true);
+        return cardWrap;
     }
 
     // =========================================================================================
@@ -3058,7 +3073,11 @@ public final class HomeView extends LinearLayout {
     /** Inserita la R: dopo 3 s si guarda se davanti c'è una telecamera (con il launcher visibile, che legge la marcia). */
     private void checkReverseCamera(VehicleClient.State s) {
         boolean rev = s.gearRaw == 2;
-        if (rev && !wasReverse) postDelayed(reverseCheck, 3000);
+        if (rev && !wasReverse) {
+            // 1.1.1: la telecamera del riquadro si stacca subito (la retrocamera è un'altra cosa), non dopo i 3 s
+            IndicatorCam.releaseActive("retromarcia");
+            postDelayed(reverseCheck, 3000);
+        }
         if (!rev) removeCallbacks(reverseCheck);
         wasReverse = rev;
     }
@@ -3070,6 +3089,8 @@ public final class HomeView extends LinearLayout {
      */
     private void open360(Context c, Cam360.Target cam) {
         Context app = c.getApplicationContext();
+        // 1.1.1: la telecamera del riquadro si stacca prima di aprire la vista 360 (le telecamere sono le stesse)
+        IndicatorCam.releaseActive("tasto 360");
         new Thread(() -> {
             String state = cam.kind == Cam360.ORIGINAL ? com.mg4.launcher.svc.OrigCamera.ensure(app, "tasto 360").text()
                     : com.mg4.launcher.svc.OrigCamera.read(app).text();

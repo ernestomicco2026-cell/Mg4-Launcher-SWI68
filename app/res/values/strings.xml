@@ -537,6 +537,8 @@
     <string name="set_power_btn_sub" formatted="false">Same confirmation as in the settings; works only in P</string>
     <string name="set_car_panel" formatted="false">Car panel</string>
     <string name="set_car_panel_sub" formatted="false">The car in the left panel; if you hide it, another panel takes its place</string>
+    <string name="set_ind_cam" formatted="false">Indicator camera in the car card</string>
+    <string name="set_ind_cam_sub" formatted="false">On a turn signal the whole car panel fades to the MG4 360 side camera, then back (needs MG4 360 with preview support)</string>
     <string name="car_panel_show" formatted="false">Show</string>
     <string name="car_panel_hide" formatted="false">Hide</string>
     <string name="set_side_widget" formatted="false">Instead of the car</string>

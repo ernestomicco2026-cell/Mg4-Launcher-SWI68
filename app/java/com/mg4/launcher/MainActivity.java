@@ -858,6 +858,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void openSettings() {
+        // 1.1.1: le impostazioni coprono la home: la telecamera del riquadro si stacca e torna alla chiusura
+        com.mg4.launcher.ui.IndicatorCam.releaseActive("impostazioni", 3000);
         if (settings == null) {
             settings = new SettingsView(this, theme, prefs, this);
             root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
