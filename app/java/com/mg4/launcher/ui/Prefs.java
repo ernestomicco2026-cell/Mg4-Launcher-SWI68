@@ -329,9 +329,11 @@ public final class Prefs {
         sp.edit().putBoolean("riquadroAuto", b).apply();
     }
 
-    /** 1.1.1: telecamera laterale di MG4 360 nel riquadro auto mentre si mette la freccia (accesa di default). */
+    /** 1.1.1: telecamera laterale di MG4 360 nel riquadro auto mentre si mette la freccia.
+     * Spenta di default: dipende dall'app MG4 360 con il ponte PreviewTile, quindi va attivata
+     * solo quando quell'app è installata (richiesta del maintainer). */
     public boolean indCam() {
-        return sp.getBoolean("indicatoreCamera", true);
+        return sp.getBoolean("indicatoreCamera", false);
     }
 
     public void setIndCam(boolean b) {
