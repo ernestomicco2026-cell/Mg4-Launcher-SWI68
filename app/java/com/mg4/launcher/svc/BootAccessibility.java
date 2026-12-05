@@ -159,6 +159,7 @@ public final class BootAccessibility extends AccessibilityService {
             Diag.put("avvio.accessibilita", "inattivo (firmware non SWI68)");
             return;
         }
+        BlackBox.start(this);   // 1.2.3: scatola nera, anche prima dello sblocco (memoria device protected)
         StartGuard.markA11y();
         BottomSwipe.start(this);   // 1.2.0 (punto 9): la striscia c'è anche prima che si apra il launcher
         hvacPanel = SysHvacPanel.supported(this);
@@ -226,6 +227,7 @@ public final class BootAccessibility extends AccessibilityService {
             return;
         }
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        if (!StartGuard.otherDisplay(e.getPackageName().toString())) BlackBox.foreground(e.getPackageName().toString());   // 1.2.3
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
         if ("android".equals(pkg)) onResolver(e);   // 1.0.8: finestra "Sempre / Solo questa volta"

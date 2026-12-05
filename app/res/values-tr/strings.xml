@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Akıllı batarya ısıtma sürüş sırasında da, orijinal uygulamadaki gibi: açıkken kırmızı düğme, Sürüş grubunda kırmızı nokta ve hızlı menüde yeni tuş</string>
     <string name="news_v122_2" formatted="false">Araç panelinde sinyal kamerası: sinyal verildiğinde 360 uygulamasının yan kamerası görünür. 360 uygulaması gerekir, varsayılan olarak kapalı (Ayarlar → Ana ekran). lukeet332\'e teşekkürler</string>
     <string name="qm_batt_heat" formatted="false">Batarya ısıtma</string>
+    <string name="set_nav_audio_title" formatted="false">Navigasyon ve ses</string>
+    <string name="chk_unlock_boot" formatted="false">Kilit açılmadan önce başlatma</string>
+    <string name="chk_black_box" formatted="false">Kara kutu</string>
+    <string name="chk_permissions" formatted="false">Launcher izinleri</string>
+    <string name="news_v123_1" formatted="false">Düzeltmeler: açılışta launcher çökmesi yok, \"Varsayılan navigasyon\" ayarı yine orantılı, yanlış hatasız tanılama</string>
+    <string name="news_v123_2" formatted="false">Kara kutu: bilgi-eğlence sistemi beklenmedik şekilde yeniden başlarsa launcher öncesinde olanları kendisi gönderir (yalnızca \"Günlükleri otomatik gönder\" açıkken)</string>
+    <string name="news_v123_3" formatted="false">Eski yazılımlı araçlar (R40–R59): radyonun bozuk DAB hatırlatıcısı yalnızca araç dururken onarılır; READY veya vites değişiminden sonra 60 sn radyo beklemesi (güvenlik önlemi)</string>
 </resources>

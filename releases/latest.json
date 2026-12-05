@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
-  "apk": "releases/MG4Launcher-1.2.2.apk",
-  "size": 1481264,
-  "notes": "Riscaldamento intelligente della batteria anche in marcia, come nell'app originale: pulsante e spia rossi quando è acceso, nuovo tasto nel menu rapido. Telecamera degli indicatori nel riquadro auto (grazie a lukeet332; spenta di serie, serve l'app 360). Gesto dal bordo basso: chi l'aveva spento a mano lo trova spento."
+  "version": "1.2.3",
+  "apk": "releases/MG4Launcher-1.2.3.apk",
+  "size": 1501744,
+  "notes": "Corretto il crash del launcher all'accensione, prima dello sblocco (faceva tornare la home MG). Nuova scatola nera: dopo un riavvio inatteso dell'infotainment manda da sola il rapporto con quello che è successo prima. Voce del navigatore predefinito più ordinata, niente falsi ✗ nei permessi. Sui firmware vecchi R40–R59: riparazione della radio solo in P e 60 s di pausa delle chiamate automatiche dopo READY e cambio marcia (misura di sicurezza, non la causa trovata)."
 }

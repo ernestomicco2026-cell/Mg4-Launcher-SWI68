@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Intelligent battery heating while driving too, as in the original app: red button when on, red dot on the Driving group and a new key in the quick menu</string>
     <string name="news_v122_2" formatted="false">Indicator camera in the car card: with the turn signal on, the 360 app side camera appears. Needs the 360 app, off by default (Settings → Home). Thanks to lukeet332</string>
     <string name="qm_batt_heat" formatted="false">Battery heating</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation and audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start before unlock</string>
+    <string name="chk_black_box" formatted="false">Black box</string>
+    <string name="chk_permissions" formatted="false">Launcher permissions</string>
+    <string name="news_v123_1" formatted="false">Fixes: no more launcher crashes at start-up, \"Default navigator\" setting back in proportion, diagnostics without false errors</string>
+    <string name="news_v123_2" formatted="false">Black box: after an unexpected restart of the infotainment the launcher sends what happened before by itself (only with \"Send logs automatically\" on)</string>
+    <string name="news_v123_3" formatted="false">Cars with old firmware (R40–R59): repair of the broken DAB radio reminder only when parked, and a 60 s radio pause after READY or a gear change (safety measure)</string>
 </resources>

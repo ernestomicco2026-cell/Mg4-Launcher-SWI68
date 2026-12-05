@@ -578,6 +578,8 @@ public final class VehicleClient {
                         }
                         lastSpeedRaw = s.speedRaw;
                         lastGearRaw = s.gearRaw;
+                        // 1.2.3: scatola nera (solo i cambi) e pausa di sicurezza sui firmware vecchi
+                        SafetyPause.vehicle(s.gearRaw, s.speedRaw, s.ready, s.ignition);
                         long t = android.os.SystemClock.elapsedRealtime();
                         lastMotionAt = t;
                         if (Float.isNaN(s.speedRaw) || Math.abs(s.speedRaw) >= 0.5f) stoppedSince = -1;

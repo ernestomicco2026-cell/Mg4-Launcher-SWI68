@@ -15,6 +15,11 @@ import com.mg4.launcher.ui.Prefs;
 public final class TokenReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
+        // 1.2.3: prima dello sblocco le preferenze non si leggono (crash): si ignora
+        if (!StartGuard.unlocked(c)) {
+            setResultData("utente non ancora sbloccato");
+            return;
+        }
         Prefs p = new Prefs(c);
         String tok = i.getStringExtra("token");
         String repo = i.getStringExtra("repo");

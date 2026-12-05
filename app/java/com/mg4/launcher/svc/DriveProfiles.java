@@ -263,7 +263,21 @@ public final class DriveProfiles {
             return;
         }
         // il telefono di solito si collega dopo: se si lega a un profilo, quello passa davanti
-        apply(c, d, WHY_DEFAULT, null);
+        applyAuto(c, d, WHY_DEFAULT);
+    }
+
+    /**
+     * 1.2.3 (firmware vecchi R40–R59): un profilo applicato da solo aspetta la fine della pausa di sicurezza di 60 s dopo
+     * READY o un cambio di marcia. Sulle auto nuove la pausa è sempre 0.
+     */
+    private static void applyAuto(Context c, int idx, int why) {
+        long left = SafetyPause.left();
+        if (left > 0) {
+            Diag.put("profilo.applica", "profilo " + (idx + 1) + " rimandato di " + (left / 1000 + 1) + " s: " + SafetyPause.why());
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> applyAuto(c, idx, why), left + 500);
+            return;
+        }
+        apply(c, idx, why, null);
     }
 
     private static void phoneConnected(String key) {
@@ -280,7 +294,7 @@ public final class DriveProfiles {
                 Diag.put("profilo.applica", "telefono " + (i + 1) + " collegato · profilo " + (i + 1) + " non applicato: auto non accesa");
                 return;
             }
-            apply(c, i, WHY_PHONE, null);
+            applyAuto(c, i, WHY_PHONE);
             return;
         }
     }

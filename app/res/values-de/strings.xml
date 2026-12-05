@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Intelligente Batterieheizung auch während der Fahrt, wie in der Original-App: rote Taste wenn eingeschaltet, roter Punkt auf der Gruppe Fahren und neue Taste im Schnellmenü</string>
     <string name="news_v122_2" formatted="false">Indikatorkamera im Fahrzeugbereich: beim Blinken erscheint die seitliche Kamera der 360-App. Braucht die 360-App, standardmäßig aus (Einstellungen → Startseite). Danke an lukeet332</string>
     <string name="qm_batt_heat" formatted="false">Batterieheizung</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation und Audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start vor dem Entsperren</string>
+    <string name="chk_black_box" formatted="false">Blackbox</string>
+    <string name="chk_permissions" formatted="false">Launcher-Berechtigungen</string>
+    <string name="news_v123_1" formatted="false">Korrekturen: kein Absturz des Launchers mehr beim Start, Einstellung „Standard-Navigator“ wieder ausgewogen, Diagnose ohne falsche Fehler</string>
+    <string name="news_v123_2" formatted="false">Blackbox: Nach einem unerwarteten Neustart des Infotainments sendet der Launcher selbst, was vorher passiert ist (nur mit „Logs automatisch senden“ an)</string>
+    <string name="news_v123_3" formatted="false">Fahrzeuge mit alter Firmware (R40–R59): Reparatur der defekten DAB-Erinnerung des Radios nur im Stand und 60 s Radiopause nach READY oder Gangwechsel (Sicherheitsmaßnahme)</string>
 </resources>

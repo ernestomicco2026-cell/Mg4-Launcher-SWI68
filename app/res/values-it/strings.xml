@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Riscaldamento intelligente della batteria anche in marcia, come nell\'app originale: pulsante rosso quando è acceso, puntino rosso sul gruppo Guida e nuovo tasto nel menu rapido</string>
     <string name="news_v122_2" formatted="false">Telecamera degli indicatori nel riquadro auto: con la freccia compare la telecamera laterale dell\'app 360. Serve l\'app 360, spenta di serie (Impostazioni → Home). Grazie a lukeet332</string>
     <string name="qm_batt_heat" formatted="false">Riscaldamento batteria</string>
+    <string name="set_nav_audio_title" formatted="false">Navigazione e audio</string>
+    <string name="chk_unlock_boot" formatted="false">Avvio prima dello sblocco</string>
+    <string name="chk_black_box" formatted="false">Scatola nera</string>
+    <string name="chk_permissions" formatted="false">Permessi del launcher</string>
+    <string name="news_v123_1" formatted="false">Correzioni: niente più crash del launcher all\'accensione, voce \"Navigatore predefinito\" di nuovo proporzionata, diagnostica senza falsi errori</string>
+    <string name="news_v123_2" formatted="false">Scatola nera: dopo un riavvio inatteso dell\'infotainment il launcher manda da solo cosa è successo prima (solo con \"Invio automatico dei log\" acceso)</string>
+    <string name="news_v123_3" formatted="false">Auto con firmware vecchio (R40–R59): riparazione del promemoria DAB rotto della radio solo da fermi, e 60 s di pausa per la radio dopo READY o un cambio marcia (misura di sicurezza)</string>
 </resources>

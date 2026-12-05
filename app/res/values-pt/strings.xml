@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Aquecimento inteligente da bateria também em andamento, como na app original: botão vermelho quando ligado, ponto vermelho no grupo Condução e nova tecla no menu rápido</string>
     <string name="news_v122_2" formatted="false">Câmara dos indicadores no painel do carro: com o pisca aparece a câmara lateral da app 360. Precisa da app 360, desligada por defeito (Definições → Início). Obrigado a lukeet332</string>
     <string name="qm_batt_heat" formatted="false">Aquecimento da bateria</string>
+    <string name="set_nav_audio_title" formatted="false">Navegação e áudio</string>
+    <string name="chk_unlock_boot" formatted="false">Arranque antes do desbloqueio</string>
+    <string name="chk_black_box" formatted="false">Caixa negra</string>
+    <string name="chk_permissions" formatted="false">Permissões do launcher</string>
+    <string name="news_v123_1" formatted="false">Correções: o launcher já não falha no arranque, opção \"Navegador predefinido\" de novo proporcionada, diagnóstico sem falsos erros</string>
+    <string name="news_v123_2" formatted="false">Caixa negra: após um reinício inesperado do sistema o launcher envia sozinho o que aconteceu antes (só com \"Enviar registos automaticamente\" ligado)</string>
+    <string name="news_v123_3" formatted="false">Carros com firmware antigo (R40–R59): reparação do lembrete DAB avariado do rádio só com o carro parado, e 60 s de pausa do rádio após READY ou mudança de mudança (medida de segurança)</string>
 </resources>

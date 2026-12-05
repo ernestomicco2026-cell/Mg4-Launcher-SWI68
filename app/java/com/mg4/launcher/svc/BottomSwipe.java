@@ -72,13 +72,47 @@ public final class BottomSwipe {
 
     /** Dal MainActivity (e dal servizio di accessibilità): avvio, una volta per processo; poi si ricontrolla da sola. */
     public static void start(Context c) {
+        Context ac = c.getApplicationContext();
+        // 1.2.3: prima dello sblocco le preferenze normali non si leggono (crash "credential encrypted storage", tre volte a
+        // ogni avvio di Android dalla 1.2.0): si parte al primo USER_UNLOCKED
+        if (!StartGuard.unlocked(ac)) {
+            waitUnlock(ac);
+            return;
+        }
         H.post(() -> {
             if (app == null) {
-                app = c.getApplicationContext();
+                app = ac;
                 defaultForNewInstall(app);
             }
             check();
         });
+    }
+
+    private static boolean unlockWaiting;
+
+    private static synchronized void waitUnlock(Context ac) {
+        if (unlockWaiting) return;
+        unlockWaiting = true;
+        Diag.put("home.gesto", "in attesa dello sblocco dell'utente");
+        try {
+            ac.registerReceiver(new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(Context x, android.content.Intent i) {
+                    try {
+                        ac.unregisterReceiver(this);
+                    } catch (Throwable ignored) {
+                    }
+                    synchronized (BottomSwipe.class) {
+                        unlockWaiting = false;
+                    }
+                    start(ac);
+                }
+            }, new android.content.IntentFilter(android.content.Intent.ACTION_USER_UNLOCKED));
+        } catch (Throwable e) {
+            Diag.error("home.gesto", "attesa dello sblocco: " + e.getClass().getSimpleName());
+        }
+        // sblocco arrivato nel frattempo
+        if (StartGuard.unlocked(ac)) H.post(() -> start(ac));
     }
 
     /** Opzioni cambiate nelle impostazioni. */

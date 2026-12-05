@@ -71,7 +71,7 @@ public final class DeepCheck {
     private static final String[] STEPS = {"controllo funzioni", "sistema", "schermi e app davanti", "permessi",
             "pacchetti", "servizi attivi", "servizi di sistema", "USB e dongle", "media", "servizi veicolo",
             "riscaldamento batteria", "proprietà CarService", "tema e fari", "impostazioni di sistema", "video (MediaCodec)",
-            "navigatore in finestra", "rete", "preferenze del launcher", "telecamera 360 originale"};
+            "navigatore in finestra", "rete", "preferenze del launcher", "telecamera 360 originale", "avvio precedente"};
 
     public static void run(Context ctx, Listener l) {
         run(ctx, l, "a mano", false);
@@ -119,7 +119,10 @@ public final class DeepCheck {
                         if (!answered.compareAndSet(false, true)) return;
                         if (yes) {
                             Diag.put("diagnostica.invio", "Invio log spento: rapporto inviato su richiesta");
-                            LogUploader.sendReport("diagnostica", body, res -> {
+                            // 1.2.3: rapporto di un riavvio inatteso tenuto pronto (Invio log spento): va con questo invio
+                            String box = BlackBox.takePendingForManualLog();
+                            String all = box == null ? body : body + "\n\n#################### RIAVVIO INATTESO (scatola nera) ####################\n" + box;
+                            LogUploader.sendReport("diagnostica", all, res -> {
                                 running = false;
                                 l.done(res);
                             });
@@ -333,6 +336,7 @@ public final class DeepCheck {
             case 16: network(c, r); break;
             case 17: prefs(c, r); break;
             case 18: origCamera(c, r); break;
+            case 19: r.append(BlackBox.previousSection()); break;   // 1.2.3: scatola nera
             default:
         }
     }
@@ -441,9 +445,53 @@ public final class DeepCheck {
         if (pi.requestedPermissions == null) return;
         for (int i = 0; i < pi.requestedPermissions.length; i++) {
             boolean granted = (pi.requestedPermissionsFlags[i] & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0;
-            r.append(granted ? "✓ " : "✗ ").append(pi.requestedPermissions[i]).append('\n');
+            r.append(permissionLine(c, pi.requestedPermissions[i], granted)).append('\n');
         }
         r.append("uid ").append(android.os.Process.myUid()).append('\n');
+    }
+
+    /**
+     * 1.2.3: niente falsi ✗. Permesso di un'app che non c'è (MG4Link, app 360) → "— app assente (non serve)"; permesso
+     * facoltativo non concesso → "— non concesso (serve solo per …)"; ✗ solo per un permesso che serve davvero e manca.
+     */
+    static String permissionLine(Context c, String perm, boolean granted) {
+        if (granted) return "✓ " + perm;
+        try {
+            c.getPackageManager().getPermissionInfo(perm, 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            return "— " + perm + " · app assente (non serve)";
+        } catch (Throwable ignored) {
+        }
+        String why = OPTIONAL.get(perm);
+        if (why != null) return "— " + perm + " · non concesso (serve solo per " + why + ")";
+        return "✗ " + perm;
+    }
+
+    private static final Map<String, String> OPTIONAL = new TreeMap<>();
+
+    static {
+        OPTIONAL.put("android.permission.READ_CONTACTS", "i nomi della rubrica nelle chiamate");
+        OPTIONAL.put("android.permission.WRITE_EXTERNAL_STORAGE", "esportare i profili e salvare il log su chiavetta");
+        OPTIONAL.put("android.permission.READ_EXTERNAL_STORAGE", "i loghi radio personali e importare i profili");
+        OPTIONAL.put("android.permission.ACCESS_COARSE_LOCATION", "la posizione del sole nel tema automatico");
+        OPTIONAL.put("android.permission.ACCESS_FINE_LOCATION", "la posizione del sole nel tema automatico");
+        OPTIONAL.put("com.allgo.app.androidauto.permission.PROJECTION_TILE", "Android Auto nel riquadro con MG4Link");
+        OPTIONAL.put("com.drivehub.kamera.permission.PREVIEW_TILE", "la telecamera degli indicatori con l'app 360");
+    }
+
+    /** Per il Controllo funzioni: permessi che servono davvero e mancano (vuoto = nessuno). */
+    static String missingRequired(Context c) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), PackageManager.GET_PERMISSIONS);
+            if (pi.requestedPermissions != null) for (int i = 0; i < pi.requestedPermissions.length; i++) {
+                boolean granted = (pi.requestedPermissionsFlags[i] & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0;
+                String l = permissionLine(c, pi.requestedPermissions[i], granted);
+                if (l.startsWith("✗ ")) sb.append(sb.length() == 0 ? "" : ", ").append(l.substring(2));
+            }
+        } catch (Throwable ignored) {
+        }
+        return sb.toString();
     }
 
     // ---- 4. Pacchetti -------------------------------------------------------------------------------------------------

@@ -131,6 +131,9 @@ public final class SelfCheck {
         l.add(new Item("quadro", R.string.chk_cluster));
         l.add(new Item("tastiStella", R.string.chk_star_keys));
         l.add(new Item("telecameraIndicatori", R.string.chk_ind_cam));
+        l.add(new Item("avvioSblocco", R.string.chk_unlock_boot));
+        l.add(new Item("scatolaNera", R.string.chk_black_box));
+        l.add(new Item("permessi", R.string.chk_permissions));
         return l;
     }
 
@@ -202,6 +205,11 @@ public final class SelfCheck {
                 running = false;
             }
         }, "mg4-controllo").start();
+    }
+
+    /** Solo per le prove: un controllo, senza attese. */
+    static void runOneForTest(Context c, Item it) throws InterruptedException {
+        check(c, it, false, null);
     }
 
     private static void set(Item it, int status, String detail, String shown) {
@@ -413,6 +421,40 @@ public final class SelfCheck {
                 boolean prefs = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getAll().keySet().toString().contains("tastiStella");
                 set(it, rs.isEmpty() && !prefs ? OK : FAIL, rs.isEmpty() && !prefs ? "nessun servizio dei tasti ★ attivo (esclusi per ora)"
                         : "trovato qualcosa dei tasti ★: ricevitori " + rs.size() + (prefs ? ", impostazioni salvate" : ""), "");
+                break;
+            }
+            case "avvioSblocco": {
+                // 1.2.3: nessun crash del launcher prima dello sblocco (dalla 1.2.0 ce n'erano 3 a ogni avvio di Android)
+                int n = 0;
+                boolean inLauncher = false;
+                for (CrashLog.Line ln : CrashLog.since(CrashLog.bootWall() - 60_000)) {
+                    if (ln.text.contains("FATAL EXCEPTION")) inLauncher = false;
+                    else if (ln.text.contains("Process: " + c.getPackageName() + ",")) inLauncher = true;
+                    else if (inLauncher && ln.text.contains("credential encrypted storage")) {
+                        n++;
+                        inLauncher = false;
+                    }
+                }
+                set(it, n == 0 ? OK : FAIL, n == 0 ? "nessun crash prima dello sblocco in questo avvio di Android"
+                        : n + " crash prima dello sblocco (preferenze lette troppo presto)", String.valueOf(n));
+                break;
+            }
+            case "permessi": {
+                // 1.2.3: stessa regola della diagnostica: app assente o permesso facoltativo non sono errori
+                String miss = DeepCheck.missingRequired(c);
+                set(it, miss.isEmpty() ? OK : FAIL, miss.isEmpty() ? "concessi tutti quelli che servono (i facoltativi e quelli di app assenti non contano)"
+                        : "mancano: " + miss, "");
+                break;
+            }
+            case "scatolaNera": {
+                String err = BlackBox.writeError();
+                String prev = "avvio precedente: " + BlackBox.prevEnd() + (BlackBox.prevWhen().isEmpty() ? "" : " (" + BlackBox.prevWhen() + ")");
+                if (err != null) {
+                    set(it, FAIL, "non riesce a scrivere: " + err + " · " + prev, "");
+                    break;
+                }
+                set(it, OK, "scrive · " + (BlackBox.size() / 1024) + " kB su 128 · " + prev
+                        + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : ""), String.valueOf(BlackBox.size()));
                 break;
             }
             case "telecameraIndicatori": {

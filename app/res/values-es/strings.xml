@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Calefacción inteligente de la batería también en marcha, como en la app original: botón rojo cuando está encendida, punto rojo en el grupo Conducción y nueva tecla en el menú rápido</string>
     <string name="news_v122_2" formatted="false">Cámara de los intermitentes en el panel del coche: con el intermitente aparece la cámara lateral de la app 360. Necesita la app 360, apagada por defecto (Ajustes → Inicio). Gracias a lukeet332</string>
     <string name="qm_batt_heat" formatted="false">Calefacción de la batería</string>
+    <string name="set_nav_audio_title" formatted="false">Navegación y audio</string>
+    <string name="chk_unlock_boot" formatted="false">Inicio antes del desbloqueo</string>
+    <string name="chk_black_box" formatted="false">Caja negra</string>
+    <string name="chk_permissions" formatted="false">Permisos del launcher</string>
+    <string name="news_v123_1" formatted="false">Correcciones: el launcher ya no se cierra al arrancar, opción \"Navegador predeterminado\" de nuevo proporcionada, diagnóstico sin falsos errores</string>
+    <string name="news_v123_2" formatted="false">Caja negra: tras un reinicio inesperado del sistema el launcher envía solo lo que pasó antes (solo con \"Enviar registros automáticamente\" activado)</string>
+    <string name="news_v123_3" formatted="false">Coches con firmware antiguo (R40–R59): reparación del recordatorio DAB roto de la radio solo con el coche parado, y 60 s de pausa de la radio tras READY o un cambio de marcha (medida de seguridad)</string>
 </resources>

@@ -808,4 +808,11 @@
     <string name="news_v122_1" formatted="false">Inteligentne grzanie baterii także w czasie jazdy, jak w oryginalnej aplikacji: czerwony przycisk gdy włączone, czerwona kropka na grupie Jazda i nowy klawisz w szybkim menu</string>
     <string name="news_v122_2" formatted="false">Kamera kierunkowskazów w panelu auta: po włączeniu kierunkowskazu pojawia się kamera boczna aplikacji 360. Wymaga aplikacji 360, domyślnie wyłączona (Ustawienia → Ekran główny). Dzięki dla lukeet332</string>
     <string name="qm_batt_heat" formatted="false">Ogrzewanie akumulatora</string>
+    <string name="set_nav_audio_title" formatted="false">Nawigacja i audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start przed odblokowaniem</string>
+    <string name="chk_black_box" formatted="false">Czarna skrzynka</string>
+    <string name="chk_permissions" formatted="false">Uprawnienia launchera</string>
+    <string name="news_v123_1" formatted="false">Poprawki: launcher już się nie zawiesza przy starcie, ustawienie „Domyślna nawigacja” znów w proporcjach, diagnostyka bez fałszywych błędów</string>
+    <string name="news_v123_2" formatted="false">Czarna skrzynka: po nieoczekiwanym restarcie systemu launcher sam wysyła, co działo się wcześniej (tylko przy włączonym „Wysyłaj logi automatycznie”)</string>
+    <string name="news_v123_3" formatted="false">Auta ze starym firmware (R40–R59): naprawa uszkodzonego przypomnienia DAB radia tylko na postoju oraz 60 s przerwy radia po READY lub zmianie biegu (środek ostrożności)</string>
 </resources>

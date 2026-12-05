@@ -1070,7 +1070,8 @@ public final class SettingsView extends FrameLayout {
             if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
             tileRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
-        card.addView(row(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, false));
+        // 1.2.3: tre pulsanti sotto il testo (in tedesco la riga diventava troppo alta)
+        card.addView(rowBelow(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, false));
         // 1.0.0 (punto 8): cosa apre il tasto 360
         String cam = prefs.cam360();
         boolean camApp = cam.startsWith(Prefs.CAM_APP);
@@ -1090,9 +1091,13 @@ public final class SettingsView extends FrameLayout {
             });
             ch.setPadding(tp(20), 0, tp(20), 0);
             if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+            if (i == 2) {   // 1.2.3: nome dell'app lungo accorciato con i puntini
+                ch.setMaxWidth(tp(340));
+                ch.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
             camRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
-        card.addView(row(c, L.s(R.string.set_cam360), L.s(R.string.set_cam360_sub), camRow, true));
+        card.addView(rowBelow(c, L.s(R.string.set_cam360), L.s(R.string.set_cam360_sub), camRow, true));   // 1.2.3
         col.addView(card, topFull(14));
     }
 
@@ -1476,7 +1481,8 @@ public final class SettingsView extends FrameLayout {
 
     /** 1.0.8 (punto 4): Media e navigazione - sorgenti, navigatore predefinito, loghi radio, CarPlay/AA con dongle. */
     private void buildMedia(Context c, LinearLayout col) {
-        col.addView(label(c, L.s(R.string.set_nav_default)));
+        // 1.2.3: titolo generale della scheda (prima ripeteva "Navigatore predefinito", che è la prima riga)
+        col.addView(label(c, L.s(R.string.set_nav_audio_title)));
         LinearLayout card = card(c);
         // 1.0.4 (issue #27): app di navigazione: MG (predefinita), quella del telefono, oppure un'app installata
         String navPref = prefs.navApp();
@@ -1497,11 +1503,18 @@ public final class SettingsView extends FrameLayout {
                 host.settingsChanged(false);
                 reshow();
             });
+            // 1.2.3: pulsanti come le altre scelte sulle schede (choices(): non scelti con lo sfondo del pannello, che
+            // sulla scheda color chip si vede), nome dell'app lungo accorciato con i puntini
             ch.setPadding(tp(20), 0, tp(20), 0);
             if (i != navSel) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+            if (i == 2) {
+                ch.setMaxWidth(tp(340));
+                ch.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
             navRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
-        card.addView(row(c, L.s(R.string.set_nav_default), L.s(R.string.set_nav_default_sub), navRow, false));
+        // 1.2.3: titolo e spiegazione sopra a tutta larghezza, pulsanti sotto (prima la riga diventava altissima)
+        card.addView(rowBelow(c, L.s(R.string.set_nav_default), L.s(R.string.set_nav_default_sub), navRow, false));
         // 1.0.4 (issue #28): sorgenti audio da mostrare (almeno una)
         int[] srcIds = {com.mg4.launcher.svc.MediaClient.SRC_RADIO, com.mg4.launcher.svc.MediaClient.SRC_USB,
                 com.mg4.launcher.svc.MediaClient.SRC_BT, com.mg4.launcher.svc.MediaClient.SRC_ONLINE};
@@ -1893,7 +1906,7 @@ public final class SettingsView extends FrameLayout {
             act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
             oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
         }
-        hc.addView(row(c, L.s(R.string.officina_title), officina
+        hc.addView(rowBelow(c, L.s(R.string.officina_title), officina   // 1.2.3: scelte e pulsante sotto il testo
                 ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
         hc.addView(subRow(c, L.s(R.string.set_launch_more), L.s(R.string.set_launch_more_sub), SUB_LAUNCH_MORE, true));
         col.addView(hc, topFull(14));

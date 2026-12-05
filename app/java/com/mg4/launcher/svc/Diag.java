@@ -43,6 +43,7 @@ public final class Diag {
         if (!v.equals(old)) {
             Log.i(TAG, key + " = " + v);
             EVENTS.addLast(now() + "  " + key + " = " + v);
+            BlackBox.line(key + " = " + v);   // 1.2.3: scatola nera
             while (EVENTS.size() > 400) EVENTS.removeFirst();
         }
     }
@@ -62,6 +63,7 @@ public final class Diag {
         String line = now() + "  " + where + ": " + msg;
         Log.w(TAG, line);
         EVENTS.addLast(line);
+        BlackBox.line("errore " + where + ": " + msg);
         while (EVENTS.size() > 400) EVENTS.removeFirst();
         if (!ERRORS.isEmpty() && ERRORS.peekLast().endsWith(where + ": " + msg)) return;
         ERRORS.addLast(line);
@@ -168,20 +170,14 @@ public final class Diag {
         return false;
     }
 
-    /** Crash recenti di tutte le app (buffer crash di logcat, serve READ_LOGS concesso dalla firma platform). */
+    /**
+     * Crash recenti di tutte le app (buffer crash di logcat, serve READ_LOGS concesso dalla firma platform).
+     * 1.2.3: per tempo, da 10 minuti prima dell'avvio di Android, al massimo 150 kB (inizio e fine), non più le ultime
+     * 300 righe: dopo un riavvio con tanti crash il primo, quello che conta, restava fuori.
+     */
     private static String crashes() {
-        StringBuilder sb = new StringBuilder();
-        try {
-            Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-b", "crash", "-v", "time", "-t", "300"});
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"))) {
-                String l;
-                while ((l = r.readLine()) != null) sb.append(l).append('\n');
-            }
-            p.waitFor();
-        } catch (Exception e) {
-            sb.append("non disponibile: ").append(e).append('\n');
-        }
-        return sb.length() == 0 ? "nessuno\n" : sb.toString();
+        String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
+        return t.isEmpty() ? "nessuno\n" : t;
     }
 
     /**
@@ -242,6 +238,7 @@ public final class Diag {
         sb.append("===== VALORI ATTUALI =====\n").append(dump()).append('\n');
         sb.append("===== EVENTI RECENTI =====\n").append(events()).append('\n');
         sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes()).append('\n');
+        sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());
         return sb.toString();

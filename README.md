@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.2.2.apk"><img alt="Scarica / Download 1.2.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.2.3.apk"><img alt="Scarica / Download 1.2.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -89,8 +89,8 @@
 <sub>Dimensione comandi <b>Molto grande</b>, di notte: tutte le sorgenti con la scritta · <i>Control size <b>Extra large</b>, at night: every source keeps its label</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/impostazioni-1.1.0-media.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
-<sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.2.3-media.png" alt="Impostazioni, Media e navigazione (simulazione)" width="100%"><br>
+<sub><b>Media e navigazione</b>: navigatore predefinito, sorgenti, Android Auto nel riquadro mappe · <i><b>Media and navigation</b>: default navigator, sources, Android Auto in the map panel</i></sub></td>
 <td width="50%" valign="top"><img src="docs/tendina-1.1.0.png" alt="Tendina dall'alto con Wi-Fi, hotspot e dati mobili (simulazione)" width="100%"><br>
 <sub><b>Tendina dall'alto</b> con Wi-Fi, Bluetooth, hotspot e dati mobili · <i><b>Pull-down panel</b> with Wi-Fi, Bluetooth, hotspot and mobile data</i></sub></td>
 </tr>
@@ -380,6 +380,21 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.2.3
+Correzioni
+- Il launcher non va più in crash all'accensione, prima dello sblocco (succedeva tre volte a ogni avvio dalla 1.2.0).
+- **Scatola nera**: il launcher tiene gli ultimi eventi in una piccola memoria (al massimo 128 kB). Dopo un riavvio
+  inatteso dell'infotainment manda da solo cosa è successo prima (solo con "Invio automatico dei log" acceso). Nella
+  diagnostica c'è la nuova sezione "Avvio precedente".
+- I crash di prima di un riavvio restano nel log (il buffer dei crash si legge per tempo, non più per numero di righe).
+- La voce **Navigatore predefinito** è di nuovo proporzionata (pulsanti sotto il testo). Lo stesso per "Il tasto 360
+  apre", "Riquadro accanto al clima" e "Modalità officina".
+- Diagnostica senza falsi errori nei permessi: quelli di app non installate o facoltativi non contano.
+- Sulle auto con firmware vecchio (R40–R59):
+  - la riparazione del promemoria DAB rotto della radio è più decisa, ma si fa solo da fermi in P;
+  - per 60 s dopo READY o un cambio marcia il launcher non interroga la radio da solo e rimanda i comandi automatici.
+    È una misura di sicurezza, non la causa del riavvio in D (issue #4): quella resta da trovare con la scatola nera.
 
 #### 1.2.2
 - **Riscaldamento intelligente della batteria anche in marcia**, come nell'app originale (issue #37, grazie a
@@ -1159,6 +1174,22 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.2.3
+Fixes
+- The launcher no longer crashes at start-up before unlock (it happened three times at every boot since 1.2.0).
+- **Black box**: the launcher keeps the latest events in a small memory (at most 128 kB). After an unexpected restart of
+  the infotainment it sends by itself what happened before (only with "Send logs automatically" on). The diagnostics
+  have a new "Previous start" section.
+- Crashes from before a restart stay in the log (the crash buffer is read by time, no longer by number of lines).
+- The **Default navigator** setting is back in proportion (buttons under the text). The same for "The 360 button
+  opens", "Panel next to the climate" and "Service mode".
+- Diagnostics without false permission errors: those of apps that are not installed, or optional ones, do not count.
+- On cars with old firmware (R40–R59):
+  - repair of the broken DAB radio reminder is more decisive, but only when parked in P;
+  - for 60 s after READY or a gear change the launcher does not query the radio by itself and postpones automatic
+    commands. This is a safety measure, not the cause of the restart in D (issue #4): that is still to be found with
+    the black box.
 
 #### 1.2.2
 - **Intelligent battery heating while driving too**, as in the original app (issue #37, thanks to **confor1max**). State

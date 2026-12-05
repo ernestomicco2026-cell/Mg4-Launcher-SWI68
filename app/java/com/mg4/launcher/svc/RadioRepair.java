@@ -4,10 +4,7 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -24,70 +21,62 @@ import java.util.Locale;
  * (come "pm clear com.saicmotor.service.radio"), solo quando il servizio NON è in esecuzione: così il
  * promemoria rotto sparisce senza far morire il servizio con la sessione DAB aperta.
  * <p>
- * 0.9.2: se il servizio è in <b>crash continuo</b> (almeno {@link #LOOP_CRASHES} crash dei promemoria negli ultimi
- * {@link #LOOP_WINDOW_MS} ms) non sarà mai "fermo": muore e riparte da solo ogni secondo, e a ogni morte con la sessione
+ * 0.9.2: se il servizio è in <b>crash continuo</b> (1.2.3: almeno {@link #LOOP_CRASHES} crash dei promemoria in questo
+ * avvio di Android) non sarà mai "fermo": muore e riparte da solo ogni secondo, e a ogni morte con la sessione
  * DAB aperta può riavviare tutto l'infotainment. In quel caso i dati si cancellano anche col servizio in esecuzione
  * (al massimo un riavvio, poi il giro si ferma). Visto nei log su due auto con radio 3A111 (riavvii ogni 10–15 minuti).
+ * 1.2.3 (issue #4): si cancella solo in P e ferma, mai in marcia. Se il promemoria ricompare dopo una riparazione, la
+ * riga radio.riparazione.ricomparso dice dopo quanto e quali app/processi si sono visti nel frattempo.
  */
 public final class RadioRepair {
     public static final String PKG = "com.saicmotor.service.radio";
     private static final String PREFS = "radio_repair";
     private static final int MAX_PER_DAY = 3;
-    /** Crash continuo: almeno tanti crash dei promemoria in questo intervallo. */
+    /** Crash continuo: almeno tanti crash dei promemoria in questo avvio di Android (1.2.3; prima negli ultimi 120 s). */
     static final int LOOP_CRASHES = 3;
-    static final long LOOP_WINDOW_MS = 120_000;
-    /** Crash dei promemoria trovati nell'ultima lettura del buffer, negli ultimi LOOP_WINDOW_MS. */
+    /** Crash dei promemoria di questo avvio di Android trovati nell'ultima lettura del buffer. */
     private static volatile int recentCrashes;
 
     private RadioRepair() {
     }
 
-    /** Ultimo crash "promemoria DAB" trovato nel buffer crash (ms, anno corrente), 0 se nessuno. */
+    /** Solo per le prove. */
+    static int recentCrashesForTest() {
+        return recentCrashes;
+    }
+
+    /**
+     * Ultimo crash "promemoria DAB" trovato nel buffer crash (ms), 0 se nessuno.
+     * 1.2.3: si legge tutto il buffer (per tempo, non più le ultime 600 righe) e si contano i crash di QUESTO avvio di
+     * Android (anche quelli con l'orologio non ancora impostato, "01-01"): sono loro il "crash continuo".
+     */
     static long lastAlarmCrash() {
         long last = 0;
-        int recent = 0;
-        long now = System.currentTimeMillis();
+        int thisBoot = 0;
+        long boot = CrashLog.bootWall();
         try {
-            Process p = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-b", "crash", "-v", "time", "-t", "600"});
-            String stamp = null;
             boolean radioBlock = false;
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"))) {
-                String l;
-                while ((l = r.readLine()) != null) {
-                    if (l.contains("FATAL EXCEPTION")) {
-                        stamp = l.length() >= 18 ? l.substring(0, 18) : null;
-                        radioBlock = false;
-                    } else if (l.contains("Process: " + PKG + ",")) {
-                        radioBlock = true;
-                    } else if (radioBlock && stamp != null && l.contains("ProgramAlarm.setProgramReminder")) {
-                        long t = parse(stamp);
-                        if (t > last) last = t;
-                        if (t > 0 && now - t >= -60_000 && now - t <= LOOP_WINDOW_MS) recent++;
-                        radioBlock = false;
-                    }
+            long stamp = 0;
+            for (CrashLog.Line ln : CrashLog.all()) {
+                String l = ln.text;
+                if (l.contains("FATAL EXCEPTION")) {
+                    stamp = ln.at;
+                    radioBlock = false;
+                } else if (l.contains("Process: " + PKG + ",")) {
+                    radioBlock = true;
+                } else if (radioBlock && stamp != 0 && l.contains("ProgramAlarm.setProgramReminder")) {
+                    // orologio non impostato: è di questo avvio, poco dopo l'avvio del kernel
+                    long t = stamp == -1 ? boot + 1000 : stamp;
+                    if (t > last) last = t;
+                    if (stamp == -1 || t >= boot - 60_000) thisBoot++;
+                    radioBlock = false;
                 }
             }
-            p.waitFor();
         } catch (Exception e) {
             Diag.error("radio.riparazione.log", e.toString());
         }
-        recentCrashes = recent;
+        recentCrashes = thisBoot;
         return last;
-    }
-
-    private static long parse(String stamp) {
-        try {
-            SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US);
-            Calendar c = Calendar.getInstance();
-            Calendar s = Calendar.getInstance();
-            s.setTime(f.parse(stamp.trim()));
-            s.set(Calendar.YEAR, c.get(Calendar.YEAR));
-            // un crash di dicembre letto a gennaio è dell'anno prima
-            if (s.getTimeInMillis() > c.getTimeInMillis() + 86_400_000L) s.add(Calendar.YEAR, -1);
-            return s.getTimeInMillis();
-        } catch (Exception e) {
-            return 0;
-        }
     }
 
     static boolean serviceRunning(Context ctx) {
@@ -123,6 +112,7 @@ public final class RadioRepair {
      * @return true se il problema c'è ed è ancora da riparare (servizio in esecuzione o riparazione fallita)
      */
     public static boolean check(Context ctx) {
+        app = ctx.getApplicationContext();
         long crash = lastAlarmCrash();
         SharedPreferences sp;
         try {
@@ -147,23 +137,85 @@ public final class RadioRepair {
             Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": già " + count + " riparazioni oggi, mi fermo");
             return true;
         }
+        // 1.2.3: il promemoria rotto è tornato dopo una riparazione → chi l'ha riscritto? (una riga per crash)
+        if (done > 0 && sp.getLong("ricomparsoPer", 0) != crash) {
+            sp.edit().putLong("ricomparsoPer", crash).apply();
+            Diag.put("radio.riparazione.ricomparso", "dopo " + Math.max(0, (crash - done) / 60_000) + " min (riparata " + clock(done)
+                    + ", crash " + clock(crash) + ") · app davanti nel frattempo: " + nz(sp.getString("fg", ""))
+                    + " · processi nuovi: " + nz(newProcesses(ctx, sp.getString("procs", ""))));
+        }
+        // 1.2.3: "crash continuo" = almeno 3 crash dei promemoria in QUESTO avvio di Android (non solo negli ultimi 120 s)
         boolean loop = recentCrashes >= LOOP_CRASHES;
         if (serviceRunning(ctx) && !loop) {
             Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": servizio radio in esecuzione, aspetto che si fermi");
             return true;
         }
-        if (loop) Diag.put("radio.riparazione.crashContinuo", recentCrashes + " crash in " + (LOOP_WINDOW_MS / 1000)
-                + " s: cancello i dati anche col servizio in esecuzione");
+        // 1.2.3: si cancella solo in P e ferma, mai in marcia; altrimenti si aspetta la prossima P (la radio resta ferma)
+        int parked = SafetyPause.parked();
+        if (parked != 1) {
+            Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": "
+                    + (parked == 0 ? "aspetto la P e l'auto ferma (mai in marcia)" : "aspetto di leggere marcia e velocità"));
+            return true;
+        }
+        if (loop) Diag.put("radio.riparazione.crashContinuo", recentCrashes + " crash dei promemoria in questo avvio di Android"
+                + " · in P e ferma: cancello i dati anche col servizio in esecuzione");
         String res = clear(ctx);
         boolean ok = res.startsWith("ok");
         if (ok) {
-            sp.edit().putLong("at", now).putLong("day", count == 0 ? now : day).putInt("count", count + 1).apply();
+            sp.edit().putLong("at", now).putLong("day", count == 0 ? now : day).putInt("count", count + 1)
+                    .putString("fg", "").putString("procs", processes(ctx)).apply();
         }
         Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + (loop ? " (crash continuo)" : "")
                 + " → dati del servizio radio cancellati: " + res);
         if (!ok) Diag.error("radio.riparazione", res);
         return !ok;
     }
+
+    private static String nz(String s) {
+        return s == null || s.isEmpty() ? "nessuna" : s;
+    }
+
+    /** Nomi dei processi in esecuzione (solo nomi di pacchetto/processo, ordinati). */
+    static String processes(Context ctx) {
+        try {
+            ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+            List<ActivityManager.RunningAppProcessInfo> list = am.getRunningAppProcesses();
+            java.util.TreeSet<String> names = new java.util.TreeSet<>();
+            if (list != null) for (ActivityManager.RunningAppProcessInfo pi : list) if (pi.processName != null) names.add(pi.processName);
+            return android.text.TextUtils.join(",", names);
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    /** Processi di adesso che non c'erano al momento della riparazione. */
+    private static String newProcesses(Context ctx, String before) {
+        java.util.Set<String> old = new java.util.HashSet<>(java.util.Arrays.asList(before.split(",")));
+        StringBuilder sb = new StringBuilder();
+        for (String p : processes(ctx).split(",")) {
+            if (p.isEmpty() || old.contains(p)) continue;
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(p);
+        }
+        return sb.toString();
+    }
+
+    /** 1.2.3: app arrivata davanti (dalla scatola nera): si ricorda fino alla prossima riparazione, al massimo 30 nomi. */
+    static void noteForeground(String pkg) {
+        Context c = app;
+        if (c == null || pkg == null || pkg.isEmpty()) return;
+        try {
+            SharedPreferences sp = prefs(c);
+            if (sp.getLong("at", 0) == 0) return;   // mai riparata: non serve
+            String fg = sp.getString("fg", "");
+            for (String x : fg.split(", ")) if (x.equals(pkg)) return;
+            if (fg.split(", ").length >= 30) return;
+            sp.edit().putString("fg", fg.isEmpty() ? pkg : fg + ", " + pkg).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static volatile Context app;
 
     /** ActivityManager.clearApplicationUserData(pacchetto, null): serve CLEAR_APP_USER_DATA (firma platform). */
     private static String clear(Context ctx) {
