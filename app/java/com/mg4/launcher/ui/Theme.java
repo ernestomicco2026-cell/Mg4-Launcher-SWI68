@@ -27,6 +27,17 @@ public final class Theme {
         onAccent = luminance(accent) > 0.6 ? 0xFF111318 : 0xFFFFFFFF;
     }
 
+    /**
+     * 1.3.0 (punto 4): colori SOLO per le icone del meteo (decisione di Ernesto): giallo del sole, grigi delle nuvole,
+     * blu della neve. Il resto del launcher resta sulla palette MG4 di sempre; arancione e blu sono quelli della palette.
+     */
+    public static final class Meteo {
+        public static final int SUN = 0xFFFFB020, MOON = 0xFFCBD3E1, CLOUD = 0xFFB8C0CA, CLOUD_DARK = 0xFF8A99A6,
+                RAIN = 0xFF4FB3FF, SNOW = 0xFF7AD3FF, FOG = 0xFF9AA2AA, WIND = 0xFF7AB9E2, FROST = 0xFF4FB3FF, HOT = 0xFFFF7A3D;
+
+        private Meteo() {}
+    }
+
     /** 1.0.0: ultimo tema applicato e quando è cambiato. */
     private static Boolean lastDay;
     private static String lastChange = "—";

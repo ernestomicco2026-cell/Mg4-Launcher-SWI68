@@ -1,164 +1,334 @@
 package com.mg4.launcher.ui;
 
 import android.accessibilityservice.AccessibilityService;
+import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.RectF;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.mg4.launcher.L;
 import com.mg4.launcher.R;
 import com.mg4.launcher.svc.Diag;
+import com.mg4.launcher.svc.NetToggles;
 import com.mg4.launcher.svc.SysSettings;
+import com.mg4.launcher.svc.Weather;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * 1.0.8 (punto 6, issue SWI68 #42): tendina del launcher dal bordo alto. Sulla SWI68 il comando di Android per le
- * impostazioni rapide risponde "fatto" ma il sistema SAIC non mostra niente: qui c'è una tendina nostra, nello stile del
- * launcher. Voci solo se l'auto le lascia comandare davvero (lette prima e rilette dopo il comando); una voce che non
- * risponde resta nascosta e finisce nel log (tendina.voci):
+ * 1.3.0 (punto 3, decisione di Ernesto "tipo A"): tendina dall'alto nuova, stile Android, come tendina-A-giorno/notte.png.
  * <ul>
- * <li>luminosità dello schermo (SettingsService SAIC, come la tendina di sistema);</li>
- * <li>luminosità automatica (stesso servizio).</li>
+ *   <li>pannello a tutta larghezza dall'alto, angoli in basso arrotondati, ombra; sotto la home leggermente scurita;</li>
+ *   <li>in alto ora grande, data, meteo (icona + temperatura), icone di stato (Bluetooth, Wi-Fi, rete) e la rotella delle
+ *   impostazioni del launcher;</li>
+ *   <li>barra della luminosità a tutta larghezza (56 dp) con il valore in % a destra;</li>
+ *   <li>8 riquadri in 2 righe da 4: icona in un cerchio, nome e stato. Acceso = riquadro pieno col colore del testo e
+ *   testo invertito; spento = riquadro grigio (chip). Tocco = accende/spegne (rilettura dopo il comando); pressione
+ *   lunga = impostazioni di quella funzione. Quali e in che ordine si sceglie in Gesti → Tendina; quelli che l'auto non
+ *   permette (lettura non riuscita o comando che non risponde) non compaiono;</li>
+ *   <li>in basso una linguetta: si chiude scorrendo verso l'alto, toccando fuori o con Indietro;</li>
+ *   <li>apertura e chiusura animate (250 ms), anche col dito che trascina dal bordo alto ({@link #beginDrag}).</li>
  * </ul>
- * 1.1.0 (punto 7, issue SWI68 #50): Wi-Fi, Bluetooth, hotspot e dati mobili con lo stato (NetToggles): solo le voci
- * che si leggono e che hanno risposto ai comandi; quella che non cambia resta nascosta fino al prossimo avvio
- * (log tendina.rete). Spegni schermo: resta fuori. Volume della voce del navigatore: nel firmware R69 non c'è un
- * comando pubblico, quindi non c'è. Aprire la tendina toccando le icone di stato in alto a destra non si fa: quella
- * zona è della barra di sistema SAIC e per sentirne i tocchi bisognerebbe coprirla (si ruberebbero i tocchi al
- * sistema). Un tocco fuori dalla tendina la chiude.
+ * Comandi come prima (NetToggles, SysSettings), sempre con rilettura. Log: tendina.stato (aperta/chiusa e motivo),
+ * tendina.riquadro (riquadro toccato ed esito), tendina.voci (riquadri disponibili su questa auto). Nei log niente nomi
+ * di reti o di telefoni.
  */
 public final class TopPanel {
-    private static FrameLayout root;
-    private static AccessibilityService owner;
+    private static final long ANIM_MS = 250;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static boolean othersLogged;
-    /** Voce che non ha risposto al comando (rilettura diversa): dalla prossima apertura resta nascosta. */
-    private static volatile boolean brightDead, autoDead;
+
+    private static FrameLayout root;
+    private static LinearLayout panel;
+    private static AccessibilityService owner;
+    private static Theme theme;
+    private static boolean closing, dragging;
+    private static ValueAnimator anim;
+    /** Riquadri che non hanno risposto al comando: nascosti fino al prossimo avvio. */
+    private static final java.util.Set<String> DEAD = new java.util.HashSet<>();
+    private static volatile boolean brightDead;
+    private static String lastVoci = "";
+    private static TextView clockTv, dateTv, wxTempTv, brightTv, netTypeTv;
+    private static ImageView wxIcon, btIcon, wifiIcon, sigIcon;
+    private static BrightBar brightBar;
+    private static final Map<String, Tile> TILES = new LinkedHashMap<>();
 
     private TopPanel() {}
 
     public static boolean isOpen() {
-        return root != null;
+        return root != null && !closing;
     }
 
+    // ---- apertura ------------------------------------------------------------------------------------------
+
+    /** Apertura completa (animata). */
     public static void open(AccessibilityService svc) {
         if (root != null) return;
-        Context c = svc.getApplicationContext();
-        SysSettings.start(c);
-        new Thread(() -> {
-            int bright = SysSettings.brightness(), auto = SysSettings.autoBrightness();
-            int[] net = new int[4];
-            for (int k = 0; k < 4; k++) net[k] = com.mg4.launcher.svc.NetToggles.dead(k) ? -1 : com.mg4.launcher.svc.NetToggles.state(c, k);
-            MAIN.post(() -> show(svc, bright, auto, net));
-        }, "mg4-tendina").start();
+        if (!build(svc)) return;
+        Diag.put("tendina.stato", "aperta");
+        panel.post(() -> animateTo(0, null));
     }
 
-    private static final int[] NET_LABELS = {R.string.tp_wifi, R.string.tp_bluetooth, R.string.tp_hotspot, R.string.tp_data};
-
-    private static void show(AccessibilityService svc, int bright, int auto, int[] net) {
+    /** 1.3.0: il dito ha iniziato a scendere dal bordo alto: la tendina segue il dito. */
+    public static void beginDrag(AccessibilityService svc) {
         if (root != null) return;
+        if (!build(svc)) return;
+        dragging = true;
+    }
+
+    /** Spostamento del dito dall'inizio del gesto (px, verso il basso positivo). */
+    public static void dragTo(float dy) {
+        if (root == null || !dragging || panel.getHeight() == 0) return;
+        float h = panel.getHeight();
+        setOffset(Math.min(0, -h + dy));
+    }
+
+    /** Dito sollevato: si apre se è scesa almeno di un terzo o il dito andava giù in fretta, altrimenti si richiude. */
+    public static void endDrag(float velocityY) {
+        if (root == null || !dragging) return;
+        dragging = false;
+        float h = Math.max(1, panel.getHeight());
+        float shown = 1 + panel.getTranslationY() / h;
+        if (shown > 0.33f || velocityY > 800) {
+            Diag.put("tendina.stato", "aperta (trascinata)");
+            animateTo(0, null);
+        } else {
+            close("trascinata poco");
+        }
+    }
+
+    private static boolean build(AccessibilityService svc) {
         Context c = svc.getApplicationContext();
+        SysSettings.start(c);
         Prefs p = new Prefs(c);
         Theme t = Theme.current(c, p);
+        theme = t;
+        closing = false;
         FrameLayout r = new FrameLayout(svc);
-        r.setBackgroundColor(t.shadow);   // palette MG4
+        r.setBackgroundColor(t.day ? 0x66000000 : 0x99000000);
+        r.getBackground().setAlpha(0);
         r.setClickable(true);
         r.setOnClickListener(v -> close("tocco fuori dalla tendina"));
-        LinearLayout panel = Ui.column(svc);
-        panel.setBackground(Ui.round(t.panel, Ui.dp(svc, 28)));
-        panel.setPadding(Ui.dp(svc, 32), Ui.dp(svc, 24), Ui.dp(svc, 32), Ui.dp(svc, 28));
-        panel.setClickable(true);
-        panel.addView(Ui.text(svc, L.s(R.string.tp_title), 24, t.text, Ui.MEDIUM));
-        StringBuilder log = new StringBuilder();
-        if (brightDead) {
-            bright = -1;
-            log.append("luminosità no (non ha risposto al comando) · ");
-        }
-        if (autoDead) auto = -1;
-        if (bright >= 0) {
-            panel.addView(Ui.text(svc, L.s(R.string.tp_brightness), 18, t.sub, Ui.REGULAR), top(svc, 18));
-            SeekBar sb = new SeekBar(svc);
-            sb.setMax(100);
-            sb.setProgress(Math.round(bright / 2.55f));
-            sb.setProgressTintList(android.content.res.ColorStateList.valueOf(t.text));
-            sb.setThumbTintList(android.content.res.ColorStateList.valueOf(t.text));
-            sb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(t.track));
-            sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override
-                public void onProgressChanged(SeekBar s, int v, boolean fromUser) {
-                    if (fromUser) setBrightness(v, false);
-                }
-
-                @Override
-                public void onStartTrackingTouch(SeekBar s) {
-                }
-
-                @Override
-                public void onStopTrackingTouch(SeekBar s) {
-                    setBrightness(s.getProgress(), true);
-                }
-            });
-            panel.addView(sb, Ui.margins(new LinearLayout.LayoutParams(-1, Ui.tp(svc, 56)), 0, Ui.dp(svc, 6), 0, 0));
-            log.append("luminosità sì (").append(bright).append("/255)");
-        } else {
-            if (!brightDead) log.append("luminosità no (servizio impostazioni non risponde)");
-        }
-        if (auto >= 0) {
-            boolean[] on = {auto == 1};
-            TextView a = Ui.text(svc, L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off), 20, t.text, Ui.MEDIUM);
-            a.setGravity(Gravity.CENTER_VERTICAL);
-            a.setPadding(Ui.dp(svc, 20), 0, Ui.dp(svc, 20), 0);
-            a.setBackground(Ui.pressable(svc, t.chip, 18, t));
-            a.setClickable(true);
-            a.setOnClickListener(v -> toggleAuto(svc, a, on));
-            panel.addView(a, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(svc, 60)), 0, Ui.dp(svc, 14), 0, 0));
-            log.append(" · luminosità automatica sì");
-        } else {
-            log.append(" · luminosità automatica no");
-        }
-        // 1.1.0 (punto 7): rete, pulsanti a due per riga (con i testi grandi quattro non stanno in una); solo le voci leggibili
-        LinearLayout netRow = null;
-        for (int k = 0; k < 4; k++) {
-            log.append(" · ").append(com.mg4.launcher.svc.NetToggles.name(k)).append(net[k] < 0 ? " no" : " sì");
-            if (net[k] < 0) continue;
-            final int kind = k;
-            boolean[] on = {net[k] == 1};
-            TextView b = Ui.text(svc, netText(kind, on[0]), 20, t.text, Ui.MEDIUM);
-            b.setGravity(Gravity.CENTER);
-            b.setPadding(Ui.dp(svc, 20), 0, Ui.dp(svc, 20), 0);
-            b.setBackground(Ui.pressable(svc, t.chip, 18, t));
-            b.setClickable(true);
-            b.setOnClickListener(v -> toggleNet(svc, b, kind, on));
-            if (netRow == null || netRow.getChildCount() == 2) {
-                netRow = Ui.row(svc);
-                panel.addView(netRow, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, Ui.dp(svc, 14), 0, 0));
+        r.setFocusableInTouchMode(true);
+        r.setOnKeyListener((v, code, e) -> {
+            if (code == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP) {
+                close("Indietro");
+                return true;
             }
-            netRow.addView(b, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(svc, 60)), netRow.getChildCount() == 0 ? 0 : Ui.dp(svc, 10), 0, 0, 0));
-        }
-        if (!othersLogged) {
-            othersLogged = true;
-            log.append(" · fuori: spegni schermo, volume voce del navigatore (nessun comando nel firmware R69)");
-        }
-        Diag.put("tendina.voci", log.toString());
-        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(svc, 900), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        pl.topMargin = Ui.dp(svc, 12);
-        r.addView(panel, pl);
+            return code == KeyEvent.KEYCODE_BACK;
+        });
+        LinearLayout pn = new PanelLayout(svc);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(t.panel);
+        float rad = Ui.dp(svc, 40);
+        bg.setCornerRadii(new float[]{0, 0, 0, 0, rad, rad, rad, rad});
+        pn.setBackground(bg);
+        pn.setElevation(Ui.dp(svc, 24));
+        pn.setPadding(Ui.dp(svc, 48), Ui.dp(svc, 22), Ui.dp(svc, 48), Ui.dp(svc, 14));
+        pn.setClickable(true);
+        addHeader(svc, pn, t);
+        addBrightness(svc, pn, t);
+        addTiles(svc, pn, t, p);
+        addHandle(svc, pn, t);
+        swipeUpToClose(svc, pn);
+        r.addView(pn, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
         try {
             ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).addView(r, lp);
-            root = r;
-            owner = svc;
         } catch (Throwable e) {
-            Diag.put("tendina.gesto", "tendina non aperta: " + e.getClass().getSimpleName());
+            Diag.put("tendina.stato", "non aperta: " + e.getClass().getSimpleName());
+            return false;
         }
+        root = r;
+        panel = pn;
+        owner = svc;
+        pn.setTranslationY(-Ui.dp(svc, 720));   // fuori dallo schermo finché non si conosce l'altezza
+        pn.addOnLayoutChangeListener((v, l, tp, rr, b, ol, ot, or, ob) -> {
+            if (ob - ot == 0 && b - tp > 0 && !dragging && anim == null) setOffset(-(b - tp));
+        });
+        r.requestFocus();
+        tick.run();
+        readAll(c);
+        return true;
+    }
+
+    private static void setOffset(float y) {
+        if (panel == null || root == null) return;
+        panel.setTranslationY(y);
+        float h = Math.max(1, panel.getHeight());
+        float shown = Math.max(0, Math.min(1, 1 + y / h));
+        root.getBackground().setAlpha(Math.round(255 * shown));
+    }
+
+    private static void animateTo(float target, Runnable end) {
+        if (panel == null) return;
+        if (anim != null) anim.cancel();
+        ValueAnimator a = ValueAnimator.ofFloat(panel.getTranslationY(), target);
+        a.setDuration(ANIM_MS);
+        a.setInterpolator(new DecelerateInterpolator());
+        a.addUpdateListener(v -> setOffset((Float) v.getAnimatedValue()));
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            boolean cancelled;
+
+            @Override
+            public void onAnimationCancel(android.animation.Animator animation) {
+                cancelled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (anim == a) anim = null;
+                if (!cancelled && end != null) end.run();
+            }
+        });
+        anim = a;
+        a.start();
+    }
+
+    // ---- intestazione --------------------------------------------------------------------------------------
+
+    private static void addHeader(Context c, LinearLayout pn, Theme t) {
+        LinearLayout h = Ui.row(c);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        clockTv = Ui.oneLine(Ui.text(c, "", 60, t.text, Ui.LIGHT));
+        clockTv.setLetterSpacing(-0.02f);
+        h.addView(clockTv);
+        dateTv = Ui.oneLine(Ui.text(c, "", 24, t.sub, Ui.REGULAR));
+        h.addView(dateTv, Ui.margins(Ui.lp(-2, -2), Ui.dp(c, 24), Ui.dp(c, 14), 0, 0));
+        h.addView(new View(c), Ui.lpWeight(0, 1, 1));
+        wxIcon = new ImageView(c);
+        h.addView(wxIcon, Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40)));
+        wxTempTv = Ui.oneLine(Ui.text(c, "", 28, t.text, Ui.REGULAR));
+        h.addView(wxTempTv, Ui.margins(Ui.lp(-2, -2), Ui.dp(c, 8), 0, Ui.dp(c, 28), 0));
+        btIcon = Ui.icon(c, R.drawable.ic_bluetooth, t.sub, 24);
+        h.addView(btIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 18), 0));
+        wifiIcon = Ui.icon(c, R.drawable.ic_wifi, t.sub, 26);
+        h.addView(wifiIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 12), 0));
+        netTypeTv = Ui.oneLine(Ui.text(c, "", 20, t.sub, Ui.REGULAR));
+        h.addView(netTypeTv, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 6), 0));
+        sigIcon = Ui.icon(c, R.drawable.ic_signal, t.sub, 22);
+        h.addView(sigIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 28), 0));
+        for (View v : new View[]{wxIcon, wxTempTv, btIcon, wifiIcon, netTypeTv, sigIcon}) v.setVisibility(View.GONE);
+        FrameLayout gear = new FrameLayout(c);
+        gear.setBackground(Ui.pressable(c, t.chip, 30, t));
+        gear.setClickable(true);
+        gear.setContentDescription(L.s(R.string.tp_settings));
+        gear.addView(Ui.icon(c, R.drawable.ic_gear, t.text, 30), new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        gear.setOnClickListener(v -> {
+            Diag.put("tendina.riquadro", "rotella → impostazioni del launcher");
+            openLauncherSettings(c, -1);
+        });
+        h.addView(gear, Ui.lp(Ui.dp(c, 60), Ui.dp(c, 60)));
+        pn.addView(h, new LinearLayout.LayoutParams(-1, Ui.dp(c, 76)));
+    }
+
+    private static final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            if (root == null || clockTv == null) return;
+            Date d = new Date();
+            clockTv.setText(new SimpleDateFormat(android.text.format.DateFormat.is24HourFormat(clockTv.getContext()) ? "HH:mm" : "h:mm",
+                    L.locale()).format(d));
+            dateTv.setText(new SimpleDateFormat("EEEE d MMMM", L.locale()).format(d));
+            MAIN.postDelayed(this, 15_000);
+        }
+    };
+
+    // ---- luminosità ----------------------------------------------------------------------------------------
+
+    private static void addBrightness(Context c, LinearLayout pn, Theme t) {
+        LinearLayout r = Ui.row(c);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.addView(Ui.icon(c, R.drawable.ic_sun, t.sub, 22), Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 16), 0));
+        brightBar = new BrightBar(c, t);
+        r.addView(brightBar, Ui.lpWeight(0, Ui.dp(c, 56), 1));
+        r.addView(Ui.icon(c, R.drawable.ic_sun, t.text, 34), Ui.margins(Ui.lp(-2, -2), Ui.dp(c, 22), 0, 0, 0));
+        brightTv = Ui.text(c, "", 28, t.text, Ui.REGULAR);
+        brightTv.setMaxLines(1);
+        brightTv.setMinWidth(Ui.dp(c, 84));
+        brightTv.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        r.addView(brightTv, Ui.margins(Ui.lp(-2, -2), Ui.dp(c, 8), 0, 0, 0));
+        r.setVisibility(View.INVISIBLE);   // finché non si legge la luminosità
+        r.setTag("luminosita");
+        pn.addView(r, Ui.margins(new LinearLayout.LayoutParams(-1, -2), 0, Ui.dp(c, 18), 0, 0));
+    }
+
+    /** Barra grande della luminosità: parte piena nel colore del testo, sole dentro alla fine della parte piena. */
+    static final class BrightBar extends View {
+        final Theme t;
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final android.graphics.drawable.Drawable sun;
+        float pct = 0.5f;
+
+        BrightBar(Context c, Theme t) {
+            super(c);
+            this.t = t;
+            sun = c.getDrawable(R.drawable.ic_sun).mutate();
+            sun.setTint(t.text);
+            setClickable(true);
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float h = getHeight(), w = getWidth(), r = h / 2f;
+            p.setColor(t.chip);
+            cv.drawRoundRect(new RectF(0, 0, w, h), r, r, p);
+            float fx = Math.max(h, w * pct);
+            p.setColor(t.text);
+            cv.drawRoundRect(new RectF(0, 0, fx, h), r, r, p);
+            int s = Math.round(h * 0.5f);
+            sun.setTint(t.panel);
+            sun.setBounds(Math.round(fx - h / 2f - s / 2f), Math.round((h - s) / 2f), Math.round(fx - h / 2f + s / 2f), Math.round((h + s) / 2f));
+            sun.draw(cv);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            float x = Math.max(0, Math.min(1, e.getX() / Math.max(1, getWidth())));
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                case MotionEvent.ACTION_MOVE:
+                    if (e.getActionMasked() == MotionEvent.ACTION_DOWN) getParent().requestDisallowInterceptTouchEvent(true);
+                    pct = x;
+                    invalidate();
+                    showBright(Math.round(x * 100));
+                    setBrightness(Math.round(x * 100), false);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    pct = x;
+                    invalidate();
+                    setBrightness(Math.round(x * 100), true);
+                    return true;
+                default:
+                    return true;
+            }
+        }
+    }
+
+    private static void showBright(int pct) {
+        if (brightTv != null) brightTv.setText(pct + "%");
     }
 
     private static long lastSet;
@@ -169,7 +339,7 @@ public final class TopPanel {
         long now = android.os.SystemClock.uptimeMillis();
         if (!last && now - lastSet < 200) return;
         lastSet = now;
-        int v = Math.round(pct * 2.55f);
+        int v = Math.max(1, Math.round(pct * 2.55f));
         wantBright = v;
         new Thread(() -> {
             try {
@@ -179,77 +349,606 @@ public final class TopPanel {
                 int after = SysSettings.brightness();
                 boolean ok = Math.abs(after - wantBright) <= 3;
                 if (!ok) brightDead = true;
-                Diag.put("tendina.gesto", "luminosità " + v + "/255 · riletta " + after + (ok ? " · ok" : " · NON cambiata: voce nascosta"));
+                Diag.put("tendina.riquadro", "luminosità " + v + "/255 · riletta " + after + (ok ? " · ok" : " · NON cambiata: barra nascosta"));
             } catch (Exception e) {
-                Diag.put("tendina.gesto", "luminosità non impostata: " + e.getClass().getSimpleName());
+                Diag.put("tendina.riquadro", "luminosità non impostata: " + e.getClass().getSimpleName());
             }
         }, "mg4-luminosita").start();
     }
 
-    private static void toggleAuto(AccessibilityService svc, TextView a, boolean[] on) {
-        boolean want = !on[0];
+    // ---- riquadri ------------------------------------------------------------------------------------------
+
+    /** Un riquadro: id, viste e stato letto (on 1/0, -1 = non disponibile). */
+    static final class Tile {
+        final String id;
+        final FrameLayout box;
+        final FrameLayout circle;
+        final ImageView icon;
+        final TextView name, sub;
+        int on = -1;
+        String subText = "";
+        boolean busy;
+
+        Tile(String id, FrameLayout box, FrameLayout circle, ImageView icon, TextView name, TextView sub) {
+            this.id = id;
+            this.box = box;
+            this.circle = circle;
+            this.icon = icon;
+            this.name = name;
+            this.sub = sub;
+        }
+    }
+
+    private static int iconOf(String id) {
+        switch (id) {
+            case Prefs.TP_WIFI: return R.drawable.ic_wifi;
+            case Prefs.TP_BT: return R.drawable.ic_bluetooth;
+            case Prefs.TP_DATA: return R.drawable.ic_signal;
+            case Prefs.TP_HOTSPOT: return R.drawable.ic_hotspot;
+            case Prefs.TP_NIGHT: return R.drawable.ic_moon;
+            case Prefs.TP_GESTURE: return R.drawable.ic_swipe;
+            case Prefs.TP_NAVVOICE: return R.drawable.ic_volume;
+            case Prefs.TP_SCREEN: return R.drawable.ic_screen_off;
+            default: return R.drawable.ic_brightness_auto;
+        }
+    }
+
+    public static String nameOf(String id) {
+        switch (id) {
+            case Prefs.TP_WIFI: return L.s(R.string.tp_wifi);
+            case Prefs.TP_BT: return L.s(R.string.tp_bluetooth);
+            case Prefs.TP_DATA: return L.s(R.string.tp_data);
+            case Prefs.TP_HOTSPOT: return L.s(R.string.tpt_hotspot);
+            case Prefs.TP_NIGHT: return L.s(R.string.tp_night);
+            case Prefs.TP_GESTURE: return L.s(R.string.tp_gesture);
+            case Prefs.TP_NAVVOICE: return L.s(R.string.tp_nav_voice);
+            case Prefs.TP_SCREEN: return L.s(R.string.tp_screen_off);
+            default: return L.s(R.string.tp_auto_brightness);
+        }
+    }
+
+    private static void addTiles(Context c, LinearLayout pn, Theme t, Prefs p) {
+        TILES.clear();
+        List<String> ids = new ArrayList<>(p.panelTiles());
+        LinearLayout grid = Ui.column(c);
+        grid.setTag("riquadri");
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            FrameLayout box = new FrameLayout(c);
+            box.setClickable(true);
+            box.setLongClickable(true);
+            LinearLayout in = Ui.row(c);
+            in.setGravity(Gravity.CENTER_VERTICAL);
+            FrameLayout circle = new FrameLayout(c);
+            ImageView ic = Ui.icon(c, iconOf(id), t.text, 28);
+            circle.addView(ic, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+            in.addView(circle, Ui.lp(Ui.dp(c, 62), Ui.dp(c, 62)));
+            LinearLayout txt = Ui.column(c);
+            TextView nm = Ui.oneLine(Ui.text(c, nameOf(id), 26, t.text, Ui.MEDIUM));
+            txt.addView(nm);
+            TextView sb = Ui.oneLine(Ui.text(c, "", 20, t.sub, Ui.REGULAR));
+            txt.addView(sb, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, Ui.dp(c, 2), 0, 0));
+            in.addView(txt, Ui.margins(Ui.lpWeight(0, -2, 1), Ui.dp(c, 18), 0, 0, 0));
+            box.addView(in, new FrameLayout.LayoutParams(-1, -1));
+            in.setPadding(Ui.dp(c, 22), 0, Ui.dp(c, 18), 0);
+            Tile tile = new Tile(id, box, circle, ic, nm, sb);
+            TILES.put(id, tile);
+            box.setOnClickListener(v -> tap(c, tile));
+            box.setOnLongClickListener(v -> {
+                longPress(c, tile);
+                return true;
+            });
+            box.setVisibility(View.INVISIBLE);   // finché non si sa se l'auto lo permette
+            style(tile);
+        }
+        // righe da 4, riempite con i riquadri che resteranno (sistemate in readAll)
+        pn.addView(grid, Ui.margins(new LinearLayout.LayoutParams(-1, -2), 0, Ui.dp(c, 20), 0, 0));
+    }
+
+    /** Dispone i riquadri disponibili in righe da 4 (spazi vuoti in fondo all'ultima riga). */
+    private static void layoutTiles(Context c) {
+        if (panel == null) return;
+        LinearLayout grid = panel.findViewWithTag("riquadri");
+        if (grid == null) return;
+        grid.removeAllViews();
+        List<Tile> shown = new ArrayList<>();
+        for (Tile t : TILES.values()) {
+            if (t.box.getParent() != null) ((ViewGroup) t.box.getParent()).removeView(t.box);
+            if (t.on >= 0 || Prefs.TP_SCREEN.equals(t.id)) shown.add(t);
+        }
+        LinearLayout row = null;
+        for (int i = 0; i < shown.size(); i++) {
+            if (i % 4 == 0) {
+                row = Ui.row(c);
+                grid.addView(row, Ui.margins(new LinearLayout.LayoutParams(-1, Ui.dp(c, 104)), 0, i == 0 ? 0 : Ui.dp(c, 18), 0, 0));
+            }
+            Tile t = shown.get(i);
+            t.box.setVisibility(View.VISIBLE);
+            row.addView(t.box, Ui.margins(Ui.lpWeight(0, -1, 1), i % 4 == 0 ? 0 : Ui.dp(c, 18), 0, 0, 0));
+        }
+        if (row != null) for (int k = shown.size() % 4; k > 0 && k < 4; k++) {
+            row.addView(new View(c), Ui.margins(Ui.lpWeight(0, -1, 1), Ui.dp(c, 18), 0, 0, 0));
+        }
+    }
+
+    /** Colori del riquadro: acceso = pieno nel colore del testo e testo invertito, spento = chip. Solo palette MG4. */
+    private static void style(Tile tile) {
+        Theme t = theme;
+        Context c = tile.box.getContext();
+        boolean on = tile.on == 1;
+        tile.box.setBackground(Ui.pressable(c, on ? t.text : t.chip, 24, t));
+        // cerchio dell'icona: sul riquadro acceso il "track" del tema opposto, sullo spento il track del tema
+        int circle = on ? (t.day ? 0xFF262A30 : 0xFFE1E4E8) : t.track;
+        tile.circle.setBackground(Ui.round(circle, Ui.dp(c, 31)));
+        tile.icon.setColorFilter(on ? (t.day ? 0xFFFFFFFF : 0xFF111318) : t.text);
+        tile.name.setTextColor(on ? t.panel : t.text);
+        tile.sub.setTextColor(on ? (t.panel & 0x00FFFFFF) | 0xB3000000 : t.sub);
+        tile.sub.setText(tile.subText);
+        tile.sub.setVisibility(tile.subText.isEmpty() ? View.GONE : View.VISIBLE);
+        tile.box.setAlpha(tile.busy ? 0.6f : 1f);
+        tile.box.setContentDescription(tile.name.getText() + (tile.subText.isEmpty() ? "" : ", " + tile.subText));
+    }
+
+    private static void addHandle(Context c, LinearLayout pn, Theme t) {
+        View h = new View(c);
+        h.setBackground(Ui.round(t.track, Ui.dp(c, 3)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(c, 90), Ui.dp(c, 6));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = Ui.dp(c, 18);
+        pn.addView(h, lp);
+    }
+
+    /**
+     * Pannello che, quando il dito va verso l'alto di qualche dp (anche partendo da un riquadro), prende il gesto per
+     * chiudere la tendina seguendo il dito. La barra della luminosità lo impedisce mentre la si trascina.
+     */
+    static final class PanelLayout extends LinearLayout {
+        private float downY = Float.NaN;
+        private final int slop;
+
+        PanelLayout(Context c) {
+            super(c);
+            setOrientation(VERTICAL);
+            slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop() * 2;
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downY = e.getRawY();
+                    return false;
+                case MotionEvent.ACTION_MOVE:
+                    return !Float.isNaN(downY) && e.getRawY() - downY < -slop;
+                default:
+                    downY = Float.NaN;
+                    return false;
+            }
+        }
+    }
+
+    /** Scorrendo verso l'alto sul pannello la tendina si chiude seguendo il dito. */
+    private static void swipeUpToClose(Context c, LinearLayout pn) {
+        final float[] start = {Float.NaN};
+        final float need = Ui.dp(c, 24);
+        pn.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    start[0] = e.getRawY();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    // gesto preso a metà da un riquadro (onInterceptTouchEvent): si parte dal punto in cui il dito è sceso
+                    if (Float.isNaN(start[0]) && v instanceof PanelLayout) start[0] = ((PanelLayout) v).downY;
+                    if (!Float.isNaN(start[0])) {
+                        float dy = e.getRawY() - start[0];
+                        if (dy < -need) setOffset(Math.min(0, dy + need));
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    float dy = Float.isNaN(start[0]) ? 0 : e.getRawY() - start[0];
+                    start[0] = Float.NaN;
+                    if (dy < -Ui.dp(c, 60)) close("scorrimento verso l'alto");
+                    else animateTo(0, null);
+                    return true;
+                default:
+                    return true;
+            }
+        });
+    }
+
+    // ---- letture -------------------------------------------------------------------------------------------
+
+    /** Legge tutto su un thread di lavoro, poi aggiorna le viste. */
+    private static void readAll(Context c) {
+        new Thread(() -> {
+            int bright = brightDead ? -1 : SysSettings.brightness();
+            Map<String, Object[]> st = new LinkedHashMap<>();
+            for (String id : new ArrayList<>(TILES.keySet())) st.put(id, read(c, id));
+            float out = Float.NaN;
+            com.mg4.launcher.svc.VehicleClient v = com.mg4.launcher.svc.SelfCheck.vehicle();
+            if (v != null) {
+                float o = v.last().outsideTemp;
+                if (o > -60 && o < 70) out = o;
+            }
+            final float outF = out;
+            MAIN.post(() -> apply(c, bright, st, outF));
+        }, "mg4-tendina").start();
+    }
+
+    /** {on (1/0/-1), testo sotto il nome}. -1 = non disponibile su questa auto (riquadro nascosto). */
+    private static Object[] read(Context c, String id) {
+        if (DEAD.contains(id)) return new Object[]{-1, ""};
+        switch (id) {
+            case Prefs.TP_WIFI: {
+                int s = NetToggles.dead(NetToggles.WIFI) ? -1 : NetToggles.state(c, NetToggles.WIFI);
+                String ssid = s == 1 ? ssid(c) : null;
+                return new Object[]{s, s == 1 ? (ssid != null ? ssid : L.s(R.string.tile_on_m)) : L.s(R.string.tile_off_m)};
+            }
+            case Prefs.TP_BT: {
+                int s = NetToggles.dead(NetToggles.BT) ? -1 : NetToggles.state(c, NetToggles.BT);
+                String dev = s == 1 ? btDevice() : null;
+                return new Object[]{s, s == 1 ? (dev != null ? dev : L.s(R.string.tile_on_m)) : L.s(R.string.tile_off_m)};
+            }
+            case Prefs.TP_DATA: {
+                int s = NetToggles.dead(NetToggles.DATA) ? -1 : NetToggles.state(c, NetToggles.DATA);
+                String type = s == 1 ? netType(c) : null;
+                return new Object[]{s, s == 1 ? (type != null ? type : L.s(R.string.tile_on_m)) : L.s(R.string.tile_off_m)};
+            }
+            case Prefs.TP_HOTSPOT: {
+                int s = NetToggles.dead(NetToggles.HOTSPOT) ? -1 : NetToggles.state(c, NetToggles.HOTSPOT);
+                return new Object[]{s, s == 1 ? L.s(R.string.tile_on_m) : L.s(R.string.tile_off_m)};
+            }
+            case Prefs.TP_NIGHT: {
+                Prefs p = new Prefs(c);
+                boolean night = !Theme.wouldBeDay(c, p);
+                String mode = p.themeMode();
+                String txt = L.s(Prefs.THEME_DAY.equals(mode) ? R.string.theme_day : Prefs.THEME_NIGHT.equals(mode) ? R.string.theme_night : R.string.theme_auto);
+                return new Object[]{night ? 1 : 0, txt};
+            }
+            case Prefs.TP_GESTURE: {
+                if (com.mg4.launcher.svc.EdgeGestures.mg4SwipeActive(c)) return new Object[]{-1, ""};
+                boolean on = new Prefs(c).swipeBack();
+                return new Object[]{on ? 1 : 0, L.s(on ? R.string.tile_on_m : R.string.tile_off_m)};
+            }
+            case Prefs.TP_NAVVOICE: {
+                int vol = SysSettings.navVolume(), max = SysSettings.navVolumeMax();
+                if (vol < 0 || max <= 0) return new Object[]{-1, ""};
+                return new Object[]{vol > 0 ? 1 : 0, vol > 0 ? Math.round(vol * 100f / max) + "%" : L.s(R.string.tp_muted)};
+            }
+            case Prefs.TP_SCREEN:
+                return new Object[]{SysSettings.saicSystem(c) ? 0 : -1, ""};
+            default: {
+                int a = SysSettings.autoBrightness();
+                return new Object[]{a, a == 1 ? L.s(R.string.tile_on_f) : a == 0 ? L.s(R.string.tile_off_f) : ""};
+            }
+        }
+    }
+
+    private static void apply(Context c, int bright, Map<String, Object[]> st, float out) {
+        if (root == null || panel == null) return;
+        View br = panel.findViewWithTag("luminosita");
+        if (br != null) {
+            if (bright >= 0 && !brightDead) {
+                int pct = Math.round(bright / 2.55f);
+                brightBar.pct = pct / 100f;
+                brightBar.invalidate();
+                showBright(pct);
+                br.setVisibility(View.VISIBLE);
+            } else {
+                br.setVisibility(View.GONE);
+            }
+        }
+        StringBuilder voci = new StringBuilder("luminosità " + (bright >= 0 && !brightDead ? "sì" : "no"));
+        for (Map.Entry<String, Object[]> e : st.entrySet()) {
+            Tile t = TILES.get(e.getKey());
+            if (t == null) continue;
+            t.on = (Integer) e.getValue()[0];
+            t.subText = (String) e.getValue()[1];
+            style(t);
+            voci.append(" · ").append(e.getKey()).append(t.on >= 0 ? " sì" : " no");
+        }
+        layoutTiles(c);
+        // intestazione: meteo e icone di stato
+        int wx = new Prefs(c).weather() ? Weather.icon(out) : Weather.NONE;
+        if (wx >= 0) {
+            wxIcon.setImageDrawable(new WeatherIcon(wx));
+            wxIcon.setVisibility(View.VISIBLE);
+        }
+        if (!Float.isNaN(out)) {
+            wxTempTv.setText(Math.round(out) + "°C");
+            wxTempTv.setVisibility(View.VISIBLE);
+        }
+        Object[] wifi = st.get(Prefs.TP_WIFI), bt = st.get(Prefs.TP_BT), data = st.get(Prefs.TP_DATA);
+        int wifiOn = wifi != null ? (Integer) wifi[0] : NetToggles.state(c, NetToggles.WIFI);
+        int btOn = bt != null ? (Integer) bt[0] : -1;
+        btIcon.setVisibility(btOn == 1 ? View.VISIBLE : View.GONE);
+        wifiIcon.setVisibility(wifiOn == 1 ? View.VISIBLE : View.GONE);
+        String type = data != null && (Integer) data[0] == 1 ? (String) data[1] : null;
+        if (type != null && type.length() <= 4) {
+            netTypeTv.setText(type);
+            netTypeTv.setVisibility(View.VISIBLE);
+            sigIcon.setVisibility(View.VISIBLE);
+        }
+        String v = voci.toString();
+        if (!v.equals(lastVoci)) {
+            lastVoci = v;
+            Diag.put("tendina.voci", v);
+        }
+    }
+
+    // ---- comandi -------------------------------------------------------------------------------------------
+
+    private static void tap(Context c, Tile tile) {
+        if (tile.busy) return;
+        if (Prefs.TP_SCREEN.equals(tile.id)) {
+            Diag.put("tendina.riquadro", "spegni schermo → comando inviato al sistema (si riaccende toccando lo schermo)");
+            close("spegni schermo");
+            MAIN.postDelayed(() -> SysSettings.screenOff(c), ANIM_MS + 50);
+            return;
+        }
+        if (Prefs.TP_NIGHT.equals(tile.id)) {
+            // Automatico → Notte → Giorno → Automatico (la scelta resta anche nelle impostazioni, Aspetto)
+            Prefs p = new Prefs(c);
+            String m = p.themeMode();
+            String next = Prefs.THEME_AUTO.equals(m) ? Prefs.THEME_NIGHT : Prefs.THEME_NIGHT.equals(m) ? Prefs.THEME_DAY : Prefs.THEME_AUTO;
+            p.setThemeMode(next);
+            com.mg4.launcher.svc.DayNight.get(c).syncSystem("tendina " + next);
+            com.mg4.launcher.MainActivity.rebuildIfFront("tema dalla tendina");
+            Diag.put("tendina.riquadro", "tema notte: " + m + " → " + next);
+            close("tema cambiato");
+            return;
+        }
+        if (Prefs.TP_GESTURE.equals(tile.id)) {
+            Prefs p = new Prefs(c);
+            boolean on = !p.swipeBack();
+            p.setSwipeBack(on);
+            com.mg4.launcher.svc.EdgeGestures.refresh(c);
+            Diag.put("tendina.riquadro", "gesto dal bordo → " + (on ? "acceso" : "spento") + " · riletto " + (p.swipeBack() ? "acceso" : "spento"));
+            Diag.put("home.gesto", "opzione bordo basso " + (on ? "accesa" : "spenta") + " (dalla tendina)");
+            reread(c, tile);
+            return;
+        }
+        tile.busy = true;
+        style(tile);
+        int before = tile.on;
         new Thread(() -> {
             String res;
-            int after = -1;
+            boolean dead = false;
             try {
-                SysSettings.setAutoBrightness(want);
-                Thread.sleep(500);
-                after = SysSettings.autoBrightness();
-                res = (after == 1) == want ? "ok" : "NON cambiata: voce nascosta";
-                if ((after == 1) != want) autoDead = true;
+                switch (tile.id) {
+                    case Prefs.TP_WIFI: dead = !NetToggles.set(c, NetToggles.WIFI, before != 1); break;
+                    case Prefs.TP_BT: dead = !NetToggles.set(c, NetToggles.BT, before != 1); break;
+                    case Prefs.TP_DATA: dead = !NetToggles.set(c, NetToggles.DATA, before != 1); break;
+                    case Prefs.TP_HOTSPOT: dead = !NetToggles.set(c, NetToggles.HOTSPOT, before != 1); break;
+                    case Prefs.TP_NAVVOICE: {
+                        android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+                        int vol = SysSettings.navVolume(), max = SysSettings.navVolumeMax();
+                        int want;
+                        if (vol > 0) {
+                            sp.edit().putInt("voceNavPrima", vol).apply();
+                            want = 0;
+                        } else {
+                            want = Math.max(1, Math.min(max, sp.getInt("voceNavPrima", Math.max(1, max / 2))));
+                        }
+                        SysSettings.setNavVolume(want);
+                        Thread.sleep(400);
+                        int after = SysSettings.navVolume();
+                        dead = after != want;
+                        break;
+                    }
+                    default: {
+                        SysSettings.setAutoBrightness(before != 1);
+                        Thread.sleep(500);
+                        dead = (SysSettings.autoBrightness() == 1) == (before == 1);
+                        break;
+                    }
+                }
+                res = dead ? "NON cambiato: riquadro nascosto" : "ok";
             } catch (Exception e) {
                 res = "errore " + e.getClass().getSimpleName();
+                dead = true;
             }
-            Diag.put("tendina.gesto", "luminosità automatica → " + (want ? "accesa" : "spenta") + " · riletta " + after + " · " + res);
-            final int af = after;
+            if (dead) DEAD.add(tile.id);
+            Object[] after = read(c, tile.id);
+            Diag.put("tendina.riquadro", tile.id + " · prima " + before + " → dopo " + after[0] + " · " + res);
             MAIN.post(() -> {
-                if (af >= 0) on[0] = af == 1;
-                a.setText(L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off));
+                tile.busy = false;
+                tile.on = (Integer) after[0];
+                tile.subText = (String) after[1];
+                style(tile);
+                if (tile.on < 0) layoutTiles(c);
             });
-        }, "mg4-luminosita").start();
+        }, "mg4-tendina-comando").start();
     }
 
-    private static String netText(int kind, boolean on) {
-        return L.s(NET_LABELS[kind]) + " · " + L.s(on ? R.string.on : R.string.off);
-    }
-
-    /** 1.1.0: comando con rilettura (NetToggles); se non cambia la voce sparisce. Un comando alla volta per voce. */
-    private static void toggleNet(AccessibilityService svc, TextView b, int kind, boolean[] on) {
-        if (!b.isEnabled()) return;
-        b.setEnabled(false);
-        b.setAlpha(0.5f);
-        boolean want = !on[0];
-        Context c = svc.getApplicationContext();
+    private static void reread(Context c, Tile tile) {
         new Thread(() -> {
-            boolean ok = com.mg4.launcher.svc.NetToggles.set(c, kind, want);
-            int now = com.mg4.launcher.svc.NetToggles.state(c, kind);
+            Object[] a = read(c, tile.id);
             MAIN.post(() -> {
-                if (!ok) {
-                    b.setVisibility(View.GONE);
-                    return;
-                }
-                if (now >= 0) on[0] = now == 1;
-                b.setText(netText(kind, on[0]));
-                b.setEnabled(true);
-                b.setAlpha(1f);
+                tile.on = (Integer) a[0];
+                tile.subText = (String) a[1];
+                style(tile);
             });
-        }, "mg4-tendina-rete").start();
+        }, "mg4-tendina").start();
     }
 
-    private static LinearLayout.LayoutParams top(Context c, int dp) {
-        return Ui.margins(new LinearLayout.LayoutParams(-1, -2), 0, Ui.dp(c, dp), 0, 0);
+    /** Pressione lunga: impostazioni di quella funzione (del sistema o del launcher). */
+    private static void longPress(Context c, Tile tile) {
+        String action;
+        switch (tile.id) {
+            case Prefs.TP_WIFI: action = android.provider.Settings.ACTION_WIFI_SETTINGS; break;
+            case Prefs.TP_BT: action = android.provider.Settings.ACTION_BLUETOOTH_SETTINGS; break;
+            case Prefs.TP_DATA:
+            case Prefs.TP_HOTSPOT: action = android.provider.Settings.ACTION_WIRELESS_SETTINGS; break;
+            case Prefs.TP_NAVVOICE: action = android.provider.Settings.ACTION_SOUND_SETTINGS; break;
+            case Prefs.TP_AUTOBRIGHT: action = android.provider.Settings.ACTION_DISPLAY_SETTINGS; break;
+            case Prefs.TP_NIGHT:
+                Diag.put("tendina.riquadro", "pressione lunga tema → impostazioni Aspetto");
+                openLauncherSettings(c, SettingsView.SEC_LOOK);
+                return;
+            case Prefs.TP_GESTURE:
+                Diag.put("tendina.riquadro", "pressione lunga gesto → impostazioni Gesti");
+                openLauncherSettings(c, SettingsView.SEC_GESTURES);
+                return;
+            default:
+                return;
+        }
+        Intent i = new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        boolean ok = i.resolveActivity(c.getPackageManager()) != null;
+        if (!ok) {
+            // menu di Android non raggiungibile (alcuni firmware): impostazioni di sistema SAIC
+            i = c.getPackageManager().getLaunchIntentForPackage("com.saicmotor.hmi.systemsettings");
+            if (i != null) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        Diag.put("tendina.riquadro", "pressione lunga " + tile.id + " → " + (ok ? action : i != null ? "impostazioni di sistema SAIC" : "nessuna schermata"));
+        if (i == null) return;
+        close("pressione lunga");
+        try {
+            c.startActivity(i);
+        } catch (Exception e) {
+            Diag.error("tendina.riquadro", "schermata non aperta: " + e.getClass().getSimpleName());
+        }
     }
+
+    /** Apre le impostazioni del launcher (section -1 = l'ultima vista). */
+    private static void openLauncherSettings(Context c, int section) {
+        close("impostazioni del launcher");
+        Intent i = new Intent(c, com.mg4.launcher.MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(com.mg4.launcher.MainActivity.EXTRA_SETTINGS, section);
+        try {
+            c.startActivity(i);
+        } catch (Exception e) {
+            Diag.error("tendina.riquadro", "impostazioni non aperte: " + e.getClass().getSimpleName());
+        }
+    }
+
+    // ---- nomi mostrati (mai nei log) ------------------------------------------------------------------------
+
+    private static String ssid(Context c) {
+        try {
+            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            android.net.wifi.WifiInfo wi = wm == null ? null : wm.getConnectionInfo();
+            String s = wi == null ? null : wi.getSSID();
+            if (s == null || s.contains("unknown ssid") || s.isEmpty()) return null;
+            return s.replace("\"", "");
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static String btDevice() {
+        try {
+            android.bluetooth.BluetoothAdapter a = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (a == null) return null;
+            for (android.bluetooth.BluetoothDevice d : a.getBondedDevices()) {
+                Object con = d.getClass().getMethod("isConnected").invoke(d);
+                if (Boolean.TRUE.equals(con)) return d.getName();
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static String netType(Context c) {
+        try {
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm == null) return null;
+            switch (tm.getDataNetworkType()) {
+                case android.telephony.TelephonyManager.NETWORK_TYPE_LTE: return "4G";
+                case 20: return "5G";   // NETWORK_TYPE_NR (API 29)
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSPAP:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSPA:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSDPA:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_HSUPA:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_UMTS: return "3G";
+                case android.telephony.TelephonyManager.NETWORK_TYPE_EDGE:
+                case android.telephony.TelephonyManager.NETWORK_TYPE_GPRS: return "2G";
+                default: return null;
+            }
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    // ---- chiusura ------------------------------------------------------------------------------------------
 
     public static void close(String why) {
         FrameLayout r = root;
         AccessibilityService svc = owner;
-        root = null;
-        owner = null;
-        if (r != null && svc != null) {
-            try {
-                ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).removeView(r);
-            } catch (Throwable ignored) {
+        if (r == null || closing) return;
+        closing = true;
+        dragging = false;
+        MAIN.removeCallbacks(tick);
+        Diag.put("tendina.stato", "chiusa (" + why + ")");
+        Runnable remove = () -> {
+            if (svc != null) {
+                try {
+                    ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).removeView(r);
+                } catch (Throwable ignored) {
+                }
             }
+            if (root == r) {
+                root = null;
+                panel = null;
+                owner = null;
+                closing = false;
+            }
+        };
+        if (panel != null && panel.getHeight() > 0) animateTo(-panel.getHeight(), remove);
+        else remove.run();
+    }
+
+    // ---- Controllo funzioni --------------------------------------------------------------------------------
+
+    /** Riquadri disponibili su questa auto (letti adesso, senza comandi). Chiamare da un thread di lavoro. */
+    public static String checkText(Context c) {
+        SysSettings.start(c);
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (String id : Prefs.TP_ALL) {
+            Object[] r = read(c, id);
+            boolean ok = (Integer) r[0] >= 0;
+            if (ok) n++;
+            sb.append(sb.length() == 0 ? "" : " · ").append(id).append(ok ? " sì" : " no");
         }
+        boolean on = new Prefs(c).topSwipe();
+        return "riquadri disponibili " + n + " di " + Prefs.TP_ALL.length + " · " + sb + " · gesto dall'alto " + (on ? "acceso" : "spento (Impostazioni → Gesti)");
+    }
+
+    /** Riquadri che questa auto non permette (letti adesso). Da un thread di lavoro. */
+    public static java.util.Set<String> unsupported(Context c) {
+        SysSettings.start(c);
+        java.util.Set<String> no = new java.util.HashSet<>();
+        for (String id : Prefs.TP_ALL) if ((Integer) read(c, id)[0] < 0 && !Prefs.TP_GESTURE.equals(id)) no.add(id);
+        return no;
+    }
+
+    public static boolean checkOk(Context c) {
+        return new Prefs(c).topSwipe();
+    }
+
+    /** Solo per le prove (schermate): costruisce il pannello in una vista normale, con stati finti. */
+    static View previewForTest(Context c, Theme t, Prefs p, Map<String, Object[]> states, int brightPct, float out) {
+        theme = t;
+        LinearLayout pn = Ui.column(c);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(t.panel);
+        float rad = Ui.dp(c, 40);
+        bg.setCornerRadii(new float[]{0, 0, 0, 0, rad, rad, rad, rad});
+        pn.setBackground(bg);
+        pn.setPadding(Ui.dp(c, 48), Ui.dp(c, 22), Ui.dp(c, 48), Ui.dp(c, 14));
+        addHeader(c, pn, t);
+        addBrightness(c, pn, t);
+        addTiles(c, pn, t, p);
+        addHandle(c, pn, t);
+        panel = pn;
+        root = new FrameLayout(c);
+        tick.run();
+        MAIN.removeCallbacks(tick);
+        apply(c, Math.round(brightPct * 2.55f), states, out);
+        root = null;
+        panel = null;
+        return pn;
     }
 }

@@ -347,6 +347,11 @@ public final class SettingsView extends FrameLayout {
     private ScrollView curScroll;
     private int curKey = -1;
 
+    /** 1.3.0: impostazioni già aperte: mostra quella sezione (-1 = resta dove sei). */
+    public void showSectionFromOutside(int s) {
+        if (s >= SEC_CAR && s <= SEC_SYSTEM) showSection(s);
+    }
+
     private void showSection(int s) {
         Context c = getContext();
         if (s != SEC_SYSTEM && !(s == SEC_DRIVE && sub == SUB_PROFILE)) sub = SUB_NONE;   // sottomenu: Sistema, e il profilo in Guida
@@ -559,6 +564,71 @@ public final class SettingsView extends FrameLayout {
         });
     }
 
+    /** 1.3.0 (punto 6): voci del gruppo Guida che l'auto ha, con interruttore e ordine trascinabile. */
+    private View guidaList(Context c, com.mg4.launcher.svc.VehicleClient.State s) {
+        LinearLayout card = card(c);
+        java.util.List<String> avail = new java.util.ArrayList<>();
+        boolean prof = !com.mg4.launcher.svc.DriveProfiles.load(c).isEmpty();
+        for (String id : Prefs.GD_ALL) if (guidaSupported(s, id, prof)) avail.add(id);
+        if (!s.connected || avail.isEmpty()) {
+            card.addView(row(c, L.s(R.string.set_charge_pick_wait), "", spacer0(c), true));
+            return card;
+        }
+        java.util.List<String> saved = prefs.guidaItems();
+        java.util.List<String> order = new java.util.ArrayList<>();
+        java.util.Set<String> on = new java.util.HashSet<>();
+        for (String id : saved) if (avail.contains(id)) {
+            order.add(id);
+            if (!Prefs.GD_HEAT.equals(id) || prefs.heatGuidaButton()) on.add(id);
+        }
+        for (String id : avail) if (!order.contains(id)) order.add(id);
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        for (String id : order) names.put(id, guidaName(id));
+        card.addView(row(c, L.s(R.string.set_guida_items), L.s(R.string.set_guida_items_sub), spacer0(c), false));
+        card.addView(orderList(c, order, names, on, Prefs.GD_ALL.length, out -> {
+            // si salvano solo le voci accese, nell'ordine scelto; il riscaldamento ha anche la sua impostazione di
+            // sempre (pulsante nel gruppo Guida)
+            boolean heat = out.contains(Prefs.GD_HEAT);
+            if (heat != prefs.heatGuidaButton()) {
+                prefs.setHeatGuidaButton(heat);
+                com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (heat ? "acceso" : "spento"));
+            }
+            // le voci che l'auto adesso non riporta (es. profili non ancora creati) restano come erano
+            java.util.List<String> keep = new java.util.ArrayList<>(out);
+            for (String id : saved) if (!avail.contains(id) && !keep.contains(id)) keep.add(id);
+            prefs.setGuidaItems(keep);
+            com.mg4.launcher.svc.Diag.put("guida.voci", "mostrate: " + (out.isEmpty() ? "nessuna" : android.text.TextUtils.join(", ", out)));
+            host.settingsChanged(false);
+        }));
+        return card;
+    }
+
+    static boolean guidaSupported(com.mg4.launcher.svc.VehicleClient.State s, String id, boolean profiles) {
+        switch (id) {
+            case Prefs.GD_LKA: return s.lka >= 0;
+            case Prefs.GD_OPD: return s.opd >= 0;
+            case Prefs.GD_ACC: return s.accTja >= 0;
+            case Prefs.GD_HEAT: return com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat);
+            case Prefs.GD_PROFILES: return profiles;
+            case Prefs.GD_MODE: return s.driveMode >= 0;
+            case Prefs.GD_REGEN: return s.regen >= 0;
+            default: return s.powertrain >= 0 || s.steering >= 0 || s.pedal >= 0;
+        }
+    }
+
+    private static String guidaName(String id) {
+        switch (id) {
+            case Prefs.GD_LKA: return L.s(R.string.tile_lka) + " (LKA)";
+            case Prefs.GD_OPD: return "One Pedal";
+            case Prefs.GD_ACC: return L.s(R.string.tile_acc);
+            case Prefs.GD_HEAT: return L.s(R.string.tile_batt_heat);
+            case Prefs.GD_PROFILES: return L.s(R.string.prf_quick);
+            case Prefs.GD_MODE: return L.s(R.string.drv_mode);
+            case Prefs.GD_REGEN: return L.s(R.string.drv_regen);
+            default: return L.s(R.string.gd_custom);
+        }
+    }
+
     private void buildDrive(Context c, LinearLayout col) {
         com.mg4.launcher.svc.VehicleClient v = host.vehicle();
         com.mg4.launcher.svc.VehicleClient.State s = v == null ? new com.mg4.launcher.svc.VehicleClient.State() : v.last();
@@ -593,17 +663,15 @@ public final class SettingsView extends FrameLayout {
             }
         }
         if (!any) card.addView(row(c, L.s(R.string.drv_none), L.s(R.string.drv_none_sub), spacer0(c), false));
-        // 1.2.0 (punto 8): pulsante del riscaldamento della batteria nel gruppo Guida
-        card.addView(row(c, L.s(R.string.set_heat_guida), L.s(R.string.set_heat_guida_sub),
-                toggle(c, prefs.heatGuidaButton(), on -> {
-                    prefs.setHeatGuidaButton(on);
-                    com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (on ? "acceso" : "spento"));
-                    host.settingsChanged(true);
-                }), true));
         col.addView(card, topFull(14));
 
+        // 1.3.0 (punto 6, issue #37): voci del gruppo Guida della barra in basso, con interruttore e ordine. Il pulsante del
+        // riscaldamento della batteria (1.2.0, punto 8) è una di queste voci (stessa impostazione di prima).
+        col.addView(label(c, L.s(R.string.set_guida_items)), top(30));
+        col.addView(guidaList(c, s), topFull(14));
+
         // profili di guida (punto 11)
-        col.addView(label(c, L.s(R.string.prf_card)));
+        col.addView(label(c, L.s(R.string.prf_card)), top(30));
         LinearLayout pc = card(c);
         java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> list = com.mg4.launcher.svc.DriveProfiles.load(c);
         int def = com.mg4.launcher.svc.DriveProfiles.defaultIndex(c);
@@ -942,6 +1010,13 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_show_date), L.s(R.string.set_show_date_sub),
                 toggle(c, prefs.showDate(), on -> {
                     prefs.setShowDate(on);
+                    host.settingsChanged(true);
+                }), false));
+        // 1.3.0 (punto 4): icona e parola del meteo accanto alla temperatura esterna (Sì di serie)
+        card.addView(row(c, L.s(R.string.set_weather), L.s(R.string.set_weather_sub),
+                toggle(c, prefs.weather(), on -> {
+                    prefs.setWeather(on);
+                    com.mg4.launcher.svc.Diag.put("meteo.impostazione", on ? "acceso" : "spento");
                     host.settingsChanged(true);
                 }), false));
         card.addView(row(c, L.s(R.string.set_soc_decimals), L.s(R.string.set_soc_decimals_sub),
@@ -1343,47 +1418,49 @@ public final class SettingsView extends FrameLayout {
         return sb.toString();
     }
 
-    /**
-     * 1.0.6 (issue #37): scelta dei pulsanti (al massimo 5, nell'ordine in cui si toccano). Si possono scegliere solo
-     * quelli che l'auto supporta: limite e programmata se l'auto li legge, riscaldamento batteria se il valore si legge.
-     * Senza collegamento all'auto non si sa cosa supporta: si chiede di riprovare.
-     */
-    private void pickChargeBar(Context c) {
+    /** 1.3.0 (punto 6): pulsanti sotto l'auto, con interruttore e ordine trascinabile. */
+    private View chargeBarList(Context c) {
         com.mg4.launcher.svc.VehicleClient v = host.vehicle();
         com.mg4.launcher.svc.VehicleClient.State s = v == null ? null : v.last();
+        LinearLayout card = card(c);
         if (s == null || !s.connected) {
-            Confirm.notice(this, t, L.s(R.string.set_charge_pick), "", new String[]{L.s(R.string.set_charge_pick_wait)}, L.s(R.string.btn_ok), null);
-            return;
+            card.addView(row(c, L.s(R.string.set_charge_pick_wait), chargeBarNames(prefs.chargeBar()), spacer0(c), true));
+            return card;
         }
         java.util.List<String> avail = new java.util.ArrayList<>();
         StringBuilder why = new StringBuilder();
         for (String id : Prefs.CB_ALL) {
-            boolean ok;
-            switch (id) {
-                case Prefs.CB_LIMIT: ok = s.limitSupported || Prefs.LIMIT_SHOW.equals(prefs.chargeLimitMode()); break;
-                case Prefs.CB_CURRENT: ok = s.currentLimit != 0; break;
-                case Prefs.CB_RESERVE: ok = s.reserveSupported; break;
-                case Prefs.CB_HEAT: ok = com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat); break;
-                default: ok = true;
-            }
-            if (ok) avail.add(id);
+            if (chargeSupported(s, id)) avail.add(id);
             else why.append(why.length() == 0 ? "" : ", ").append(id);
         }
-        String[] names = new String[avail.size()];
-        for (int i = 0; i < names.length; i++) names[i] = chargeBarName(avail.get(i));
-        java.util.List<Integer> preset = new java.util.ArrayList<>();
-        for (String id : prefs.chargeBar()) if (avail.contains(id)) preset.add(avail.indexOf(id));
+        java.util.List<String> order = new java.util.ArrayList<>();
+        java.util.Set<String> on = new java.util.HashSet<>();
+        for (String id : prefs.chargeBar()) if (avail.contains(id)) {
+            order.add(id);
+            on.add(id);
+        }
+        for (String id : avail) if (!order.contains(id)) order.add(id);
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        for (String id : order) names.put(id, chargeBarName(id));
         com.mg4.launcher.svc.Diag.put("ricarica.barraScelta", "sceglibili: " + android.text.TextUtils.join(", ", avail)
                 + (why.length() == 0 ? "" : " · non supportati dall'auto: " + why));
-        Confirm.pickMany(this, t, L.s(R.string.set_charge_pick), L.s(R.string.set_charge_pick_sub), names, preset, Prefs.CB_MAX,
-                L.s(R.string.btn_cancel), L.s(R.string.btn_ok), idx -> {
-                    java.util.List<String> out = new java.util.ArrayList<>();
-                    for (int i : idx) out.add(avail.get(i));
-                    if (out.isEmpty()) return;   // almeno un pulsante: per toglierli tutti c'è l'interruttore sopra
-                    prefs.setChargeBar(out);
-                    com.mg4.launcher.svc.Diag.put("ricarica.barra", "scelti: " + android.text.TextUtils.join(", ", out));
-                    host.settingsChanged(true);
-                });
+        card.addView(row(c, L.s(R.string.set_charge_pick), L.s(R.string.set_charge_pick_sub2), spacer0(c), false));
+        card.addView(orderList(c, order, names, on, Prefs.CB_MAX, out -> {
+            prefs.setChargeBar(out);
+            com.mg4.launcher.svc.Diag.put("ricarica.barra", "scelti: " + (out.isEmpty() ? "nessuno (riga nascosta)" : android.text.TextUtils.join(", ", out)));
+            host.settingsChanged(false);
+        }));
+        return card;
+    }
+
+    private boolean chargeSupported(com.mg4.launcher.svc.VehicleClient.State s, String id) {
+        switch (id) {
+            case Prefs.CB_LIMIT: return s.limitSupported || Prefs.LIMIT_SHOW.equals(prefs.chargeLimitMode());
+            case Prefs.CB_CURRENT: return s.currentLimit != 0;
+            case Prefs.CB_RESERVE: return s.reserveSupported;
+            case Prefs.CB_HEAT: return com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat);
+            default: return true;
+        }
     }
 
     private interface OnChoice {
@@ -1439,14 +1516,13 @@ public final class SettingsView extends FrameLayout {
                     prefs.setChargeButtons(on);
                     host.settingsChanged(true);   // 1.0.6: ricostruisce anche questa pagina (compare la scelta dei pulsanti)
                 }), !prefs.chargeButtons()));
-        // 1.0.6 (issue #37): quali 5 pulsanti nella barra di ricarica
-        if (prefs.chargeButtons()) {
-            TextView pickBtn = choice(c, L.s(R.string.set_charge_pick_btn), false, v -> pickChargeBar(c));
-            pickBtn.setBackground(Ui.pressable(c, t.chip, 16 * Ui.K, t));
-            pickBtn.setLayoutParams(new LinearLayout.LayoutParams(-2, tp(60)));
-            card.addView(row(c, L.s(R.string.set_charge_pick), chargeBarNames(prefs.chargeBar()), pickBtn, true));
-        }
         col.addView(card, topFull(14));
+        // 1.0.6 (issue #37): quali 5 pulsanti nella barra di ricarica. 1.3.0 (punto 6): elenco con un interruttore per
+        // voce e l'ordine trascinabile; solo le voci che l'auto ha; nascoste tutte = la riga sparisce
+        if (prefs.chargeButtons()) {
+            col.addView(label(c, L.s(R.string.set_charge_pick)), top(30));
+            col.addView(chargeBarList(c), topFull(14));
+        }
 
         // 1.0.8 (punto 9): riscaldamento intelligente della batteria. Riletto ogni volta che si apre la sezione (se lo si
         // cambia nell'app originale qui si vede al ritorno); voce nascosta se l'auto non ha la funzione.
@@ -1667,6 +1743,7 @@ public final class SettingsView extends FrameLayout {
                     prefs.setTopSwipe(on);
                     com.mg4.launcher.svc.Diag.put("tendina.gesto", "opzione " + (on ? "accesa" : "spenta"));
                     com.mg4.launcher.svc.TopSwipe.refresh(c);
+                    reshow();   // 1.3.0: compare/sparisce la scelta dei riquadri
                 }), false));
         // 1.0.8 (punto 7): menu rapido dal bordo sinistro
         card.addView(row(c, L.s(R.string.qm_title), L.s(R.string.gest_quick_sub),
@@ -1684,6 +1761,33 @@ public final class SettingsView extends FrameLayout {
                     com.mg4.launcher.svc.EdgeGestures.refresh(c);
                 }), true));
         col.addView(card, topFull(14));
+
+        // 1.3.0 (punto 3): riquadri della tendina, quali 8 e in che ordine. Si mostrano tutti subito; quelli che l'auto
+        // non permette spariscono appena letti (letture su un thread di lavoro, mai su quello dell'interfaccia)
+        if (prefs.topSwipe()) {
+            col.addView(label(c, L.s(R.string.set_panel_tiles)), top(30));
+            LinearLayout tc = card(c);
+            tc.addView(row(c, L.s(R.string.set_panel_tiles), L.s(R.string.set_panel_tiles_sub), spacer0(c), false));
+            java.util.List<String> order = new java.util.ArrayList<>(prefs.panelTiles());
+            java.util.Set<String> on = new java.util.HashSet<>(order);
+            for (String id : Prefs.TP_ALL) if (!order.contains(id)) order.add(id);
+            java.util.Map<String, String> names = new java.util.HashMap<>();
+            for (String id : order) names.put(id, TopPanel.nameOf(id));
+            LinearLayout list = orderList(c, order, names, on, Prefs.TP_MAX, out -> {
+                prefs.setPanelTiles(out);
+                com.mg4.launcher.svc.Diag.put("tendina.riquadri", "scelti: " + android.text.TextUtils.join(", ", out));
+            });
+            tc.addView(list);
+            col.addView(tc, topFull(14));
+            new Thread(() -> {
+                java.util.Set<String> no = TopPanel.unsupported(c);
+                post(() -> {
+                    for (int i = list.getChildCount() - 1; i >= 0; i--) {
+                        if (no.contains(list.getChildAt(i).getTag())) list.getChildAt(i).setVisibility(GONE);
+                    }
+                });
+            }, "mg4-tendina-voci").start();
+        }
     }
 
     /** App per la zona destra del bordo basso: tutte le app avviabili tranne il launcher. */
@@ -2276,6 +2380,105 @@ public final class SettingsView extends FrameLayout {
         void changed(boolean on);
     }
 
+    private interface OnOrder {
+        void saved(java.util.List<String> visible);
+    }
+
+    /**
+     * 1.3.0 (punto 6, issue #37): elenco con un interruttore per voce e l'ordine trascinabile dalla maniglia "≡" a
+     * sinistra. order = tutte le voci da mostrare (già filtrate su quelle che l'auto ha), on = quelle accese, max =
+     * quante se ne possono accendere. A ogni cambio si salvano le voci accese nell'ordine dell'elenco.
+     */
+    private LinearLayout orderList(Context c, java.util.List<String> order, java.util.Map<String, String> names,
+                                   java.util.Set<String> on, int max, OnOrder cb) {
+        LinearLayout box = Ui.column(c);
+        Runnable save = () -> {
+            java.util.List<String> out = new java.util.ArrayList<>();
+            for (int i = 0; i < box.getChildCount(); i++) {
+                Object id = box.getChildAt(i).getTag();
+                if (id instanceof String && on.contains(id)) out.add((String) id);
+            }
+            cb.saved(out);
+        };
+        for (int k = 0; k < order.size(); k++) {
+            String id = order.get(k);
+            LinearLayout r = Ui.row(c);
+            r.setTag(id);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setMinimumHeight(tp(84));
+            r.setPadding(dp(10), dp(6), dp(28), dp(6));
+            r.setBackground(Ui.round(t.chip, 0));
+            TextView handle = Ui.text(c, "≡", 34, t.sub, Ui.REGULAR);
+            handle.setGravity(Gravity.CENTER);
+            handle.setContentDescription(L.s(R.string.order_drag));
+            r.addView(handle, Ui.lp(tp(64), tp(64)));
+            TextView nm = Ui.text(c, names.get(id), 22, t.text, Ui.REGULAR);
+            r.addView(nm, Ui.margins(Ui.lpWeight(0, -2, 1), dp(8), 0, dp(16), 0));
+            Toggle[] tg = new Toggle[1];
+            tg[0] = toggle(c, on.contains(id), v -> {
+                if (v && on.size() >= max) {
+                    tg[0].force(false);
+                    android.widget.Toast.makeText(getContext(), L.f(R.string.order_max, max), android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (v) on.add(id);
+                else on.remove(id);
+                save.run();
+            });
+            r.addView(tg[0]);
+            handle.setOnTouchListener(dragger(box, r, save));
+            box.addView(r, new LinearLayout.LayoutParams(-1, -2));
+        }
+        return box;
+    }
+
+    /**
+     * Trascinamento di una riga dell'elenco: la riga segue il dito, le altre si spostano per farle posto; lasciando la
+     * riga va al suo nuovo posto (le viste si spostano solo a gesto finito, così il tocco non si interrompe).
+     */
+    private View.OnTouchListener dragger(LinearLayout box, View row, Runnable save) {
+        final float[] down = {0};
+        final int[] start = {0}, target = {0};
+        return (v, e) -> {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    down[0] = e.getRawY();
+                    start[0] = box.indexOfChild(row);
+                    target[0] = start[0];
+                    row.setElevation(dp(8));
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    float dy = e.getRawY() - down[0];
+                    int h = Math.max(1, row.getHeight());
+                    row.setTranslationY(dy);
+                    target[0] = Math.max(0, Math.min(box.getChildCount() - 1, start[0] + Math.round(dy / h)));
+                    for (int i = 0; i < box.getChildCount(); i++) {
+                        View o = box.getChildAt(i);
+                        if (o == row) continue;
+                        float shift = start[0] < i && i <= target[0] ? -h : target[0] <= i && i < start[0] ? h : 0;
+                        o.setTranslationY(shift);
+                    }
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL: {
+                    for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setTranslationY(0);
+                    row.setElevation(0);
+                    int to = target[0], from = start[0];
+                    if (to != from) box.post(() -> {
+                        box.removeView(row);
+                        box.addView(row, to);
+                        save.run();
+                    });
+                    return true;
+                }
+                default:
+                    return true;
+            }
+        };
+    }
+
     private Toggle toggle(Context c, boolean on, OnToggle l) {
         Toggle tg = new Toggle(c, on, l);
         tg.setLayoutParams(Ui.lp(tp(76), tp(44)));
@@ -2303,6 +2506,12 @@ public final class SettingsView extends FrameLayout {
         public void setEnabled(boolean enabled) {
             super.setEnabled(enabled);
             setAlpha(enabled ? 1f : 0.4f);
+        }
+
+        /** 1.3.0: rimette l'interruttore senza chiamare l'ascoltatore (scelta rifiutata). */
+        void force(boolean v) {
+            on = v;
+            invalidate();
         }
 
         @Override

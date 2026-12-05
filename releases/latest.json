@@ -1,6 +1,6 @@
 {
-  "version": "1.2.3",
-  "apk": "releases/MG4Launcher-1.2.3.apk",
-  "size": 1501744,
-  "notes": "Corretto il crash del launcher all'accensione, prima dello sblocco (faceva tornare la home MG). Nuova scatola nera: dopo un riavvio inatteso dell'infotainment manda da sola il rapporto con quello che è successo prima. Voce del navigatore predefinito più ordinata, niente falsi ✗ nei permessi. Sui firmware vecchi R40–R59: riparazione della radio solo in P e 60 s di pausa delle chiamate automatiche dopo READY e cambio marcia (misura di sicurezza, non la causa trovata)."
+  "version": "1.3.0",
+  "apk": "releases/MG4Launcher-1.3.0.apk",
+  "size": 1551480,
+  "notes": "Tendina dall'alto nuova con ora, meteo, luminosità e 8 riquadri a scelta. Meteo accanto alla temperatura esterna, con l'avviso di rischio ghiaccio. Menu Clima a 8 tasti con sbrinamento rapido. Pulsanti sotto l'auto e voci del gruppo Guida da mostrare o nascondere, nell'ordine che vuoi. Scatola nera senza falsi riavvii inattesi e Controllo funzioni senza falsi errori."
 }

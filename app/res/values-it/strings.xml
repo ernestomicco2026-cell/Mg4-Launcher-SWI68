@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Correzioni: niente più crash del launcher all\'accensione, voce \"Navigatore predefinito\" di nuovo proporzionata, diagnostica senza falsi errori</string>
     <string name="news_v123_2" formatted="false">Scatola nera: dopo un riavvio inatteso dell\'infotainment il launcher manda da solo cosa è successo prima (solo con \"Invio automatico dei log\" acceso)</string>
     <string name="news_v123_3" formatted="false">Auto con firmware vecchio (R40–R59): riparazione del promemoria DAB rotto della radio solo da fermi, e 60 s di pausa per la radio dopo READY o un cambio marcia (misura di sicurezza)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica non serve più</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica non serve più e può disturbare la radio di questa auto: disinstallala.</string>
+    <string name="set_weather" formatted="false">Meteo accanto alla temperatura</string>
+    <string name="set_weather_sub" formatted="false">Icona e una parola prima della temperatura esterna. Con internet; gelo e caldo anche senza</string>
+    <string name="wx_clear" formatted="false">sereno</string>
+    <string name="wx_partly" formatted="false">poco nuvoloso</string>
+    <string name="wx_cloudy" formatted="false">nuvoloso</string>
+    <string name="wx_rain" formatted="false">pioggia</string>
+    <string name="wx_storm" formatted="false">temporale</string>
+    <string name="wx_snow" formatted="false">neve</string>
+    <string name="wx_fog" formatted="false">nebbia</string>
+    <string name="wx_wind" formatted="false">vento forte</string>
+    <string name="wx_frost" formatted="false">rischio ghiaccio</string>
+    <string name="wx_hot" formatted="false">caldo</string>
+    <string name="chk_weather" formatted="false">Meteo</string>
+    <string name="chk_top_panel" formatted="false">Tendina dall\'alto</string>
+    <string name="chk_clima_menu" formatted="false">Menu Clima</string>
+    <string name="tp_night" formatted="false">Tema notte</string>
+    <string name="tp_gesture" formatted="false">Gesto dal bordo</string>
+    <string name="tp_nav_voice" formatted="false">Voce navigatore</string>
+    <string name="tp_screen_off" formatted="false">Spegni schermo</string>
+    <string name="tp_muted" formatted="false">Muta</string>
+    <string name="tpt_hotspot" formatted="false">Hotspot</string>
+    <string name="tp_settings" formatted="false">Impostazioni del launcher</string>
+    <string name="order_drag" formatted="false">Trascina per cambiare l\'ordine</string>
+    <string name="order_max">Al massimo %1$d voci: spegnine prima un\'altra</string>
+    <string name="set_charge_pick_sub2" formatted="false">Interruttore = mostra o nascondi; trascina ≡ per l\'ordine. Al massimo 5; nascosti tutti, la riga sparisce e l\'auto prende lo spazio</string>
+    <string name="set_guida_items" formatted="false">Voci del gruppo Guida</string>
+    <string name="set_guida_items_sub" formatted="false">Cosa compare nel gruppo Guida della barra in basso. Interruttore = mostra o nascondi; trascina ≡ per l\'ordine</string>
+    <string name="gd_custom" formatted="false">Voci Custom (potenza, sterzo, risposta del pedale)</string>
+    <string name="set_panel_tiles" formatted="false">Riquadri della tendina</string>
+    <string name="set_panel_tiles_sub" formatted="false">Quali 8 e in che ordine (2 righe da 4). Interruttore = mostra o nascondi; trascina ≡ per l\'ordine. Quelli che l\'auto non permette non compaiono</string>
+    <string name="clima_quick" formatted="false">Sbrinamento rapido</string>
+    <string name="clima_quick_left">Acceso · %1$d min</string>
+    <string name="clima_open" formatted="false">Apri il clima</string>
+    <string name="air_face_feet" formatted="false">Viso e piedi</string>
+    <string name="air_glass_feet" formatted="false">Parabrezza e piedi</string>
+    <string name="air_other" formatted="false">Altro</string>
+    <string name="news_v130_1" formatted="false">Tendina dall\'alto nuova: ora, meteo, luminosità e 8 riquadri grandi da scegliere (Impostazioni → Gesti)</string>
+    <string name="news_v130_2" formatted="false">Meteo accanto alla temperatura esterna, con l\'avviso di rischio ghiaccio</string>
+    <string name="news_v130_3" formatted="false">Menu Clima a 8 tasti: direzione dell\'aria, sbrinamento, lunotto e sbrinamento rapido</string>
+    <string name="news_v130_4" formatted="false">Pulsanti sotto l\'auto e voci del gruppo Guida: scegli quali mostrare e in che ordine. Correzioni della scatola nera e dei controlli</string>
 </resources>

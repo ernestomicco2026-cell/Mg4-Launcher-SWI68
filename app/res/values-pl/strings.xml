@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Poprawki: launcher już się nie zawiesza przy starcie, ustawienie „Domyślna nawigacja” znów w proporcjach, diagnostyka bez fałszywych błędów</string>
     <string name="news_v123_2" formatted="false">Czarna skrzynka: po nieoczekiwanym restarcie systemu launcher sam wysyła, co działo się wcześniej (tylko przy włączonym „Wysyłaj logi automatycznie”)</string>
     <string name="news_v123_3" formatted="false">Auta ze starym firmware (R40–R59): naprawa uszkodzonego przypomnienia DAB radia tylko na postoju oraz 60 s przerwy radia po READY lub zmianie biegu (środek ostrożności)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica nie jest już potrzebna</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica nie jest już potrzebna i może zakłócać radio w tym aucie: odinstaluj ją.</string>
+    <string name="set_weather" formatted="false">Pogoda obok temperatury</string>
+    <string name="set_weather_sub" formatted="false">Ikona i jedno słowo przed temperaturą zewnętrzną. Z internetem; mróz i upał także bez niego</string>
+    <string name="wx_clear" formatted="false">bezchmurnie</string>
+    <string name="wx_partly" formatted="false">małe zachmurzenie</string>
+    <string name="wx_cloudy" formatted="false">pochmurno</string>
+    <string name="wx_rain" formatted="false">deszcz</string>
+    <string name="wx_storm" formatted="false">burza</string>
+    <string name="wx_snow" formatted="false">śnieg</string>
+    <string name="wx_fog" formatted="false">mgła</string>
+    <string name="wx_wind" formatted="false">silny wiatr</string>
+    <string name="wx_frost" formatted="false">ryzyko oblodzenia</string>
+    <string name="wx_hot" formatted="false">upał</string>
+    <string name="chk_weather" formatted="false">Pogoda</string>
+    <string name="chk_top_panel" formatted="false">Panel u góry</string>
+    <string name="chk_clima_menu" formatted="false">Menu klimatyzacji</string>
+    <string name="tp_night" formatted="false">Motyw nocny</string>
+    <string name="tp_gesture" formatted="false">Gest z krawędzi</string>
+    <string name="tp_nav_voice" formatted="false">Głos nawigacji</string>
+    <string name="tp_screen_off" formatted="false">Wyłącz ekran</string>
+    <string name="tp_muted" formatted="false">Wyciszony</string>
+    <string name="tpt_hotspot" formatted="false">Hotspot</string>
+    <string name="tp_settings" formatted="false">Ustawienia launchera</string>
+    <string name="order_drag" formatted="false">Przeciągnij, aby zmienić kolejność</string>
+    <string name="order_max">Najwyżej %1$d pozycji: najpierw wyłącz inną</string>
+    <string name="set_charge_pick_sub2" formatted="false">Przełącznik = pokaż lub ukryj; przeciągnij ≡, aby ustawić kolejność. Najwyżej 5; gdy wszystkie ukryte, wiersz znika, a auto zajmuje miejsce</string>
+    <string name="set_guida_items" formatted="false">Pozycje grupy Jazda</string>
+    <string name="set_guida_items_sub" formatted="false">Co pojawia się w grupie Jazda na dolnym pasku. Przełącznik = pokaż lub ukryj; przeciągnij ≡, aby ustawić kolejność</string>
+    <string name="gd_custom" formatted="false">Pozycje Custom (moc, układ kierowniczy, reakcja pedału)</string>
+    <string name="set_panel_tiles" formatted="false">Kafelki panelu u góry</string>
+    <string name="set_panel_tiles_sub" formatted="false">Które 8 i w jakiej kolejności (2 rzędy po 4). Przełącznik = pokaż lub ukryj; przeciągnij ≡, aby ustawić kolejność. Tych, na które auto nie pozwala, nie widać</string>
+    <string name="clima_quick" formatted="false">Szybkie odmrażanie</string>
+    <string name="clima_quick_left">Wł. · %1$d min</string>
+    <string name="clima_open" formatted="false">Otwórz klimę</string>
+    <string name="air_face_feet" formatted="false">Twarz i nogi</string>
+    <string name="air_glass_feet" formatted="false">Szyba i nogi</string>
+    <string name="air_other" formatted="false">Inne</string>
+    <string name="news_v130_1" formatted="false">Nowy panel u góry: godzina, pogoda, jasność i 8 dużych kafelków do wyboru (Ustawienia → Gesty)</string>
+    <string name="news_v130_2" formatted="false">Pogoda obok temperatury zewnętrznej, z ostrzeżeniem o oblodzeniu</string>
+    <string name="news_v130_3" formatted="false">Menu klimatyzacji z 8 przyciskami: kierunek nawiewu, odparowanie, tylna szyba i szybkie odmrażanie</string>
+    <string name="news_v130_4" formatted="false">Przyciski pod autem i pozycje grupy Jazda: wybierz, co pokazać i w jakiej kolejności. Poprawki czarnej skrzynki i kontroli</string>
 </resources>

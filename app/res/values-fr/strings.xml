@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Corrections : plus de plantage du launcher au démarrage, réglage « Navigateur par défaut » de nouveau proportionné, diagnostic sans fausses erreurs</string>
     <string name="news_v123_2" formatted="false">Boîte noire : après un redémarrage inattendu de l\'infodivertissement, le launcher envoie tout seul ce qui s\'est passé avant (seulement avec « Envoyer les journaux automatiquement » activé)</string>
     <string name="news_v123_3" formatted="false">Voitures à ancien firmware (R40–R59) : réparation du rappel DAB cassé de la radio seulement à l\'arrêt, et 60 s de pause radio après READY ou un changement de rapport (mesure de sécurité)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica n\'est plus nécessaire</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica n\'est plus nécessaire et peut perturber la radio de cette voiture : désinstallez-la.</string>
+    <string name="set_weather" formatted="false">Météo à côté de la température</string>
+    <string name="set_weather_sub" formatted="false">Icône et un mot avant la température extérieure. Avec internet ; gel et chaleur aussi sans</string>
+    <string name="wx_clear" formatted="false">dégagé</string>
+    <string name="wx_partly" formatted="false">peu nuageux</string>
+    <string name="wx_cloudy" formatted="false">nuageux</string>
+    <string name="wx_rain" formatted="false">pluie</string>
+    <string name="wx_storm" formatted="false">orage</string>
+    <string name="wx_snow" formatted="false">neige</string>
+    <string name="wx_fog" formatted="false">brouillard</string>
+    <string name="wx_wind" formatted="false">vent fort</string>
+    <string name="wx_frost" formatted="false">risque de verglas</string>
+    <string name="wx_hot" formatted="false">chaud</string>
+    <string name="chk_weather" formatted="false">Météo</string>
+    <string name="chk_top_panel" formatted="false">Volet du haut</string>
+    <string name="chk_clima_menu" formatted="false">Menu climatisation</string>
+    <string name="tp_night" formatted="false">Thème nuit</string>
+    <string name="tp_gesture" formatted="false">Geste du bord</string>
+    <string name="tp_nav_voice" formatted="false">Voix du GPS</string>
+    <string name="tp_screen_off" formatted="false">Éteindre l\'écran</string>
+    <string name="tp_muted" formatted="false">Muet</string>
+    <string name="tpt_hotspot" formatted="false">Point d\'accès</string>
+    <string name="tp_settings" formatted="false">Réglages du launcher</string>
+    <string name="order_drag" formatted="false">Glissez pour changer l\'ordre</string>
+    <string name="order_max">%1$d éléments au maximum : désactivez-en d\'abord un autre</string>
+    <string name="set_charge_pick_sub2" formatted="false">Interrupteur = afficher ou masquer ; glissez ≡ pour l\'ordre. 5 au maximum ; tous masqués, la ligne disparaît et la voiture prend la place</string>
+    <string name="set_guida_items" formatted="false">Éléments du groupe Conduite</string>
+    <string name="set_guida_items_sub" formatted="false">Ce qui apparaît dans le groupe Conduite de la barre du bas. Interrupteur = afficher ou masquer ; glissez ≡ pour l\'ordre</string>
+    <string name="gd_custom" formatted="false">Éléments Custom (puissance, direction, réponse de la pédale)</string>
+    <string name="set_panel_tiles" formatted="false">Tuiles du volet du haut</string>
+    <string name="set_panel_tiles_sub" formatted="false">Lesquelles 8 et dans quel ordre (2 rangées de 4). Interrupteur = afficher ou masquer ; glissez ≡ pour l\'ordre. Celles que la voiture n\'autorise pas n\'apparaissent pas</string>
+    <string name="clima_quick" formatted="false">Désembuage rapide</string>
+    <string name="clima_quick_left">Actif · %1$d min</string>
+    <string name="clima_open" formatted="false">Ouvrir la clim</string>
+    <string name="air_face_feet" formatted="false">Visage et pieds</string>
+    <string name="air_glass_feet" formatted="false">Pare-brise et pieds</string>
+    <string name="air_other" formatted="false">Autre</string>
+    <string name="news_v130_1" formatted="false">Nouveau volet du haut : heure, météo, luminosité et 8 grandes tuiles au choix (Réglages → Gestes)</string>
+    <string name="news_v130_2" formatted="false">Météo à côté de la température extérieure, avec alerte verglas</string>
+    <string name="news_v130_3" formatted="false">Menu climatisation à 8 touches : direction de l\'air, désembuage, lunette arrière et désembuage rapide</string>
+    <string name="news_v130_4" formatted="false">Boutons sous la voiture et éléments du groupe Conduite : choisissez lesquels afficher et dans quel ordre. Corrections de la boîte noire et des contrôles</string>
 </resources>

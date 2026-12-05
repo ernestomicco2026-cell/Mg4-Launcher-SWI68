@@ -26,9 +26,12 @@ import com.mg4.launcher.ui.Prefs;
  * mostra niente: ora si apre la tendina del launcher ({@link com.mg4.launcher.ui.TopPanel}). Log: una riga all'avvio,
  * una a ogni cambio dell'opzione e una a ogni uso (prima "attiva sopra …" si ripeteva a ogni cambio di app). Con il
  * menu rapido acceso la striscia lascia libero l'angolo in alto a sinistra.
+ * <p>
+ * 1.3.0 (punto 3): la tendina nuova segue il dito: dopo 12 dp parte e scende insieme al dito; lasciando, si apre o si
+ * richiude ({@link com.mg4.launcher.ui.TopPanel#endDrag}).
  */
 public final class TopSwipe {
-    private static final int STRIP_DP = 12, SWIPE_DP = 60;
+    private static final int STRIP_DP = 12;
     private static View strip;
     private static AccessibilityService owner;
     private static String lastLog = "";
@@ -70,22 +73,51 @@ public final class TopSwipe {
             WindowManager wm = (WindowManager) svc.getSystemService(Context.WINDOW_SERVICE);
             float d = svc.getResources().getDisplayMetrics().density;
             int h = Math.round(STRIP_DP * d);
-            int need = Math.round(SWIPE_DP * d);
             View v = new View(svc);
             final float[] downY = {Float.NaN};
+            final boolean[] started = {false};
+            final android.view.VelocityTracker[] vt = {null};
+            final float startAt = 12 * d;   // 1.3.0: dopo 12 dp la tendina segue il dito
             v.setOnTouchListener((view, e) -> {
+                if (vt[0] == null) vt[0] = android.view.VelocityTracker.obtain();
+                vt[0].addMovement(e);
                 switch (e.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
                         downY[0] = e.getRawY();
+                        started[0] = false;
                         return true;
-                    case MotionEvent.ACTION_MOVE:
-                        if (!Float.isNaN(downY[0]) && e.getRawY() - downY[0] >= need) {
-                            downY[0] = Float.NaN;
-                            openPanel(svc);
+                    case MotionEvent.ACTION_MOVE: {
+                        if (Float.isNaN(downY[0])) return true;
+                        float dy = e.getRawY() - downY[0];
+                        if (!started[0] && dy >= startAt) {
+                            if (com.mg4.launcher.ui.TopPanel.isOpen()) {
+                                downY[0] = Float.NaN;
+                                return true;
+                            }
+                            started[0] = true;
+                            Diag.put("tendina.gesto", "usato: tendina del launcher aperta");
+                            com.mg4.launcher.ui.TopPanel.beginDrag(svc);
+                        }
+                        if (started[0]) com.mg4.launcher.ui.TopPanel.dragTo(dy);
+                        return true;
+                    }
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
+                        float vy = 0;
+                        if (vt[0] != null) {
+                            vt[0].computeCurrentVelocity(1000);
+                            vy = vt[0].getYVelocity();
+                        }
+                        if (started[0]) com.mg4.launcher.ui.TopPanel.endDrag(e.getActionMasked() == MotionEvent.ACTION_UP ? vy : 0);
+                        started[0] = false;
+                        downY[0] = Float.NaN;
+                        if (vt[0] != null) {
+                            vt[0].recycle();
+                            vt[0] = null;
                         }
                         return true;
+                    }
                     default:
-                        downY[0] = Float.NaN;
                         return true;
                 }
             });
@@ -117,13 +149,6 @@ public final class TopSwipe {
         owner = null;
         // nel log solo lo stato dell'opzione, non ogni app sopra cui la striscia si nasconde
         if ("opzione spenta".equals(why)) log("spenta (opzione)");
-    }
-
-    /** 1.0.8: tendina del launcher (luminosità e le voci che l'auto lascia comandare). */
-    private static void openPanel(AccessibilityService svc) {
-        if (com.mg4.launcher.ui.TopPanel.isOpen()) return;
-        Diag.put("tendina.gesto", "usato: tendina del launcher aperta");
-        com.mg4.launcher.ui.TopPanel.open(svc);
     }
 
     private static void log(String txt) {

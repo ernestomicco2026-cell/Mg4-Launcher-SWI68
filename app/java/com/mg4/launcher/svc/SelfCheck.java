@@ -134,6 +134,10 @@ public final class SelfCheck {
         l.add(new Item("avvioSblocco", R.string.chk_unlock_boot));
         l.add(new Item("scatolaNera", R.string.chk_black_box));
         l.add(new Item("permessi", R.string.chk_permissions));
+        // 1.3.0: un controllo per ogni novità ("non disponibile su questa auto" non è un errore)
+        l.add(new Item("meteo", R.string.chk_weather));
+        l.add(new Item("tendina", R.string.chk_top_panel));
+        l.add(new Item("climaMenu", R.string.chk_clima_menu));
         return l;
     }
 
@@ -245,6 +249,13 @@ public final class SelfCheck {
                     break;
                 }
                 boolean ok = m != null && m.radioLinked();
+                // 1.3.0: sui firmware vecchi il launcher NON avvia il servizio radio (si collega quando parte, per
+                // esempio aprendo la Radio): non collegato è voluto, non un errore
+                if (!ok && m != null && m.oldRadio()) {
+                    set(it, ABSENT, "servizio radio non avviato (firmware vecchio: il launcher non lo avvia da solo) · "
+                            + Diag.value("radio.attesa") + " · " + Diag.value("radio.codici"), "");
+                    break;
+                }
                 set(it, ok ? OK : FAIL, "servizio radio " + (ok ? "collegato" : "non collegato") + " · " + Diag.value("radio.codici"), "");
                 break;
             }
@@ -361,14 +372,20 @@ public final class SelfCheck {
                 int n = pr.quickCount();
                 java.util.List<String> qa = pr.quickApps();
                 if (n == 0) { set(it, ABSENT, "nessuna app rapida scelta (0)", ""); break; }
-                int ok = 0;
+                int ok = 0, gone = 0, broken = 0;
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < Math.min(n, qa.size()); i++) {
-                    boolean open = c.getPackageManager().getLaunchIntentForPackage(qa.get(i)) != null;
+                    boolean inst = installed(c, qa.get(i));
+                    boolean open = inst && c.getPackageManager().getLaunchIntentForPackage(qa.get(i)) != null;
                     if (open) ok++;
-                    sb.append(i == 0 ? "" : ", ").append(qa.get(i)).append(open ? "" : " (non apribile)");
+                    else if (!inst) gone++;
+                    else broken++;
+                    sb.append(i == 0 ? "" : ", ").append(qa.get(i)).append(open ? "" : inst ? " (non apribile)" : " (non più installata)");
                 }
-                set(it, ok == Math.min(n, qa.size()) && ok > 0 ? OK : FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
+                // 1.3.0: un'app scelta e poi disinstallata non è un guasto del launcher; ✗ solo se un'app installata non si apre
+                if (broken > 0) set(it, FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
+                else if (ok == 0) set(it, ABSENT, "le app rapide scelte non sono più installate · " + sb, "");
+                else set(it, OK, "numero " + n + " · apribili " + ok + (gone > 0 ? " · " + gone + " non più installate" : "") + " · " + sb, ok + "/" + n);
                 break;
             }
             case "gestoBordo": {
@@ -425,18 +442,27 @@ public final class SelfCheck {
             }
             case "avvioSblocco": {
                 // 1.2.3: nessun crash del launcher prima dello sblocco (dalla 1.2.0 ce n'erano 3 a ogni avvio di Android)
-                int n = 0;
+                // 1.3.0: contano solo i crash DOPO l'installazione della versione attuale. Dopo l'aggiornamento alla 1.2.3
+                // il buffer aveva ancora i 3 crash della 1.2.2 di inizio avvio (righe BottomSwipe.java:104/:78): ✗ falso.
+                // Righe con l'orologio non impostato (inizio di questo avvio): contano solo se la versione era già
+                // installata prima di questo avvio di Android.
+                long inst = installTime(c);
+                boolean before = inst > 0 && inst < CrashLog.bootWall();
+                int n = 0, old = 0;
                 boolean inLauncher = false;
                 for (CrashLog.Line ln : CrashLog.since(CrashLog.bootWall() - 60_000)) {
+                    boolean mine = ln.unsetClock() ? before : inst <= 0 || ln.at >= inst;
                     if (ln.text.contains("FATAL EXCEPTION")) inLauncher = false;
                     else if (ln.text.contains("Process: " + c.getPackageName() + ",")) inLauncher = true;
                     else if (inLauncher && ln.text.contains("credential encrypted storage")) {
-                        n++;
+                        if (mine) n++;
+                        else old++;
                         inLauncher = false;
                     }
                 }
-                set(it, n == 0 ? OK : FAIL, n == 0 ? "nessun crash prima dello sblocco in questo avvio di Android"
-                        : n + " crash prima dello sblocco (preferenze lette troppo presto)", String.valueOf(n));
+                String oldTxt = old > 0 ? " · " + old + " crash della versione di prima (non contano)" : "";
+                set(it, n == 0 ? OK : FAIL, (n == 0 ? "nessun crash prima dello sblocco con questa versione"
+                        : n + " crash prima dello sblocco con questa versione (preferenze lette troppo presto)") + oldTxt, String.valueOf(n));
                 break;
             }
             case "permessi": {
@@ -457,6 +483,25 @@ public final class SelfCheck {
                         + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : ""), String.valueOf(BlackBox.size()));
                 break;
             }
+            case "meteo": {
+                // 1.3.0 (punto 4): fonte del meteo disponibile ✓ / —
+                if (!new com.mg4.launcher.ui.Prefs(c).weather()) { set(it, ABSENT, "spento nelle impostazioni", ""); break; }
+                if (Weather.available()) set(it, OK, "fonte " + Weather.source() + " · aggiornato " + Weather.ageMinutes()
+                        + " min fa · " + Weather.lastResult(), "");
+                else set(it, ABSENT, "nessun dato recente: " + Weather.lastResult() + " (resta la temperatura; gelo/caldo dall'auto)", "");
+                break;
+            }
+            case "tendina": {
+                // 1.3.0 (punto 3): riquadri della tendina disponibili su questa auto
+                set(it, com.mg4.launcher.ui.TopPanel.checkOk(c) ? OK : ABSENT, com.mg4.launcher.ui.TopPanel.checkText(c), "");
+                break;
+            }
+            case "climaMenu": {
+                // 1.3.0 (punto 5): comandi del menu Clima che l'auto ha davvero
+                String txt = com.mg4.launcher.ui.HomeView.climaMenuCheck(s);
+                set(it, txt.startsWith("—") ? ABSENT : OK, txt, "");
+                break;
+            }
             case "telecameraIndicatori": {
                 // 1.2.2 (PR #56 di lukeet332): anteprima laterale dell'app 360 nel riquadro auto, spenta di serie
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
@@ -465,7 +510,13 @@ public final class SelfCheck {
                 if (!pr.carPanel()) { set(it, ABSENT, "riquadro auto nascosto", ""); break; }
                 String br = Diag.value("indicatore.bridge");
                 String cam = Diag.value("indicatore.camera");
-                boolean bad = br.contains("non disponibile") || br.contains("non riuscito") || br.contains("caduto");
+                // 1.3.0: un'app 360 senza il servizio di anteprima (o una versione che non ce l'ha) non è un guasto:
+                // la funzione non è disponibile. ✗ solo se il collegamento c'è e non riesce o cade.
+                if (br.contains("non disponibile")) {
+                    set(it, ABSENT, "non disponibile (l'app 360 installata non ha l'anteprima) · ponte: " + br, "");
+                    break;
+                }
+                boolean bad = br.contains("non riuscito") || br.contains("caduto");
                 set(it, bad ? FAIL : OK, "ponte: " + br + " · riquadro: " + cam, "");
                 break;
             }
@@ -533,6 +584,10 @@ public final class SelfCheck {
                 break;
             }
             case "stazioni": {
+                if (m != null && !m.radioLinked() && m.oldRadio()) {
+                    set(it, ABSENT, "servizio radio non avviato (firmware vecchio): elenco non letto", "");
+                    break;
+                }
                 if (m == null || !m.radioLinked()) {
                     set(it, FAIL, "servizio radio non ancora collegato", "");   // si aspetta (WAIT_KEYS) fino a 120 s
                     break;
@@ -579,7 +634,8 @@ public final class SelfCheck {
                     if (p != null) main.post(() -> p.onKeysCountdown(0));
                 }
                 if (seen[0] > 0) set(it, OK, "visto KEY_CODE " + seen[0] + " (" + WheelKeys.name(seen[0]) + ")", WheelKeys.name(seen[0]));
-                else set(it, FAIL, "nessun tasto avanti/indietro visto in 10 s · " + Diag.value("media.tastiVolante"), "");
+                // 1.3.0: nessun tasto premuto in 10 s = prova non fatta (come i fari), non un errore
+                else set(it, SKIPPED, "non provato: nessun tasto avanti/indietro premuto in 10 s · " + Diag.value("media.tastiVolante"), "");
                 break;
             }
             case "tastoClima": {
@@ -603,12 +659,14 @@ public final class SelfCheck {
             case "aggiornamento":
             case "avvisi": {
                 String[] r = remote();
+                // 1.3.0: senza internet non è un guasto del launcher → "—"; ✗ solo con internet e file non letto
+                boolean net = online(c);
                 if ("aggiornamento".equals(it.key)) {
                     if (r[0] != null) set(it, OK, "latest.json letto: versione " + r[0], r[0]);
-                    else set(it, FAIL, "latest.json non raggiungibile (internet assente?)", "");
+                    else set(it, net ? FAIL : ABSENT, net ? "latest.json non letto con internet presente" : "senza internet: latest.json non letto", "");
                 } else {
                     if (r[1] != null) set(it, OK, "avvisi.json letto: " + r[1] + " avvisi", r[1]);
-                    else set(it, FAIL, "avvisi.json non letto (internet assente?)", "");
+                    else set(it, net ? FAIL : ABSENT, net ? "avvisi.json non letto con internet presente" : "senza internet: avvisi.json non letto", "");
                 }
                 break;
             }
@@ -650,6 +708,27 @@ public final class SelfCheck {
             remoteAt = now;
         }
         return remoteCache;
+    }
+
+    /** Momento dell'installazione o dell'ultimo aggiornamento del launcher (0 se non leggibile). */
+    static long installTime(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** Rete con internet verificato dal sistema. */
+    static boolean online(Context c) {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.Network n = cm == null ? null : cm.getActiveNetwork();
+            android.net.NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+            return nc != null && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Throwable e) {
+            return true;   // nel dubbio non si nasconde un errore vero
+        }
     }
 
     private static boolean installed(Context c, String pkg) {

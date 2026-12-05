@@ -29,6 +29,17 @@ public final class SysSettings {
     private static final int HOT_SET = 4, HOT_GET = 5;
     private static ServiceLink hotLink;
 
+    /**
+     * 1.3.0 (punto 3): volume della voce del navigatore, come le impostazioni audio SAIC (R69): stesso servizio, azione
+     * com.saicmotor.service.systemsettings.ISmartSoundService, interfaccia ISmartSoundService: getVolume 40 (tipo),
+     * setVolume 41 (tipo, volume, flag), getMaxVolume 42 (tipo). Tipo 4 = uso 12 (indicazioni del navigatore) nel
+     * servizio. Dipende dal firmware SWI68 (R69).
+     */
+    static final String SND = "com.saicmotor.sdk.systemsettings.ISmartSoundService";
+    private static final String SND_ACTION = "com.saicmotor.service.systemsettings.ISmartSoundService";
+    private static final int SND_GET = 40, SND_SET = 41, SND_MAX = 42, TYPE_NAV = 4;
+    private static ServiceLink sndLink;
+
     private SysSettings() {}
 
     /** Avvia il collegamento (dal thread principale o di lavoro, una volta sola). */
@@ -40,6 +51,69 @@ public final class SysSettings {
         hotLink = new ServiceLink(c, "impostazioni.hotspot", ServiceLink.byComponent(PKG, CLS, HOT_ACTION));
         hotLink.setAutoCreate(false);
         hotLink.start();
+        sndLink = new ServiceLink(c, "impostazioni.audio", ServiceLink.byComponent(PKG, CLS, SND_ACTION));
+        sndLink.setAutoCreate(false);
+        sndLink.start();
+    }
+
+    /** 1.3.0: volume della voce del navigatore (0..max), -1 se non leggibile. */
+    public static int navVolume() {
+        try {
+            ServiceLink l = sndLink;
+            IBinder b = l == null ? null : l.binder();
+            return b == null ? -1 : nz(Rpc.call(b, SND, SND_GET, p -> p.writeInt(TYPE_NAV), android.os.Parcel::readInt));
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public static int navVolumeMax() {
+        try {
+            ServiceLink l = sndLink;
+            IBinder b = l == null ? null : l.binder();
+            return b == null ? -1 : nz(Rpc.call(b, SND, SND_MAX, p -> p.writeInt(TYPE_NAV), android.os.Parcel::readInt));
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public static void setNavVolume(int v) throws Exception {
+        ServiceLink l = sndLink;
+        IBinder b = l == null ? null : l.binder();
+        if (b == null) throw new IllegalStateException("servizio audio non collegato");
+        Rpc.call(b, SND, SND_SET, p -> {
+            p.writeInt(TYPE_NAV);
+            p.writeInt(Math.max(0, v));
+            p.writeInt(0);
+        });
+    }
+
+    /**
+     * 1.3.0 (punto 3): "Spegni schermo" come la tendina di sistema SAIC: SystemUI (ScreenController) ascolta il
+     * broadcast com.saicmotor.screen.off (pid, showTime, theme) e chiama screenSleep del servizio schermo. Lo schermo si
+     * riaccende toccandolo, come con il tasto di sistema.
+     */
+    public static void screenOff(Context c) {
+        android.content.Intent i = new android.content.Intent("com.saicmotor.screen.off");
+        i.putExtra("pid", android.os.Process.myPid());
+        i.putExtra("showTime", true);
+        i.putExtra("theme", 0);
+        i.setPackage("com.android.systemui");
+        c.sendBroadcast(i);
+    }
+
+    private static int nz(Integer v) {
+        return v == null ? -1 : v;
+    }
+
+    /** true se il firmware è quello SAIC con il servizio impostazioni (lì c'è anche lo spegnimento dello schermo). */
+    public static boolean saicSystem(Context c) {
+        try {
+            c.getPackageManager().getPackageInfo(PKG, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** 1.1.0: hotspot del sistema SAIC: 1 acceso, 0 spento, -1 non leggibile. */

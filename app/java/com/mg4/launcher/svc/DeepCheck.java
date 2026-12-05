@@ -512,6 +512,18 @@ public final class DeepCheck {
         }
         for (Map.Entry<String, String> e : m.entrySet()) r.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
         r.append(m.size()).append(" pacchetti di sistema/auto (le app installate dall'utente non si elencano)\n");
+        // 1.3.0 (punto 7): MG4 Diagnostica (com.mg4.diag) è ritirata, sospettata del promemoria DAB rotto sulle R40
+        r.append("MG4 Diagnostica (com.mg4.diag): ").append(mg4DiagLine(c)).append('\n');
+    }
+
+    /** 1.3.0: "non installata" oppure versione e avviso. */
+    public static String mg4DiagLine(Context c) {
+        try {
+            PackageInfo p = c.getPackageManager().getPackageInfo("com.mg4.diag", 0);
+            return "INSTALLATA " + p.versionName + " · ritirata: non serve più e sulle radio vecchie può disturbare (va disinstallata)";
+        } catch (Exception e) {
+            return "non installata";
+        }
     }
 
     // ---- 5. Servizi attivi (solo auto e sistema) ------------------------------------------------------------------

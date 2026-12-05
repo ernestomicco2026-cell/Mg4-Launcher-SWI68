@@ -1823,20 +1823,19 @@ public final class VehicleClient {
         });
     }
 
-    /** EN: Toggle one outlet using SAIC's seven modes. IT: Commuta una direzione nei sette modi SAIC. */
-    public void toggleAirDirection(int direction) {
-        if (bg == null || !last.connected || last.blowerMode < 0) return;
+    /**
+     * 1.3.0 (punto 5): direzione dell'aria scelta direttamente (uno dei sette modi SAIC, 0..6), con rilettura. Usata dal
+     * tasto "Direzione dell'aria" del menu Clima (viso → viso+piedi → piedi → parabrezza+piedi) e dallo sbrinamento rapido.
+     */
+    public void setAirMode(int mode) {
+        if (bg == null || !last.connected || mode < 0 || mode > 6) return;
         bg.post(() -> {
-            int current = predicted(AC_GET_BLOWER_MODE, last.blowerMode);
-            int next = AirflowModes.toggle(current, direction);
-            if (next == current) return;
             try {
                 IBinder a = sub("aircondition");
                 if (a == null) return;
-                Rpc.call(a, AC, AC_SET_BLOWER_MODE, p -> p.writeInt(next));
-                // EN: Queue rapid taps correctly; display only readings. IT: Tocchi rapidi in ordine; mostra solo letture.
-                hold(AC_GET_BLOWER_MODE, next);
-                Diag.put("comando.ultimo", "clima.direzione → " + next);
+                Rpc.call(a, AC, AC_SET_BLOWER_MODE, p -> p.writeInt(mode));
+                hold(AC_GET_BLOWER_MODE, mode);
+                Diag.put("comando.ultimo", "clima.direzione → " + mode);
             } catch (Exception e) {
                 synchronized (holds) { holds.remove(AC_GET_BLOWER_MODE); }
                 Diag.error("clima.direzione", e.toString());

@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Fixes: no more launcher crashes at start-up, \"Default navigator\" setting back in proportion, diagnostics without false errors</string>
     <string name="news_v123_2" formatted="false">Black box: after an unexpected restart of the infotainment the launcher sends what happened before by itself (only with \"Send logs automatically\" on)</string>
     <string name="news_v123_3" formatted="false">Cars with old firmware (R40–R59): repair of the broken DAB radio reminder only when parked, and a 60 s radio pause after READY or a gear change (safety measure)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica is no longer needed</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica is no longer needed and can interfere with this car\'s radio: please uninstall it.</string>
+    <string name="set_weather" formatted="false">Weather next to the temperature</string>
+    <string name="set_weather_sub" formatted="false">Icon and one word before the outside temperature. Needs internet; frost and heat work without it</string>
+    <string name="wx_clear" formatted="false">clear</string>
+    <string name="wx_partly" formatted="false">partly cloudy</string>
+    <string name="wx_cloudy" formatted="false">cloudy</string>
+    <string name="wx_rain" formatted="false">rain</string>
+    <string name="wx_storm" formatted="false">thunderstorm</string>
+    <string name="wx_snow" formatted="false">snow</string>
+    <string name="wx_fog" formatted="false">fog</string>
+    <string name="wx_wind" formatted="false">strong wind</string>
+    <string name="wx_frost" formatted="false">risk of ice</string>
+    <string name="wx_hot" formatted="false">hot</string>
+    <string name="chk_weather" formatted="false">Weather</string>
+    <string name="chk_top_panel" formatted="false">Top panel</string>
+    <string name="chk_clima_menu" formatted="false">Climate menu</string>
+    <string name="tp_night" formatted="false">Night theme</string>
+    <string name="tp_gesture" formatted="false">Edge gesture</string>
+    <string name="tp_nav_voice" formatted="false">Navigation voice</string>
+    <string name="tp_screen_off" formatted="false">Screen off</string>
+    <string name="tp_muted" formatted="false">Muted</string>
+    <string name="tpt_hotspot" formatted="false">Hotspot</string>
+    <string name="tp_settings" formatted="false">Launcher settings</string>
+    <string name="order_drag" formatted="false">Drag to change the order</string>
+    <string name="order_max">At most %1$d items: switch another one off first</string>
+    <string name="set_charge_pick_sub2" formatted="false">Switch = show or hide; drag ≡ to reorder. At most 5; with all hidden the row disappears and the car takes the space</string>
+    <string name="set_guida_items" formatted="false">Items of the Drive group</string>
+    <string name="set_guida_items_sub" formatted="false">What appears in the Drive group of the bottom bar. Switch = show or hide; drag ≡ to reorder</string>
+    <string name="gd_custom" formatted="false">Custom items (power, steering, pedal response)</string>
+    <string name="set_panel_tiles" formatted="false">Top panel tiles</string>
+    <string name="set_panel_tiles_sub" formatted="false">Which 8 and in what order (2 rows of 4). Switch = show or hide; drag ≡ to reorder. Those the car does not allow do not appear</string>
+    <string name="clima_quick" formatted="false">Quick defrost</string>
+    <string name="clima_quick_left">On · %1$d min</string>
+    <string name="clima_open" formatted="false">Open climate</string>
+    <string name="air_face_feet" formatted="false">Face and feet</string>
+    <string name="air_glass_feet" formatted="false">Windscreen and feet</string>
+    <string name="air_other" formatted="false">Other</string>
+    <string name="news_v130_1" formatted="false">New top panel: time, weather, brightness and 8 large tiles of your choice (Settings → Gestures)</string>
+    <string name="news_v130_2" formatted="false">Weather next to the outside temperature, with an ice warning</string>
+    <string name="news_v130_3" formatted="false">Climate menu with 8 keys: air direction, demist, rear window and quick defrost</string>
+    <string name="news_v130_4" formatted="false">Buttons under the car and Drive group items: choose which to show and in what order. Black box and check fixes</string>
 </resources>

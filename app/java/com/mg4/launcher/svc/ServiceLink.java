@@ -106,6 +106,11 @@ public final class ServiceLink implements ServiceConnection, IBinder.DeathRecipi
 
     @Override
     public void onServiceConnected(ComponentName cn, IBinder service) {
+        // 1.3.0: un collegamento "vuoto" (nessun binder) non è un collegamento: prima mandava in errore il launcher
+        if (service == null) {
+            Diag.put(name + ".stato", "collegamento vuoto (nessun servizio)");
+            return;
+        }
         binder = service;
         connectedAt = android.os.SystemClock.uptimeMillis();
         Diag.put(name + ".stato", "collegato");

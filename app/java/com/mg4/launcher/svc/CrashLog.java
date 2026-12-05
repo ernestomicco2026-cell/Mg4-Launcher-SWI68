@@ -112,6 +112,18 @@ public final class CrashLog {
         return sb.toString();
     }
 
+    private static final java.util.regex.Pattern SYSTEM_SERVER = java.util.regex.Pattern.compile(
+            "IN SYSTEM PROCESS|>>> system_server <<<|pid \\d+ \\(system_server\\)");
+
+    /**
+     * 1.3.0: c'è un crash di system_server (eccezione nel processo di sistema o segnale fatale) da sinceMs in poi (più
+     * le righe con l'orologio non impostato)? È l'indizio vero di un riavvio inatteso.
+     */
+    public static boolean systemServerCrash(long sinceMs) {
+        for (Line l : since(sinceMs)) if (SYSTEM_SERVER.matcher(l.text).find()) return true;
+        return false;
+    }
+
     /** Istante della riga ("MM-dd HH:mm:ss.SSS …"), -1 se la data è "01-01" (orologio non impostato), 0 se non c'è. */
     public static long parse(String l) {
         if (l == null || l.length() < 18 || l.charAt(2) != '-' || l.charAt(5) != ' ' || l.charAt(8) != ':') return 0;

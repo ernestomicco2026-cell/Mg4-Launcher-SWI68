@@ -16,7 +16,6 @@ import com.mg4.launcher.svc.CarFeatures;
 import com.mg4.launcher.svc.MediaClient;
 import com.mg4.launcher.svc.NavClient;
 import com.mg4.launcher.svc.VehicleClient;
-import com.mg4.launcher.svc.AirflowModes;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -163,6 +162,10 @@ public final class HomeView extends LinearLayout {
     private int fanLevel = -1, fanMin = 1, fanMax = 11;
     private long localTempUntil, localFanUntil;
     private TextView fanTv, outTv, inTv;
+    /** 1.3.0 (punto 4): parola del meteo accanto alla temperatura ("poco nuvoloso", "rischio ghiaccio"…). */
+    private TextView wxTv;
+    private int wxShown = Integer.MIN_VALUE;
+    private float lastOutside = Float.NaN;
     private VehicleClient.State lastInsideState;
     private LinearLayout tpmsRow, tpmsFront, tpmsRear;
     private FrameLayout seatLeftBtn, seatRightBtn, wheelBtn;
@@ -320,8 +323,15 @@ public final class HomeView extends LinearLayout {
         outIcon.setVisibility(GONE);
         status.addView(outIcon);
         LinearLayout temps = Ui.column(c);
+        LinearLayout outRow = Ui.row(c);
+        outRow.setGravity(Gravity.CENTER_VERTICAL);
         outTv = Ui.oneLine(Ui.text(c, "", 26, t.text, Ui.REGULAR));
-        temps.addView(outTv);
+        outRow.addView(outTv);
+        // 1.3.0 (punto 4): parola del meteo dopo la temperatura, colore secondario come nell'immagine di riferimento
+        wxTv = Ui.oneLine(Ui.text(c, "", 20, t.sub, Ui.REGULAR));
+        wxTv.setVisibility(GONE);
+        outRow.addView(wxTv, Ui.margins(Ui.lp(-2, -2), dp(16), 0, 0, 0));
+        temps.addView(outRow);
         inTv = Ui.oneLine(Ui.text(c, "", 22, t.sub, Ui.REGULAR));
         inTv.setVisibility(showInside() ? VISIBLE : GONE);
         temps.addView(inTv);
@@ -396,8 +406,10 @@ public final class HomeView extends LinearLayout {
                 int k = java.util.Arrays.asList(Prefs.CB_ALL).indexOf(id);
                 if (k >= 0) chargeRow.addView(byId[k], Ui.lpWeight(0, -2, 1));
             }
-            com.mg4.launcher.svc.Diag.put("ricarica.barra", "pulsanti scelti: " + android.text.TextUtils.join(", ", chargeChosen));
-            p.addView(chargeRow, new LayoutParams(-1, -2));
+            com.mg4.launcher.svc.Diag.put("ricarica.barra", "pulsanti scelti: " + (chargeChosen.isEmpty() ? "nessuno (riga nascosta)"
+                    : android.text.TextUtils.join(", ", chargeChosen)));
+            // 1.3.0 (punto 6): nascosti tutti = la riga sparisce e l'auto prende lo spazio
+            if (!chargeChosen.isEmpty()) p.addView(chargeRow, new LayoutParams(-1, -2));
             styleChargeButtons(new VehicleClient.State());
         }
         if (!carShown) return p;
@@ -896,6 +908,8 @@ public final class HomeView extends LinearLayout {
         inTv.setVisibility(inShow ? VISIBLE : GONE);
         if (inShow && inOk) inTv.setText(L.f(R.string.inside_temp, String.valueOf(Math.round(s.insideTemp))));
         if (inShow && !outOk) outIcon.setVisibility(VISIBLE);
+        lastOutside = outOk ? s.outsideTemp : Float.NaN;
+        updateWeather();
         // 1.0.2 (issue SWI69 #2): fari accesi sull'auto disegnata (se lo stato si legge)
         car.setLights(s.lights == 1);
         updateChargeAnim(s);
@@ -3274,14 +3288,33 @@ public final class HomeView extends LinearLayout {
         return f;
     }
 
+    /** 1.3.0 (punto 6): voce del gruppo Guida da mostrare (il riscaldamento ha anche l'impostazione di sempre). */
+    private boolean gd(String id) {
+        return prefs.guidaItems().contains(id) && (!Prefs.GD_HEAT.equals(id) || prefs.heatGuidaButton());
+    }
+
+    private Boolean hasProfiles;
+
+    /** Profili salvati: letti una volta per home (la home si ricostruisce quando cambiano), non a ogni lettura dell'auto. */
+    private boolean profilesExist() {
+        if (hasProfiles == null) hasProfiles = !com.mg4.launcher.svc.DriveProfiles.load(getContext()).isEmpty();
+        return hasProfiles;
+    }
+
+    /** Ordine delle voci del gruppo Guida aperto (letto all'apertura). */
+    private java.util.List<String> guidaShown = new java.util.ArrayList<>();
+
     private void styleGuida(VehicleClient.State s) {
-        boolean any = s.lka >= 0 || s.opd >= 0 || s.accTja >= 0 || s.pedal >= 0 || s.driveMode >= 0 || s.regen >= 0
-                || (prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat));
+        // 1.3.0 (punto 6): solo le voci scelte (Impostazioni → Guida); nascoste tutte = niente pulsante Guida
+        boolean any = gd(Prefs.GD_LKA) && s.lka >= 0 || gd(Prefs.GD_OPD) && s.opd >= 0 || gd(Prefs.GD_ACC) && s.accTja >= 0
+                || gd(Prefs.GD_PEDAL) && (s.pedal >= 0 || s.powertrain >= 0 || s.steering >= 0) || gd(Prefs.GD_MODE) && s.driveMode >= 0
+                || gd(Prefs.GD_REGEN) && s.regen >= 0 || gd(Prefs.GD_HEAT) && VehicleClient.heatValid(s.batteryHeat)
+                || gd(Prefs.GD_PROFILES) && profilesExist();
         guidaGroup.setVisibility(prefs.showAssist() && any ? VISIBLE : GONE);
         int aids = (s.lka == 1 ? 1 : 0) + (s.opd == 1 ? 1 : 0) + (s.accTja == 1 || s.accTja == 2 ? 1 : 0);
         for (int i = 0; i < 3; i++) guidaDots.getChildAt(i).setVisibility(i < aids ? VISIBLE : GONE);
         // 1.2.2: puntino rosso se il riscaldamento della batteria è acceso e sta nel gruppo Guida
-        boolean heatDot = prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat) && VehicleClient.heatOn(s.batteryHeat);
+        boolean heatDot = gd(Prefs.GD_HEAT) && VehicleClient.heatValid(s.batteryHeat) && VehicleClient.heatOn(s.batteryHeat);
         guidaDots.getChildAt(3).setVisibility(heatDot ? VISIBLE : GONE);
     }
 
@@ -3336,6 +3369,37 @@ public final class HomeView extends LinearLayout {
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
         if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) NavWindow.launcherTouched();
         return super.dispatchTouchEvent(ev);
+    }
+
+    /**
+     * 1.3.0 (punto 4): icona del meteo PRIMA della temperatura esterna (al posto del termometro) e una parola accanto.
+     * Senza dato recente resta il termometro come prima; gelo e caldo vengono dalla temperatura dell'auto.
+     */
+    private void updateWeather() {
+        if (outIcon == null || wxTv == null) return;
+        int k = prefs.weather() ? com.mg4.launcher.svc.Weather.icon(lastOutside) : com.mg4.launcher.svc.Weather.NONE;
+        if (k == wxShown) return;
+        wxShown = k;
+        if (k < 0) {
+            outIcon.setImageResource(R.drawable.ic_thermo);
+            outIcon.setColorFilter(t.text);
+            wxTv.setVisibility(GONE);
+            return;
+        }
+        outIcon.clearColorFilter();
+        outIcon.setImageDrawable(new WeatherIcon(k));
+        wxTv.setText(L.s(WX_WORDS[k]));
+        wxTv.setVisibility(VISIBLE);
+    }
+
+    /** Parola di ogni icona (stesso ordine di Weather.CLEAR … Weather.HOT). */
+    public static final int[] WX_WORDS = {R.string.wx_clear, R.string.wx_clear, R.string.wx_partly, R.string.wx_cloudy,
+            R.string.wx_rain, R.string.wx_storm, R.string.wx_snow, R.string.wx_fog, R.string.wx_wind, R.string.wx_frost, R.string.wx_hot};
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        com.mg4.launcher.svc.Weather.setListener(this::updateWeather);
     }
 
     @Override
@@ -3600,38 +3664,61 @@ public final class HomeView extends LinearLayout {
             refresh(vehicle.last());
         }
 
-        /** EN: Compact rows; scroll on smaller displays. IT: Righe compatte; scorrimento sugli schermi piccoli. */
+        /**
+         * 1.3.0 (punto 5, issue SWI68 #36 opzione 1): menu Clima a 8 tasti in 2 righe da 4: AUTO, A/C, ricircolo,
+         * direzione dell'aria (viso → viso+piedi → piedi → parabrezza+piedi), sbrinamento del parabrezza, lunotto,
+         * sbrinamento rapido e un tasto che apre MG4 Clima (o il clima originale). Solo i comandi che l'auto ha (gli altri
+         * nascosti); stato riletto dopo ogni tocco; comandi del clima di sempre, anche in marcia. Log clima.menu.
+         */
         private void buildClimate(Context c) {
             int available = Math.min(getWidth(), c.getResources().getDisplayMetrics().widthPixels) - dp(40);
-            card.setLayoutParams(new FrameLayout.LayoutParams(Math.max(dp(300), Math.min(tp(660), available)), -2));
+            card.setLayoutParams(new FrameLayout.LayoutParams(Math.max(dp(300), Math.min(tp(820), available)), -2));
             climateScroll = new android.widget.ScrollView(c);
             climateScroll.setFillViewport(false);
             LinearLayout body = Ui.column(c);
             climateScroll.addView(body, new android.widget.ScrollView.LayoutParams(-1, -2));
             card.addView(climateScroll, new LayoutParams(-1, -2));
-            // EN: Climate uses three rows: basic controls, outlets, then window clearing.
-            // IT: Clima usa tre righe: comandi base, direzioni, poi disappannamento.
-            tiles = Ui.row(c);
-            body.addView(tiles, Ui.margins(new LayoutParams(-1, -2), 0, dp(18), 0, 0));
-            addTile(c, "ac", null, R.drawable.clima_ac, L.s(R.string.ac_desc), v -> vehicle.toggleAc());
-            addTile(c, "auto", null, R.drawable.clima_auto, L.s(R.string.tile_auto), v -> vehicle.toggleAuto());
-            addTile(c, "recirc", null, recircRes(vehicle.last().loopMode), L.s(R.string.tile_recirc), v -> vehicle.toggleRecirc());
-            climateSection(c, body, R.string.airflow_direction);
-            tiles = Ui.row(c);
-            body.addView(tiles, new LayoutParams(-1, -2));
-            addTile(c, "airGlass", null, R.drawable.clima_aria_parabrezza, L.s(R.string.airflow_windscreen),
-                    v -> vehicle.toggleAirDirection(AirflowModes.WINDSCREEN));
-            addTile(c, "airFace", null, R.drawable.clima_aria_viso, L.s(R.string.airflow_face),
-                    v -> vehicle.toggleAirDirection(AirflowModes.FACE));
-            addTile(c, "airFeet", null, R.drawable.clima_aria_piedi, L.s(R.string.airflow_feet),
-                    v -> vehicle.toggleAirDirection(AirflowModes.FEET));
-            climateSection(c, body, R.string.airflow_window_clearing);
-            tiles = Ui.row(c);
-            body.addView(tiles, new LayoutParams(-1, -2));
-            addTile(c, "defrostF", null, R.drawable.clima_sbrinamento_anteriore, L.s(R.string.airflow_front_clear),
-                    v -> vehicle.toggleFrontDefrost());
-            addTile(c, "defrostR", null, R.drawable.clima_sbrinamento_posteriore, L.s(R.string.airflow_rear_heat),
-                    v -> vehicle.toggleRearDefrost());
+            VehicleClient.State s = vehicle.last();
+            java.util.List<Object[]> keys = new java.util.ArrayList<>();
+            if (s.autoOn >= 0) keys.add(new Object[]{"auto", R.drawable.clima_auto, L.s(R.string.tile_auto), (Runnable) vehicle::toggleAuto});
+            if (s.acOn >= 0) keys.add(new Object[]{"ac", R.drawable.clima_ac, L.s(R.string.ac_desc), (Runnable) vehicle::toggleAc});
+            if (s.loopMode >= 0) keys.add(new Object[]{"recirc", recircRes(s.loopMode), L.s(R.string.tile_recirc), (Runnable) vehicle::toggleRecirc});
+            if (s.blowerMode >= 0) keys.add(new Object[]{"airMode", airRes(s.blowerMode), L.s(R.string.airflow_direction),
+                    (Runnable) () -> vehicle.setAirMode(nextAir(vehicle.last().blowerMode))});
+            if (s.defrostOn == 0 || s.defrostOn == 1) keys.add(new Object[]{"defrostF", R.drawable.clima_sbrinamento_anteriore,
+                    L.s(R.string.airflow_front_clear), (Runnable) vehicle::toggleFrontDefrost});
+            if (s.rearDefrostOn >= 0) keys.add(new Object[]{"defrostR", R.drawable.clima_sbrinamento_posteriore,
+                    L.s(R.string.airflow_rear_heat), (Runnable) vehicle::toggleRearDefrost});
+            if (com.mg4.launcher.svc.QuickDefrost.supported(s)) keys.add(new Object[]{"quick", R.drawable.clima_sbrinamento_anteriore,
+                    L.s(R.string.clima_quick), (Runnable) () -> com.mg4.launcher.svc.QuickDefrost.toggle(vehicle)});
+            if (climaOpenable()) keys.add(new Object[]{"open", R.drawable.clima_ventola, L.s(R.string.clima_open), (Runnable) () -> {
+                close();
+                openClimaApp();
+            }});
+            StringBuilder names = new StringBuilder();
+            for (int i = 0; i < keys.size(); i++) {
+                Object[] k = keys.get(i);
+                if (i % 4 == 0) {
+                    tiles = Ui.row(c);
+                    body.addView(tiles, Ui.margins(new LayoutParams(-1, -2), 0, dp(i == 0 ? 18 : 10), 0, 0));
+                }
+                String id = (String) k[0];
+                Runnable cmd = (Runnable) k[3];
+                addTile(c, id, null, (Integer) k[1], (String) k[2], v -> climaTap(id, cmd));
+                names.append(names.length() == 0 ? "" : ", ").append(id);
+            }
+            if (tiles != null) for (int i = keys.size() % 4; i > 0 && i < 4; i++) {
+                tiles.addView(new View(c), Ui.margins(new LayoutParams(0, tp(132), 1), dp(10), 0, 0, 0));
+            }
+            com.mg4.launcher.svc.Diag.put("clima.menu.tasti", keys.size() + " su 8 · " + names + (s.connected ? "" : " · servizio non collegato"));
+        }
+
+        /** Tocco di un tasto del menu Clima: comando e, 1,5 s dopo, riga di log con lo stato prima e dopo. */
+        private void climaTap(String id, Runnable cmd) {
+            String before = climaState(id, vehicle.last());
+            cmd.run();
+            postDelayed(() -> com.mg4.launcher.svc.Diag.put("clima.menu", "tasto " + id + " · prima " + before + " · dopo "
+                    + climaState(id, vehicle.last())), 1500);
         }
 
         // ---- 1.2.0 (punto 10): gruppo Guida con modalità, recupero e voci Custom -----------------------
@@ -3659,17 +3746,21 @@ public final class HomeView extends LinearLayout {
             if (tiles.getChildCount() == 0) tiles.setVisibility(GONE);
             // modalità, recupero e profilo sulla stessa riga (scorre di lato se non ci sta)
             LinearLayout r1 = Ui.row(c);
-            if (s.driveMode >= 0) r1.addView(driveGroup(c, VehicleClient.DRV_MODE, R.string.drv_mode), new LayoutParams(-2, -2));
-            if (s.regen >= 0) {
+            // 1.3.0 (punto 6): modalità e recupero solo se scelti, nell'ordine scelto
+            boolean regenFirst = guidaShown.indexOf(Prefs.GD_REGEN) >= 0 && guidaShown.indexOf(Prefs.GD_REGEN) < guidaShown.indexOf(Prefs.GD_MODE);
+            View modeGroup = s.driveMode >= 0 && gd(Prefs.GD_MODE) ? driveGroup(c, VehicleClient.DRV_MODE, R.string.drv_mode) : null;
+            if (modeGroup != null && !regenFirst) r1.addView(modeGroup, new LayoutParams(-2, -2));
+            if (s.regen >= 0 && gd(Prefs.GD_REGEN)) {
                 LinearLayout rg = driveGroup(c, VehicleClient.DRV_REGEN, R.string.drv_regen);
                 regenNote = Ui.oneLine(Ui.text(c, L.s(R.string.drv_regen_locked), 14, t.sub, Ui.REGULAR));
                 rg.addView(regenNote, Ui.margins(new LayoutParams(-2, -2), 0, dp(6), 0, 0));
                 r1.addView(rg, Ui.margins(new LayoutParams(-2, -2), r1.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
             }
+            if (modeGroup != null && regenFirst) r1.addView(modeGroup, Ui.margins(new LayoutParams(-2, -2), r1.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
             // 1.2.0 (punto 11): scelta rapida del profilo di guida, accanto alle caselle (solo ad auto ferma: lo controlla
             // DriveProfiles). Due colonne, così 5 profili stanno nell'altezza delle caselle.
             java.util.List<com.mg4.launcher.svc.DriveProfiles.Profile> prf = com.mg4.launcher.svc.DriveProfiles.load(c);
-            if (!prf.isEmpty()) {
+            if (!prf.isEmpty() && gd(Prefs.GD_PROFILES)) {
                 LinearLayout g = Ui.column(c);
                 g.addView(Ui.text(c, L.s(R.string.prf_quick).toUpperCase(L.locale()), 14, t.sub, Ui.MEDIUM), Ui.margins(new LayoutParams(-2, -2), 0, 0, 0, dp(10)));
                 LinearLayout row = null;
@@ -3704,6 +3795,10 @@ public final class HomeView extends LinearLayout {
             }
             if (r1.getChildCount() > 0) body.addView(r1, Ui.margins(new LayoutParams(-2, -2), 0, dp(22), 0, 0));
             customBox = Ui.row(c);
+            if (!gd(Prefs.GD_PEDAL)) {
+                body.addView(customBox, new LayoutParams(0, 0));   // voci Custom nascoste dalle impostazioni
+                return;
+            }
             if (s.powertrain >= 0) customBox.addView(driveGroup(c, VehicleClient.DRV_POWER, R.string.drv_power), new LayoutParams(-2, -2));
             if (s.steering >= 0) customBox.addView(driveGroup(c, VehicleClient.DRV_STEER, R.string.drv_steer),
                     Ui.margins(new LayoutParams(-2, -2), customBox.getChildCount() == 0 ? 0 : dp(40), 0, 0, 0));
@@ -3760,27 +3855,27 @@ public final class HomeView extends LinearLayout {
             }
         }
 
-        private void climateSection(Context c, LinearLayout body, int text) {
-            TextView label = Ui.text(c, L.s(text).toUpperCase(L.locale()), 14, t.sub, Ui.MEDIUM);
-            body.addView(label, Ui.margins(new LayoutParams(-1, -2), 0, dp(18), 0, dp(10)));
-        }
-
         private void buildTiles(Context c) {
             VehicleClient.State s = vehicle.last();
             if (guida) {
-                if (s.lka >= 0) addTile(c, "lka", "LKA", 0, L.s(R.string.tile_lka), v -> vehicle.toggleLka());
-                if (s.opd >= 0) addTile(c, "opd", "OPD", 0, "One Pedal", v -> {
-                    VehicleClient.State st = vehicle.last();
-                    if (st.opdInhibit > 0 && st.opd == 0) {
-                        android.widget.Toast.makeText(getContext(), L.s(R.string.opd_blocked), android.widget.Toast.LENGTH_LONG).show();
-                    }
-                    vehicle.toggleOpd();
-                });
-                if (s.accTja >= 0) addTile(c, "acc", accName(s.accTja), 0, L.s(R.string.tile_acc), v -> guidaTap(false));
-                // 1.2.0 (punto 10): il "Pedale freno" è la risposta del pedale della modalità Custom: sta sotto, in Custom.
-                // 1.2.0 (punto 8, issue #37/#51): riscaldamento intelligente della batteria, se scelto nelle impostazioni
-                if (prefs.heatGuidaButton() && VehicleClient.heatValid(s.batteryHeat))
-                    addTile(c, "bheat", null, R.drawable.ic_thermo, L.s(R.string.tile_batt_heat), v -> heatToggle());
+                // 1.3.0 (punto 6): caselle nell'ordine scelto in Impostazioni → Guida, solo quelle accese
+                guidaShown = prefs.guidaItems();
+                for (String id : guidaShown) {
+                    if (!gd(id)) continue;
+                    if (Prefs.GD_LKA.equals(id) && s.lka >= 0) addTile(c, "lka", "LKA", 0, L.s(R.string.tile_lka), v -> vehicle.toggleLka());
+                    if (Prefs.GD_OPD.equals(id) && s.opd >= 0) addTile(c, "opd", "OPD", 0, "One Pedal", v -> {
+                        VehicleClient.State st = vehicle.last();
+                        if (st.opdInhibit > 0 && st.opd == 0) {
+                            android.widget.Toast.makeText(getContext(), L.s(R.string.opd_blocked), android.widget.Toast.LENGTH_LONG).show();
+                        }
+                        vehicle.toggleOpd();
+                    });
+                    if (Prefs.GD_ACC.equals(id) && s.accTja >= 0) addTile(c, "acc", accName(s.accTja), 0, L.s(R.string.tile_acc), v -> guidaTap(false));
+                    // 1.2.0 (punto 10): il "Pedale freno" è la risposta del pedale della modalità Custom: sta sotto, in Custom.
+                    // 1.2.0 (punto 8, issue #37/#51): riscaldamento intelligente della batteria, se scelto nelle impostazioni
+                    if (Prefs.GD_HEAT.equals(id) && VehicleClient.heatValid(s.batteryHeat))
+                        addTile(c, "bheat", null, R.drawable.ic_thermo, L.s(R.string.tile_batt_heat), v -> heatToggle());
+                }
             } else {
                 // 0.9.6: caselle nell'ordine fisico dei sedili (sinistro, volante, destro). Con la guida a destra il guidatore
                 // è sul sedile destro: cambiano le etichette, non i comandi (ogni casella comanda il sedile che ha davanti).
@@ -3857,10 +3952,9 @@ public final class HomeView extends LinearLayout {
                     case "recirc": state = s.loopMode < 0 ? -1 : s.loopMode == 0 ? 1 : 0; break;
                     case "defrostF": state = s.defrostOn; break;
                     case "defrostR": state = s.rearDefrostOn; break;
-                    case "airGlass": case "airFace": case "airFeet":
-                        int bit = id.equals("airGlass") ? AirflowModes.WINDSCREEN : id.equals("airFace") ? AirflowModes.FACE : AirflowModes.FEET;
-                        state = AirflowModes.mask(s.blowerMode) == 0 ? -1 : (AirflowModes.mask(s.blowerMode) & bit) != 0 ? 1 : 0;
-                        break;
+                    case "airMode": state = s.blowerMode < 0 ? -1 : 1; break;
+                    case "quick": state = com.mg4.launcher.svc.QuickDefrost.active() ? 1 : 0; break;
+                    case "open": state = 0; break;
                     case "lka": state = s.lka; break;
                     case "opd": state = s.opd; break;
                     case "acc": state = s.accTja < 0 ? -1 : s.accTja == 4 ? 0 : 1; break;
@@ -3871,11 +3965,17 @@ public final class HomeView extends LinearLayout {
                         state = level < 0 ? -1 : level > 0 ? 1 : 0;
                 }
                 boolean on = state == 1;
-                if (expandedClimate) v.setEnabled(s.connected && state >= 0);
+                if (expandedClimate) v.setEnabled(id.equals("open") || s.connected && state >= 0);
                 float rad = dp(big ? 24 : 20 * Ui.K);
                 TextView nm = (TextView) tag[2], st = (TextView) tag[3];
                 String stateText = state < 0 ? "—" : (id.equals("seatL") || id.equals("seatR")) && on ? L.f(R.string.tile_level, level)
                         : id.equals("ac") ? L.s(on ? R.string.tile_on_f : R.string.tile_off_f) : L.s(on ? R.string.tile_on_m : R.string.tile_off_m);
+                if (state >= 0 && id.equals("airMode")) {
+                    stateText = airName(s.blowerMode);
+                    ((ImageView) tag[1]).setImageResource(airRes(s.blowerMode));
+                }
+                if (id.equals("quick")) stateText = on ? L.f(R.string.clima_quick_left, com.mg4.launcher.svc.QuickDefrost.minutesLeft()) : L.s(R.string.tile_off_m);
+                if (id.equals("open")) stateText = "";
                 if (state >= 0 && id.equals("recirc")) {
                     stateText = recircName(s.loopMode);
                     ((ImageView) tag[1]).setImageResource(recircRes(s.loopMode));
@@ -3909,7 +4009,8 @@ public final class HomeView extends LinearLayout {
                     // Clima (ac/auto/recirc/sbrinamento) e Comfort (sedili/volante): colori ufficiali MG4 Clima 1.4.0.
                     // Clima = acceso (blu); Comfort = caldo (arancio) quando il riscaldamento è a un livello > 0.
                     // "caldo" (arancio): riscaldamenti e sbrinamento; "acceso" (blu): A/C, AUTO, ricircolo
-                    boolean heatTile = id.equals("seatL") || id.equals("seatR") || id.equals("wheel") || id.equals("defrostF") || id.equals("defrostR");
+                    boolean heatTile = id.equals("seatL") || id.equals("seatR") || id.equals("wheel") || id.equals("defrostF") || id.equals("defrostR")
+                            || id.equals("quick");
                     int cs = state < 0 ? 3 : !on ? 0 : heatTile ? 2 : 1;
                     int fg = climaFg(cs);
                     v.setAlpha(1f);
@@ -3981,6 +4082,80 @@ public final class HomeView extends LinearLayout {
             if (catcher.getParent() != null) ((ViewGroup) catcher.getParent()).removeView(catcher);
             if (popup == this) popup = null;
         }
+    }
+
+    /** 1.3.0 (punto 5): sequenza della direzione dell'aria: viso(0) → viso+piedi(1) → piedi(2) → parabrezza+piedi(3). */
+    static int nextAir(int mode) {
+        switch (mode) {
+            case 0: return 1;
+            case 1: return 2;
+            case 2: return 3;
+            default: return 0;
+        }
+    }
+
+    static int airRes(int mode) {
+        switch (mode) {
+            case 2: return R.drawable.clima_aria_piedi;
+            case 3: case 4: case 5: case 6: return R.drawable.clima_aria_parabrezza;
+            default: return R.drawable.clima_aria_viso;
+        }
+    }
+
+    static String airName(int mode) {
+        switch (mode) {
+            case 0: return L.s(R.string.airflow_face);
+            case 1: return L.s(R.string.air_face_feet);
+            case 2: return L.s(R.string.airflow_feet);
+            case 3: return L.s(R.string.air_glass_feet);
+            case 4: return L.s(R.string.airflow_windscreen);
+            default: return L.s(R.string.air_other);
+        }
+    }
+
+    static String climaState(String id, VehicleClient.State s) {
+        switch (id) {
+            case "auto": return "AUTO " + s.autoOn;
+            case "ac": return "A/C " + s.acOn;
+            case "recirc": return "ricircolo " + s.loopMode;
+            case "airMode": return "direzione " + s.blowerMode;
+            case "defrostF": return "parabrezza " + s.defrostOn;
+            case "defrostR": return "lunotto " + s.rearDefrostOn;
+            case "quick": return "sbrinamento rapido " + (com.mg4.launcher.svc.QuickDefrost.active() ? "acceso" : "spento") + " · "
+                    + "parabrezza " + s.defrostOn + " · lunotto " + s.rearDefrostOn + " · ventola " + s.fanLevel;
+            default: return "—";
+        }
+    }
+
+    /** MG4 Clima (che sostituisce l'app originale) o il clima originale o il pannello clima di sistema. */
+    private boolean climaOpenable() {
+        return host.canLaunch("com.saicmotor.hmi.hvac", "com.saicmotor.hmi.hvac.HvacActivity")
+                || com.mg4.launcher.svc.SysHvacPanel.supported(getContext());
+    }
+
+    private void openClimaApp() {
+        if (host.canLaunch("com.saicmotor.hmi.hvac", "com.saicmotor.hmi.hvac.HvacActivity")) {
+            com.mg4.launcher.svc.Diag.put("clima.menu", "tasto apri clima → app Clima (o MG4 Clima)");
+            host.launch("com.saicmotor.hmi.hvac", "com.saicmotor.hmi.hvac.HvacActivity");
+        } else {
+            com.mg4.launcher.svc.Diag.put("clima.menu", "tasto apri clima → pannello clima di sistema");
+            com.mg4.launcher.svc.SysHvacPanel.open(getContext());
+        }
+    }
+
+    /** 1.3.0: Controllo funzioni: comandi del menu Clima che l'auto ha. */
+    public static String climaMenuCheck(VehicleClient.State s) {
+        if (s == null || !s.connected) return "— servizio del clima non collegato";
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        String[][] k = {{"AUTO", s.autoOn >= 0 ? "1" : ""}, {"A/C", s.acOn >= 0 ? "1" : ""}, {"ricircolo", s.loopMode >= 0 ? "1" : ""},
+                {"direzione", s.blowerMode >= 0 ? "1" : ""}, {"parabrezza", s.defrostOn == 0 || s.defrostOn == 1 ? "1" : ""},
+                {"lunotto", s.rearDefrostOn >= 0 ? "1" : ""}, {"sbrinamento rapido", com.mg4.launcher.svc.QuickDefrost.supported(s) ? "1" : ""}};
+        for (String[] x : k) {
+            if (!x[1].isEmpty()) n++;
+            sb.append(" · ").append(x[0]).append(x[1].isEmpty() ? " no" : " sì");
+        }
+        return "comandi disponibili " + n + " di 7 (+ apri clima)" + sb;
     }
 
     private static String tempLabel(int v) {

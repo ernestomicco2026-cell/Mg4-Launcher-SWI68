@@ -12,13 +12,13 @@ SAME_OK = re.compile(r"^(CarPlay|Android Auto|One Pedal Drive|MG4 Launcher|MG4 S
                      r"CarPlay / Android Auto|One Pedal Drive \(OPD\)|18″ .*|[\d\s%$a-z.:·/+-]{0,6}|%1\$d h %2\$d min|%1\$d min)$")
 # parole uguali all'inglese ma giuste anche nella lingua (controllate a mano)
 SAME_WORD = {
-    'it': {'sec_home', 'app_account', 'group_comfort', 'drv_custom', 'drv_comfort', 'prf_part_comfort'},
+    'it': {'sec_home', 'app_account', 'group_comfort', 'drv_custom', 'drv_comfort', 'prf_part_comfort', 'tpt_hotspot'},
     'es': {'apps_title', 'app_manual', 'upd_error_code'},
-    'de': {'cl_page_nav', 'prf_name', 'sec_system', 'set_updates', 'apps_title', 'app_navigator', 'btn_logo_code', 'cam360_original', 'anim_sim_label', 'set_tests_card'},
-    'pt': {'apps_title', 'app_manual'},
+    'de': {'cl_page_nav', 'prf_name', 'sec_system', 'set_updates', 'apps_title', 'app_navigator', 'btn_logo_code', 'cam360_original', 'anim_sim_label', 'set_tests_card', 'tpt_hotspot'},
+    'pt': {'apps_title', 'app_manual', 'tpt_hotspot'},
     'fr': {'cl_page_nav', 'cl_kind', 'prf_part_assist', 'app_navigator', 'logos_pack_state', 'tile_acc', 'btn_logo_code', 'anim_sim_label', 'set_tests_card'},
     'tr': {'app_usb_video'},
-    'pl': {'sec_system'},
+    'pl': {'sec_system', 'tpt_hotspot'},
 }
 
 

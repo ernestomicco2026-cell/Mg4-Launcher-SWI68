@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.2.3.apk"><img alt="Scarica / Download 1.2.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.2.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.3.0.apk"><img alt="Scarica / Download 1.3.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -38,6 +38,27 @@
 
 <p align="center"><img src="docs/home-1.0.4-ricarica.gif" alt="Home di MG4 Launcher SWI68 SAIC 1.0+ con l'animazione di ricarica (simulazione) · MG4 Launcher SWI68 SAIC 1.0+ home with the charging animation (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza e tempo restante accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power and time left next to the temperature</i></sub></p>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/tendina-1.3.0-notte.png" alt="Tendina dall'alto nuova, tema notte (simulazione)" width="100%"><br>
+<sub><b>Tendina dall'alto</b>: ora, meteo, luminosità e 8 riquadri da scegliere · <i><b>Top panel</b>: time, weather, brightness and 8 tiles of your choice</i></sub></td>
+<td width="50%" valign="top"><img src="docs/tendina-1.3.0-giorno.png" alt="Tendina dall'alto nuova, tema giorno (simulazione)" width="100%"><br>
+<sub>La tendina di giorno · <i>The top panel by day</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-1.3.0-notte.png" alt="Home con il meteo accanto alla temperatura (simulazione)" width="100%"><br>
+<sub><b>Meteo</b> accanto alla temperatura esterna · <i><b>Weather</b> next to the outside temperature</i></sub></td>
+<td width="50%" valign="top"><img src="docs/clima-1.3.0-notte.png" alt="Menu Clima a 8 tasti (simulazione)" width="100%"><br>
+<sub><b>Menu Clima</b> a 8 tasti, con lo sbrinamento rapido · <i>8-key <b>climate menu</b>, with quick defrost</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.3.0-ricarica-notte.png" alt="Impostazioni, pulsanti sotto l'auto con interruttore e ordine (simulazione)" width="100%"><br>
+<sub>Pulsanti sotto l'auto: mostra, nascondi, trascina ≡ · <i>Buttons under the car: show, hide, drag ≡</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.3.0-guida-giorno.png" alt="Impostazioni, voci del gruppo Guida (simulazione)" width="100%"><br>
+<sub>Voci del gruppo Guida · <i>Drive group items</i></sub></td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -380,6 +401,28 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.3.0
+Correzioni
+- **Scatola nera**: niente più falsi "riavvii inattesi". Uno spegnimento normale resta normale anche se Android scrive
+  ancora qualche riga dopo; il rapporto automatico parte solo con un indizio vero (crash del sistema, o auto accesa
+  nell'ultima riga). Le chiamate alla radio si scrivono solo quando cambia qualcosa, più un riassunto al minuto; nei
+  file e nei log non ci sono più caratteri vuoti.
+- Controllo funzioni: niente ✗ per errori di altri (crash della versione di prima, app 360 senza anteprima, internet
+  assente, app rapide disinstallate, radio vecchia non ancora avviata, tasti del volante non premuti).
+
+Novità
+- **Tendina dall'alto nuova**: ora, data, meteo, icone di stato, luminosità grande e 8 riquadri (Wi-Fi, Bluetooth, dati
+  mobili, hotspot, tema notte, gesto dal bordo, voce del navigatore, spegni schermo). Tocco = accende/spegne, pressione
+  lunga = impostazioni. Quali e in che ordine si sceglie in Gesti; segue il dito quando la apri.
+- **Meteo** accanto alla temperatura esterna, con una parola ("poco nuvoloso", "rischio ghiaccio"…). Dall'app meteo di
+  serie o da Open-Meteo con una posizione approssimata che non si salva; gelo e caldo anche senza internet. Si spegne in
+  Home.
+- **Menu Clima a 8 tasti**: AUTO, A/C, ricircolo, direzione dell'aria, sbrinamento, lunotto, sbrinamento rapido e il
+  tasto per aprire il clima.
+- **Pulsanti sotto l'auto e voci del gruppo Guida**: scegli quali mostrare e in che ordine (trascinando). Nascosti tutti
+  i pulsanti, l'auto prende lo spazio.
+- Sulle auto con la radio vecchia, se c'è ancora MG4 Diagnostica, un avviso una volta sola per disinstallarla.
 
 #### 1.2.3
 Correzioni
@@ -1174,6 +1217,28 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.3.0
+Fixes
+- **Black box**: no more false "unexpected restarts". A normal shutdown stays normal even if Android writes a few more
+  lines afterwards; the automatic report is sent only with real evidence (a system crash, or the car on in the last
+  line). Radio calls are written only when something changes, plus a summary every minute; no more empty characters in
+  the files and logs.
+- Function check: no ✗ for other people's errors (crashes of the previous version, 360 app without preview, no
+  internet, uninstalled quick apps, old radio not started yet, steering wheel keys not pressed).
+
+New
+- **New top panel**: time, date, weather, status icons, large brightness bar and 8 tiles (Wi-Fi, Bluetooth, mobile data,
+  hotspot, night theme, edge gesture, navigation voice, screen off). Tap = on/off, long press = settings. Choose which
+  ones and their order in Gestures; it follows your finger when you open it.
+- **Weather** next to the outside temperature, with one word ("partly cloudy", "risk of ice"…). From the built-in
+  weather app or from Open-Meteo with an approximate position that is never saved; frost and heat also without
+  internet. It can be switched off in Home.
+- **8-key climate menu**: AUTO, A/C, recirculation, air direction, demist, rear window, quick defrost and a key to open
+  the climate app.
+- **Buttons under the car and Drive group items**: choose which ones to show and their order (by dragging). With all
+  buttons hidden the car takes the space.
+- On cars with the old radio, if MG4 Diagnostica is still installed, a one-time notice to uninstall it.
 
 #### 1.2.3
 Fixes

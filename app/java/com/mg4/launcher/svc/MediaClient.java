@@ -250,6 +250,11 @@ public final class MediaClient {
 
     // ---- 1.0.3: letture per il Controllo funzioni (solo lettura, nessun comando) ----------------
 
+    /** 1.3.0: profilo radio "vecchio" (R40–R59): il launcher non avvia da solo il servizio radio. */
+    public boolean oldRadio() {
+        return oldRadio;
+    }
+
     public boolean radioLinked() {
         return radio.binder() != null;
     }

@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Korrekturen: kein Absturz des Launchers mehr beim Start, Einstellung „Standard-Navigator“ wieder ausgewogen, Diagnose ohne falsche Fehler</string>
     <string name="news_v123_2" formatted="false">Blackbox: Nach einem unerwarteten Neustart des Infotainments sendet der Launcher selbst, was vorher passiert ist (nur mit „Logs automatisch senden“ an)</string>
     <string name="news_v123_3" formatted="false">Fahrzeuge mit alter Firmware (R40–R59): Reparatur der defekten DAB-Erinnerung des Radios nur im Stand und 60 s Radiopause nach READY oder Gangwechsel (Sicherheitsmaßnahme)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica wird nicht mehr gebraucht</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica wird nicht mehr gebraucht und kann das Radio dieses Autos stören: bitte deinstallieren.</string>
+    <string name="set_weather" formatted="false">Wetter neben der Temperatur</string>
+    <string name="set_weather_sub" formatted="false">Symbol und ein Wort vor der Außentemperatur. Mit Internet; Frost und Hitze auch ohne</string>
+    <string name="wx_clear" formatted="false">klar</string>
+    <string name="wx_partly" formatted="false">leicht bewölkt</string>
+    <string name="wx_cloudy" formatted="false">bewölkt</string>
+    <string name="wx_rain" formatted="false">Regen</string>
+    <string name="wx_storm" formatted="false">Gewitter</string>
+    <string name="wx_snow" formatted="false">Schnee</string>
+    <string name="wx_fog" formatted="false">Nebel</string>
+    <string name="wx_wind" formatted="false">starker Wind</string>
+    <string name="wx_frost" formatted="false">Glättegefahr</string>
+    <string name="wx_hot" formatted="false">heiß</string>
+    <string name="chk_weather" formatted="false">Wetter</string>
+    <string name="chk_top_panel" formatted="false">Leiste von oben</string>
+    <string name="chk_clima_menu" formatted="false">Klima-Menü</string>
+    <string name="tp_night" formatted="false">Nachtmodus</string>
+    <string name="tp_gesture" formatted="false">Randgeste</string>
+    <string name="tp_nav_voice" formatted="false">Navi-Ansagen</string>
+    <string name="tp_screen_off" formatted="false">Bildschirm aus</string>
+    <string name="tp_muted" formatted="false">Stumm</string>
+    <string name="tpt_hotspot" formatted="false">Hotspot</string>
+    <string name="tp_settings" formatted="false">Launcher-Einstellungen</string>
+    <string name="order_drag" formatted="false">Ziehen, um die Reihenfolge zu ändern</string>
+    <string name="order_max">Höchstens %1$d Einträge: zuerst einen anderen ausschalten</string>
+    <string name="set_charge_pick_sub2" formatted="false">Schalter = zeigen oder ausblenden; ≡ ziehen zum Sortieren. Höchstens 5; alle ausgeblendet: die Zeile verschwindet, das Auto nutzt den Platz</string>
+    <string name="set_guida_items" formatted="false">Einträge der Gruppe Fahren</string>
+    <string name="set_guida_items_sub" formatted="false">Was in der Gruppe Fahren der unteren Leiste erscheint. Schalter = zeigen oder ausblenden; ≡ ziehen zum Sortieren</string>
+    <string name="gd_custom" formatted="false">Custom-Einträge (Leistung, Lenkung, Pedalansprache)</string>
+    <string name="set_panel_tiles" formatted="false">Kacheln der oberen Leiste</string>
+    <string name="set_panel_tiles_sub" formatted="false">Welche 8 und in welcher Reihenfolge (2 Reihen à 4). Schalter = zeigen oder ausblenden; ≡ ziehen zum Sortieren. Was das Auto nicht erlaubt, erscheint nicht</string>
+    <string name="clima_quick" formatted="false">Schnellenteisung</string>
+    <string name="clima_quick_left">An · %1$d min</string>
+    <string name="clima_open" formatted="false">Klima öffnen</string>
+    <string name="air_face_feet" formatted="false">Gesicht und Füße</string>
+    <string name="air_glass_feet" formatted="false">Scheibe und Füße</string>
+    <string name="air_other" formatted="false">Andere</string>
+    <string name="news_v130_1" formatted="false">Neue Leiste von oben: Uhrzeit, Wetter, Helligkeit und 8 große Kacheln nach Wahl (Einstellungen → Gesten)</string>
+    <string name="news_v130_2" formatted="false">Wetter neben der Außentemperatur, mit Glättewarnung</string>
+    <string name="news_v130_3" formatted="false">Klima-Menü mit 8 Tasten: Luftrichtung, Scheibe frei, Heckscheibe und Schnellenteisung</string>
+    <string name="news_v130_4" formatted="false">Tasten unter dem Auto und Einträge der Gruppe Fahren: wähle aus, was und in welcher Reihenfolge. Korrekturen an Blackbox und Prüfungen</string>
 </resources>

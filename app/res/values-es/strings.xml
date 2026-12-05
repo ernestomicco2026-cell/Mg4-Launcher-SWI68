@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Correcciones: el launcher ya no se cierra al arrancar, opción \"Navegador predeterminado\" de nuevo proporcionada, diagnóstico sin falsos errores</string>
     <string name="news_v123_2" formatted="false">Caja negra: tras un reinicio inesperado del sistema el launcher envía solo lo que pasó antes (solo con \"Enviar registros automáticamente\" activado)</string>
     <string name="news_v123_3" formatted="false">Coches con firmware antiguo (R40–R59): reparación del recordatorio DAB roto de la radio solo con el coche parado, y 60 s de pausa de la radio tras READY o un cambio de marcha (medida de seguridad)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica ya no es necesaria</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica ya no es necesaria y puede afectar a la radio de este coche: desinstálala.</string>
+    <string name="set_weather" formatted="false">Tiempo junto a la temperatura</string>
+    <string name="set_weather_sub" formatted="false">Icono y una palabra antes de la temperatura exterior. Con internet; helada y calor también sin él</string>
+    <string name="wx_clear" formatted="false">despejado</string>
+    <string name="wx_partly" formatted="false">poco nuboso</string>
+    <string name="wx_cloudy" formatted="false">nublado</string>
+    <string name="wx_rain" formatted="false">lluvia</string>
+    <string name="wx_storm" formatted="false">tormenta</string>
+    <string name="wx_snow" formatted="false">nieve</string>
+    <string name="wx_fog" formatted="false">niebla</string>
+    <string name="wx_wind" formatted="false">viento fuerte</string>
+    <string name="wx_frost" formatted="false">riesgo de hielo</string>
+    <string name="wx_hot" formatted="false">calor</string>
+    <string name="chk_weather" formatted="false">Tiempo</string>
+    <string name="chk_top_panel" formatted="false">Panel superior</string>
+    <string name="chk_clima_menu" formatted="false">Menú de clima</string>
+    <string name="tp_night" formatted="false">Tema noche</string>
+    <string name="tp_gesture" formatted="false">Gesto del borde</string>
+    <string name="tp_nav_voice" formatted="false">Voz del navegador</string>
+    <string name="tp_screen_off" formatted="false">Apagar pantalla</string>
+    <string name="tp_muted" formatted="false">Silenciada</string>
+    <string name="tpt_hotspot" formatted="false">Punto de acceso</string>
+    <string name="tp_settings" formatted="false">Ajustes del launcher</string>
+    <string name="order_drag" formatted="false">Arrastra para cambiar el orden</string>
+    <string name="order_max">Como máximo %1$d elementos: apaga antes otro</string>
+    <string name="set_charge_pick_sub2" formatted="false">Interruptor = mostrar u ocultar; arrastra ≡ para ordenar. Máximo 5; si se ocultan todos, la fila desaparece y el coche ocupa el espacio</string>
+    <string name="set_guida_items" formatted="false">Elementos del grupo Conducción</string>
+    <string name="set_guida_items_sub" formatted="false">Lo que aparece en el grupo Conducción de la barra inferior. Interruptor = mostrar u ocultar; arrastra ≡ para ordenar</string>
+    <string name="gd_custom" formatted="false">Elementos Custom (potencia, dirección, respuesta del pedal)</string>
+    <string name="set_panel_tiles" formatted="false">Botones del panel superior</string>
+    <string name="set_panel_tiles_sub" formatted="false">Cuáles 8 y en qué orden (2 filas de 4). Interruptor = mostrar u ocultar; arrastra ≡ para ordenar. Los que el coche no permite no aparecen</string>
+    <string name="clima_quick" formatted="false">Desempañado rápido</string>
+    <string name="clima_quick_left">Activo · %1$d min</string>
+    <string name="clima_open" formatted="false">Abrir clima</string>
+    <string name="air_face_feet" formatted="false">Cara y pies</string>
+    <string name="air_glass_feet" formatted="false">Parabrisas y pies</string>
+    <string name="air_other" formatted="false">Otro</string>
+    <string name="news_v130_1" formatted="false">Nuevo panel superior: hora, tiempo, brillo y 8 botones grandes a elegir (Ajustes → Gestos)</string>
+    <string name="news_v130_2" formatted="false">Tiempo junto a la temperatura exterior, con aviso de riesgo de hielo</string>
+    <string name="news_v130_3" formatted="false">Menú de clima con 8 teclas: dirección del aire, desempañado, luneta y desempañado rápido</string>
+    <string name="news_v130_4" formatted="false">Botones bajo el coche y elementos del grupo Conducción: elige cuáles mostrar y en qué orden. Correcciones de la caja negra y de los controles</string>
 </resources>

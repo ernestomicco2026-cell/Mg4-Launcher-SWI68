@@ -263,6 +263,15 @@ public final class Prefs {
     // --- novità 0.8.0 ---
 
     /** Data tra l'autonomia e l'ora (spenta di default). */
+    /** 1.3.0 (punto 4): icona e parola del meteo accanto alla temperatura esterna (Sì di serie). */
+    public boolean weather() {
+        return sp.getBoolean("meteoTemperatura", true);
+    }
+
+    public void setWeather(boolean b) {
+        sp.edit().putBoolean("meteoTemperatura", b).apply();
+    }
+
     public boolean showDate() {
         return sp.getBoolean("mostraData", false);
     }
@@ -317,6 +326,55 @@ public final class Prefs {
 
     public void setChargeBar(java.util.List<String> ids) {
         sp.edit().putString("barraRicarica", android.text.TextUtils.join(",", ids)).apply();
+    }
+
+    /**
+     * 1.3.0 (punto 3): riquadri della tendina dall'alto, al massimo 8, nell'ordine scelto (Gesti → Tendina). Di serie i
+     * primi 8; "luminosità automatica" si può aggiungere al posto di un altro. Quelli che l'auto non permette non
+     * compaiono comunque.
+     */
+    public static final String TP_WIFI = "wifi", TP_BT = "bluetooth", TP_DATA = "dati", TP_HOTSPOT = "hotspot", TP_NIGHT = "notte",
+            TP_GESTURE = "gesto", TP_NAVVOICE = "voceNav", TP_SCREEN = "schermo", TP_AUTOBRIGHT = "luminositaAuto";
+    public static final String[] TP_ALL = {TP_WIFI, TP_BT, TP_DATA, TP_HOTSPOT, TP_NIGHT, TP_GESTURE, TP_NAVVOICE, TP_SCREEN, TP_AUTOBRIGHT};
+    public static final int TP_MAX = 8;
+
+    public java.util.List<String> panelTiles() {
+        return idList("tendinaRiquadri", TP_ALL, TP_MAX, TP_MAX);
+    }
+
+    public void setPanelTiles(java.util.List<String> ids) {
+        sp.edit().putString("tendinaRiquadri", android.text.TextUtils.join(",", ids)).apply();
+    }
+
+    /**
+     * 1.3.0 (punto 6, issue #37): voci del gruppo Guida (caselle e righe), con l'ordine scelto. Di serie tutte, nell'ordine
+     * di prima. Le voci che l'auto non ha non compaiono comunque.
+     */
+    public static final String GD_LKA = "lka", GD_OPD = "opd", GD_ACC = "acc", GD_HEAT = "riscaldamento", GD_PROFILES = "profili",
+            GD_MODE = "modalita", GD_REGEN = "recupero", GD_PEDAL = "pedale";
+    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
+
+    public java.util.List<String> guidaItems() {
+        return idList("guidaVoci", GD_ALL, GD_ALL.length, GD_ALL.length);
+    }
+
+    public void setGuidaItems(java.util.List<String> ids) {
+        sp.edit().putString("guidaVoci", android.text.TextUtils.join(",", ids)).apply();
+    }
+
+    /** Elenco di id salvato come "a,b,c" (solo id noti, senza doppioni); se manca, i primi defaultN di all. */
+    private java.util.List<String> idList(String key, String[] all, int defaultN, int max) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String v = sp.getString(key, null);
+        if (v == null) {
+            for (int i = 0; i < Math.min(defaultN, all.length); i++) out.add(all[i]);
+            return out;
+        }
+        for (String p : v.split(",")) {
+            p = p.trim();
+            if (java.util.Arrays.asList(all).contains(p) && !out.contains(p) && out.size() < max) out.add(p);
+        }
+        return out;
     }
 
     /** Pulsante retronebbia nella barra (acceso di default; si spegne se l'auto ha già il tasto fisico). */

@@ -815,4 +815,46 @@
     <string name="news_v123_1" formatted="false">Düzeltmeler: açılışta launcher çökmesi yok, \"Varsayılan navigasyon\" ayarı yine orantılı, yanlış hatasız tanılama</string>
     <string name="news_v123_2" formatted="false">Kara kutu: bilgi-eğlence sistemi beklenmedik şekilde yeniden başlarsa launcher öncesinde olanları kendisi gönderir (yalnızca \"Günlükleri otomatik gönder\" açıkken)</string>
     <string name="news_v123_3" formatted="false">Eski yazılımlı araçlar (R40–R59): radyonun bozuk DAB hatırlatıcısı yalnızca araç dururken onarılır; READY veya vites değişiminden sonra 60 sn radyo beklemesi (güvenlik önlemi)</string>
+    <string name="diagapp_title" formatted="false">MG4 Diagnostica artık gerekli değil</string>
+    <string name="diagapp_msg" formatted="false">MG4 Diagnostica artık gerekli değil ve bu aracın radyosunu bozabilir: lütfen kaldırın.</string>
+    <string name="set_weather" formatted="false">Sıcaklığın yanında hava durumu</string>
+    <string name="set_weather_sub" formatted="false">Dış sıcaklığın önünde simge ve bir kelime. İnternetle; don ve sıcak internetsiz de</string>
+    <string name="wx_clear" formatted="false">açık</string>
+    <string name="wx_partly" formatted="false">az bulutlu</string>
+    <string name="wx_cloudy" formatted="false">bulutlu</string>
+    <string name="wx_rain" formatted="false">yağmur</string>
+    <string name="wx_storm" formatted="false">fırtına</string>
+    <string name="wx_snow" formatted="false">kar</string>
+    <string name="wx_fog" formatted="false">sis</string>
+    <string name="wx_wind" formatted="false">kuvvetli rüzgar</string>
+    <string name="wx_frost" formatted="false">buzlanma riski</string>
+    <string name="wx_hot" formatted="false">sıcak</string>
+    <string name="chk_weather" formatted="false">Hava durumu</string>
+    <string name="chk_top_panel" formatted="false">Üst panel</string>
+    <string name="chk_clima_menu" formatted="false">Klima menüsü</string>
+    <string name="tp_night" formatted="false">Gece teması</string>
+    <string name="tp_gesture" formatted="false">Kenar hareketi</string>
+    <string name="tp_nav_voice" formatted="false">Navigasyon sesi</string>
+    <string name="tp_screen_off" formatted="false">Ekranı kapat</string>
+    <string name="tp_muted" formatted="false">Sessiz</string>
+    <string name="tpt_hotspot" formatted="false">Erişim noktası</string>
+    <string name="tp_settings" formatted="false">Launcher ayarları</string>
+    <string name="order_drag" formatted="false">Sırayı değiştirmek için sürükleyin</string>
+    <string name="order_max">En fazla %1$d öğe: önce başka birini kapatın</string>
+    <string name="set_charge_pick_sub2" formatted="false">Anahtar = göster veya gizle; sıralamak için ≡ sürükleyin. En fazla 5; hepsi gizlenirse satır kaybolur, araç yeri alır</string>
+    <string name="set_guida_items" formatted="false">Sürüş grubundaki öğeler</string>
+    <string name="set_guida_items_sub" formatted="false">Alt çubuktaki Sürüş grubunda görünenler. Anahtar = göster veya gizle; sıralamak için ≡ sürükleyin</string>
+    <string name="gd_custom" formatted="false">Custom öğeleri (güç, direksiyon, pedal tepkisi)</string>
+    <string name="set_panel_tiles" formatted="false">Üst panel kutuları</string>
+    <string name="set_panel_tiles_sub" formatted="false">Hangi 8 tanesi ve hangi sırayla (4\'lü 2 satır). Anahtar = göster veya gizle; sıralamak için ≡ sürükleyin. Aracın izin vermedikleri görünmez</string>
+    <string name="clima_quick" formatted="false">Hızlı buz çözme</string>
+    <string name="clima_quick_left">Açık · %1$d dk</string>
+    <string name="clima_open" formatted="false">Klimayı aç</string>
+    <string name="air_face_feet" formatted="false">Yüz ve ayaklar</string>
+    <string name="air_glass_feet" formatted="false">Ön cam ve ayaklar</string>
+    <string name="air_other" formatted="false">Diğer</string>
+    <string name="news_v130_1" formatted="false">Yeni üst panel: saat, hava durumu, parlaklık ve seçebileceğiniz 8 büyük kutu (Ayarlar → Hareketler)</string>
+    <string name="news_v130_2" formatted="false">Dış sıcaklığın yanında hava durumu ve buzlanma uyarısı</string>
+    <string name="news_v130_3" formatted="false">8 tuşlu klima menüsü: hava yönü, buğu giderme, arka cam ve hızlı buz çözme</string>
+    <string name="news_v130_4" formatted="false">Aracın altındaki düğmeler ve Sürüş grubu öğeleri: hangilerinin ve hangi sırayla görüneceğini seçin. Kara kutu ve kontrol düzeltmeleri</string>
 </resources>

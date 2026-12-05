@@ -28,14 +28,14 @@ import java.util.concurrent.atomic.AtomicInteger;
  * riavviato da solo e, in quel caso, manda un log "riavvio-inatteso" con le ultime righe di prima.
  * <p>
  * Cosa entra: le righe di Diag (eventi ed errori), marcia/velocità a 10 km/h/READY/accensione quando cambiano, l'app
- * davanti quando cambia (solo il pacchetto), le chiamate del launcher al servizio radio (codice, esito, millisecondi;
- * quelle uguali di seguito diventano una riga "×N"). Niente dati personali: i testi tra virgolette (titoli, nomi) si
+ * davanti quando cambia (solo il pacchetto), le chiamate del launcher al servizio radio (dalla 1.3.0 solo quando cambia
+ * qualcosa, più un riassunto ogni 60 s). Niente dati personali: i testi tra virgolette (titoli, nomi) si
  * tolgono, niente posizione né nomi di telefoni.
  * <p>
  * Come si riconosce un riavvio: all'avvio si scrive una riga "### sistema" con l'identità del sistema (boot_id del
  * kernel e pid di zygote, il processo padre del launcher, che cambia anche con un riavvio "morbido" in cui muore solo
- * system_server). Se all'avvio dopo l'identità è diversa e l'ultima riga non è "### fine normale" → riavvio inatteso.
- * Se l'identità è la stessa è ripartito solo il launcher (crash o aggiornamento): non è un riavvio dell'infotainment.
+ * system_server). La decisione all'avvio dopo è in {@link #decide}: dalla 1.3.0 "riavvio inatteso" (e il rapporto
+ * automatico) solo con un indizio vero, altrimenti "fine non registrata".
  */
 public final class BlackBox {
     private static final int FILE_MAX = 64 * 1024;
@@ -46,7 +46,8 @@ public final class BlackBox {
     private static final String SYS = "### sistema ";
 
     public static final String END_NORMAL = "normale", END_CRASH = "riavvio inatteso", END_LAUNCHER = "solo il launcher",
-            END_UNKNOWN = "non so";
+            END_UNKNOWN = "non so", END_UNREGISTERED = "fine non registrata";
+    private static final String RIPRESA = "### ripresa";
 
     private static final ConcurrentLinkedQueue<String> QUEUE = new ConcurrentLinkedQueue<>();
     private static final AtomicInteger QUEUED = new AtomicInteger();
@@ -60,6 +61,14 @@ public final class BlackBox {
     /** Avvio precedente: motivo della fine, ora dell'ultima riga, ultime righe. */
     private static volatile String prevEnd = END_UNKNOWN, prevWhen = "", prevDetail = "";
     private static volatile List<String> prevTail = new ArrayList<>();
+    /** Stato dell'auto nell'ultima riga "auto:" dell'avvio precedente (per l'intestazione del rapporto). */
+    private static volatile String prevCar = "";
+    /**
+     * 1.3.0: dopo "fine normale" non si scrive più (Android può andare avanti ancora qualche secondo e le righe dopo
+     * facevano sembrare la fine un riavvio): si contano soltanto, fino alla ripresa o al prossimo avvio.
+     */
+    private static volatile boolean ended;
+    private static final AtomicInteger AFTER_END = new AtomicInteger();
     private static Context app;
 
     private BlackBox() {}
@@ -69,6 +78,10 @@ public final class BlackBox {
     /** Una riga (dalla Diag e dagli altri). Mai bloccante: va in coda e la scrive il thread della scatola. */
     public static void line(String text) {
         if (text == null) return;
+        if (ended) {
+            AFTER_END.incrementAndGet();
+            return;
+        }
         String t = clean(text);
         String stamp = new SimpleDateFormat("dd/MM HH:mm:ss.SSS", Locale.US).format(new Date());
         QUEUE.add(stamp + " +" + (SystemClock.elapsedRealtime() / 1000) + "s  " + t);
@@ -85,7 +98,7 @@ public final class BlackBox {
 
     /** Toglie i testi tra virgolette (titoli dei brani, nomi) e accorcia le righe troppo lunghe. */
     static String clean(String s) {
-        String t = s.replace('\n', ' ').replaceAll("\"[^\"]*\"", "\"…\"").replaceAll("“[^”]*”", "“…”");
+        String t = s.replace('\n', ' ').replace("\0", "").replaceAll("\"[^\"]*\"", "\"…\"").replaceAll("“[^”]*”", "“…”");
         return t.length() > LINE_MAX ? t.substring(0, LINE_MAX) + "…" : t;
     }
 
@@ -102,6 +115,16 @@ public final class BlackBox {
         }
         if (sb.length() == 0) return;
         write(sb.toString());
+    }
+
+    /** Porta sul disco quello che è stato scritto (alla fine normale: se poi manca la corrente resta). */
+    private static void sync() {
+        File d = dir;
+        if (d == null) return;
+        try (FileOutputStream o = new FileOutputStream(new File(d, cur + ".txt"), true)) {
+            o.getFD().sync();
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void write(String text) {
@@ -149,6 +172,7 @@ public final class BlackBox {
                 File a = new File(d, "a.txt"), b = new File(d, "b.txt");
                 cur = b.exists() && (!a.exists() || b.lastModified() > a.lastModified()) ? "b" : "a";
                 File f = new File(d, cur + ".txt");
+                repair(f);
                 curSize = f.exists() ? f.length() : 0;
                 write(SYS + "boot=" + bootId() + " zygote=" + parentPid() + " · launcher partito "
                         + (SystemClock.elapsedRealtime() / 1000) + " s dopo l'avvio di Android · "
@@ -164,6 +188,36 @@ public final class BlackBox {
         registerEnds(app);
     }
 
+    /**
+     * 1.3.0: un file tagliato da uno spegnimento brusco può finire con byte a zero (il sistema aveva già allungato il
+     * file ma non scritto i dati). Si riscrive solo la parte di testo, così nei file e nei log non ci sono caratteri NUL.
+     */
+    private static void repair(File f) {
+        if (f == null || !f.exists() || f.length() == 0) return;
+        try {
+            byte[] b = new byte[(int) Math.min(f.length(), FILE_MAX * 2L)];
+            int n = 0, r;
+            try (FileInputStream in = new FileInputStream(f)) {
+                while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            }
+            int keep = 0;
+            boolean nul = false;
+            for (int i = 0; i < n; i++) {
+                if (b[i] == 0) {
+                    nul = true;
+                    break;
+                }
+                if (b[i] == '\n') keep = i + 1;
+            }
+            if (!nul) return;
+            try (FileOutputStream o = new FileOutputStream(f, false)) {
+                o.write(b, 0, keep);
+            }
+        } catch (Throwable e) {
+            writeError = e.getClass().getSimpleName();
+        }
+    }
+
     /** Spegnimento (anche riavvio a mano) e schermo spento con l'auto spenta in P: fine normale. */
     private static void registerEnds(Context c) {
         try {
@@ -177,7 +231,10 @@ public final class BlackBox {
                         if (SafetyPause.carOffParked()) endNow("schermo spento, auto spenta in P");
                         else line("schermo spento (auto non spenta: non è una fine)");
                     } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
-                        line("### ripresa: schermo acceso");
+                        int skipped = AFTER_END.getAndSet(0);
+                        boolean was = ended;
+                        ended = false;
+                        line(RIPRESA + ": schermo acceso" + (was ? " (dopo la fine: " + skipped + " righe non scritte)" : ""));
                     }
                 }
             }, filter());
@@ -198,12 +255,16 @@ public final class BlackBox {
      * perché allo spegnimento non c'è tempo.
      */
     static void endNow(String why) {
+        if (ended) return;
         line(FINE + " (" + why + ") uptime " + (SystemClock.elapsedRealtime() / 1000) + " s");
+        ended = true;
+        AFTER_END.set(0);
         Handler h = bg;
         if (h == null) return;
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         h.postAtFrontOfQueue(() -> {
             flush();
+            sync();
             done.countDown();
         });
         try {
@@ -229,51 +290,88 @@ public final class BlackBox {
             prevDetail = "scatola nera vuota (prima volta)";
             return;
         }
-        String last = lines.get(lines.size() - 1);
-        String sys = null;
-        for (int i = lines.size() - 1; i >= 0; i--) {
-            if (lines.get(i).startsWith(SYS)) {
-                sys = lines.get(i);
-                break;
-            }
-        }
-        prevWhen = last.length() >= 18 ? last.substring(0, 18) : "";
-        String idNow = "boot=" + bootId() + " zygote=" + parentPid();
-        boolean sameSystem = sys != null && sys.contains(idNow);
-        if (last.contains(FINE)) {
-            prevEnd = END_NORMAL;
-            prevDetail = last.substring(last.indexOf(FINE) + FINE.length()).trim();
-        } else if (sameSystem) {
-            prevEnd = END_LAUNCHER;
-            prevDetail = "sistema rimasto acceso, è ripartito solo il launcher";
-        } else if (sys == null && SystemClock.elapsedRealtime() > 5 * 60_000L) {
-            prevEnd = END_UNKNOWN;
-            prevDetail = "identità del sistema non scritta";
-        } else if (sys != null && !sys.contains("boot=" + bootId()) && longOff(prevWhen)) {
-            // riavvio completo ma il sistema è rimasto spento a lungo: di solito è l'auto spenta senza avviso, non un crash
-            prevEnd = END_UNKNOWN;
-            prevDetail = "sistema rimasto spento più di 5 minuti (spegnimento senza avviso?)";
-        } else {
-            prevEnd = END_CRASH;
-            boolean kernel = sys != null && !sys.contains("boot=" + bootId());
-            prevDetail = kernel ? "riavvio completo (kernel)" : "riavvio del sistema Android (system_server, kernel rimasto acceso)";
-        }
+        decide(lines, bootId(), parentPid());
         int from = Math.max(0, lines.size() - 300);
         prevTail = new ArrayList<>(lines.subList(from, lines.size()));
         if (END_CRASH.equals(prevEnd)) preparePending(lines, from);
     }
 
-    /** true se tra l'ultima riga scritta e l'avvio del kernel di adesso sono passati più di 5 minuti. */
-    private static boolean longOff(String when) {
-        long last = parseWhen(when);
-        return last > 0 && CrashLog.bootWall() - last > 5 * 60_000L;
+    /**
+     * 1.3.0: come è finito l'avvio precedente.
+     * <ul>
+     *   <li>"fine normale" nell'ultimo tratto (dopo l'ultima riga "### sistema" e l'ultima "### ripresa"), anche con
+     *   righe dopo → normale;</li>
+     *   <li>stessa identità del sistema → è ripartito solo il launcher;</li>
+     *   <li>riavvio inatteso SOLO con un indizio vero: crash di system_server nel buffer dei crash, oppure auto accesa
+     *   (READY o accensione 2/3) nell'ultima riga "auto:";</li>
+     *   <li>altrimenti "fine non registrata": nessun invio automatico, resta solo nella diagnostica.</li>
+     * </ul>
+     */
+    static void decide(List<String> lines, String bootNow, String zygoteNow) {
+        String last = lines.get(lines.size() - 1);
+        int lastSys = -1, lastRes = -1, lastFine = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            String l = lines.get(i);
+            if (l.contains(SYS)) lastSys = i;
+            else if (l.contains(RIPRESA)) lastRes = i;
+            else if (l.contains(FINE)) lastFine = i;
+        }
+        String sys = lastSys >= 0 ? lines.get(lastSys) : null;
+        String car = "";
+        for (int i = Math.max(0, lastSys + 1); i < lines.size(); i++) {
+            int k = lines.get(i).indexOf("auto: marcia ");
+            if (k >= 0) car = lines.get(i).substring(k + 6);
+        }
+        prevCar = car;
+        prevWhen = when(last);
+        boolean sameSystem = sys != null && sys.contains("boot=" + bootNow + " zygote=" + zygoteNow);
+        if (lastFine > Math.max(lastSys, lastRes)) {
+            String f = lines.get(lastFine);
+            prevEnd = END_NORMAL;
+            prevDetail = f.substring(f.indexOf(FINE) + FINE.length()).trim();
+            prevWhen = when(f);
+            return;
+        }
+        if (sameSystem) {
+            prevEnd = END_LAUNCHER;
+            prevDetail = "sistema rimasto acceso, è ripartito solo il launcher";
+            return;
+        }
+        long end = parseWhen(prevWhen);
+        boolean ssCrash = CrashLog.systemServerCrash(end > 0 ? end - 10 * 60_000L : CrashLog.bootWall() - 15 * 60_000L);
+        boolean carOn = carOn(car);
+        boolean kernel = sys != null && !sys.contains("boot=" + bootNow);
+        if (ssCrash || carOn) {
+            prevEnd = END_CRASH;
+            prevDetail = (kernel ? "riavvio completo (kernel)" : "riavvio del sistema Android (kernel rimasto acceso)")
+                    + " · indizio: " + (ssCrash ? "crash di system_server" : "auto accesa nell'ultima riga");
+        } else {
+            prevEnd = END_UNREGISTERED;
+            prevDetail = "nessuna \"fine normale\" e nessun indizio di crash (auto spenta o stato non letto)";
+        }
+    }
+
+    /** "marcia D · velocità 60 km/h · READY 1 · accensione 2" → true con READY 1 o accensione 2/3. */
+    static boolean carOn(String car) {
+        if (car == null || car.isEmpty()) return false;
+        return car.contains("READY 1") || car.contains("accensione 2") || car.contains("accensione 3");
+    }
+
+    /** Ora all'inizio di una riga della scatola ("dd/MM HH:mm:ss.SSS"), vuota se la riga non ce l'ha. */
+    private static String when(String l) {
+        if (l == null || l.length() < 18 || l.charAt(2) != '/' || l.charAt(5) != ' ') return "";
+        return l.substring(0, 18);
     }
 
     private static void readInto(File f, List<String> out) {
         if (f == null || !f.exists()) return;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"))) {
             String l;
-            while ((l = r.readLine()) != null) if (!l.isEmpty()) out.add(l);
+            while ((l = r.readLine()) != null) {
+                // byte a zero lasciati da uno spegnimento brusco: si tolgono (1.3.0)
+                if (l.indexOf('\0') >= 0) l = l.replace("\0", "");
+                if (!l.trim().isEmpty()) out.add(l);
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -283,7 +381,9 @@ public final class BlackBox {
         StringBuilder sb = new StringBuilder();
         sb.append("RIAVVIO INATTESO DELL'INFOTAINMENT\n");
         sb.append("motivo: ").append(prevDetail).append('\n');
-        sb.append("ultima riga della scatola: ").append(prevWhen).append('\n');
+        sb.append("ultima riga della scatola: ").append(prevWhen.isEmpty() ? "—" : prevWhen).append('\n');
+        sb.append("auto nell'ultima riga: ").append(prevCar.isEmpty() ? "stato non letto"
+                : (carOn(prevCar) ? "ACCESA · " : "spenta · ") + prevCar).append('\n');
         sb.append("questo avvio: ").append(SystemClock.elapsedRealtime() / 1000).append(" s dopo l'avvio di Android\n\n");
         sb.append("===== SCATOLA NERA (avvio precedente, ultime ").append(lines.size() - from).append(" righe) =====\n");
         for (int i = from; i < lines.size(); i++) sb.append(lines.get(i)).append('\n');
@@ -330,7 +430,7 @@ public final class BlackBox {
             byte[] b = new byte[(int) Math.min(f.length(), 400_000)];
             int n = 0, r;
             while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            return new String(b, 0, n, "UTF-8");
+            return new String(b, 0, n, "UTF-8").replace("\0", "");
         } catch (Throwable e) {
             return null;
         }
@@ -382,6 +482,7 @@ public final class BlackBox {
         StringBuilder sb = new StringBuilder();
         sb.append("fine: ").append(prevEnd).append(prevDetail.isEmpty() ? "" : " (" + prevDetail + ")").append('\n');
         sb.append("ultima riga: ").append(prevWhen.isEmpty() ? "—" : prevWhen).append('\n');
+        if (!prevCar.isEmpty()) sb.append("auto nell'ultima riga: ").append(prevCar).append('\n');
         List<String> t = prevTail;
         int from = Math.max(0, t.size() - 60);
         for (int i = from; i < t.size(); i++) sb.append(t.get(i)).append('\n');
@@ -414,27 +515,44 @@ public final class BlackBox {
 
     // ---- chiamate alla radio (righe uguali di seguito raggruppate) ------------------------------------
 
-    private static String radioKey;
-    private static int radioCount;
-    private static long radioFirst;
+    private static final java.util.Map<Integer, Boolean> RADIO_LAST = new java.util.HashMap<>();
+    private static final java.util.TreeSet<Integer> RADIO_CODES = new java.util.TreeSet<>();
+    private static int radioOk;
+    private static long radioSince;
+    static final long RADIO_SUMMARY_MS = 60_000;
+    static final long RADIO_SLOW_MS = 500;
 
     private static final Object RADIO_LOCK = new Object();
 
-    /** Dalla Rpc: una chiamata al servizio radio (codice, esito, millisecondi). */
+    /**
+     * Dalla Rpc: una chiamata al servizio radio. 1.3.0: una riga solo quando cambia qualcosa (codice nuovo, esito
+     * diverso dall'ultima volta, errore, più di 500 ms); il resto diventa un riassunto ogni 60 s
+     * ("radio: 180 chiamate ok in 60 s"). Prima i codici letti ogni secondo riempivano la scatola in un minuto.
+     */
     public static void radio(int code, boolean ok, long ms) {
-        String key = "radio: codice " + code + " " + (ok ? "ok" : "errore");
         long now = SystemClock.elapsedRealtime();
+        String summary = null, single = null;
         synchronized (RADIO_LOCK) {   // lucchetto suo: la chiamata alla radio non aspetta mai la scrittura del file
-            if (key.equals(radioKey) && now - radioFirst < 30_000) {
-                radioCount++;
-                return;
+            if (radioSince == 0) radioSince = now;
+            Boolean before = RADIO_LAST.put(code, ok);
+            if (before == null || before != ok || !ok || ms > RADIO_SLOW_MS) {
+                single = "radio: codice " + code + " " + (ok ? "ok" : "errore") + " · " + ms + " ms"
+                        + (before == null ? " (primo)" : before != ok ? " (esito cambiato)" : ms > RADIO_SLOW_MS ? " (lenta)" : "");
+            } else {
+                radioOk++;
+                RADIO_CODES.add(code);
             }
-            if (radioKey != null && radioCount > 1) line(radioKey + " ×" + radioCount + " (ripetuta)");
-            radioKey = key;
-            radioCount = 1;
-            radioFirst = now;
+            if (now - radioSince >= RADIO_SUMMARY_MS) {
+                if (radioOk > 0) {
+                    summary = "radio: " + radioOk + " chiamate ok in " + ((now - radioSince) / 1000) + " s · codici " + RADIO_CODES;
+                }
+                radioOk = 0;
+                RADIO_CODES.clear();
+                radioSince = now;
+            }
         }
-        line(key + " · " + ms + " ms");
+        if (single != null) line(single);
+        if (summary != null) line(summary);
     }
 
     // ---- app davanti ------------------------------------------------------------------------------------
@@ -483,8 +601,14 @@ public final class BlackBox {
         prevWhen = "";
         prevDetail = "";
         prevTail = new ArrayList<>();
+        prevCar = "";
+        ended = false;
+        AFTER_END.set(0);
         synchronized (RADIO_LOCK) {
-            radioKey = null;
+            RADIO_LAST.clear();
+            RADIO_CODES.clear();
+            radioOk = 0;
+            radioSince = 0;
         }
         lastTop = "";
     }
