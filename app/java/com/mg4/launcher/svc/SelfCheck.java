@@ -253,10 +253,11 @@ public final class SelfCheck {
                 // esempio aprendo la Radio): non collegato è voluto, non un errore
                 if (!ok && m != null && m.oldRadio()) {
                     set(it, ABSENT, "servizio radio non avviato (firmware vecchio: il launcher non lo avvia da solo) · "
-                            + Diag.value("radio.attesa") + " · " + Diag.value("radio.codici"), "");
+                            + Diag.value("radio.attesa") + " · " + Diag.value("radio.codici") + " · " + RadioRepair.checkText(), "");
                     break;
                 }
-                set(it, ok ? OK : FAIL, "servizio radio " + (ok ? "collegato" : "non collegato") + " · " + Diag.value("radio.codici"), "");
+                set(it, ok ? OK : FAIL, "servizio radio " + (ok ? "collegato" : "non collegato") + " · " + Diag.value("radio.codici")
+                        + (m != null && m.oldRadio() ? " · " + RadioRepair.checkText() : ""), "");
                 break;
             }
             case "media": {
@@ -486,9 +487,11 @@ public final class SelfCheck {
             case "meteo": {
                 // 1.3.0 (punto 4): fonte del meteo disponibile ✓ / —
                 if (!new com.mg4.launcher.ui.Prefs(c).weather()) { set(it, ABSENT, "spento nelle impostazioni", ""); break; }
+                // 1.3.1: con la fonte della posizione (mai la posizione) e i fornitori del sistema
+                String pos = " · posizione: " + Weather.positionSource() + " · fornitori: " + Weather.providers();
                 if (Weather.available()) set(it, OK, "fonte " + Weather.source() + " · aggiornato " + Weather.ageMinutes()
-                        + " min fa · " + Weather.lastResult(), "");
-                else set(it, ABSENT, "nessun dato recente: " + Weather.lastResult() + " (resta la temperatura; gelo/caldo dall'auto)", "");
+                        + " min fa · " + Weather.lastResult() + pos, "");
+                else set(it, ABSENT, "nessun dato recente: " + Weather.lastResult() + pos + " (resta la temperatura; gelo/caldo dall'auto)", "");
                 break;
             }
             case "tendina": {

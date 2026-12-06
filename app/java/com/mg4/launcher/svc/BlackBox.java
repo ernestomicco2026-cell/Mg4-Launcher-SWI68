@@ -302,8 +302,10 @@ public final class BlackBox {
      *   <li>"fine normale" nell'ultimo tratto (dopo l'ultima riga "### sistema" e l'ultima "### ripresa"), anche con
      *   righe dopo → normale;</li>
      *   <li>stessa identità del sistema → è ripartito solo il launcher;</li>
-     *   <li>riavvio inatteso SOLO con un indizio vero: crash di system_server nel buffer dei crash, oppure auto accesa
-     *   (READY o accensione 2/3) nell'ultima riga "auto:";</li>
+     *   <li>riavvio inatteso SOLO con un indizio vero: crash di system_server (o DeadSystemException) nel buffer dei
+     *   crash, oppure (1.3.1) auto in marcia nell'ultima riga "auto:": marcia diversa da P o velocità sopra 0. Un'auto in
+     *   P e ferma che si spegne (anche con READY 1, per esempio subito dopo una pausa di Android Auto) non è un indizio;
+     *   neanche i dati dell'auto "non validi" dopo l'ultima riga "auto:" (l'auto si stava spegnendo);</li>
      *   <li>altrimenti "fine non registrata": nessun invio automatico, resta solo nella diagnostica.</li>
      * </ul>
      */
@@ -318,9 +320,17 @@ public final class BlackBox {
         }
         String sys = lastSys >= 0 ? lines.get(lastSys) : null;
         String car = "";
+        boolean invalidAfter = false;
         for (int i = Math.max(0, lastSys + 1); i < lines.size(); i++) {
             int k = lines.get(i).indexOf("auto: marcia ");
-            if (k >= 0) car = lines.get(i).substring(k + 6);
+            if (k >= 0) {
+                car = lines.get(i).substring(k + 6);
+                invalidAfter = false;
+            } else if (lines.get(i).contains("(valido false)")) {
+                // 1.3.1 (decisione di Ernesto): dati dell'auto "non validi" dopo l'ultima riga dell'auto = si stava
+                // spegnendo, non è un indizio (restano il crash di system_server e la DeadSystemException)
+                invalidAfter = true;
+            }
         }
         prevCar = car;
         prevWhen = when(last);
@@ -339,19 +349,46 @@ public final class BlackBox {
         }
         long end = parseWhen(prevWhen);
         boolean ssCrash = CrashLog.systemServerCrash(end > 0 ? end - 10 * 60_000L : CrashLog.bootWall() - 15 * 60_000L);
-        boolean carOn = carOn(car);
+        boolean moving = !invalidAfter && carMoving(car);
         boolean kernel = sys != null && !sys.contains("boot=" + bootNow);
-        if (ssCrash || carOn) {
+        if (ssCrash || moving) {
             prevEnd = END_CRASH;
             prevDetail = (kernel ? "riavvio completo (kernel)" : "riavvio del sistema Android (kernel rimasto acceso)")
-                    + " · indizio: " + (ssCrash ? "crash di system_server" : "auto accesa nell'ultima riga");
+                    + " · indizio: " + (ssCrash ? "crash di system_server" : "auto in marcia nell'ultima riga");
         } else {
             prevEnd = END_UNREGISTERED;
-            prevDetail = "nessuna \"fine normale\" e nessun indizio di crash (auto spenta o stato non letto)";
+            prevDetail = "nessuna \"fine normale\" e nessun indizio di crash ("
+                    + (car.isEmpty() ? "stato dell'auto non letto" : invalidAfter || !gearValid(car)
+                    ? "dati dell'auto non validi: si stava spegnendo" : "auto in P e ferma") + ")";
         }
     }
 
-    /** "marcia D · velocità 60 km/h · READY 1 · accensione 2" → true con READY 1 o accensione 2/3. */
+    /**
+     * 1.3.1: "marcia D · velocità 60 km/h · READY 1 · accensione 2" → true con marcia R, N o D, o con la velocità sopra
+     * 0 e la marcia letta. In P e ferma non è un indizio, anche con READY 1. Dati dell'auto non validi (marcia -1, 0,
+     * "non letta", "?": l'auto si sta spegnendo) non sono un indizio.
+     * <p>
+     * Le righe "… (valido false)" dopo l'ultima riga dell'auto si contano in {@link #decide} come spegnimento (decisione
+     * di Ernesto, 1.3.1, anche se compaiono pure in marcia).
+     */
+    static boolean carMoving(String car) {
+        if (car == null || car.isEmpty() || !gearValid(car)) return false;
+        java.util.regex.Matcher g = java.util.regex.Pattern.compile("marcia (\\S+)").matcher(car);
+        java.util.regex.Matcher v = java.util.regex.Pattern.compile("velocità (\\d+)").matcher(car);
+        boolean notP = g.find() && ("R".equals(g.group(1)) || "N".equals(g.group(1)) || "D".equals(g.group(1)));
+        boolean speed = v.find() && Integer.parseInt(v.group(1)) > 0;
+        return notP || speed;
+    }
+
+    /** Marcia letta davvero (P, R, N, D o "tra due marce"); -1, 0, "non letta" o "?" = dati dell'auto non validi. */
+    static boolean gearValid(String car) {
+        java.util.regex.Matcher g = java.util.regex.Pattern.compile("marcia (\\S+)").matcher(car == null ? "" : car);
+        if (!g.find()) return false;
+        String x = g.group(1);
+        return "P".equals(x) || "R".equals(x) || "N".equals(x) || "D".equals(x) || "tra".equals(x);
+    }
+
+    /** Auto accesa (READY 1 o accensione 2/3): solo per l'intestazione del rapporto. */
     static boolean carOn(String car) {
         if (car == null || car.isEmpty()) return false;
         return car.contains("READY 1") || car.contains("accensione 2") || car.contains("accensione 3");

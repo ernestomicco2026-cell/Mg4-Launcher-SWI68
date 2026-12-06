@@ -594,6 +594,20 @@ public final class DayNight {
         }
     }
 
+    /**
+     * 1.3.1 (meteo): posizione che il launcher tiene per il tema dal sole, {lat, lon}, null se non c'è (si usa solo
+     * arrotondata a 0,1° e solo per Open-Meteo).
+     */
+    public static double[] savedPosition(Context c) {
+        try {
+            SharedPreferences p = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+            if (!p.contains(K_LAT)) return null;
+            return new double[]{p.getFloat(K_LAT, 0), p.getFloat(K_LON, 0)};
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     /** {lat, lon, tipo}: tipo 1 = posizione attuale, 2 = ultima salvata, 0 = fuso orario/Italia. */
     private double[] location() {
         try {

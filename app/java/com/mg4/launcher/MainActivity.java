@@ -104,6 +104,12 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (!isDestroyed() && prefs.chargeAnim())
                 new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()], false), "mg4-anim-avvio").start();
         }, 45_000);
+        // 1.3.1: radio dei firmware vecchi riparata più di 3 volte in 10 minuti: avviso una volta sola
+        com.mg4.launcher.svc.RadioRepair.setCycleListener(() -> runOnUiThread(() -> {
+            if (isDestroyed() || root == null) return;
+            com.mg4.launcher.ui.Confirm.notice(root, theme, L.s(R.string.radio_cycle_title), L.s(R.string.radio_cycle_msg),
+                    new String[0], L.s(R.string.btn_ok), null);
+        }));
         // 1.3.0 (punto 7): MG4 Diagnostica ritirata: riga nella diagnostica e, sulle radio vecchie, un avviso una volta sola
         later.postDelayed(this::checkRetiredDiagApp, 50_000);
         // 1.0.4 (punto D): MG4 Store contenuto nel launcher, installato una volta sola se manca o è più vecchio (30 s dopo l'avvio)
@@ -499,6 +505,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.3.1":
+                return new int[]{R.string.news_v131_1, R.string.news_v131_2, R.string.news_v131_3};
             case "1.3.0":
                 return new int[]{R.string.news_v130_1, R.string.news_v130_2, R.string.news_v130_3, R.string.news_v130_4};
             case "1.2.3":

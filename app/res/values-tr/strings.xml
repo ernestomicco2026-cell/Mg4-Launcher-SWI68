@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Dış sıcaklığın yanında hava durumu ve buzlanma uyarısı</string>
     <string name="news_v130_3" formatted="false">8 tuşlu klima menüsü: hava yönü, buğu giderme, arka cam ve hızlı buz çözme</string>
     <string name="news_v130_4" formatted="false">Aracın altındaki düğmeler ve Sürüş grubu öğeleri: hangilerinin ve hangi sırayla görüneceğini seçin. Kara kutu ve kontrol düzeltmeleri</string>
+    <string name="radio_cycle_title" formatted="false">Bu aracın radyosunda bir sorun var</string>
+    <string name="radio_cycle_msg" formatted="false">Başlatıcı gerektiğinde ve yalnızca araç dururken onu kendisi onarır.</string>
+    <string name="news_v131_1" formatted="false">Daha güvenilir hava durumu: gerektiğinde yaklaşık konumu ister</string>
+    <string name="news_v131_2" formatted="false">Araç dururken yanlış alarm vermeyen kara kutu</string>
+    <string name="news_v131_3" formatted="false">Eski yazılımlar: radyo gerektiğinde her seferinde, yalnızca dururken onarılır</string>
 </resources>

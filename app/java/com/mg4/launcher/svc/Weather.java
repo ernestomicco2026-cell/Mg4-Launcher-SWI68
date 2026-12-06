@@ -24,8 +24,10 @@ import java.util.Locale;
  *   manda a tutti il broadcast "com.saicmotor.weather" con un JSON (temperatura, codice icona AccuWeather, descrizione,
  *   città). Il launcher ascolta e prende SOLO il codice dell'icona (la città non si legge né si scrive);</li>
  *   <li>altrimenti Open-Meteo (gratuito, senza chiave): posizione approssimativa arrotondata a 0,1° (circa 10 km),
- *   presa dal sistema solo al momento della richiesta, mai salvata, mai nei log, mai mandata altrove. Ogni 30 minuti
- *   e all'accensione dello schermo, solo con internet.</li>
+ *   mai salvata dal meteo, mai nei log, mai mandata altrove. Ogni 30 minuti e all'accensione dello schermo, solo con
+ *   internet. 1.3.1: la posizione si chiede al sistema con UNA richiesta singola (fornitore "rete", o GPS se la rete non
+ *   c'è; al massimo 30 s, poi si smette di ascoltare); se non arriva si usa quella che il launcher tiene per il tema dal sole.
+ *   Nel log solo la fonte ("posizione: sistema / giorno-notte / nessuna").</li>
  * </ol>
  * Senza dati recenti (più di 2 ore) l'icona sparisce e resta la temperatura come prima. Gelo (sotto 3 °C) e caldo
  * (sopra 32 °C) si decidono dalla temperatura esterna dell'auto, anche senza internet.
@@ -50,6 +52,9 @@ public final class Weather {
     private static volatile boolean night;
     private static volatile long at;          // elapsedRealtime dell'ultimo dato buono (0 = nessuno)
     private static volatile String source = "", lastResult = "non ancora cercato";
+    /** 1.3.1: da dove è venuta la posizione dell'ultima richiesta (mai la posizione stessa). */
+    private static volatile String posSource = "—";
+    static final long FIX_TIMEOUT_MS = 30_000;
     private static volatile Listener listener;
     private static Handler bg;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -121,6 +126,11 @@ public final class Weather {
 
     public static String lastResult() {
         return lastResult;
+    }
+
+    /** 1.3.1: fonte della posizione dell'ultima richiesta: sistema / giorno-notte / nessuna. */
+    public static String positionSource() {
+        return posSource;
     }
 
     /** Minuti dall'ultimo dato buono, -1 se nessuno. */
@@ -199,7 +209,7 @@ public final class Weather {
             }
             double[] p = position(app);
             if (p == null) {
-                result("posizione non disponibile (" + why + ")");
+                result("posizione: nessuna (" + why + ")");
                 return;
             }
             String url = String.format(Locale.US, "https://api.open-meteo.com/v1/forecast?latitude=%.1f&longitude=%.1f"
@@ -208,7 +218,7 @@ public final class Weather {
             p[1] = 0;
             org.json.JSONObject cur = new org.json.JSONObject(get(url)).getJSONObject("current");
             int icon = fromWmo(cur.getInt("weather_code"), cur.optInt("is_day", 1) == 1, cur.optDouble("wind_speed_10m", 0));
-            set(icon, "Open-Meteo", "ok (" + why + ")");
+            set(icon, "Open-Meteo", "ok · posizione: " + posSource + " (" + why + ")");
         } catch (Throwable e) {
             result("Open-Meteo non riuscito: " + e.getClass().getSimpleName() + " (" + why + ")");
         } finally {
@@ -272,22 +282,93 @@ public final class Weather {
         }
     }
 
-    /** Ultima posizione nota del sistema, arrotondata a 0,1°. Non si salva da nessuna parte. */
-    private static double[] position(Context c) {
+    /**
+     * 1.3.1: posizione arrotondata a 0,1° (circa 10 km), nell'ordine:
+     * <ol>
+     *   <li>sistema: ultima posizione già pronta se ha meno di 30 minuti, altrimenti UNA richiesta singola
+     *   (fornitore "rete", o GPS se la rete non c'è), al massimo 30 s, poi si smette di ascoltare; se non arriva, l'ultima nota anche vecchia;</li>
+     *   <li>giorno-notte: la posizione che il launcher tiene per il tema dal sole.</li>
+     * </ol>
+     * Il meteo non la salva da nessuna parte e non la scrive nei log: nel log va solo la fonte.
+     */
+    static double[] position(Context c) {
+        android.location.Location l = systemFix(c);
+        if (l != null && (l.getLatitude() != 0 || l.getLongitude() != 0)) {
+            posSource = "sistema";
+            return round(l.getLatitude(), l.getLongitude());
+        }
+        double[] d = DayNight.savedPosition(c);
+        if (d != null) {
+            posSource = "giorno-notte";
+            return round(d[0], d[1]);
+        }
+        posSource = "nessuna";
+        return null;
+    }
+
+    static double[] round(double lat, double lon) {
+        return new double[]{Math.round(lat * 10) / 10.0, Math.round(lon * 10) / 10.0};
+    }
+
+    /** Fornitori di posizione del sistema (solo i nomi, per la diagnostica). */
+    private static volatile String providers = "—";
+
+    public static String providers() {
+        return providers;
+    }
+
+    private static android.location.Location systemFix(Context c) {
         try {
-            if (c.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != android.content.pm.PackageManager.PERMISSION_GRANTED) return null;
+            boolean coarse = c.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean fine = c.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (!coarse && !fine) return null;
             android.location.LocationManager lm = (android.location.LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
             if (lm == null) return null;
+            java.util.List<String> on = lm.getProviders(true);
+            providers = on == null || on.isEmpty() ? "nessuno attivo" : android.text.TextUtils.join(", ", on);
+            // ultima posizione già pronta, se recente
             android.location.Location best = null;
             for (String prov : lm.getProviders(false)) {
                 try {
-                    android.location.Location l = lm.getLastKnownLocation(prov);
-                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                    android.location.Location x = lm.getLastKnownLocation(prov);
+                    if (x != null && (best == null || x.getTime() > best.getTime())) best = x;
                 } catch (Throwable ignored) {
                 }
             }
-            if (best == null || best.getLatitude() == 0 && best.getLongitude() == 0) return null;
-            return new double[]{Math.round(best.getLatitude() * 10) / 10.0, Math.round(best.getLongitude() * 10) / 10.0};
+            if (best != null && System.currentTimeMillis() - best.getTime() < 30 * 60_000L) return best;
+            // una sola richiesta: posizione approssimata dal fornitore "rete"; se la rete non c'è, GPS (decisione di
+            // Ernesto, 1.3.1; serve il permesso preciso). Sempre richiesta singola, 30 s al massimo, arrotondata a 0,1°.
+            String prov = on != null && on.contains(android.location.LocationManager.NETWORK_PROVIDER) ? android.location.LocationManager.NETWORK_PROVIDER
+                    : on != null && fine && on.contains(android.location.LocationManager.GPS_PROVIDER) ? android.location.LocationManager.GPS_PROVIDER : null;
+            if (prov == null) return best;
+            final android.location.Location[] got = {null};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            android.location.LocationListener ll = new android.location.LocationListener() {
+                @Override
+                public void onLocationChanged(android.location.Location loc) {
+                    got[0] = loc;
+                    done.countDown();
+                }
+
+                @Override
+                public void onStatusChanged(String p, int st, android.os.Bundle b) {
+                }
+
+                @Override
+                public void onProviderEnabled(String p) {
+                }
+
+                @Override
+                public void onProviderDisabled(String p) {
+                }
+            };
+            try {
+                lm.requestSingleUpdate(prov, ll, Looper.getMainLooper());
+                done.await(FIX_TIMEOUT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } finally {
+                lm.removeUpdates(ll);   // in ogni caso si smette di ascoltare
+            }
+            return got[0] != null ? got[0] : best;
         } catch (Throwable e) {
             return null;
         }

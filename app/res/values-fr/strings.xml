@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Météo à côté de la température extérieure, avec alerte verglas</string>
     <string name="news_v130_3" formatted="false">Menu climatisation à 8 touches : direction de l\'air, désembuage, lunette arrière et désembuage rapide</string>
     <string name="news_v130_4" formatted="false">Boutons sous la voiture et éléments du groupe Conduite : choisissez lesquels afficher et dans quel ordre. Corrections de la boîte noire et des contrôles</string>
+    <string name="radio_cycle_title" formatted="false">La radio de cette voiture a un problème</string>
+    <string name="radio_cycle_msg" formatted="false">Le launcher la répare tout seul, chaque fois que nécessaire et uniquement voiture à l\'arrêt.</string>
+    <string name="news_v131_1" formatted="false">Météo plus fiable : demande la position approximative quand il le faut</string>
+    <string name="news_v131_2" formatted="false">Boîte noire sans fausses alertes voiture à l\'arrêt</string>
+    <string name="news_v131_3" formatted="false">Anciens firmwares : la radio est réparée chaque fois qu\'il le faut, uniquement à l\'arrêt</string>
 </resources>

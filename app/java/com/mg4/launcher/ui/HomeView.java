@@ -3715,6 +3715,11 @@ public final class HomeView extends LinearLayout {
 
         /** Tocco di un tasto del menu Clima: comando e, 1,5 s dopo, riga di log con lo stato prima e dopo. */
         private void climaTap(String id, Runnable cmd) {
+            // 1.3.1: il tasto "apri" non cambia lo stato del clima: la sua sola riga la scrive openClimaApp()
+            if ("open".equals(id)) {
+                cmd.run();
+                return;
+            }
             String before = climaState(id, vehicle.last());
             cmd.run();
             postDelayed(() -> com.mg4.launcher.svc.Diag.put("clima.menu", "tasto " + id + " · prima " + before + " · dopo "

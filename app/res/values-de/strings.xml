@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Wetter neben der Außentemperatur, mit Glättewarnung</string>
     <string name="news_v130_3" formatted="false">Klima-Menü mit 8 Tasten: Luftrichtung, Scheibe frei, Heckscheibe und Schnellenteisung</string>
     <string name="news_v130_4" formatted="false">Tasten unter dem Auto und Einträge der Gruppe Fahren: wähle aus, was und in welcher Reihenfolge. Korrekturen an Blackbox und Prüfungen</string>
+    <string name="radio_cycle_title" formatted="false">Das Radio dieses Autos hat ein Problem</string>
+    <string name="radio_cycle_msg" formatted="false">Der Launcher repariert es selbst, jedes Mal wenn nötig und nur bei stehendem Auto.</string>
+    <string name="news_v131_1" formatted="false">Zuverlässigeres Wetter: fragt bei Bedarf nach dem ungefähren Standort</string>
+    <string name="news_v131_2" formatted="false">Blackbox ohne Fehlalarme bei stehendem Auto</string>
+    <string name="news_v131_3" formatted="false">Alte Firmware: das Radio wird jedes Mal repariert, wenn nötig, nur im Stand</string>
 </resources>

@@ -357,7 +357,7 @@ public final class MediaClient {
         bg.postDelayed(powerWatch, pw != null ? 8000 : 1000);
         if (oldRadio) {
             bg.removeCallbacks(repairLoop);
-            bg.postDelayed(repairLoop, 15_000);
+            bg.postDelayed(repairLoop, 5_000);   // 1.3.1: subito dopo l'avvio (prima 15 s)
         }
     }
 
@@ -370,7 +370,10 @@ public final class MediaClient {
             } catch (Throwable e) {
                 Diag.error("radio.riparazione", e.toString());
             }
-            if (bg != null) bg.postDelayed(this, REPAIR_EVERY_MS);
+            // 1.3.1: con un crash da riparare si ricontrolla presto: ogni 3 s mentre si aspetta la prima lettura di marcia e
+            // velocità, ogni 15 s mentre si aspetta la P; altrimenti ogni 2 minuti come prima
+            long next = !radioBroken ? REPAIR_EVERY_MS : RadioRepair.waitingForState() ? 3_000 : 15_000;
+            if (bg != null) bg.postDelayed(this, next);
         }
     };
 

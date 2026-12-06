@@ -27,11 +27,27 @@ import java.util.Locale;
  * (al massimo un riavvio, poi il giro si ferma). Visto nei log su due auto con radio 3A111 (riavvii ogni 10–15 minuti).
  * 1.2.3 (issue #4): si cancella solo in P e ferma, mai in marcia. Se il promemoria ricompare dopo una riparazione, la
  * riga radio.riparazione.ricomparso dice dopo quanto e quali app/processi si sono visti nel frattempo.
+ * <p>
+ * 1.3.1: niente più limite di 3 riparazioni al giorno (il 06/12 sulla R40 di Bootino il limite ha lasciato l'auto a
+ * riavviarsi: promemoria → crash della radio → crash del servizio DAB di sistema → crash di system_server). Si ripara
+ * OGNI volta che c'è un crash dei promemoria non ancora riparato, sempre e solo in P e ferma, anche col servizio in
+ * esecuzione e subito dopo l'avvio (se marcia e velocità non sono ancora lette si aspetta la prima lettura valida, al
+ * massimo 60 s, controllando ogni 3 s). Protezione dai cicli: più di 3 riparazioni in 10 minuti → si continua a
+ * riparare, riga radio.riparazione.ciclo e un avviso una volta sola. In radio.riparazione.ricomparso anche le app
+ * installate che possono usare il servizio radio, con la versione.
  */
 public final class RadioRepair {
     public static final String PKG = "com.saicmotor.service.radio";
     private static final String PREFS = "radio_repair";
-    private static final int MAX_PER_DAY = 3;
+    /** 1.3.1: protezione dai cicli: più di tante riparazioni in CYCLE_MS → riga e avviso (si ripara lo stesso). */
+    static final int CYCLE_MAX = 3;
+    static final long CYCLE_MS = 10 * 60_000L;
+    /** 1.3.1: attesa massima della prima lettura valida di marcia e velocità prima di riparare. */
+    static final long STATE_WAIT_MS = 60_000L;
+    private static volatile long waitingSince;
+    private static volatile Runnable cycleListener;
+    /** Solo per le prove: risultato finto della cancellazione (null = vera). */
+    static volatile String testClear;
     /** Crash continuo: almeno tanti crash dei promemoria in questo avvio di Android (1.2.3; prima negli ultimi 120 s). */
     static final int LOOP_CRASHES = 3;
     /** Crash dei promemoria di questo avvio di Android trovati nell'ultima lettura del buffer. */
@@ -43,6 +59,23 @@ public final class RadioRepair {
     /** Solo per le prove. */
     static int recentCrashesForTest() {
         return recentCrashes;
+    }
+
+    /** 1.3.1: true mentre si aspetta la prima lettura valida di marcia e velocità (il controllo si rifà ogni 3 s). */
+    public static boolean waitingForState() {
+        return waitingSince > 0 && System.currentTimeMillis() - waitingSince < STATE_WAIT_MS;
+    }
+
+    /** 1.3.1: testo per il Controllo funzioni (voce radio, firmware vecchi). */
+    public static String checkText() {
+        String v = Diag.value("radio.riparazione"), cy = Diag.value("radio.riparazione.ciclo");
+        return "riparazione automatica (ogni volta che serve, solo in P e ferma): "
+                + ("—".equals(v) ? "nessun crash dei promemoria" : v) + ("—".equals(cy) ? "" : " · ciclo: " + cy);
+    }
+
+    /** 1.3.1: chi mostra l'avviso dei cicli (MainActivity). */
+    public static void setCycleListener(Runnable r) {
+        cycleListener = r;
     }
 
     /**
@@ -131,44 +164,94 @@ public final class RadioRepair {
             return false;
         }
         long now = System.currentTimeMillis();
-        long day = sp.getLong("day", 0);
-        int count = now - day < 86_400_000L ? sp.getInt("count", 0) : 0;
-        if (count >= MAX_PER_DAY) {
-            Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": già " + count + " riparazioni oggi, mi fermo");
-            return true;
-        }
         // 1.2.3: il promemoria rotto è tornato dopo una riparazione → chi l'ha riscritto? (una riga per crash)
         if (done > 0 && sp.getLong("ricomparsoPer", 0) != crash) {
             sp.edit().putLong("ricomparsoPer", crash).apply();
             Diag.put("radio.riparazione.ricomparso", "dopo " + Math.max(0, (crash - done) / 60_000) + " min (riparata " + clock(done)
                     + ", crash " + clock(crash) + ") · app davanti nel frattempo: " + nz(sp.getString("fg", ""))
-                    + " · processi nuovi: " + nz(newProcesses(ctx, sp.getString("procs", ""))));
+                    + " · processi nuovi: " + nz(newProcesses(ctx, sp.getString("procs", "")))
+                    + " · app installate che possono usare la radio: " + nz(radioApps(ctx)));
         }
-        // 1.2.3: "crash continuo" = almeno 3 crash dei promemoria in QUESTO avvio di Android (non solo negli ultimi 120 s)
-        boolean loop = recentCrashes >= LOOP_CRASHES;
-        if (serviceRunning(ctx) && !loop) {
-            Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": servizio radio in esecuzione, aspetto che si fermi");
-            return true;
-        }
-        // 1.2.3: si cancella solo in P e ferma, mai in marcia; altrimenti si aspetta la prossima P (la radio resta ferma)
+        // 1.2.3: si cancella solo in P e ferma, mai in marcia; altrimenti si aspetta la prossima P (la radio resta ferma).
+        // 1.3.1: se marcia e velocità non sono ancora lette (subito dopo l'avvio) si aspetta la prima lettura valida,
+        // al massimo 60 s (controllo ogni 3 s); senza lettura non si ripara mai alla cieca.
         int parked = SafetyPause.parked();
         if (parked != 1) {
-            Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": "
-                    + (parked == 0 ? "aspetto la P e l'auto ferma (mai in marcia)" : "aspetto di leggere marcia e velocità"));
+            String why;
+            if (parked == 0) {
+                waitingSince = 0;
+                why = "aspetto la P e l'auto ferma (mai in marcia)";
+            } else {
+                if (waitingSince == 0) waitingSince = now;
+                why = now - waitingSince < STATE_WAIT_MS ? "aspetto la prima lettura di marcia e velocità (al massimo 60 s)"
+                        : "marcia e velocità non lette in 60 s: non riparo alla cieca, riprovo";
+            }
+            Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + ": " + why);
             return true;
         }
+        waitingSince = 0;
+        // 1.3.1: niente limite al giorno e niente attesa che il servizio si fermi: si ripara a ogni crash, in P e ferma
+        boolean loop = recentCrashes >= LOOP_CRASHES;
+        boolean running = serviceRunning(ctx);
         if (loop) Diag.put("radio.riparazione.crashContinuo", recentCrashes + " crash dei promemoria in questo avvio di Android"
                 + " · in P e ferma: cancello i dati anche col servizio in esecuzione");
         String res = clear(ctx);
         boolean ok = res.startsWith("ok");
+        int inCycle = 0;
         if (ok) {
-            sp.edit().putLong("at", now).putLong("day", count == 0 ? now : day).putInt("count", count + 1)
+            String hist = cycleHistory(sp.getString("storia", ""), now);
+            inCycle = hist.isEmpty() ? 0 : hist.split(",").length;
+            sp.edit().putLong("at", now).putString("storia", hist)
                     .putString("fg", "").putString("procs", processes(ctx)).apply();
         }
         Diag.put("radio.riparazione", "crash promemoria DAB " + clock(crash) + (loop ? " (crash continuo)" : "")
-                + " → dati del servizio radio cancellati: " + res);
+                + (running ? " · servizio in esecuzione" : "") + " → dati del servizio radio cancellati: " + res);
+        if (inCycle > CYCLE_MAX) {
+            Diag.put("radio.riparazione.ciclo", inCycle + " riparazioni negli ultimi 10 minuti: continuo a riparare ogni volta"
+                    + " (in P e ferma)");
+            if (!sp.getBoolean("avvisoCiclo", false)) {
+                sp.edit().putBoolean("avvisoCiclo", true).apply();
+                Runnable l = cycleListener;
+                if (l != null) l.run();
+            }
+        }
         if (!ok) Diag.error("radio.riparazione", res);
         return !ok;
+    }
+
+    /** Riparazioni negli ultimi 10 minuti, compresa questa: "t1,t2,…" (solo istanti, niente altro). */
+    static String cycleHistory(String old, long now) {
+        StringBuilder sb = new StringBuilder();
+        if (old != null) for (String x : old.split(",")) {
+            try {
+                long t = Long.parseLong(x.trim());
+                if (now - t < CYCLE_MS && t <= now) sb.append(sb.length() == 0 ? "" : ",").append(t);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return sb.append(sb.length() == 0 ? "" : ",").append(now).toString();
+    }
+
+    /**
+     * 1.3.1: app installate che possono usare il servizio radio, con la versione: le app MG4 (com.mg4.*, tranne il
+     * launcher), MG4 Control e le app non di sistema che chiedono permessi SAIC. Solo nomi di pacchetto e versioni.
+     */
+    static String radioApps(Context ctx) {
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            java.util.TreeSet<String> out = new java.util.TreeSet<>();
+            for (android.content.pm.PackageInfo pi : pm.getInstalledPackages(android.content.pm.PackageManager.GET_PERMISSIONS)) {
+                String p = pi.packageName;
+                if (p == null || p.equals(ctx.getPackageName())) continue;
+                boolean system = pi.applicationInfo != null && (pi.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+                boolean saic = false;
+                if (pi.requestedPermissions != null) for (String perm : pi.requestedPermissions) if (perm != null && perm.contains("saicmotor")) saic = true;
+                if (p.startsWith("com.mg4.") || p.equals("com.mg4.control") || !system && saic) out.add(p + " " + pi.versionName);
+            }
+            return android.text.TextUtils.join(", ", out);
+        } catch (Throwable e) {
+            return "";
+        }
     }
 
     private static String nz(String s) {
@@ -219,6 +302,7 @@ public final class RadioRepair {
 
     /** ActivityManager.clearApplicationUserData(pacchetto, null): serve CLEAR_APP_USER_DATA (firma platform). */
     private static String clear(Context ctx) {
+        if (testClear != null) return testClear;
         try {
             ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
             for (java.lang.reflect.Method m : ActivityManager.class.getMethods()) {

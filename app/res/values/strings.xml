@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Weather next to the outside temperature, with an ice warning</string>
     <string name="news_v130_3" formatted="false">Climate menu with 8 keys: air direction, demist, rear window and quick defrost</string>
     <string name="news_v130_4" formatted="false">Buttons under the car and Drive group items: choose which to show and in what order. Black box and check fixes</string>
+    <string name="radio_cycle_title" formatted="false">This car\'s radio has a problem</string>
+    <string name="radio_cycle_msg" formatted="false">The launcher repairs it by itself, every time it is needed and only when the car is stopped.</string>
+    <string name="news_v131_1" formatted="false">More reliable weather: asks for the approximate location when needed</string>
+    <string name="news_v131_2" formatted="false">Black box without false alarms when the car is stopped</string>
+    <string name="news_v131_3" formatted="false">Old firmware: the radio is repaired every time it is needed, only when stopped</string>
 </resources>

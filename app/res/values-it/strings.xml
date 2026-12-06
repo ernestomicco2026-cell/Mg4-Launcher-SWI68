@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Meteo accanto alla temperatura esterna, con l\'avviso di rischio ghiaccio</string>
     <string name="news_v130_3" formatted="false">Menu Clima a 8 tasti: direzione dell\'aria, sbrinamento, lunotto e sbrinamento rapido</string>
     <string name="news_v130_4" formatted="false">Pulsanti sotto l\'auto e voci del gruppo Guida: scegli quali mostrare e in che ordine. Correzioni della scatola nera e dei controlli</string>
+    <string name="radio_cycle_title" formatted="false">La radio di questa auto ha un problema</string>
+    <string name="radio_cycle_msg" formatted="false">Il launcher la ripara da solo, ogni volta che serve e solo ad auto ferma.</string>
+    <string name="news_v131_1" formatted="false">Meteo più affidabile: chiede la posizione approssimata quando serve</string>
+    <string name="news_v131_2" formatted="false">Scatola nera senza falsi allarmi a auto ferma</string>
+    <string name="news_v131_3" formatted="false">Firmware vecchi: la radio si ripara ogni volta che serve, solo da fermi</string>
 </resources>

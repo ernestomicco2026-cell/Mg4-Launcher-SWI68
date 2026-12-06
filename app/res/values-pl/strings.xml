@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Pogoda obok temperatury zewnętrznej, z ostrzeżeniem o oblodzeniu</string>
     <string name="news_v130_3" formatted="false">Menu klimatyzacji z 8 przyciskami: kierunek nawiewu, odparowanie, tylna szyba i szybkie odmrażanie</string>
     <string name="news_v130_4" formatted="false">Przyciski pod autem i pozycje grupy Jazda: wybierz, co pokazać i w jakiej kolejności. Poprawki czarnej skrzynki i kontroli</string>
+    <string name="radio_cycle_title" formatted="false">Radio w tym aucie ma problem</string>
+    <string name="radio_cycle_msg" formatted="false">Launcher naprawia je sam, za każdym razem gdy trzeba i tylko gdy auto stoi.</string>
+    <string name="news_v131_1" formatted="false">Pewniejsza pogoda: w razie potrzeby pyta o przybliżoną lokalizację</string>
+    <string name="news_v131_2" formatted="false">Czarna skrzynka bez fałszywych alarmów, gdy auto stoi</string>
+    <string name="news_v131_3" formatted="false">Stare oprogramowanie: radio jest naprawiane za każdym razem, gdy trzeba, tylko na postoju</string>
 </resources>

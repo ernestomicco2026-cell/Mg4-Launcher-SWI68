@@ -113,10 +113,11 @@ public final class CrashLog {
     }
 
     private static final java.util.regex.Pattern SYSTEM_SERVER = java.util.regex.Pattern.compile(
-            "IN SYSTEM PROCESS|>>> system_server <<<|pid \\d+ \\(system_server\\)");
+            "IN SYSTEM PROCESS|>>> system_server <<<|pid \\d+ \\(system_server\\)|DeadSystemException");
 
     /**
-     * 1.3.0: c'è un crash di system_server (eccezione nel processo di sistema o segnale fatale) da sinceMs in poi (più
+     * 1.3.0: c'è un crash di system_server (eccezione nel processo di sistema o segnale fatale; 1.3.1 anche
+     * DeadSystemException, "il sistema è morto", nelle altre app) da sinceMs in poi (più
      * le righe con l'orologio non impostato)? È l'indizio vero di un riavvio inatteso.
      */
     public static boolean systemServerCrash(long sinceMs) {

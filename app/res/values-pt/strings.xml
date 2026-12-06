@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Meteorologia junto à temperatura exterior, com aviso de risco de gelo</string>
     <string name="news_v130_3" formatted="false">Menu do clima com 8 teclas: direção do ar, desembaciamento, óculo traseiro e desembaciamento rápido</string>
     <string name="news_v130_4" formatted="false">Botões sob o carro e itens do grupo Condução: escolhe quais mostrar e em que ordem. Correções da caixa negra e das verificações</string>
+    <string name="radio_cycle_title" formatted="false">O rádio deste carro tem um problema</string>
+    <string name="radio_cycle_msg" formatted="false">O launcher repara-o sozinho, sempre que necessário e só com o carro parado.</string>
+    <string name="news_v131_1" formatted="false">Meteorologia mais fiável: pede a localização aproximada quando é preciso</string>
+    <string name="news_v131_2" formatted="false">Caixa negra sem falsos alarmes com o carro parado</string>
+    <string name="news_v131_3" formatted="false">Firmware antigos: o rádio é reparado sempre que é preciso, só parado</string>
 </resources>

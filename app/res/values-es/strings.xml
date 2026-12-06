@@ -857,4 +857,9 @@
     <string name="news_v130_2" formatted="false">Tiempo junto a la temperatura exterior, con aviso de riesgo de hielo</string>
     <string name="news_v130_3" formatted="false">Menú de clima con 8 teclas: dirección del aire, desempañado, luneta y desempañado rápido</string>
     <string name="news_v130_4" formatted="false">Botones bajo el coche y elementos del grupo Conducción: elige cuáles mostrar y en qué orden. Correcciones de la caja negra y de los controles</string>
+    <string name="radio_cycle_title" formatted="false">La radio de este coche tiene un problema</string>
+    <string name="radio_cycle_msg" formatted="false">El launcher la repara solo, cada vez que hace falta y solo con el coche parado.</string>
+    <string name="news_v131_1" formatted="false">Tiempo más fiable: pide la ubicación aproximada cuando hace falta</string>
+    <string name="news_v131_2" formatted="false">Caja negra sin falsas alarmas con el coche parado</string>
+    <string name="news_v131_3" formatted="false">Firmware antiguos: la radio se repara cada vez que hace falta, solo parado</string>
 </resources>
