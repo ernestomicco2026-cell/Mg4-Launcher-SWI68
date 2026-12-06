@@ -952,6 +952,18 @@ public final class SettingsView extends FrameLayout {
                         Diag.put("indicatore.camera", on ? "accesa" : "spenta");
                         host.settingsChanged(true);
                     }), false));
+            // 1.3.4: con MG4 Vista e l'altra app 360 installate si sceglie la fonte (automatica = MG4 Vista se c'è)
+            if (prefs.indCam() && IndicatorCam.vistaInstalled(c) && IndicatorCam.otherInstalled(c)) {
+                String[] lb = IndicatorCam.sourceLabels(c);
+                String[] sv = {Prefs.IND_AUTO, Prefs.IND_VISTA, Prefs.IND_OTHER};
+                card.addView(row(c, L.s(R.string.set_ind_source), L.s(R.string.set_ind_source_sub),
+                        choices(c, new String[]{L.s(R.string.ind_source_auto), lb[0], lb[1]},
+                                Math.max(0, java.util.Arrays.asList(sv).indexOf(prefs.indSource())), i -> {
+                                    prefs.setIndSource(sv[i]);
+                                    Diag.put("indicatore.fonte", sv[i]);
+                                    host.settingsChanged(true);
+                                }), false));
+            }
         }
         if (!prefs.carPanel()) {
             String[] sv = {Prefs.SIDE_CLOCK, Prefs.SIDE_MAP, Prefs.SIDE_MEDIA, Prefs.SIDE_PHONE};
@@ -1759,6 +1771,13 @@ public final class SettingsView extends FrameLayout {
                     prefs.setFloatingBack(on);
                     com.mg4.launcher.svc.Diag.put("home.gesto", "opzione Indietro galleggiante " + (on ? "accesa" : "spenta"));
                     com.mg4.launcher.svc.EdgeGestures.refresh(c);
+                }), false));
+        // 1.3.4 (issue #57): dock di sistema nascosto su tutte le app (policy_control), spento di serie; il valore di
+        // prima si rimette spegnendola, alla disinstallazione e a ogni avvio con l'opzione spenta (vedi DockHide)
+        card.addView(row(c, L.s(R.string.gest_hide_dock), L.s(R.string.gest_hide_dock_sub),
+                toggle(c, prefs.hideDock(), on -> {
+                    prefs.setHideDock(on);
+                    new Thread(() -> com.mg4.launcher.svc.DockHide.sync(c, "opzione " + (on ? "accesa" : "spenta")), "mg4-dock").start();
                 }), true));
         col.addView(card, topFull(14));
 

@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Logos, Favoriten und DAB-Liste in einem gemeinsamen Ordner mit MG4 Radio</string>
     <string name="news_v133_2" formatted="false">Die Radio-Taste öffnet MG4 Radio, wenn sie aktiv ist</string>
     <string name="news_v133_3" formatted="false">Weitere Versionen des Radiodienstes erkannt</string>
+    <string name="gest_hide_dock" formatted="false">System-Dock immer ausblenden</string>
+    <string name="gest_hide_dock_sub" formatted="false">Das Dock links erscheint in keiner App mehr: Zurück und Home nur mit den Launcher-Gesten. Beim Ausschalten wird alles wie vorher</string>
+    <string name="chk_hide_dock" formatted="false">System-Dock</string>
+    <string name="news_v134_1" formatted="false">Das System-Dock erscheint nicht mehr, wenn du den Bereich öffnest</string>
+    <string name="news_v134_2" formatted="false">Neustarts werden nur gemeldet, wenn sie wirklich passieren</string>
+    <string name="news_v134_4" formatted="false">Weniger Aufrufe an das Radio, mehr Stabilität</string>
+    <string name="set_ind_source" formatted="false">Kameraquelle</string>
+    <string name="set_ind_source_sub" formatted="false">Automatisch: MG4 Vista, falls vorhanden, sonst die andere 360-App</string>
+    <string name="ind_source_auto" formatted="false">Automatisch</string>
+    <string name="news_v134_3" formatted="false">Blinker-Kamera auch mit MG4 Vista</string>
+    <string name="chk_map_tile" formatted="false">Kartenfeld ohne Verzerrung</string>
+    <string name="news_v134_5" formatted="false">Android Auto und CarPlay im Kartenfeld ohne Verzerrung oder Abschneiden</string>
 </resources>

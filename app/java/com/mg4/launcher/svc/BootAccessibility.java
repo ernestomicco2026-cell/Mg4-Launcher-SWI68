@@ -188,6 +188,8 @@ public final class BootAccessibility extends AccessibilityService {
         Diag.put("avvio.accessibilita", "attivo");
         HomeMode.checkExpiry(this);
         StartGuard.openWindow(this, "accensione");
+        // 1.3.4: dock di sistema d'accordo con l'opzione (spenta = valore di prima rimesso, se era rimasto il nostro)
+        new Thread(() -> DockHide.sync(this, "avvio"), "mg4-dock").start();
         // 1.0.6 (issue #43): ripresa della sorgente a ogni accensione (solo se Android è partito da poco)
         if (SystemClock.elapsedRealtime() < 4 * 60_000L) MediaClient.powerOnFromSystem("accensione (servizio di accessibilità)");
         // la home MG potrebbe essere già in primo piano
@@ -227,7 +229,11 @@ public final class BootAccessibility extends AccessibilityService {
             return;
         }
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
-        if (!StartGuard.otherDisplay(e.getPackageName().toString())) BlackBox.foreground(e.getPackageName().toString());   // 1.2.3
+        if (!StartGuard.otherDisplay(e.getPackageName().toString())) {
+            String fp = e.getPackageName().toString();
+            // 1.3.4: per la SystemUI anche il nome della finestra (classe, titolo noto, tipo): mai il contenuto
+            BlackBox.foreground(fp, "com.android.systemui".equals(fp) ? SystemPanels.describe(this, e) : null);   // 1.2.3
+        }
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
         if ("android".equals(pkg)) onResolver(e);   // 1.0.8: finestra "Sempre / Solo questa volta"

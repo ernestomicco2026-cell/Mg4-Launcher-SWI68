@@ -457,6 +457,9 @@ public final class Updater {
             }
             PendingIntent cb = PendingIntent.getBroadcast(ctx, id,
                     new Intent(ACTION_RESULT).setPackage(ctx.getPackageName()), PendingIntent.FLAG_UPDATE_CURRENT);
+            // 1.3.4: dock di sistema rimesso com'era prima di installare (anche una versione più vecchia, che non
+            // conosce l'opzione, trova il sistema pulito); la versione nuova lo rinasconde all'avvio se l'opzione è accesa
+            DockHide.restore(ctx, "prima dell'aggiornamento del launcher");
             s.commit(cb.getIntentSender());
         } catch (Exception e) {
             try {
@@ -487,6 +490,7 @@ public final class Updater {
             } else {
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
                 Diag.error("aggiornamenti.installazione", "stato " + st + ": " + msg);
+                new Thread(() -> DockHide.sync(ctx, "aggiornamento non riuscito"), "mg4-dock").start();   // 1.3.4
                 status(L.f(R.string.upd_install_failed, msg == null ? L.f(R.string.upd_error_code, st) : msg), null, false);
             }
         }

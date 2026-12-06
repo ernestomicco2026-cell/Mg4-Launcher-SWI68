@@ -104,25 +104,62 @@ public final class SystemPanels {
         beforeOpen = visible(s);
     }
 
-    /** 300 ms dopo l'apertura: comparso qualcosa? Se sì lo si chiude e si ricontrolla. */
+    /**
+     * 1.3.4: per quanto tempo si guarda dopo l'apertura e ogni quanto. Prima si guardava una volta sola dopo 300 ms e
+     * un dock comparso per un attimo (meno di 300 ms) non si vedeva: ora si guarda ogni 100 ms per 1,5 s e si scrive il
+     * nome della finestra comparsa e per quanti ms è rimasta (circa, al decimo di secondo).
+     */
+    static final long WATCH_MS = 1500, SAMPLE_MS = 100;
+    private static int watchGen;
+
+    /** Dopo l'apertura: comparso qualcosa? Se sì, a 300 ms lo si chiude come prima; esito e riga alla fine. */
     public static void afterOpen(AccessibilityService s) {
-        MAIN.postDelayed(() -> {
-            List<String> extra = added(visible(s), beforeOpen);
-            if (extra.isEmpty()) {
-                lastOpenOk = true;
-                lastOpen = "nessun pannello di sistema all'apertura";
-                Diag.put("tendina.sistema", "apertura: nessun pannello di sistema · già visibili prima: " + list(beforeOpen));
-                return;
+        final int gen = ++watchGen;
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        final java.util.LinkedHashMap<String, long[]> seen = new java.util.LinkedHashMap<>();   // nome → {primo, ultimo}
+        final String[] act = {null};
+        Runnable sample = new Runnable() {
+            @Override
+            public void run() {
+                if (gen != watchGen) return;   // nel frattempo un'altra apertura: conta quella
+                long now = android.os.SystemClock.uptimeMillis();
+                List<String> extra = added(visible(s), beforeOpen);
+                for (String x : extra) {
+                    long[] r = seen.get(x);
+                    if (r == null) seen.put(x, new long[]{now - t0, now - t0});
+                    else r[1] = now - t0;
+                }
+                if (act[0] == null && now - t0 >= CHECK_MS && !extra.isEmpty()) act[0] = fix(s, extra);
+                if (now - t0 < WATCH_MS) {
+                    MAIN.postDelayed(this, SAMPLE_MS);
+                    return;
+                }
+                report(seen, extra, act[0]);
             }
-            String act = fix(s, extra);
-            MAIN.postDelayed(() -> {
-                List<String> still = added(visible(s), beforeOpen);
-                lastOpenOk = false;   // è comparso qualcosa: il controllo lo segnala anche se poi è stato chiuso
-                lastOpen = "comparsi all'apertura: " + list(extra) + " → " + act + " · dopo: " + list(still);
-                Diag.put("tendina.sistema", "apertura: comparsi " + list(extra) + " → " + act + " · dopo 300 ms: "
-                        + (still.isEmpty() ? "chiusi" : "ancora " + list(still)));
-            }, CHECK_MS);
-        }, CHECK_MS);
+        };
+        MAIN.post(sample);
+    }
+
+    /** Riga tendina.sistema ed esito per il Controllo funzioni. */
+    static void report(java.util.Map<String, long[]> seen, List<String> still, String act) {
+        if (seen.isEmpty()) {
+            lastOpenOk = true;
+            lastOpen = "nessun pannello di sistema comparso";
+            Diag.put("tendina.sistema", "apertura: nessun pannello di sistema comparso (controllato per " + WATCH_MS
+                    + " ms) · già visibili prima: " + list(beforeOpen));
+            return;
+        }
+        List<String> parts = new ArrayList<>();
+        for (java.util.Map.Entry<String, long[]> e : seen.entrySet()) {
+            long[] r = e.getValue();
+            boolean on = still.contains(e.getKey());
+            parts.add(e.getKey() + " per " + (on ? "più di " + (r[1] - r[0] + SAMPLE_MS) + " ms (ancora visibile)"
+                    : "circa " + (r[1] - r[0] + SAMPLE_MS) + " ms") + " (comparso dopo " + r[0] + " ms)");
+        }
+        lastOpenOk = false;   // è comparso qualcosa: il controllo lo segnala anche se poi è sparito
+        lastOpen = "comparsi all'apertura: " + android.text.TextUtils.join(", ", parts);
+        Diag.put("tendina.sistema", "apertura: comparso " + android.text.TextUtils.join(", ", parts)
+                + (act != null ? " → " + act : ""));
     }
 
     /** 300 ms dopo la chiusura: deve restare solo quello che c'era prima dell'apertura. */
@@ -162,6 +199,37 @@ public final class SystemPanels {
         return done.isEmpty() ? "nessuna azione possibile" : android.text.TextUtils.join(", ", done);
     }
 
+    /**
+     * 1.3.4: prova automatica del Controllo funzioni: la tendina si apre e si chiude n volte di fila e si conta quante
+     * aperture sono state senza pannelli di sistema. Da un thread di lavoro (aspetta); solo con l'auto in P (lo decide
+     * chi chiama). Restituisce {aperture pulite, aperture fatte, dettaglio della prima non pulita o ""}.
+     */
+    public static Object[] openTest(int n) throws InterruptedException {
+        AccessibilityService svc = EdgeGestures.service();
+        if (svc == null) return new Object[]{0, 0, "servizio di accessibilità non collegato"};
+        int ok = 0, done = 0;
+        String first = "";
+        for (int i = 0; i < n; i++) {
+            if (com.mg4.launcher.ui.TopPanel.isOpen()) MAIN.post(() -> com.mg4.launcher.ui.TopPanel.close("prova automatica"));
+            Thread.sleep(700);
+            lastOpen = null;
+            MAIN.post(() -> com.mg4.launcher.ui.TopPanel.open(svc));
+            Thread.sleep(WATCH_MS + 300);
+            String r = lastOpen;
+            if (r == null) break;   // non si è aperta: inutile continuare
+            done++;
+            if (lastOpenOk) ok++;
+            else if (first.isEmpty()) first = "apertura " + (i + 1) + ": " + r;
+            MAIN.post(() -> com.mg4.launcher.ui.TopPanel.close("prova automatica"));
+        }
+        Thread.sleep(700);
+        lastOpen = done == 0 ? null : ok == done ? "nessun pannello di sistema in " + done + " aperture di fila"
+                : "pannelli di sistema in " + (done - ok) + " aperture su " + done + " · " + first;
+        lastOpenOk = done > 0 && ok == done;
+        Diag.put("tendina.prova", ok + " aperture pulite su " + done + (first.isEmpty() ? "" : " · " + first));
+        return new Object[]{ok, done, first};
+    }
+
     /** Per il Controllo funzioni: esito dell'ultima apertura (null = non ancora aperta in questo avvio). */
     public static String lastOpen() {
         return lastOpen;
@@ -171,8 +239,56 @@ public final class SystemPanels {
         return lastOpenOk;
     }
 
+    /** 1.3.4: titoli delle finestre della SystemUI SAIC che si possono scrivere nel log (nomi tecnici, nessun testo). */
+    private static final String[] SAFE_TITLES = {"NavigationBar", "StatusBar", "expand page", "hvac page", "PhoneTitle",
+            "DockBarTip", "VolumeDialog", "Toast", "NotificationShade", "RecentsPanel"};
+
+    /**
+     * 1.3.4 (riavvii dell'auto 8b65a5fc): nome della finestra di sistema arrivata davanti, per la scatola nera.
+     * Solo la classe (nome del codice, mai testo), il titolo se è nell'elenco dei nomi tecnici noti e il tipo di
+     * finestra. Esempio: "classe android.app.Dialog · finestra hvac page · tipo sistema". Mai il contenuto.
+     */
+    public static String describe(AccessibilityService s, android.view.accessibility.AccessibilityEvent e) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            CharSequence cls = e.getClassName();
+            sb.append("classe ").append(cls == null ? "?" : cls.toString().replaceAll("[^A-Za-z0-9_.$]", ""));
+            int id = e.getWindowId();
+            List<AccessibilityWindowInfo> ws = s == null ? null : s.getWindows();
+            if (ws != null) {
+                for (AccessibilityWindowInfo w : ws) {
+                    if (w == null || w.getId() != id) continue;
+                    CharSequence t = w.getTitle();
+                    String tt = t == null ? "" : t.toString();
+                    String shown = "titolo non in elenco";
+                    if (tt.isEmpty()) shown = "senza titolo";
+                    else for (String k : SAFE_TITLES) if (tt.equalsIgnoreCase(k)) shown = k;
+                    Rect b = new Rect();
+                    w.getBoundsInScreen(b);
+                    sb.append(" · finestra ").append(shown).append(" · tipo ").append(typeName(w.getType()))
+                            .append(" · ").append(b.width()).append('×').append(b.height());
+                    break;
+                }
+            }
+        } catch (Throwable ex) {
+            sb.append(" · finestra non letta (").append(ex.getClass().getSimpleName()).append(')');
+        }
+        return sb.toString();
+    }
+
+    private static String typeName(int t) {
+        switch (t) {
+            case AccessibilityWindowInfo.TYPE_APPLICATION: return "app";
+            case AccessibilityWindowInfo.TYPE_INPUT_METHOD: return "tastiera";
+            case AccessibilityWindowInfo.TYPE_SYSTEM: return "sistema";
+            case AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY: return "accessibilità";
+            default: return String.valueOf(t);
+        }
+    }
+
     /** Solo per le prove. */
     static void resetForTest() {
+        watchGen++;
         beforeOpen = new ArrayList<>();
         lastOpen = null;
         lastOpenOk = false;

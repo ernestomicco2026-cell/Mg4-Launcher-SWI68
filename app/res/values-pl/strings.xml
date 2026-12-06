@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Loga, ulubione i lista DAB we wspólnym folderze z MG4 Radio</string>
     <string name="news_v133_2" formatted="false">Przycisk Radio otwiera MG4 Radio, gdy jest aktywne</string>
     <string name="news_v133_3" formatted="false">Rozpoznawane są kolejne wersje usługi radia</string>
+    <string name="gest_hide_dock" formatted="false">Zawsze ukrywaj dok systemowy</string>
+    <string name="gest_hide_dock_sub" formatted="false">Dok po lewej nie będzie widoczny w żadnej aplikacji: Wstecz i Ekran główny tylko gestami launchera. Po wyłączeniu wszystko wraca jak było</string>
+    <string name="chk_hide_dock" formatted="false">Dok systemowy</string>
+    <string name="news_v134_1" formatted="false">Dok systemowy nie pojawia się już po otwarciu panelu</string>
+    <string name="news_v134_2" formatted="false">Ponowne uruchomienia zgłaszane tylko wtedy, gdy naprawdę się zdarzą</string>
+    <string name="news_v134_4" formatted="false">Mniej wywołań radia, większa stabilność</string>
+    <string name="set_ind_source" formatted="false">Źródło kamery</string>
+    <string name="set_ind_source_sub" formatted="false">Automatycznie: MG4 Vista, jeśli jest, w przeciwnym razie druga aplikacja 360</string>
+    <string name="ind_source_auto" formatted="false">Automatycznie</string>
+    <string name="news_v134_3" formatted="false">Kamera kierunkowskazów także z MG4 Vista</string>
+    <string name="chk_map_tile" formatted="false">Okno mapy bez zniekształceń</string>
+    <string name="news_v134_5" formatted="false">Android Auto i CarPlay w oknie mapy bez zniekształceń i przycięć</string>
 </resources>

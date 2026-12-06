@@ -94,6 +94,51 @@ public final class HomeView extends LinearLayout {
     /** 1.0.4: elenco stazioni a destra, larghezza (× dimensione comandi) e altezza riga (tp, + 2 dp di spazio). */
     private static final int STATION_W = 320, STATION_ROW = 62;
     private View tabsBox, favBottom;
+    /** 1.3.4: linguetta della fila Mappa/Media nascosta (riquadro mappe con un'app dentro). */
+    private View tabsHandle;
+    private boolean tabsHidden;
+    private static final long TABS_HIDE_MS = 3000;
+    private final Runnable hideTabs = this::hideTabsNow;
+
+    /** 1.3.4: c'è un'app (o Android Auto / CarPlay) nel riquadro mappe visibile? */
+    private boolean appInMap() {
+        return mapShown() && tab == TAB_MAP && (aaWin != null || mapWin != null && mapWin.getParent() != null
+                || aaTile != null && aaTile.getVisibility() == VISIBLE);
+    }
+
+    /** 1.3.4: decide se la fila Mappa/Media deve nascondersi (dopo 3 s) o restare com'era. */
+    private void updateTabsAutoHide() {
+        if (tabsBox == null || tabsHandle == null) return;
+        removeCallbacks(hideTabs);
+        if (appInMap()) {
+            if (!tabsHidden) postDelayed(hideTabs, TABS_HIDE_MS);
+        } else if (tabsHidden) {
+            showTabsNow();
+        }
+    }
+
+    private void hideTabsNow() {
+        if (!appInMap() || tabsBox == null) return;
+        tabsHidden = true;
+        tabsBox.animate().cancel();
+        tabsBox.animate().alpha(0f).setDuration(200).withEndAction(() -> {
+            if (tabsHidden) tabsBox.setVisibility(INVISIBLE);
+        }).start();
+        tabsHandle.setVisibility(VISIBLE);
+    }
+
+    private void showTabsNow() {
+        tabsHidden = false;
+        tabsBox.animate().cancel();
+        tabsBox.setVisibility(VISIBLE);
+        tabsBox.setAlpha(1f);
+        tabsHandle.setVisibility(GONE);
+    }
+
+    private void showTabsFor3s() {
+        showTabsNow();
+        updateTabsAutoHide();
+    }
 
     /** Distanza di Mappa/Media dal fondo del riquadro: centrata sulla riga dei preferiti (che sta a 20 dal fondo). */
     private int tabsBottom() {
@@ -1137,6 +1182,20 @@ public final class HomeView extends LinearLayout {
         tl.setMargins(dp(28) + inset, 0, 0, tabsBottom());
         f.addView(tabs, tl);
         tabsBox = tabs;
+        // 1.3.4 (issue #59): con un'app o Android Auto/CarPlay nel riquadro mappe la fila Mappa/Media si nasconde dopo
+        // 3 s e resta una piccola linguetta sul bordo: un tocco la fa ricomparire (prima copriva la parte sinistra)
+        TextView handle = Ui.text(c, "›", 26, t.text, Ui.MEDIUM);
+        handle.setGravity(Gravity.CENTER);
+        handle.setBackground(Ui.pressable(c, t.overlay, 16, t));
+        handle.setClickable(true);
+        handle.setContentDescription(L.s(R.string.tab_map));
+        handle.setOnClickListener(v -> showTabsFor3s());
+        handle.setVisibility(GONE);
+        // piccola (30×40) e in fondo al pannello: con Android Auto/CarPlay sta nella banda sotto, senza coprire l'app
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(dp(30), dp(40), Gravity.BOTTOM | Gravity.START);
+        hl.setMargins(inset, 0, 0, dp(2));
+        f.addView(handle, hl);
+        tabsHandle = handle;
         // i preferiti partono subito dopo Mappa/Media
         tabs.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {
             if (favBottom == null || r - l == or - ol) return;
@@ -1187,6 +1246,7 @@ public final class HomeView extends LinearLayout {
         styleTab(tabPhone, which == TAB_PHONE);
         updateAaSource(media.last());
         updateAaWindow(media.last());   // 1.1.0: AA nel riquadro solo con il pannello mappe visibile
+        updateTabsAutoHide();   // 1.3.4
     }
 
     private void styleTab(TextView tv, boolean on) {
@@ -1200,6 +1260,8 @@ public final class HomeView extends LinearLayout {
         FrameLayout f = new FrameLayout(c);
         mapFrame = f;
         aaTile = null;
+        mapWin = null;   // 1.3.4
+        tabsHidden = false;
         Bars.MapDecor decor = new Bars.MapDecor(c);
         decor.setColors(t.map, t.road, t.roadMinor);
         f.addView(decor, new FrameLayout.LayoutParams(-1, -1));
@@ -1310,6 +1372,7 @@ public final class HomeView extends LinearLayout {
                 public void refused() {
                     post(() -> {
                         if (nw[0].getParent() != null) ((ViewGroup) nw[0].getParent()).removeView(nw[0]);
+                        updateTabsAutoHide();   // 1.3.4
                         android.widget.Toast.makeText(getContext(), L.s(R.string.pip_refused), android.widget.Toast.LENGTH_LONG).show();
                     });
                 }
@@ -1321,6 +1384,7 @@ public final class HomeView extends LinearLayout {
                 }
             });
             f.addView(nw[0], new FrameLayout.LayoutParams(-1, -1));
+            mapWin = nw[0];   // 1.3.4: per la linguetta di Mappa/Media
         }
         // patch 1.0.9-aa: mappa Android Auto (MG4Link) come sorgente del pannello mappe (1.1.0: scelta "MG4Link")
         if (prefs.aaMap() && AaTile.available(c)) {
@@ -2100,6 +2164,8 @@ public final class HomeView extends LinearLayout {
     // ---- 1.0.8 (punto 18): PROVA di Android Auto / CarPlay nel riquadro mappe (spenta di serie) -------------------
     private FrameLayout mapFrame;
     private NavWindow aaWin;
+    /** 1.3.4: app (navigatore) nel riquadro mappe, se c'è. */
+    private NavWindow mapWin;
     /** patch 1.0.9-aa: mappa Android Auto (MG4Link) nel pannello mappe. */
     private AaTile aaTile;
 
@@ -2139,6 +2205,7 @@ public final class HomeView extends LinearLayout {
                     post(() -> {
                         if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
                         if (aaWin == w[0]) aaWin = null;
+                        updateTabsAutoHide();   // 1.3.4
                         aaRetryAt[ty] = SystemClock.uptimeMillis() + 30_000;
                         if (++aaFails[ty] >= 3 && !aaSuspended[ty]) {
                             aaSuspended[ty] = true;
@@ -2157,17 +2224,20 @@ public final class HomeView extends LinearLayout {
                 public void openFull() {
                     if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
                     if (aaWin == w[0]) aaWin = null;
+                    updateTabsAutoHide();   // 1.3.4
                     media.openProjection();
                 }
             }, MediaClient.projectionComponent(m.deviceType));
             aaWin = w[0];
             mapFrame.addView(aaWin, new FrameLayout.LayoutParams(-1, -1));
+            updateTabsAutoHide();   // 1.3.4
         } else if (!want && aaWin != null) {
             NavWindow w = aaWin;
             aaWin = null;
             w.release(reverse ? "retromarcia" : call ? "chiamata" : type < 0 ? "telefono scollegato" : !mapShown() ? "pannello mappe nascosto"
                     : getWindowVisibility() != VISIBLE ? "home non visibile" : "opzione spenta");
             if (w.getParent() != null) ((ViewGroup) w.getParent()).removeView(w);
+            updateTabsAutoHide();   // 1.3.4
         }
     }
 
@@ -2213,6 +2283,7 @@ public final class HomeView extends LinearLayout {
         boolean reverse = v != null && v.gearRaw == 2;
         boolean want = prefs.aaMap() && m != null && m.deviceType == MediaClient.DEV_AAUTO && mapShown() && !inCall() && !reverse;
         aaTile.shown(want);
+        updateTabsAutoHide();   // 1.3.4
     }
 
     public void onMedia(MediaClient.State m) {

@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Logos, favoris et liste DAB dans un dossier commun avec MG4 Radio</string>
     <string name="news_v133_2" formatted="false">Le bouton Radio ouvre MG4 Radio quand elle est active</string>
     <string name="news_v133_3" formatted="false">D\'autres versions du service radio sont reconnues</string>
+    <string name="gest_hide_dock" formatted="false">Toujours masquer le dock du système</string>
+    <string name="gest_hide_dock_sub" formatted="false">Le dock à gauche ne s\'affichera plus dans aucune appli : Retour et Accueil seulement avec les gestes du launcher. En la désactivant, tout redevient comme avant</string>
+    <string name="chk_hide_dock" formatted="false">Dock du système</string>
+    <string name="news_v134_1" formatted="false">Le dock du système n\'apparaît plus quand vous ouvrez le volet</string>
+    <string name="news_v134_2" formatted="false">Redémarrages signalés seulement quand ils arrivent vraiment</string>
+    <string name="news_v134_4" formatted="false">Moins d\'appels à la radio, plus de stabilité</string>
+    <string name="set_ind_source" formatted="false">Source de la caméra</string>
+    <string name="set_ind_source_sub" formatted="false">Automatique : MG4 Vista si elle est là, sinon l\'autre appli 360</string>
+    <string name="ind_source_auto" formatted="false">Automatique</string>
+    <string name="news_v134_3" formatted="false">Caméra des clignotants aussi avec MG4 Vista</string>
+    <string name="chk_map_tile" formatted="false">Cadre carte sans déformation</string>
+    <string name="news_v134_5" formatted="false">Android Auto et CarPlay dans le cadre carte sans déformation ni coupure</string>
 </resources>

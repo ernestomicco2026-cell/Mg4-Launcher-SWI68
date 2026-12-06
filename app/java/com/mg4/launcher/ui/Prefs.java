@@ -398,6 +398,17 @@ public final class Prefs {
         sp.edit().putBoolean("indicatoreCamera", b).apply();
     }
 
+    /** 1.3.4: fonte dell'anteprima delle frecce quando ci sono tutte e due le app 360. */
+    public static final String IND_AUTO = "auto", IND_VISTA = "vista", IND_OTHER = "altra";
+
+    public String indSource() {
+        return sp.getString("indicatoreFonte", IND_AUTO);
+    }
+
+    public void setIndSource(String v) {
+        sp.edit().putString("indicatoreFonte", v).apply();
+    }
+
     public static final String SIDE_CLOCK = "orologio", SIDE_MAP = "mappa", SIDE_MEDIA = "media", SIDE_PHONE = "telefono";
 
     /** 1.0.5: cosa mostrare al posto dell'auto quando il riquadro auto è nascosto. */
@@ -483,6 +494,15 @@ public final class Prefs {
 
     public void setTopSwipe(boolean b) {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
+    }
+
+    /** 1.3.4 (issue #57): «Nascondi sempre il dock di sistema», spenta di serie (vedi DockHide). */
+    public boolean hideDock() {
+        return sp.getBoolean("nascondiDock", false);
+    }
+
+    public void setHideDock(boolean b) {
+        sp.edit().putBoolean("nascondiDock", b).commit();
     }
 
     /**

@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio</string>
     <string name="news_v133_2" formatted="false">Il tasto Radio apre MG4 Radio quando è attiva</string>
     <string name="news_v133_3" formatted="false">Riconosciute altre versioni del servizio radio</string>
+    <string name="gest_hide_dock" formatted="false">Nascondi sempre il dock di sistema</string>
+    <string name="gest_hide_dock_sub" formatted="false">Il dock a sinistra non si vedrà più su nessuna app: Indietro e Home solo con i gesti del launcher. Spegnendola torna com\'era</string>
+    <string name="chk_hide_dock" formatted="false">Dock di sistema</string>
+    <string name="news_v134_1" formatted="false">Il dock di sistema non compare più quando apri la tendina</string>
+    <string name="news_v134_2" formatted="false">Riavvii segnalati solo quando succedono davvero</string>
+    <string name="news_v134_4" formatted="false">Meno chiamate alla radio, più stabilità</string>
+    <string name="set_ind_source" formatted="false">Fonte della telecamera</string>
+    <string name="set_ind_source_sub" formatted="false">Automatica: MG4 Vista se c\'è, altrimenti l\'altra app 360</string>
+    <string name="ind_source_auto" formatted="false">Automatica</string>
+    <string name="news_v134_3" formatted="false">Telecamera delle frecce anche con MG4 Vista</string>
+    <string name="chk_map_tile" formatted="false">Riquadro mappe senza deformazioni</string>
+    <string name="news_v134_5" formatted="false">Android Auto e CarPlay nel riquadro mappe senza deformazioni né tagli</string>
 </resources>

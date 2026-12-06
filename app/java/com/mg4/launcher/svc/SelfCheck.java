@@ -138,6 +138,8 @@ public final class SelfCheck {
         l.add(new Item("meteo", R.string.chk_weather));
         l.add(new Item("tendina", R.string.chk_top_panel));
         l.add(new Item("tendinaSistema", R.string.chk_top_panel_sys));
+        l.add(new Item("dockSistema", R.string.chk_hide_dock));   // 1.3.4
+        l.add(new Item("riquadroMappe", R.string.chk_map_tile));   // 1.3.4
         l.add(new Item("reteAggiornamenti", R.string.chk_net_updates));
         l.add(new Item("radioApp", R.string.chk_radio_app));
         l.add(new Item("cartellaComune", R.string.chk_shared_folder));
@@ -219,6 +221,9 @@ public final class SelfCheck {
     static void runOneForTest(Context c, Item it) throws InterruptedException {
         check(c, it, false, null);
     }
+
+    /** 1.3.4: aperture della prova automatica della tendina (richiesta di Ernesto: 20 di fila). */
+    static final int OPEN_TEST_N = 20;
 
     private static void set(Item it, int status, String detail, String shown) {
         it.status = status;
@@ -525,10 +530,39 @@ public final class SelfCheck {
             case "tendinaSistema": {
                 // 1.3.2 (issue #57): all'apertura della tendina nessuna finestra della SystemUI (dock, barra di stato,
                 // pannelli SAIC) deve comparire; esito dell'ultima apertura in questo avvio
+                // 1.3.4: dalle impostazioni (interattivo) e con l'auto ferma in P, prova automatica di 20 aperture di fila
+                if (interactive && v != null && v.gearNow() == VehicleClient.GEAR_P && Math.abs(v.speedNow()) < 1f) {
+                    Object[] r = SystemPanels.openTest(OPEN_TEST_N);
+                    int okN = (Integer) r[0], doneN = (Integer) r[1];
+                    if (doneN == 0) set(it, SKIPPED, "prova non fatta: " + (r[2].toString().isEmpty() ? "la tendina non si è aperta" : r[2]), "");
+                    else set(it, okN == doneN && doneN == OPEN_TEST_N ? OK : FAIL, SystemPanels.lastOpen(), okN + "/" + doneN);
+                    break;
+                }
                 String last = SystemPanels.lastOpen();
                 if (!new com.mg4.launcher.ui.Prefs(c).topSwipe()) set(it, SKIPPED, "tendina dall'alto spenta", "");
                 else if (last == null) set(it, SKIPPED, "non provato: apri la tendina una volta e rifai il controllo", "");
                 else set(it, SystemPanels.lastOpenOk() ? OK : FAIL, last, "");
+                break;
+            }
+            case "riquadroMappe": {
+                // 1.3.4 (issue #59): app o proiezione nel riquadro mappe con la stessa scala nei due versi e niente tagliato
+                String mis = com.mg4.launcher.ui.NavWindow.lastMeasure();
+                if (mis == null) set(it, SKIPPED, "non provato: nessuna app né Android Auto/CarPlay nel riquadro mappe da quando il launcher è partito · "
+                        + Diag.value("riquadro.misura"), "");
+                else set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, mis, "");
+                break;
+            }
+            case "dockSistema": {
+                // 1.3.4: opzione «Nascondi sempre il dock di sistema» e valore di policy_control d'accordo con lei
+                boolean on = new com.mg4.launcher.ui.Prefs(c).hideDock();
+                String now;
+                try {
+                    now = DockHide.read(c);
+                } catch (Throwable e) {
+                    now = "?";
+                }
+                boolean good = on ? DockHide.VALUE.equals(now) : !DockHide.applied(c) && !DockHide.VALUE.equals(now);
+                set(it, good ? OK : FAIL, DockHide.checkText(c), "");
                 break;
             }
             case "climaMenu": {
@@ -540,7 +574,7 @@ public final class SelfCheck {
             case "telecameraIndicatori": {
                 // 1.2.2 (PR #56 di lukeet332): anteprima laterale dell'app 360 nel riquadro auto, spenta di serie
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
-                if (!installed(c, "com.drivehub.kamera")) { set(it, ABSENT, "app 360 (com.drivehub.kamera) non installata: la voce non compare", ""); break; }
+                if (!com.mg4.launcher.ui.IndicatorCam.bridgeInstalled(c)) { set(it, ABSENT, "nessuna app 360 con l'anteprima (com.drivehub.kamera, MG4 Vista com.mg4.cam360): la voce non compare", ""); break; }
                 if (!pr.indCam()) { set(it, ABSENT, "spenta (di serie) · Impostazioni → Home", ""); break; }
                 if (!pr.carPanel()) { set(it, ABSENT, "riquadro auto nascosto", ""); break; }
                 String br = Diag.value("indicatore.bridge");
@@ -552,7 +586,7 @@ public final class SelfCheck {
                     break;
                 }
                 boolean bad = br.contains("non riuscito") || br.contains("caduto");
-                set(it, bad ? FAIL : OK, "ponte: " + br + " · riquadro: " + cam, "");
+                set(it, bad ? FAIL : OK, "ponte: " + br + " · riquadro: " + cam + " · " + Diag.value("barra.anteprima"), "");   // 1.3.4
                 break;
             }
             case "ripresaAudio": {

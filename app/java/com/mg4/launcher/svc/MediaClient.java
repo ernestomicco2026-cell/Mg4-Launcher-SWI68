@@ -168,6 +168,17 @@ public final class MediaClient {
     private long stationsAt;
     private int stationsBand = -1;
     /**
+     * 1.3.4 (meno chiamate alla radio): con l'ascolto del servizio radio registrato, elenco (22) e preferiti (7) si
+     * rileggono solo quando il servizio dice che sono cambiati, al massimo una volta ogni 10 s (prima: ogni 30 s e a
+     * ogni avviso, cioè circa ogni secondo e mezzo su alcune radio: ~180 chiamate al minuto). Senza ascolto resta 30 s.
+     */
+    static final long LIST_REFRESH_MIN_MS = 10_000;
+    private long listRefreshAt;
+    /** 1.3.4: logo DAB (codice dipendente dalla tabella) letto solo quando cambia stazione, non a ogni secondo. */
+    private String dabLogoKey;
+    /** 1.3.4: a schermo spento niente letture a ripetizione; si ricontrolla ogni 5 s se si è riacceso. */
+    static final long SCREEN_OFF_CHECK_MS = 5_000;
+    /**
      * Profilo radio del firmware. Vecchio (R46/R59, RadioService_eh32_P): il servizio apre i sintonizzatori una sola
      * volta all'avvio e, se fallisce, resta senza fino al riavvio; si comanda solo quando è partito da un po'.
      * Nuovo (R69, radioservice_eh32_eu_P): riapre i sintonizzatori da solo, comportamento normale.
@@ -622,6 +633,11 @@ public final class MediaClient {
         @Override
         public void run() {
             if (!running) return;
+            // 1.3.4: schermo spento = nessuna lettura (solo gli eventi del servizio); si riprende appena si riaccende
+            if (!screenOn()) {
+                bg.postDelayed(this, SCREEN_OFF_CHECK_MS);
+                return;
+            }
             poll();
             if (!radioMarked && radio.binder() != null) {
                 radioMarked = true;
@@ -1313,7 +1329,8 @@ public final class MediaClient {
                 // stato reale del servizio radio (1 = in onda); il comando appena dato prevale per 3 s
                 long now = android.os.SystemClock.uptimeMillis();
                 s.playing = now < radioHoldUntil ? radioPlaying : (radioState > 0 ? radioState == 1 : isActive || radioPlaying);
-                if (s.radioBand == BAND_DAB) {
+                if (s.radioBand == BAND_DAB && (s.stationKey == null || !s.stationKey.equals(dabLogoKey))) {
+                    dabLogoKey = s.stationKey;   // 1.3.4: una lettura per stazione, non una al secondo
                     try {
                         markRadio("logo DAB (" + radDabLogo + ")");
                         Bitmap logo = radDabLogo < 0 ? null
@@ -2419,7 +2436,9 @@ public final class MediaClient {
     /** Legge i preferiti FM e DAB dal servizio radio (al massimo ogni 30 s). */
     private void loadFavorites(IBinder b) {
         long now = android.os.SystemClock.uptimeMillis();
-        if (now - favoritesAt < 30_000 && !favorites.isEmpty()) {
+        // 1.3.4: prima, con i preferiti vuoti (nessun preferito salvato) si rileggevano a OGNI giro, cioè 2 chiamate al
+        // secondo (codice 7 per FM e DAB): era la gran parte delle ~180 chiamate al minuto. Ora vuoti o no stesso ritmo.
+        if (favoritesAt != 0 && now - favoritesAt < listEveryMs()) {
             for (Station st : favorites) if (st.logo == null) st.logo = logos.get(st.key, st.name);
             return;
         }
@@ -2448,7 +2467,7 @@ public final class MediaClient {
      */
     private void loadStations(IBinder b, int band) {
         long now = android.os.SystemClock.uptimeMillis();
-        if (band == stationsBand && now - stationsAt < 30_000) {
+        if (band == stationsBand && stationsAt != 0 && now - stationsAt < listEveryMs()) {
             for (Station st : stations) if (st.logo == null) st.logo = logos.get(st.key, st.name);
             return;
         }
@@ -2505,10 +2524,42 @@ public final class MediaClient {
     }
 
     private final Runnable radioRefresh = () -> {
+        // 1.3.4: al massimo una rilettura ogni 10 s anche se il servizio avvisa di continuo; quella in più si fa dopo
+        long now = android.os.SystemClock.uptimeMillis();
+        long wait = listRefreshAt + LIST_REFRESH_MIN_MS - now;
+        Handler h = bg;
+        if (wait > 0 && listRefreshAt != 0) {
+            if (h != null) {
+                h.removeCallbacks(this.radioRefreshLater);
+                h.postDelayed(this.radioRefreshLater, wait);
+            }
+            return;
+        }
+        listRefreshAt = now;
         stationsAt = 0;
         favoritesAt = 0;
-        if (running) poll();
+        // 1.3.4: nessuna lettura in più qui: ci pensa il giro di ogni secondo (solo se il launcher è davanti)
     };
+    private final Runnable radioRefreshLater = () -> {
+        listRefreshAt = 0;
+        Handler h = bg;
+        if (h != null) h.post(this.radioRefresh);
+    };
+
+    /** 1.3.4: con l'ascolto attivo l'elenco non si rilegge a tempo (solo quando cambia); senza, ogni 30 s come prima. */
+    private long listEveryMs() {
+        return radioListenerOn ? Long.MAX_VALUE / 4 : 30_000;
+    }
+
+    /** 1.3.4: schermo acceso? In dubbio (errore) sì, come prima. */
+    private boolean screenOn() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return pm == null || pm.isInteractive();
+        } catch (Throwable e) {
+            return true;
+        }
+    }
 
     private volatile String radioListWhy = "avvio";
     private volatile boolean radioListenerOn;

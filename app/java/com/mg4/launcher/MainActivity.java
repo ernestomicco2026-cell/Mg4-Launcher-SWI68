@@ -65,6 +65,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onCreate(state);
         prefs = new Prefs(this);
         L.init(this, prefs.language());
+        // 1.3.4: dock di sistema d'accordo con l'opzione anche se il servizio di accessibilità non è attivo
+        new Thread(() -> com.mg4.launcher.svc.DockHide.sync(this, "avvio del launcher"), "mg4-dock").start();
         // schermo intero dal primo disegno: niente ridimensionamento della finestra all'avvio
         getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE);
         if (com.mg4.launcher.svc.Firmware.wrong(this)) {
@@ -523,6 +525,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.3.4":
+                return new int[]{R.string.news_v134_1, R.string.news_v134_2, R.string.news_v134_3, R.string.news_v134_4, R.string.news_v134_5};
             case "1.3.3":
                 return new int[]{R.string.news_v133_1, R.string.news_v133_2, R.string.news_v133_3};
             case "1.3.2":
@@ -657,7 +661,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     // La finestra della chiamata SAIC riporta le barre sopra la home: riscrivere i flag immersivi durante la chiamata le
     // fa lampeggiare e non le nasconde. Durante la chiamata i flag non si toccano; a chiamata finita, con il launcher
     // davanti e con il fuoco, si nascondono una volta sola. Senza chiamata tutto come prima (subito, o dopo 2,5 s / 6 s
-    // nel listener della visibilità). Settings.Global.policy_control non si tocca.
+    // nel listener della visibilità). Settings.Global.policy_control non si tocca, tranne (1.3.4) con l'opzione
+    // «Nascondi sempre il dock di sistema» (svc/DockHide, che rimette sempre il valore di prima).
     private static final long CALL_POLL_MS = 2000L;
     private final android.os.Handler callBars = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean waitingCall;

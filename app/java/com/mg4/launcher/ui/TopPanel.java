@@ -12,7 +12,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -131,14 +130,10 @@ public final class TopPanel {
         r.getBackground().setAlpha(0);
         r.setClickable(true);
         r.setOnClickListener(v -> close("tocco fuori dalla tendina"));
-        r.setFocusableInTouchMode(true);
-        r.setOnKeyListener((v, code, e) -> {
-            if (code == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP) {
-                close("Indietro");
-                return true;
-            }
-            return code == KeyEvent.KEYCODE_BACK;
-        });
+        // 1.3.4 (issue #57): la finestra non prende più il fuoco (vedi sotto), quindi il tasto Indietro non arriva qui
+        // e va all'app davanti, come con il menu rapido. Si chiude col tocco fuori, col gesto verso l'alto e con la
+        // maniglia; il dock (che aveva Indietro) è nascosto dallo schermo intero, e sotto la tendina i gesti del
+        // launcher non si raggiungono, quindi in pratica non si perde niente.
         LinearLayout pn = new PanelLayout(svc);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(t.panel);
@@ -154,8 +149,13 @@ public final class TopPanel {
         addHandle(svc, pn, t);
         swipeUpToClose(svc, pn);
         r.addView(pn, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+        // 1.3.4 (issue #57): FLAG_NOT_FOCUSABLE. Quando il fuoco passava alla tendina Android ricalcolava le barre e
+        // rimostrava per un attimo il dock SAIC prima che arrivasse la richiesta di schermo intero. Senza fuoco l'app
+        // davanti resta quella con il fuoco e le sue barre non cambiano. La finestra copre tutto lo schermo, quindi
+        // tocchi, trascinamenti e cursore della luminosità arrivano lo stesso (FLAG_NOT_TOUCH_MODAL non serve: non c'è
+        // un "fuori" dalla finestra; il tocco sullo sfondo scuro chiude come prima).
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
         // 1.3.2 (issue #57): la tendina prende il fuoco; senza chiedere lo schermo intero Android rimostrava il dock
         // SAIC a sinistra e la barra di stato (e la SystemUI SAIC non li rinasconde da sola). Ora la finestra chiede lo
         // stesso schermo intero del launcher: nessun pannello di sistema compare.
@@ -175,7 +175,6 @@ public final class TopPanel {
         pn.addOnLayoutChangeListener((v, l, tp, rr, b, ol, ot, or, ob) -> {
             if (ob - ot == 0 && b - tp > 0 && !dragging && anim == null) setOffset(-(b - tp));
         });
-        r.requestFocus();
         tick.run();
         readAll(c);
         SystemPanels.afterOpen(svc);

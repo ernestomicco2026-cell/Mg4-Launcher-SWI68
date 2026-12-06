@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Logolar, favoriler ve DAB listesi MG4 Radio ile ortak bir klasörde</string>
     <string name="news_v133_2" formatted="false">Radyo düğmesi, etkin olduğunda MG4 Radio\'yu açar</string>
     <string name="news_v133_3" formatted="false">Radyo hizmetinin başka sürümleri tanınıyor</string>
+    <string name="gest_hide_dock" formatted="false">Sistem dock\'unu her zaman gizle</string>
+    <string name="gest_hide_dock_sub" formatted="false">Soldaki dock hiçbir uygulamada görünmez: Geri ve Ana ekran yalnızca launcher hareketleriyle. Kapatınca eskisi gibi olur</string>
+    <string name="chk_hide_dock" formatted="false">Sistem dock\'u</string>
+    <string name="news_v134_1" formatted="false">Paneli açtığında sistem dock\'u artık görünmez</string>
+    <string name="news_v134_2" formatted="false">Yeniden başlatmalar yalnızca gerçekten olduğunda bildirilir</string>
+    <string name="news_v134_4" formatted="false">Radyoya daha az çağrı, daha fazla kararlılık</string>
+    <string name="set_ind_source" formatted="false">Kamera kaynağı</string>
+    <string name="set_ind_source_sub" formatted="false">Otomatik: varsa MG4 Vista, yoksa diğer 360 uygulaması</string>
+    <string name="ind_source_auto" formatted="false">Otomatik</string>
+    <string name="news_v134_3" formatted="false">Sinyal kamerası artık MG4 Vista ile de</string>
+    <string name="chk_map_tile" formatted="false">Harita kutusu bozulmasız</string>
+    <string name="news_v134_5" formatted="false">Harita kutusunda Android Auto ve CarPlay bozulmadan ve kesilmeden</string>
 </resources>

@@ -117,11 +117,15 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         this.projection = projection;
         tv = new TextureView(c);
         tv.setSurfaceTextureListener(this);
-        addView(tv, new LayoutParams(-1, -1));
+        // 1.3.4 (issue #59): la misura della TextureView la decide fitContent() (proiezioni: proporzioni dello schermo
+        // dell'auto, centrata); lo sfondo del riquadro fa da bande nel colore del tema (non nero pieno)
+        addView(tv, new LayoutParams(-1, -1, android.view.Gravity.CENTER));
+        setBackgroundColor(Theme.current(c, prefs).map);
         setClickable(true);
         setOnClickListener(v -> openFullNow(projection != null ? "tocco: Android Auto/CarPlay a tutto schermo" : "tocco: navigatore a tutto schermo"));
-        // 1.2.0: con "comanda l'app" un pulsantino nell'angolo apre a tutto schermo (solo app, non AA/CarPlay)
-        if (projection == null && prefs.pipTouchControl()) {
+        // 1.2.0: con "comanda l'app" un pulsantino nell'angolo apre a tutto schermo (1.3.4: anche per AA/CarPlay, che ora
+        // ricevono i tocchi)
+        if (prefs.pipTouchControl()) {
             Theme t = Theme.current(c, prefs);
             fullBtn = new android.widget.ImageView(c);
             fullBtn.setImageResource(com.mg4.launcher.R.drawable.ic_open);
@@ -142,13 +146,22 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         listener.openFull();
     }
 
-    /** 1.2.0: con "comanda l'app" e l'inoltro pronto i tocchi vanno all'app nel riquadro (stesse coordinate: stessa misura). */
+    /**
+     * 1.2.0: con "comanda l'app" e l'inoltro pronto i tocchi vanno all'app nel riquadro. 1.3.4: anche ad Android Auto e
+     * CarPlay; lo schermo virtuale è grande quanto la TextureView, quindi basta togliere lo spostamento delle bande
+     * (stesse proporzioni: un tocco su "Cerca" apre "Cerca"). Un tocco sulle bande non va all'app.
+     */
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         Object f = forwarder;
         java.lang.reflect.Method m = forwardEvent;
-        if (projection == null && f != null && m != null && vd != null && prefs.pipTouchControl()) {
+        if (f != null && m != null && vd != null && prefs.pipTouchControl()) {
             MotionEvent c = MotionEvent.obtain(e);
+            c.offsetLocation(-tv.getLeft(), -tv.getTop());
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN && (c.getX() < 0 || c.getY() < 0 || c.getX() >= tv.getWidth() || c.getY() >= tv.getHeight())) {
+                c.recycle();
+                return true;   // tocco sulle bande
+            }
             try {
                 m.invoke(f, c);
                 touches++;
@@ -301,6 +314,91 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         if (n != null) n.release(why);
     }
 
+    // ---- 1.3.4 (issue #59): misura del contenuto nel riquadro ---------------------------------------------------
+
+    /** Ultima misura (per il Controllo funzioni): null = nessun riquadro con un'app in questo avvio. */
+    private static volatile String lastMeasure;
+    private static volatile boolean lastMeasureOk;
+
+    public static String lastMeasure() {
+        return lastMeasure;
+    }
+
+    public static boolean lastMeasureOk() {
+        return lastMeasureOk;
+    }
+
+    /**
+     * Rettangolo {x, y, larghezza, altezza} del contenuto nel riquadro fw×fh: con cw×ch &gt; 0 la stessa scala nei due
+     * versi (mai deformato) e tutto dentro (mai tagliato), centrato; altrimenti tutto il riquadro.
+     */
+    static int[] fit(int fw, int fh, int cw, int ch) {
+        if (fw <= 0 || fh <= 0 || cw <= 0 || ch <= 0) return new int[]{0, 0, Math.max(0, fw), Math.max(0, fh)};
+        double s = Math.min(fw / (double) cw, fh / (double) ch);
+        int w = Math.min(fw, (int) Math.round(cw * s)), h = Math.min(fh, (int) Math.round(ch * s));
+        return new int[]{(fw - w) / 2, (fh - h) / 2, w, h};
+    }
+
+    /** Schermo dell'auto (misura vera del display principale): [larghezza, altezza, densità]. */
+    private int[] screen() {
+        try {
+            android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+            ((android.view.WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
+            int a = Math.max(dm.widthPixels, dm.heightPixels), b = Math.min(dm.widthPixels, dm.heightPixels);
+            return new int[]{a, b, dm.densityDpi > 0 ? dm.densityDpi : DENSITY};
+        } catch (Throwable e) {
+            return new int[]{0, 0, DENSITY};
+        }
+    }
+
+    /**
+     * Proiezioni (Android Auto, CarPlay): l'app di AllGo disegna l'immagine del telefono come sullo schermo intero,
+     * quindi lo schermo virtuale ha le proporzioni dello schermo dell'auto, ridotte per stare nel riquadro (bande ai
+     * lati o sopra e sotto). Prima aveva le proporzioni del riquadro (1144×516 contro 1920×720) e l'immagine veniva
+     * deformata o tagliata. App normali: la misura vera del riquadro, come prima.
+     */
+    private void fitContent(int fw, int fh) {
+        int[] sc = projection != null ? screen() : new int[]{0, 0, DENSITY};
+        int[] r = fit(fw, fh, sc[0], sc[1]);
+        // chiamata da onMeasure, prima di misurare la TextureView: basta cambiare i parametri (niente requestLayout)
+        LayoutParams lp = (LayoutParams) tv.getLayoutParams();
+        lp.width = r[2];
+        lp.height = r[3];
+        density = projection != null && sc[0] > 0 ? Math.max(80, Math.round(sc[2] * r[2] / (float) sc[0])) : DENSITY;
+        String bands = r[2] == fw && r[3] == fh ? "nessuna" : r[2] < fw ? (fw - r[2]) / 2 + " px a sinistra e a destra"
+                : (fh - r[3]) / 2 + " px sopra e sotto";
+        String scale = projection != null && sc[0] > 0 ? String.format(java.util.Locale.ROOT, "%.3f × %.3f", r[2] / (double) sc[0], r[3] / (double) sc[1])
+                : "1 (misura vera del riquadro)";
+        boolean ok = projection == null || sc[0] <= 0
+                || Math.abs(r[2] / (double) sc[0] - r[3] / (double) sc[1]) < 0.01;
+        ok = ok && r[0] >= 0 && r[1] >= 0 && r[2] <= fw && r[3] <= fh;
+        String m = (projection != null ? "proiezione " + projection.getPackageName() + " (schermo dell'auto " + sc[0] + "×" + sc[1] + ")"
+                : "app " + target(getContext(), prefs)) + " · riquadro " + fw + "×" + fh + " · data all'app " + r[2] + "×" + r[3]
+                + " densità " + density + " · scala " + scale + " · bande " + bands;
+        lastMeasure = m;
+        lastMeasureOk = ok;
+        Diag.put("riquadro.misura", m);
+    }
+
+    private int density = DENSITY;
+
+    private int fitW, fitH;
+
+    /**
+     * La misura del contenuto si decide qui, prima di misurare la TextureView: così la superficie nasce già alla misura
+     * giusta e lo schermo virtuale non viene creato grande e poi ridimensionato.
+     */
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        int fw = MeasureSpec.getSize(widthSpec), fh = MeasureSpec.getSize(heightSpec);
+        if (fw > 0 && fh > 0 && (fw != fitW || fh != fitH)) {
+            fitW = fw;
+            fitH = fh;
+            fitContent(fw, fh);
+        }
+        super.onMeasure(widthSpec, heightSpec);
+    }
+
     @Override
     public void onSurfaceTextureAvailable(SurfaceTexture st, int width, int height) {
         w = width;
@@ -313,7 +411,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     public void onSurfaceTextureSizeChanged(SurfaceTexture st, int width, int height) {
         w = width;
         h = height;
-        if (vd != null) vd.resize(width, height, DENSITY);
+        if (vd != null) vd.resize(width, height, density);
     }
 
     @Override
@@ -345,7 +443,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         long pss0 = Debug.getPss();
         try {
             DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
-            vd = dm.createVirtualDisplay("mg4-navigatore", w, h, DENSITY, surface,
+            vd = dm.createVirtualDisplay("mg4-navigatore", w, h, density, surface,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
                             | FLAG_DESTROY_CONTENT_ON_REMOVAL);
             int id = vd.getDisplay().getDisplayId();
@@ -392,7 +490,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         firstFrame = false;
         try {
             DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
-            vd = dm.createVirtualDisplay("mg4-aa-riquadro", w, h, DENSITY, surface,
+            vd = dm.createVirtualDisplay("mg4-aa-riquadro", w, h, density, surface,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
                             | FLAG_DESTROY_CONTENT_ON_REMOVAL);
             int id = vd.getDisplay().getDisplayId();
@@ -402,6 +500,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             o.setLaunchDisplayId(id);
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
+            initForwarder(id);   // 1.3.4: i tocchi vanno anche ad Android Auto / CarPlay (con "comanda l'app")
             Diag.put("aa.finestra", "fonte Launcher · avviata · schermo virtuale " + id + " · " + projection.flattenToShortString()
                     + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");
             removeCallbacks(noFrame);

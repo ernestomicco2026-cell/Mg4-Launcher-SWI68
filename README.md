@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.3.3.apk"><img alt="Scarica / Download 1.3.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.3.4.apk"><img alt="Scarica / Download 1.3.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -401,6 +401,14 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.3.4
+Correzioni
+- Il dock di sistema non compare più quando apri la tendina
+- Riavvii segnalati solo quando succedono davvero
+- Telecamera delle frecce anche con MG4 Vista
+- Meno chiamate alla radio, più stabilità
+- Android Auto e CarPlay nel riquadro mappe senza deformazioni né tagli
 
 #### 1.3.3
 - Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio
@@ -1233,6 +1241,14 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.3.4
+Fixes
+- The system dock no longer shows when you open the top panel
+- Restarts reported only when they really happen
+- Turn signal camera also with MG4 Vista
+- Fewer calls to the radio, more stability
+- Android Auto and CarPlay in the map tile without distortion or cropping
 
 #### 1.3.3
 - Logos, favourites and DAB list in a folder shared with MG4 Radio

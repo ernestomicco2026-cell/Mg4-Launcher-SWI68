@@ -40,13 +40,20 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class BlackBox {
     private static final int FILE_MAX = 64 * 1024;
     private static final int FLUSH_LINES = 20;
-    private static final long FLUSH_MS = 2000;
+    /**
+     * 1.3.4: righe sul file dopo al massimo 1 s (prima 2 s) e portate sul disco (fsync) al massimo ogni 5 s. In un
+     * riavvio completo del kernel quello che è solo nella memoria del sistema si perde: prima poteva mancare l'ultimo
+     * mezzo minuto e la scatola sembrava "vuota" (ultima riga molto prima del riavvio).
+     */
+    private static final long FLUSH_MS = 1000;
+    static final long SYNC_EVERY_MS = 5000;
+    private static long lastSync;
     private static final int LINE_MAX = 300;
     private static final String FINE = "### fine normale";
     private static final String SYS = "### sistema ";
 
     public static final String END_NORMAL = "normale", END_CRASH = "riavvio inatteso", END_LAUNCHER = "solo il launcher",
-            END_UNKNOWN = "non so", END_UNREGISTERED = "fine non registrata";
+            END_UNKNOWN = "non so", END_UNREGISTERED = "non so (fine non registrata)";
     private static final String RIPRESA = "### ripresa";
 
     private static final ConcurrentLinkedQueue<String> QUEUE = new ConcurrentLinkedQueue<>();
@@ -92,7 +99,8 @@ public final class BlackBox {
         }
         Handler h = bg;
         if (h == null) return;
-        if (QUEUED.get() >= FLUSH_LINES) h.post(FLUSH);
+        if (t.startsWith("auto: ") && t.contains("accensione 0")) h.post(FLUSH_SYNC);   // 1.3.4: auto spenta → sul disco subito
+        else if (QUEUED.get() >= FLUSH_LINES) h.post(FLUSH);
         else if (SCHEDULED.compareAndSet(false, true)) h.postDelayed(FLUSH, FLUSH_MS);
     }
 
@@ -103,6 +111,10 @@ public final class BlackBox {
     }
 
     private static final Runnable FLUSH = BlackBox::flush;
+    private static final Runnable FLUSH_SYNC = () -> {
+        flush();
+        sync();
+    };
 
     private static synchronized void flush() {
         SCHEDULED.set(false);
@@ -115,12 +127,14 @@ public final class BlackBox {
         }
         if (sb.length() == 0) return;
         write(sb.toString());
+        if (SystemClock.elapsedRealtime() - lastSync >= SYNC_EVERY_MS) sync();   // 1.3.4
     }
 
     /** Porta sul disco quello che è stato scritto (alla fine normale: se poi manca la corrente resta). */
     private static void sync() {
         File d = dir;
         if (d == null) return;
+        lastSync = SystemClock.elapsedRealtime();
         try (FileOutputStream o = new FileOutputStream(new File(d, cur + ".txt"), true)) {
             o.getFD().sync();
         } catch (Throwable ignored) {
@@ -357,7 +371,7 @@ public final class BlackBox {
                     + " · indizio: " + (ssCrash ? "crash di system_server" : "auto in marcia nell'ultima riga");
         } else {
             prevEnd = END_UNREGISTERED;
-            prevDetail = "nessuna \"fine normale\" e nessun indizio di crash ("
+            prevDetail = "non so: nessuna \"fine normale\" e nessun indizio di crash ("
                     + (car.isEmpty() ? "stato dell'auto non letto" : invalidAfter || !gearValid(car)
                     ? "dati dell'auto non validi: si stava spegnendo" : "auto in P e ferma") + ")";
         }
@@ -581,7 +595,9 @@ public final class BlackBox {
             }
             if (now - radioSince >= RADIO_SUMMARY_MS) {
                 if (radioOk > 0) {
-                    summary = "radio: " + radioOk + " chiamate ok in " + ((now - radioSince) / 1000) + " s · codici " + RADIO_CODES;
+                    // 1.3.4: riga radio.chiamate con il conto al minuto (prima "radio: N chiamate ok in 60 s")
+                    long perMin = radioOk * 60_000L / Math.max(1, now - radioSince);
+                    summary = perMin + " al minuto (" + radioOk + " in " + ((now - radioSince) / 1000) + " s) · codici " + RADIO_CODES;
                 }
                 radioOk = 0;
                 RADIO_CODES.clear();
@@ -589,7 +605,7 @@ public final class BlackBox {
             }
         }
         if (single != null) line(single);
-        if (summary != null) line(summary);
+        if (summary != null) Diag.put("radio.chiamate", summary);
     }
 
     // ---- app davanti ------------------------------------------------------------------------------------
@@ -598,13 +614,41 @@ public final class BlackBox {
 
     /** App davanti (solo il nome del pacchetto), quando cambia. */
     public static void foreground(String pkg) {
-        if (pkg == null || pkg.equals(lastTop)) return;
-        lastTop = pkg;
-        line("davanti: " + pkg);
-        RadioRepair.noteForeground(pkg);
+        foreground(pkg, null);
+    }
+
+    /**
+     * 1.3.4: come sopra, con il nome della finestra per le finestre di sistema (solo classe, titolo da un elenco noto
+     * e tipo, mai il contenuto). Per la SystemUI si scrive anche quando cambia solo la finestra.
+     */
+    public static void foreground(String pkg, String window) {
+        if (pkg == null) return;
+        String key = window == null ? pkg : pkg + " · " + window;
+        if (key.equals(lastTop) || window == null && pkg.equals(lastTop)) return;
+        boolean samePkg = lastTop.equals(pkg) || lastTop.startsWith(pkg + " · ");
+        lastTop = key;
+        line("davanti: " + key);
+        if (!samePkg) RadioRepair.noteForeground(pkg);
     }
 
     // ---- identità del sistema -------------------------------------------------------------------------
+
+    private static volatile String bootIdCache;
+
+    /** 1.3.4: identità di questa accensione (boot id del kernel), letta una volta; "" se non si legge. */
+    public static String bootIdNow() {
+        String b = bootIdCache;
+        if (b == null) {
+            try {
+                b = bootId();
+            } catch (Throwable e) {
+                b = "";
+            }
+            if (b == null) b = "";
+            bootIdCache = b;
+        }
+        return b;
+    }
 
     static String bootId() {
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream("/proc/sys/kernel/random/boot_id"), "UTF-8"))) {

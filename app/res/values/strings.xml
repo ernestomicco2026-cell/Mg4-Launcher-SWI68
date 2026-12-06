@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Logos, favourites and DAB list in a folder shared with MG4 Radio</string>
     <string name="news_v133_2" formatted="false">The Radio button opens MG4 Radio when it is active</string>
     <string name="news_v133_3" formatted="false">More versions of the radio service recognised</string>
+    <string name="gest_hide_dock" formatted="false">Always hide the system dock</string>
+    <string name="gest_hide_dock_sub" formatted="false">The dock on the left will no longer show in any app: Back and Home only with the launcher gestures. Turn it off to bring it back as before</string>
+    <string name="chk_hide_dock" formatted="false">System dock</string>
+    <string name="news_v134_1" formatted="false">The system dock no longer shows when you open the panel</string>
+    <string name="news_v134_2" formatted="false">Restarts reported only when they really happen</string>
+    <string name="news_v134_4" formatted="false">Fewer calls to the radio, more stability</string>
+    <string name="set_ind_source" formatted="false">Camera source</string>
+    <string name="set_ind_source_sub" formatted="false">Automatic: MG4 Vista if present, otherwise the other 360 app</string>
+    <string name="ind_source_auto" formatted="false">Automatic</string>
+    <string name="news_v134_3" formatted="false">Turn signal camera also with MG4 Vista</string>
+    <string name="chk_map_tile" formatted="false">Map tile without distortion</string>
+    <string name="news_v134_5" formatted="false">Android Auto and CarPlay in the map tile without distortion or cropping</string>
 </resources>

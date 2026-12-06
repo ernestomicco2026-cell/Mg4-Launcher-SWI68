@@ -16,6 +16,8 @@
     <!-- 1.1.1: anteprima della telecamera laterale prestata da MG4 360 (permesso signature: vale per le app
          firmate con la chiave platform, come questo launcher) -->
     <uses-permission android:name="com.drivehub.kamera.permission.PREVIEW_TILE" />
+    <!-- 1.3.4: anteprima delle frecce di MG4 Vista (com.mg4.cam360, docs/ANTEPRIMA_API.md), permesso signature -->
+    <uses-permission android:name="com.mg4.cam360.permission.ANTEPRIMA" />
     <!-- 1.0.4: luci dell'auto (posizione, anabbaglianti, leva) per i fari e il tema -->
     <uses-permission android:name="android.car.permission.CAR_EXTERIOR_LIGHTS" />
     <!-- 1.0.4: riportare davanti la finestra già aperta dopo la retromarcia -->

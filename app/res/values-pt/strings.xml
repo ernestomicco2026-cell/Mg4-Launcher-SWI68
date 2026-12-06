@@ -881,4 +881,16 @@
     <string name="news_v133_1" formatted="false">Logótipos, favoritos e lista DAB numa pasta comum com MG4 Radio</string>
     <string name="news_v133_2" formatted="false">O botão Rádio abre o MG4 Radio quando está ativo</string>
     <string name="news_v133_3" formatted="false">Reconhecidas outras versões do serviço de rádio</string>
+    <string name="gest_hide_dock" formatted="false">Ocultar sempre a dock do sistema</string>
+    <string name="gest_hide_dock_sub" formatted="false">A dock à esquerda deixa de aparecer em todas as apps: Voltar e Início só com os gestos do launcher. Ao desligar volta a ser como antes</string>
+    <string name="chk_hide_dock" formatted="false">Dock do sistema</string>
+    <string name="news_v134_1" formatted="false">A dock do sistema já não aparece quando abres o painel</string>
+    <string name="news_v134_2" formatted="false">Reinícios assinalados só quando acontecem mesmo</string>
+    <string name="news_v134_4" formatted="false">Menos chamadas ao rádio, mais estabilidade</string>
+    <string name="set_ind_source" formatted="false">Fonte da câmara</string>
+    <string name="set_ind_source_sub" formatted="false">Automática: MG4 Vista se existir, senão a outra app 360</string>
+    <string name="ind_source_auto" formatted="false">Automática</string>
+    <string name="news_v134_3" formatted="false">Câmara dos piscas também com o MG4 Vista</string>
+    <string name="chk_map_tile" formatted="false">Quadro do mapa sem deformações</string>
+    <string name="news_v134_5" formatted="false">Android Auto e CarPlay no quadro do mapa sem deformações nem cortes</string>
 </resources>
