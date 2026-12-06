@@ -876,4 +876,9 @@
     <string name="net_what_logos">logotipos de radio (%1$s)</string>
     <string name="news_v132_1" formatted="false">El panel superior ya no abre el menú lateral del sistema</string>
     <string name="news_v132_2" formatted="false">Actualizaciones y paquetes: enseguida con Wi-Fi, con los datos del coche pregunta antes</string>
+    <string name="chk_radio_app" formatted="false">Botón Radio</string>
+    <string name="chk_shared_folder" formatted="false">Carpeta común MG4</string>
+    <string name="news_v133_1" formatted="false">Logotipos, favoritos y lista DAB en una carpeta común con MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">El botón Radio abre MG4 Radio cuando está activa</string>
+    <string name="news_v133_3" formatted="false">Reconocidas otras versiones del servicio de radio</string>
 </resources>

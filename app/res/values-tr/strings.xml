@@ -876,4 +876,9 @@
     <string name="net_what_logos">radyo logoları (%1$s)</string>
     <string name="news_v132_1" formatted="false">Üst panel artık sistemin yan menüsünü açmıyor</string>
     <string name="news_v132_2" formatted="false">Güncellemeler ve paketler: Wi-Fi\'de hemen, aracın verisinde önce sorar</string>
+    <string name="chk_radio_app" formatted="false">Radyo düğmesi</string>
+    <string name="chk_shared_folder" formatted="false">Ortak MG4 klasörü</string>
+    <string name="news_v133_1" formatted="false">Logolar, favoriler ve DAB listesi MG4 Radio ile ortak bir klasörde</string>
+    <string name="news_v133_2" formatted="false">Radyo düğmesi, etkin olduğunda MG4 Radio\'yu açar</string>
+    <string name="news_v133_3" formatted="false">Radyo hizmetinin başka sürümleri tanınıyor</string>
 </resources>

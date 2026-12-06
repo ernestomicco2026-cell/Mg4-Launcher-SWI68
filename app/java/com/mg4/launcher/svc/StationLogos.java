@@ -179,9 +179,12 @@ public final class StationLogos {
         return f == null ? null : decode(f);
     }
 
-    private void seen(String name, boolean has) {
-        String nm = clean(name);
-        if (nm.length() < 2 || nm.matches("[0-9.,\\s]+( FM| MHz)?")) return;
+    private void seen(String name, String key, boolean has) {
+        String nm0 = clean(name);
+        if (nm0.length() < 2 || nm0.matches("[0-9.,\\s]+( FM| MHz)?")) return;
+        // 1.3.3: nel log anche banda e paese, per completare i pacchetti (solo nomi delle stazioni)
+        String cc = L_country(packs);
+        String nm = nm0 + " (" + (key != null && key.startsWith("dab_") ? "DAB" : "FM") + (cc.isEmpty() ? "" : ", " + cc) + ")";
         boolean changed = has ? seenWith.add(nm) | seenWithout.remove(nm) : !seenWith.contains(nm) && seenWithout.add(nm);
         if (!changed) return;
         Diag.put("loghi.stazioni", seenWith.size() + " con logo, " + seenWithout.size() + " senza");
@@ -225,11 +228,13 @@ public final class StationLogos {
         if (uf != null) b = decode(uf);
         if (b == null) b = packLogo(k);
         if (b == null && !n.isEmpty() && !n.equals(k)) b = packLogo(n);
+        // 1.3.3 (blocco 1): logo trasmesso dalla stazione e salvato nella cartella comune (MG4/loghi/_stazioni)
+        if (b == null && packs.isShared()) b = sharedStationLogo(n.isEmpty() ? k : n, key);
         if (b == null) {
             File f = new File(dir, key + ".png");
             if (f.exists()) b = BitmapFactory.decodeFile(f.getPath());
         }
-        seen(name, b != null);
+        seen(name, key, b != null);
         if (b != null) {
             mem.put(key, b);
             return b;
@@ -246,12 +251,48 @@ public final class StationLogos {
 
     /** Logo ricevuto dalla stazione DAB: salvato in modo permanente (se l'utente non ne ha messo uno suo). */
     public synchronized void put(String key, Bitmap b) {
+        put(key, null, b);
+    }
+
+    /**
+     * 1.3.3: come put, e se il pacchetto del paese non ha un logo per questa stazione lo si salva anche nella cartella
+     * comune MG4/loghi/_stazioni/&lt;nome&gt;.png, per MG4 Radio. Il logo del pacchetto vince sempre.
+     */
+    public synchronized void put(String key, String name, Bitmap b) {
         if (b == null || b.getWidth() < 8) return;
         if (!mem.containsKey(key)) mem.put(key, b);
         missUntil.remove(key);
         if (!savedThisSession.add(key)) return;   // salvato su disco una volta per avvio
         Bitmap copy = b;
-        bg.post(() -> save(key, copy));
+        String n = norm(clean(name));
+        bg.post(() -> {
+            save(key, copy);
+            if (packs.isShared()) saveShared(n.isEmpty() ? key : n, copy);
+        });
+    }
+
+    /** Logo della stazione in MG4/loghi/_stazioni (per nome normalizzato o, senza nome, per chiave DAB). */
+    private Bitmap sharedStationLogo(String n, String key) {
+        File d = SharedMg4.stationLogos();
+        File f = new File(d, n + ".png");
+        if (!f.isFile()) f = new File(d, key + ".png");
+        return f.isFile() ? decode(f) : null;
+    }
+
+    private void saveShared(String n, Bitmap b) {
+        if (n.isEmpty() || packLogo(n) != null) return;   // il pacchetto ha già il logo: vince quello
+        try {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.PNG, 100, bo);
+            File f = new File(SharedMg4.stationLogos(), n + ".png");
+            SharedMg4.locked(() -> {
+                SharedMg4.writeAtomic(f, bo.toByteArray());
+                return null;
+            });
+            Diag.put("radio.condivisa.logoStazione", "salvato " + n + ".png (" + b.getWidth() + "×" + b.getHeight() + ")");
+        } catch (Exception e) {
+            Diag.put("radio.condivisa.logoStazione", "non salvato: " + e.getClass().getSimpleName());
+        }
     }
 
     private void save(String key, Bitmap b) {

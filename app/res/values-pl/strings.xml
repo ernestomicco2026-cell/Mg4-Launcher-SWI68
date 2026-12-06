@@ -876,4 +876,9 @@
     <string name="net_what_logos">logo stacji radiowych (%1$s)</string>
     <string name="news_v132_1" formatted="false">Górny panel nie otwiera już bocznego menu systemu</string>
     <string name="news_v132_2" formatted="false">Aktualizacje i pakiety: od razu przez Wi-Fi, przez dane auta najpierw pyta</string>
+    <string name="chk_radio_app" formatted="false">Przycisk Radio</string>
+    <string name="chk_shared_folder" formatted="false">Wspólny folder MG4</string>
+    <string name="news_v133_1" formatted="false">Loga, ulubione i lista DAB we wspólnym folderze z MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Przycisk Radio otwiera MG4 Radio, gdy jest aktywne</string>
+    <string name="news_v133_3" formatted="false">Rozpoznawane są kolejne wersje usługi radia</string>
 </resources>

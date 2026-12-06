@@ -876,4 +876,9 @@
     <string name="net_what_logos">logos des radios (%1$s)</string>
     <string name="news_v132_1" formatted="false">Le volet supérieur n\'ouvre plus le menu latéral du système</string>
     <string name="news_v132_2" formatted="false">Mises à jour et packs : tout de suite en Wi-Fi, avec les données de la voiture il demande d\'abord</string>
+    <string name="chk_radio_app" formatted="false">Bouton Radio</string>
+    <string name="chk_shared_folder" formatted="false">Dossier commun MG4</string>
+    <string name="news_v133_1" formatted="false">Logos, favoris et liste DAB dans un dossier commun avec MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Le bouton Radio ouvre MG4 Radio quand elle est active</string>
+    <string name="news_v133_3" formatted="false">D\'autres versions du service radio sont reconnues</string>
 </resources>

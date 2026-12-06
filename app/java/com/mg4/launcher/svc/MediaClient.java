@@ -205,25 +205,18 @@ public final class MediaClient {
         }
         oldRadio = radioApk.contains("RadioService_eh32_P") || radioVer.startsWith("RadioService.");
         String vName = radioVer.contains(" (") ? radioVer.substring(0, radioVer.indexOf(" (")) : radioVer;
-        if ("RadioService.3A111".equals(vName)) {
-            radTable = "3A111 (codici da 21 spostati di uno)";
-            radLastInfo = -1; radList = 21; radPlay = 26; radDabLogo = 51;
-        } else if ("RadioService.44231".equals(vName) || "RadioService.4C051".equals(vName) || vName.startsWith("1.0.0_EH32_SOP_")) {
-            radTable = "standard (verificata)";
-            radLastInfo = 21; radList = 22; radPlay = 27; radDabLogo = 52;
-        } else {
-            // versione non analizzata: niente codici da 21 in su (potrebbero essere altri metodi, come in 3A111)
-            radTable = "sconosciuta: elenco, play e logo DAB disattivati";
-            radLastInfo = -1; radList = -1; radPlay = -1; radDabLogo = -1;
-        }
+        int[] t = radioTable(vName);
+        radLastInfo = t[0]; radList = t[1]; radPlay = t[2]; radDabLogo = t[3];
+        radTable = radioTableName(vName);
         radio.setAutoCreate(!oldRadio);
         SafetyPause.setOldFirmware(oldRadio);   // 1.2.3: pausa di 60 s dopo READY/cambio marcia solo sui firmware vecchi
         Diag.put("radio.servizio", (radioApk.isEmpty() ? "?" : radioApk.substring(radioApk.lastIndexOf('/') + 1))
                 + (oldRadio ? " · firmware vecchio: collegamento senza avvio" : ""));
         Diag.put("radio.versione", radioVer.isEmpty() ? "?" : radioVer);
         Diag.put("radio.codici", radTable);
+        setResuming(false);   // 1.3.3: nessuna ripresa in corso all'avvio del launcher
         Diag.put("radio.profilo", oldRadio
-                ? "vecchio (R46/R59): comandi solo " + (OLD_RADIO_SETTLE_MS / 1000) + " s dopo l'avvio del servizio, altrimenti app Radio"
+                ? "vecchio (RadioService.*: R40–R59, 35301, 48071): comandi solo " + (OLD_RADIO_SETTLE_MS / 1000) + " s dopo l'avvio del servizio, altrimenti app Radio"
                 : "normale");
         radio.setOnConnected(() -> {
             radioUpAt = android.os.SystemClock.uptimeMillis();
@@ -246,6 +239,47 @@ public final class MediaClient {
 
     public void setListener(Listener l) {
         listener = l;
+    }
+
+    /**
+     * 1.3.3 (blocco 2): codici del servizio radio dal 21 in su, per versione, verificati sugli APK raccolti in
+     * mg4-launcher-logs/SWI68/firmware/com.saicmotor.service.radio (IRadioAppService; IRadioListener 2 e 5 uguali in
+     * tutte, RadioBean uguale). {getLastRadioInfo, getRadioList, srcPlayRadio, getRadioDabLogo}, -1 = non usare.
+     * Sulle tabelle spostate (3A111, 35301) i codici 22 e 23 sono orderProgram e cancelOrderProgram: il launcher non li
+     * chiama mai (nessuno dei quattro valori è 22 o 23 su quelle tabelle).
+     * Versione sconosciuta: niente codici dal 21 in su.
+     */
+    static int[] radioTable(String v) {
+        if (v == null) v = "";
+        switch (v) {
+            case "RadioService.3A111": return new int[]{-1, 21, 26, 51};    // R40: spostata di uno dal 21
+            case "RadioService.35301": return new int[]{-1, 21, 26, -1};    // spostata di uno dal 21, senza logo DAB (50 codici)
+            case "RadioService.44231":                                       // R46
+            case "RadioService.4C051":                                       // R59
+            case "RadioService.48071":                                       // Israele, Australia, Malesia (52 codici)
+            case "1.0.1_2401301922":                                         // RadioService_my24_P: come SWI133 (57 codici)
+                return new int[]{21, 22, 27, 52};
+            default:
+                // 1.0.0_EH32_SOP_… (R63–R73, TUR, anche con Radio Fix "-radiofixN"): standard
+                if (v.startsWith("1.0.0_EH32_SOP_")) return new int[]{21, 22, 27, 52};
+                return new int[]{-1, -1, -1, -1};
+        }
+    }
+
+    /** Nome della tabella per il log radio.codici. */
+    static String radioTableName(String v) {
+        if (v == null) v = "";
+        switch (v) {
+            case "RadioService.3A111": return "spostata 3A111 (codici da 21 spostati di uno, logo DAB 51)";
+            case "RadioService.35301": return "spostata 35301 (codici da 21 spostati di uno, senza logo DAB)";
+            case "RadioService.44231":
+            case "RadioService.4C051": return "standard (verificata, R46/R59)";
+            case "RadioService.48071": return "standard 48071 (verificata, Israele/Australia/Malesia)";
+            case "1.0.1_2401301922": return "standard my24 (verificata, come SWI133: 57 codici, ascolto a 18 eventi)";
+            default:
+                if (v.startsWith("1.0.0_EH32_SOP_")) return "standard (verificata)" + (v.contains("-radiofix") ? " · Radio Fix" : "");
+                return "sconosciuta: elenco, play e logo DAB disattivati";
+        }
     }
 
     // ---- 1.0.3: letture per il Controllo funzioni (solo lettura, nessun comando) ----------------
@@ -1281,10 +1315,10 @@ public final class MediaClient {
                 s.playing = now < radioHoldUntil ? radioPlaying : (radioState > 0 ? radioState == 1 : isActive || radioPlaying);
                 if (s.radioBand == BAND_DAB) {
                     try {
-                        markRadio("logo DAB (52)");
+                        markRadio("logo DAB (" + radDabLogo + ")");
                         Bitmap logo = radDabLogo < 0 ? null
                                 : Rpc.call(b, RAD, radDabLogo, Rpc.NONE, p -> Rpc.readNullable(p, Bitmap.CREATOR::createFromParcel));
-                        if (logo != null) logos.put(s.stationKey, logo);
+                        if (logo != null) logos.put(s.stationKey, s.title, logo);
                     } catch (Exception e) {
                         Diag.error("radio.logo", e.toString());
                     }
@@ -1610,7 +1644,7 @@ public final class MediaClient {
     private boolean btCancelled(int gen, java.util.function.Consumer<Boolean> onDone) {
         if (gen == btGen) return false;
         Diag.put("media.bt.esito", "avvio annullato: nel frattempo è stata scelta un'altra sorgente · " + clock());
-        if (onDone != null) resuming = false;   // ripresa all'accensione: niente ripiego sulla radio, decide l'utente
+        if (onDone != null) setResuming(false);   // ripresa all'accensione: niente ripiego sulla radio, decide l'utente
         return true;
     }
 
@@ -1868,6 +1902,23 @@ public final class MediaClient {
     }
 
     private volatile boolean resuming;
+
+    /**
+     * 1.3.3 (blocco 4): ripresa della sorgente all'accensione in corso. Si scrive anche in Settings.Global
+     * "mg4_ripresa_sorgente" ("1" durante la ripresa, "0" alla fine), così MG4 Radio e MG4 Voice non fanno verifiche o
+     * comandi automatici sulla radio mentre il launcher sta riprendendo la sorgente.
+     */
+    public static final String KEY_RESUMING = "mg4_ripresa_sorgente";
+
+    private void setResuming(boolean on) {
+        resuming = on;
+        try {
+            String v = on ? "1" : "0";
+            if (!v.equals(android.provider.Settings.Global.getString(ctx.getContentResolver(), KEY_RESUMING)))
+                android.provider.Settings.Global.putString(ctx.getContentResolver(), KEY_RESUMING, v);
+        } catch (Throwable ignored) {
+        }
+    }
     /**
      * 1.0.6 (issue #43): prima valeva 0 e, con il launcher partito nei primi 30 s di Android (uptime < 30 s), la prima
      * accensione veniva scartata come "doppia": la ripresa della sorgente non partiva e media.avvio mancava.
@@ -2129,7 +2180,7 @@ public final class MediaClient {
             BootLog.mark(ctx, "ripresa", "niente da riprendere");
             return;
         }
-        resuming = true;
+        setResuming(true);
         chosen = saved;   // si mostra subito la sorgente giusta, non la radio
         switch (saved) {
             case SRC_BT:
@@ -2163,7 +2214,7 @@ public final class MediaClient {
 
     private void waitPhone(String head, int saved, long since, int gen) {
         if (bg == null || !running) {
-            resuming = false;
+            setResuming(false);
             return;
         }
         long waited = android.os.SystemClock.uptimeMillis() - since;
@@ -2328,7 +2379,7 @@ public final class MediaClient {
         long waited = android.os.SystemClock.uptimeMillis() - since;
         boolean ready = waited >= 3000 && radioReady();   // almeno 3 s tra due giri
         if (bg == null || !running) {
-            resuming = false;
+            setResuming(false);
             return;
         }
         if (ready || waited >= RADIO_ROUND_MAX_WAIT_MS || gen != btGen) {
@@ -2355,7 +2406,7 @@ public final class MediaClient {
     private volatile boolean autoRadio;
 
     private void finishResume(String head, String resumed, String result, int tries) {
-        resuming = false;
+        setResuming(false);
         // 1.2.0: sorgente avviata dal launcher in questo viaggio (si ferma se l'auto si spegne mentre suona)
         if (result.startsWith("riuscita") || result.startsWith("inviato")) launcherStartedSrc = chosen;
         BootLog.mark(ctx, "ripresa", resumed + " " + result);

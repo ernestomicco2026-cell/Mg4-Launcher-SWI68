@@ -46,8 +46,13 @@ public final class NetGate {
     private static volatile Asker asker;
     private static final Map<String, Runnable> PENDING = new LinkedHashMap<>();
     private static final java.util.Set<String> GRANTED = new java.util.HashSet<>();
-    /** Domande aperte adesso (una sola per cosa, anche se i controlli si ripetono). */
-    private static final java.util.Set<String> ASKING = new java.util.HashSet<>();
+    /**
+     * Domande aperte adesso (una sola per cosa, anche se i controlli si ripetono), con l'ora in cui sono state fatte.
+     * 1.3.3: una domanda sparita senza risposta (per esempio la home ricostruita dopo un cambio di tema) dopo 10 minuti
+     * si può rifare; prima restava "aperta" fino al riavvio del launcher.
+     */
+    private static final java.util.Map<String, Long> ASKING = new java.util.HashMap<>();
+    static final long ASK_OPEN_MS = 10 * 60_000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean watching;
     private static volatile String lastChoice = "—";
@@ -129,10 +134,12 @@ public final class NetGate {
             return false;
         }
         synchronized (ASKING) {
-            if (!ASKING.add(key)) {
+            Long open = ASKING.get(key);
+            if (open != null && System.currentTimeMillis() - open < ASK_OPEN_MS) {
                 waitWifi(c, key, retry);
                 return false;   // la domanda è già sullo schermo
             }
+            ASKING.put(key, System.currentTimeMillis());
         }
         log(head + " · chiesto all'utente" + (important ? " (aggiornamento importante)" : ""));
         MAIN.post(() -> a.ask(what, bytes, important, () -> {

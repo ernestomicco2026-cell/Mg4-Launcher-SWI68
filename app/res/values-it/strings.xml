@@ -876,4 +876,9 @@
     <string name="net_what_logos">loghi delle radio (%1$s)</string>
     <string name="news_v132_1" formatted="false">La tendina non apre più il menu laterale di sistema</string>
     <string name="news_v132_2" formatted="false">Aggiornamenti e pacchetti: subito in Wi-Fi, con i dati dell\'auto chiede prima</string>
+    <string name="chk_radio_app" formatted="false">Tasto Radio</string>
+    <string name="chk_shared_folder" formatted="false">Cartella comune MG4</string>
+    <string name="news_v133_1" formatted="false">Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Il tasto Radio apre MG4 Radio quando è attiva</string>
+    <string name="news_v133_3" formatted="false">Riconosciute altre versioni del servizio radio</string>
 </resources>

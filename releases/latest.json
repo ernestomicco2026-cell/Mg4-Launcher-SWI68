@@ -1,6 +1,6 @@
 {
-  "version": "1.3.2",
-  "apk": "releases/MG4Launcher-1.3.2.apk",
-  "size": 1576056,
-  "notes": "La tendina non apre più il menu laterale di sistema. Aggiornamenti e pacchetti: subito in Wi-Fi, con i dati dell'auto chiede prima."
+  "version": "1.3.3",
+  "apk": "releases/MG4Launcher-1.3.3.apk",
+  "size": 1588344,
+  "notes": "Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio. Il tasto Radio apre MG4 Radio quando è attiva. Riconosciute altre versioni del servizio radio."
 }

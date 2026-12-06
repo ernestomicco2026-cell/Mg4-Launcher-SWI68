@@ -139,6 +139,8 @@ public final class SelfCheck {
         l.add(new Item("tendina", R.string.chk_top_panel));
         l.add(new Item("tendinaSistema", R.string.chk_top_panel_sys));
         l.add(new Item("reteAggiornamenti", R.string.chk_net_updates));
+        l.add(new Item("radioApp", R.string.chk_radio_app));
+        l.add(new Item("cartellaComune", R.string.chk_shared_folder));
         l.add(new Item("climaMenu", R.string.chk_clima_menu));
         return l;
     }
@@ -501,6 +503,19 @@ public final class SelfCheck {
                 set(it, com.mg4.launcher.ui.TopPanel.checkOk(c) ? OK : ABSENT, com.mg4.launcher.ui.TopPanel.checkText(c), "");
                 break;
             }
+            case "radioApp": {
+                // 1.3.3 (blocco 3): cosa apre il tasto Radio (MG4 Radio se attiva, altrimenti l'originale)
+                Object[] r = RadioApp.check(c);
+                int k = (Integer) r[0];
+                set(it, k < 0 ? ABSENT : OK, (String) r[1], "");
+                break;
+            }
+            case "cartellaComune": {
+                // 1.3.3 (blocco 1): cartella comune MG4 (loghi; preferiti/DAB solo SWI69/132): lettura e scrittura
+                String[] r = SharedMg4.permissionCheck(c);
+                set(it, "ok".equals(r[0]) ? OK : FAIL, r[1], "");
+                break;
+            }
             case "reteAggiornamenti": {
                 // 1.3.2 (punto 2): in Wi-Fi gli scaricamenti grossi partono subito, con i dati dell'auto si chiede
                 String net = NetGate.kind(c);
@@ -622,7 +637,9 @@ public final class SelfCheck {
                 }
                 int n = ms.stations == null ? 0 : ms.stations.size();
                 int f = ms.favorites == null ? 0 : ms.favorites.size();
-                String elenco = Diag.value("radio.elenco");
+                // 1.3.3 (blocco 2): con quale tabella dei codici sono state lette stazione ed elenco (solo letture)
+                String elenco = Diag.value("radio.elenco") + " · stazione in onda " + (ms.radioFreq == null || ms.radioFreq.isEmpty() ? "non letta" : "letta")
+                        + " · tabella " + Diag.value("radio.codici");
                 if (n > 0 || f > 0) set(it, OK, n + " stazioni · " + f + " preferiti · " + elenco, String.valueOf(Math.max(n, f)));
                 // 1.0.7: elenco vuoto = nessuna stazione salvata (o radio non ancora partita del tutto): mai ✗
                 else set(it, SKIPPED, "nessuna stazione salvata (o elenco non ancora arrivato: aprire la Radio e fare una ricerca) · " + elenco, "0");

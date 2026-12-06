@@ -523,6 +523,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.3.3":
+                return new int[]{R.string.news_v133_1, R.string.news_v133_2, R.string.news_v133_3};
             case "1.3.2":
                 return new int[]{R.string.news_v132_1, R.string.news_v132_2};
             case "1.3.1":
@@ -985,6 +987,11 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     public void launch(String pkg, String cls) {
         // 1.2.0: se quell'app è nel riquadro, il riquadro si chiude prima (aperta a tutto schermo dall'utente, non un salto)
         com.mg4.launcher.ui.NavWindow.releaseIfPkg(pkg, "app aperta a tutto schermo dall'utente");
+        // 1.3.3 (blocco 3): il tasto Radio apre MG4 Radio quando è attiva su quest'auto, altrimenti l'originale
+        if (com.mg4.launcher.svc.RadioApp.isOriginal(pkg, cls)) {
+            com.mg4.launcher.svc.RadioApp.open(this, () -> catalog.launchComponent(pkg, cls));
+            return;
+        }
         catalog.launchComponent(pkg, cls);
     }
 

@@ -189,6 +189,12 @@ public final class AppsView extends LinearLayout {
             col.setClickable(false);
         } else {
             col.setOnClickListener(v -> {
+                // 1.3.3 (blocco 3): anche dall'elenco delle app la Radio dell'auto apre MG4 Radio quando è attiva
+                if (com.mg4.launcher.svc.RadioApp.ORIG_PKG.equals(app.packageName)) {
+                    com.mg4.launcher.svc.RadioApp.open(getContext(), () -> catalog.launch(app));
+                    host.closeApps();
+                    return;
+                }
                 if (catalog.launch(app)) host.closeApps();
             });
             // 1.0.4 (issue #26): pressione lunga → Disinstalla, solo per le app installate dall'utente

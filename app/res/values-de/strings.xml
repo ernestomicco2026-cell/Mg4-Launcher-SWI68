@@ -876,4 +876,9 @@
     <string name="net_what_logos">Senderlogos (%1$s)</string>
     <string name="news_v132_1" formatted="false">Die obere Leiste öffnet nicht mehr das seitliche Systemmenü</string>
     <string name="news_v132_2" formatted="false">Updates und Pakete: im WLAN sofort, mit den Daten des Autos wird vorher gefragt</string>
+    <string name="chk_radio_app" formatted="false">Radio-Taste</string>
+    <string name="chk_shared_folder" formatted="false">Gemeinsamer MG4-Ordner</string>
+    <string name="news_v133_1" formatted="false">Logos, Favoriten und DAB-Liste in einem gemeinsamen Ordner mit MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Die Radio-Taste öffnet MG4 Radio, wenn sie aktiv ist</string>
+    <string name="news_v133_3" formatted="false">Weitere Versionen des Radiodienstes erkannt</string>
 </resources>
