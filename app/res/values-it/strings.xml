@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Meteo più affidabile: chiede la posizione approssimata quando serve</string>
     <string name="news_v131_2" formatted="false">Scatola nera senza falsi allarmi a auto ferma</string>
     <string name="news_v131_3" formatted="false">Firmware vecchi: la radio si ripara ogni volta che serve, solo da fermi</string>
+    <string name="chk_top_panel_sys" formatted="false">Tendina senza pannelli di sistema</string>
+    <string name="chk_net_updates" formatted="false">Rete per gli aggiornamenti</string>
+    <string name="net_ask_title" formatted="false">Scaricare con i dati dell\'auto?</string>
+    <string name="net_ask_update">C\'è un aggiornamento (%1$s). L\'auto ha pochi MB di dati: vuoi scaricarlo ora o aspettare il Wi-Fi?</string>
+    <string name="net_ask_important">Aggiornamento importante: consigliato installarlo appena possibile (%1$s). L\'auto ha pochi MB di dati: vuoi scaricarlo ora o aspettare il Wi-Fi?</string>
+    <string name="net_ask_pack">Da scaricare: %1$s (%2$s). L\'auto ha pochi MB di dati: vuoi scaricarlo ora o aspettare il Wi-Fi?</string>
+    <string name="net_now" formatted="false">Scarica ora</string>
+    <string name="net_wait" formatted="false">Aspetta il Wi-Fi</string>
+    <string name="net_waiting" formatted="false">In attesa del Wi-Fi: con i dati premi Aggiorna</string>
+    <string name="net_size_unknown" formatted="false">peso non noto</string>
+    <string name="net_what_charge">animazione di ricarica \"%1$s\"</string>
+    <string name="net_what_logos">loghi delle radio (%1$s)</string>
+    <string name="news_v132_1" formatted="false">La tendina non apre più il menu laterale di sistema</string>
+    <string name="news_v132_2" formatted="false">Aggiornamenti e pacchetti: subito in Wi-Fi, con i dati dell\'auto chiede prima</string>
 </resources>

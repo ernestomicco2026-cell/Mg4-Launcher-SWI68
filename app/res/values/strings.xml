@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">More reliable weather: asks for the approximate location when needed</string>
     <string name="news_v131_2" formatted="false">Black box without false alarms when the car is stopped</string>
     <string name="news_v131_3" formatted="false">Old firmware: the radio is repaired every time it is needed, only when stopped</string>
+    <string name="chk_top_panel_sys" formatted="false">Top panel without system panels</string>
+    <string name="chk_net_updates" formatted="false">Network for updates</string>
+    <string name="net_ask_title" formatted="false">Download with the car\'s data?</string>
+    <string name="net_ask_update">An update is available (%1$s). The car has few MB of data: download it now or wait for Wi-Fi?</string>
+    <string name="net_ask_important">Important update: it is recommended to install it as soon as possible (%1$s). The car has few MB of data: download it now or wait for Wi-Fi?</string>
+    <string name="net_ask_pack">To download: %1$s (%2$s). The car has few MB of data: download it now or wait for Wi-Fi?</string>
+    <string name="net_now" formatted="false">Download now</string>
+    <string name="net_wait" formatted="false">Wait for Wi-Fi</string>
+    <string name="net_waiting" formatted="false">Waiting for Wi-Fi: to use data, press Update</string>
+    <string name="net_size_unknown" formatted="false">size unknown</string>
+    <string name="net_what_charge">charging animation \"%1$s\"</string>
+    <string name="net_what_logos">radio logos (%1$s)</string>
+    <string name="news_v132_1" formatted="false">The top panel no longer opens the system side menu</string>
+    <string name="news_v132_2" formatted="false">Updates and packs: right away on Wi-Fi, on the car\'s data it asks first</string>
 </resources>

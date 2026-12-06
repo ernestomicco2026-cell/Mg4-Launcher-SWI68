@@ -604,6 +604,7 @@ public final class LogoPacks {
                 byCc.put(o.getString("codice"), o);
             }
             StringBuilder res = new StringBuilder();
+            boolean waiting = false;
             for (String cc : chosen()) {
                 JSONObject o = byCc.get(cc);
                 if (o == null) {
@@ -620,7 +621,28 @@ public final class LogoPacks {
                     res.append(cc).append(": già all'ultima versione; ");
                     continue;
                 }
-                byte[] zip = fetch(BASE_URL + o.optString("file", cc + ".zip"), 40_000_000);
+                // 1.3.2: in Wi-Fi subito; con i dati dell'auto si chiede prima (col peso del pacchetto); lo
+                // scaricamento interrotto riprende da dove era
+                String key = "loghi " + cc;
+                File part = new File(ctx.getCacheDir(), "loghi-" + cc + ".zip.part");
+                long size = o.optLong("dimensione", -1);
+                long left = size > 0 && part.isFile() ? Math.max(0, size - part.length()) : size;
+                if (!NetGate.allowed(ctx, key, com.mg4.launcher.L.f(com.mg4.launcher.R.string.net_what_logos, countryName(cc)), left, false,
+                        force, () -> refresh(true))) {
+                    res.append(cc).append(": in attesa (").append(Diag.value("aggiornamenti.rete")).append("); ");
+                    waiting = true;
+                    continue;
+                }
+                byte[] zip;
+                try {
+                    if (size > 40_000_000) throw new IllegalStateException("troppo grande");
+                    NetGate.fetchResume(BASE_URL + o.optString("file", cc + ".zip"), part, size, "MG4Launcher/1.0", 20000);
+                    zip = readFile(part, 40_000_000);
+                    //noinspection ResultOfMethodCallIgnored
+                    part.delete();
+                } finally {
+                    NetGate.done(key);
+                }
                 String got = sha256(zip);
                 if (!got.equalsIgnoreCase(sha)) {
                     res.append(cc).append(": hash diverso, scartato; ");
@@ -635,7 +657,9 @@ public final class LogoPacks {
             Diag.put("loghi.download", res.toString().trim());
             migrate083();
             setStatus("ok");
-            nextTry = 0;
+            // 1.3.2: pacchetto in attesa del Wi-Fi o della scelta: niente indice riletto ogni minuto con i dati
+            // (riparte da solo col Wi-Fi o dopo "Scarica ora"); un nuovo giro al massimo ogni 30 minuti
+            nextTry = waiting ? System.currentTimeMillis() + 30 * 60_000L : 0;
             Offline.ok();
         } catch (Exception e) {
             nextTry = System.currentTimeMillis() + RETRY_MS;
@@ -811,6 +835,18 @@ public final class LogoPacks {
         int n;
         while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
         return bo.toByteArray();
+    }
+
+    /** 1.3.2: file scaricato con ripresa → byte (al massimo maxBytes). */
+    private static byte[] readFile(File f, int maxBytes) throws Exception {
+        if (f.length() > maxBytes) throw new IllegalStateException("troppo grande");
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream((int) f.length());
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            return bo.toByteArray();
+        }
     }
 
     private static byte[] fetch(String url, int maxBytes) throws Exception {

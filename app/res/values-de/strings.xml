@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Zuverlässigeres Wetter: fragt bei Bedarf nach dem ungefähren Standort</string>
     <string name="news_v131_2" formatted="false">Blackbox ohne Fehlalarme bei stehendem Auto</string>
     <string name="news_v131_3" formatted="false">Alte Firmware: das Radio wird jedes Mal repariert, wenn nötig, nur im Stand</string>
+    <string name="chk_top_panel_sys" formatted="false">Obere Leiste ohne Systemleisten</string>
+    <string name="chk_net_updates" formatted="false">Netzwerk für Updates</string>
+    <string name="net_ask_title" formatted="false">Mit den Daten des Autos herunterladen?</string>
+    <string name="net_ask_update">Ein Update ist da (%1$s). Das Auto hat nur wenige MB Daten: jetzt herunterladen oder auf WLAN warten?</string>
+    <string name="net_ask_important">Wichtiges Update: bitte so bald wie möglich installieren (%1$s). Das Auto hat nur wenige MB Daten: jetzt herunterladen oder auf WLAN warten?</string>
+    <string name="net_ask_pack">Herunterzuladen: %1$s (%2$s). Das Auto hat nur wenige MB Daten: jetzt herunterladen oder auf WLAN warten?</string>
+    <string name="net_now" formatted="false">Jetzt herunterladen</string>
+    <string name="net_wait" formatted="false">Auf WLAN warten</string>
+    <string name="net_waiting" formatted="false">Warte auf WLAN: für mobile Daten auf Aktualisieren tippen</string>
+    <string name="net_size_unknown" formatted="false">Größe unbekannt</string>
+    <string name="net_what_charge">Ladeanimation \"%1$s\"</string>
+    <string name="net_what_logos">Senderlogos (%1$s)</string>
+    <string name="news_v132_1" formatted="false">Die obere Leiste öffnet nicht mehr das seitliche Systemmenü</string>
+    <string name="news_v132_2" formatted="false">Updates und Pakete: im WLAN sofort, mit den Daten des Autos wird vorher gefragt</string>
 </resources>

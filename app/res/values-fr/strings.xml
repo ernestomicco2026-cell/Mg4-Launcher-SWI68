@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Météo plus fiable : demande la position approximative quand il le faut</string>
     <string name="news_v131_2" formatted="false">Boîte noire sans fausses alertes voiture à l\'arrêt</string>
     <string name="news_v131_3" formatted="false">Anciens firmwares : la radio est réparée chaque fois qu\'il le faut, uniquement à l\'arrêt</string>
+    <string name="chk_top_panel_sys" formatted="false">Volet supérieur sans panneaux système</string>
+    <string name="chk_net_updates" formatted="false">Réseau pour les mises à jour</string>
+    <string name="net_ask_title" formatted="false">Télécharger avec les données de la voiture ?</string>
+    <string name="net_ask_update">Une mise à jour est disponible (%1$s). La voiture a peu de Mo de données : la télécharger maintenant ou attendre le Wi-Fi ?</string>
+    <string name="net_ask_important">Mise à jour importante : à installer dès que possible (%1$s). La voiture a peu de Mo de données : la télécharger maintenant ou attendre le Wi-Fi ?</string>
+    <string name="net_ask_pack">À télécharger : %1$s (%2$s). La voiture a peu de Mo de données : le télécharger maintenant ou attendre le Wi-Fi ?</string>
+    <string name="net_now" formatted="false">Télécharger maintenant</string>
+    <string name="net_wait" formatted="false">Attendre le Wi-Fi</string>
+    <string name="net_waiting" formatted="false">En attente du Wi-Fi : pour utiliser les données, appuyez sur Mettre à jour</string>
+    <string name="net_size_unknown" formatted="false">taille inconnue</string>
+    <string name="net_what_charge">animation de recharge « %1$s »</string>
+    <string name="net_what_logos">logos des radios (%1$s)</string>
+    <string name="news_v132_1" formatted="false">Le volet supérieur n\'ouvre plus le menu latéral du système</string>
+    <string name="news_v132_2" formatted="false">Mises à jour et packs : tout de suite en Wi-Fi, avec les données de la voiture il demande d\'abord</string>
 </resources>

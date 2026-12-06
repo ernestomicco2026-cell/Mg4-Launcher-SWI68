@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Daha güvenilir hava durumu: gerektiğinde yaklaşık konumu ister</string>
     <string name="news_v131_2" formatted="false">Araç dururken yanlış alarm vermeyen kara kutu</string>
     <string name="news_v131_3" formatted="false">Eski yazılımlar: radyo gerektiğinde her seferinde, yalnızca dururken onarılır</string>
+    <string name="chk_top_panel_sys" formatted="false">Sistem panelleri olmadan üst panel</string>
+    <string name="chk_net_updates" formatted="false">Güncellemeler için ağ</string>
+    <string name="net_ask_title" formatted="false">Aracın mobil verisiyle indirilsin mi?</string>
+    <string name="net_ask_update">Bir güncelleme var (%1$s). Aracın az MB verisi var: şimdi indirilsin mi, yoksa Wi-Fi beklensin mi?</string>
+    <string name="net_ask_important">Önemli güncelleme: en kısa sürede yüklenmesi önerilir (%1$s). Aracın az MB verisi var: şimdi indirilsin mi, yoksa Wi-Fi beklensin mi?</string>
+    <string name="net_ask_pack">İndirilecek: %1$s (%2$s). Aracın az MB verisi var: şimdi indirilsin mi, yoksa Wi-Fi beklensin mi?</string>
+    <string name="net_now" formatted="false">Şimdi indir</string>
+    <string name="net_wait" formatted="false">Wi-Fi bekle</string>
+    <string name="net_waiting" formatted="false">Wi-Fi bekleniyor: veriyle indirmek için Güncelle\'ye basın</string>
+    <string name="net_size_unknown" formatted="false">boyut bilinmiyor</string>
+    <string name="net_what_charge">\"%1$s\" şarj animasyonu</string>
+    <string name="net_what_logos">radyo logoları (%1$s)</string>
+    <string name="news_v132_1" formatted="false">Üst panel artık sistemin yan menüsünü açmıyor</string>
+    <string name="news_v132_2" formatted="false">Güncellemeler ve paketler: Wi-Fi\'de hemen, aracın verisinde önce sorar</string>
 </resources>

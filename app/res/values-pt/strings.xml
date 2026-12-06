@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Meteorologia mais fiável: pede a localização aproximada quando é preciso</string>
     <string name="news_v131_2" formatted="false">Caixa negra sem falsos alarmes com o carro parado</string>
     <string name="news_v131_3" formatted="false">Firmware antigos: o rádio é reparado sempre que é preciso, só parado</string>
+    <string name="chk_top_panel_sys" formatted="false">Painel superior sem painéis do sistema</string>
+    <string name="chk_net_updates" formatted="false">Rede para as atualizações</string>
+    <string name="net_ask_title" formatted="false">Transferir com os dados do carro?</string>
+    <string name="net_ask_update">Há uma atualização (%1$s). O carro tem poucos MB de dados: transferir agora ou esperar pelo Wi-Fi?</string>
+    <string name="net_ask_important">Atualização importante: recomenda-se instalá-la o quanto antes (%1$s). O carro tem poucos MB de dados: transferir agora ou esperar pelo Wi-Fi?</string>
+    <string name="net_ask_pack">Para transferir: %1$s (%2$s). O carro tem poucos MB de dados: transferir agora ou esperar pelo Wi-Fi?</string>
+    <string name="net_now" formatted="false">Transferir agora</string>
+    <string name="net_wait" formatted="false">Esperar pelo Wi-Fi</string>
+    <string name="net_waiting" formatted="false">À espera do Wi-Fi: para usar dados toque em Atualizar</string>
+    <string name="net_size_unknown" formatted="false">tamanho desconhecido</string>
+    <string name="net_what_charge">animação de carregamento \"%1$s\"</string>
+    <string name="net_what_logos">logótipos de rádio (%1$s)</string>
+    <string name="news_v132_1" formatted="false">O painel superior já não abre o menu lateral do sistema</string>
+    <string name="news_v132_2" formatted="false">Atualizações e pacotes: logo em Wi-Fi, com os dados do carro pergunta antes</string>
 </resources>

@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Tiempo más fiable: pide la ubicación aproximada cuando hace falta</string>
     <string name="news_v131_2" formatted="false">Caja negra sin falsas alarmas con el coche parado</string>
     <string name="news_v131_3" formatted="false">Firmware antiguos: la radio se repara cada vez que hace falta, solo parado</string>
+    <string name="chk_top_panel_sys" formatted="false">Panel superior sin paneles del sistema</string>
+    <string name="chk_net_updates" formatted="false">Red para las actualizaciones</string>
+    <string name="net_ask_title" formatted="false">¿Descargar con los datos del coche?</string>
+    <string name="net_ask_update">Hay una actualización (%1$s). El coche tiene pocos MB de datos: ¿descargarla ahora o esperar al Wi-Fi?</string>
+    <string name="net_ask_important">Actualización importante: se recomienda instalarla cuanto antes (%1$s). El coche tiene pocos MB de datos: ¿descargarla ahora o esperar al Wi-Fi?</string>
+    <string name="net_ask_pack">Para descargar: %1$s (%2$s). El coche tiene pocos MB de datos: ¿descargarlo ahora o esperar al Wi-Fi?</string>
+    <string name="net_now" formatted="false">Descargar ahora</string>
+    <string name="net_wait" formatted="false">Esperar al Wi-Fi</string>
+    <string name="net_waiting" formatted="false">Esperando el Wi-Fi: para usar datos pulsa Actualizar</string>
+    <string name="net_size_unknown" formatted="false">tamaño desconocido</string>
+    <string name="net_what_charge">animación de carga \"%1$s\"</string>
+    <string name="net_what_logos">logotipos de radio (%1$s)</string>
+    <string name="news_v132_1" formatted="false">El panel superior ya no abre el menú lateral del sistema</string>
+    <string name="news_v132_2" formatted="false">Actualizaciones y paquetes: enseguida con Wi-Fi, con los datos del coche pregunta antes</string>
 </resources>

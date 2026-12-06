@@ -862,4 +862,18 @@
     <string name="news_v131_1" formatted="false">Pewniejsza pogoda: w razie potrzeby pyta o przybliżoną lokalizację</string>
     <string name="news_v131_2" formatted="false">Czarna skrzynka bez fałszywych alarmów, gdy auto stoi</string>
     <string name="news_v131_3" formatted="false">Stare oprogramowanie: radio jest naprawiane za każdym razem, gdy trzeba, tylko na postoju</string>
+    <string name="chk_top_panel_sys" formatted="false">Górny panel bez paneli systemowych</string>
+    <string name="chk_net_updates" formatted="false">Sieć dla aktualizacji</string>
+    <string name="net_ask_title" formatted="false">Pobrać przez dane auta?</string>
+    <string name="net_ask_update">Jest aktualizacja (%1$s). Auto ma mało MB danych: pobrać teraz czy poczekać na Wi-Fi?</string>
+    <string name="net_ask_important">Ważna aktualizacja: zalecana instalacja jak najszybciej (%1$s). Auto ma mało MB danych: pobrać teraz czy poczekać na Wi-Fi?</string>
+    <string name="net_ask_pack">Do pobrania: %1$s (%2$s). Auto ma mało MB danych: pobrać teraz czy poczekać na Wi-Fi?</string>
+    <string name="net_now" formatted="false">Pobierz teraz</string>
+    <string name="net_wait" formatted="false">Poczekaj na Wi-Fi</string>
+    <string name="net_waiting" formatted="false">Czekam na Wi-Fi: aby użyć danych, naciśnij Aktualizuj</string>
+    <string name="net_size_unknown" formatted="false">rozmiar nieznany</string>
+    <string name="net_what_charge">animacja ładowania „%1$s”</string>
+    <string name="net_what_logos">logo stacji radiowych (%1$s)</string>
+    <string name="news_v132_1" formatted="false">Górny panel nie otwiera już bocznego menu systemu</string>
+    <string name="news_v132_2" formatted="false">Aktualizacje i pakiety: od razu przez Wi-Fi, przez dane auta najpierw pyta</string>
 </resources>

@@ -166,6 +166,11 @@ public final class Updater {
     public void install(Release r, String token) {
         if (busy || r == null || r.apkUrl == null) return;
         if (HomeMode.officina(ctx)) return;   // aggiornamenti sospesi durante la modalità officina
+        // 1.3.2: in Wi-Fi subito; con i dati dell'auto si chiede (pulsante delle impostazioni: si chiede sempre)
+        if (!NetGate.allowed(ctx, key(r), what(r), r.apkSize, false, true, () -> install(r, token))) {
+            status(L.s(R.string.net_waiting), r, false);
+            return;
+        }
         status(L.f(R.string.upd_downloading, r.apkName), r, true);
         bg.post(() -> {
             byte[] apk;
@@ -179,6 +184,8 @@ public final class Updater {
                 status(L.f(R.string.upd_download_failed, describe(e)), r, false);
                 Diag.error("aggiornamenti.download", Diag.trace(e));
                 return;
+            } finally {
+                NetGate.done(key(r));
             }
             if (!isApk(apk)) {
                 status(L.f(R.string.upd_invalid_apk, apk.length), r, false);
@@ -348,8 +355,19 @@ public final class Updater {
     }
 
     private byte[] download(String url, Release r, String token, String accept) throws Exception {
+        // 1.3.2: lo scaricamento interrotto riprende da dove era (file parziale nella cache, richiesta Range); se il
+        // server risponde 200 invece di 206 si riparte da zero
+        File part = new File(ctx.getCacheDir(), "update-" + r.tag.replaceAll("[^0-9A-Za-z._-]", "_") + ".part");
+        long have = part.isFile() ? part.length() : 0;
+        if (r.apkSize > 0 && have > r.apkSize) {
+            //noinspection ResultOfMethodCallIgnored
+            part.delete();
+            have = 0;
+        }
+        if (r.apkSize > 0 && have == r.apkSize) return finish(part, have, 0);
         // l'allegato risponde con un redirect verso lo storage di GitHub: lo si segue senza il token
         HttpURLConnection c = open(url, token, accept);
+        if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
         c.setInstanceFollowRedirects(false);
         int code = c.getResponseCode();
         for (int hops = 0; code / 100 == 3 && hops < 5; hops++) {
@@ -357,21 +375,27 @@ public final class Updater {
             c.disconnect();
             boolean api = loc != null && loc.startsWith("https://api.github.com/");
             c = open(loc, api ? token : "", api ? accept : "application/octet-stream");
+            if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
             c.setInstanceFollowRedirects(false);
             code = c.getResponseCode();
         }
-        if (code != 200) {
+        if (code == 416 && have > 0) {
+            c.disconnect();
+            return finish(part, have, 0);
+        }
+        if (code != 200 && code != 206) {
             c.disconnect();
             throw new HttpError(L.f(R.string.upd_download_failed, L.f(R.string.upd_unexpected, code)));
         }
-        long total = c.getContentLengthLong() > 0 ? c.getContentLengthLong() : r.apkSize;
-        ByteArrayOutputStream bo = new ByteArrayOutputStream(total > 0 ? (int) total : 512 * 1024);
-        try (InputStream in = c.getInputStream()) {
+        boolean append = code == 206;
+        long start = append ? have : 0;
+        long total = r.apkSize > 0 ? r.apkSize : c.getContentLengthLong() > 0 ? start + c.getContentLengthLong() : 0;
+        try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part, append)) {
             byte[] buf = new byte[64 * 1024];
-            long done = 0, lastShown = 0;
+            long done = start, lastShown = start;
             int n;
             while ((n = in.read(buf)) > 0) {
-                bo.write(buf, 0, n);
+                out.write(buf, 0, n);
                 done += n;
                 if (total > 0 && done - lastShown > total / 20) {
                     lastShown = done;
@@ -381,8 +405,30 @@ public final class Updater {
         } finally {
             c.disconnect();
         }
-        Diag.put("aggiornamenti.scaricati", bo.size() + " byte");
+        return finish(part, part.length(), append ? have : 0);
+    }
+
+    /** File parziale completo: lo si legge e lo si toglie dalla cache. */
+    private static byte[] finish(File part, long len, long resumedFrom) throws IOException {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream((int) Math.max(512 * 1024, len));
+        try (InputStream in = new java.io.FileInputStream(part)) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        part.delete();
+        Diag.put("aggiornamenti.scaricati", bo.size() + " byte" + (resumedFrom > 0 ? " (ripreso da " + resumedFrom + ")" : ""));
         return bo.toByteArray();
+    }
+
+    /** 1.3.2: chiave e testo per la domanda Wi-Fi/dati. */
+    private static String key(Release r) {
+        return "launcher " + r.tag;
+    }
+
+    private static String what(Release r) {
+        return "MG4 Launcher " + r.tag;
     }
 
     private void installApk(byte[] apk) throws Exception {
@@ -564,6 +610,14 @@ public final class Updater {
      * forced = true: aggiornamento forzato (conta i tentativi, al massimo 3 per versione).
      */
     public void installRemote(Release r, boolean forced) {
+        installRemote(r, forced, () -> installRemote(r, forced));
+    }
+
+    /**
+     * 1.3.2: retry = cosa rifare quando si può scaricare (dopo "Scarica ora" o all'arrivo del Wi-Fi). Per
+     * l'aggiornamento forzato è il controllo "auto ferma" di MainActivity, non l'installazione diretta.
+     */
+    public void installRemote(Release r, boolean forced, Runnable retry) {
         if (busy || r == null || r.apkUrl == null || !r.apkUrl.startsWith(OWN_RAW)) return;
         if (HomeMode.officina(ctx)) return;
         if (forced && !canForce(r.tag)) {
@@ -571,6 +625,12 @@ public final class Updater {
             return;
         }
         String kind = forced ? "forzato" : "dalla home";
+        // 1.3.2: con i dati dell'auto si chiede prima (anche per l'aggiornamento obbligatorio, con l'avviso più forte)
+        if (!NetGate.allowed(ctx, key(r), what(r), r.apkSize, forced, !forced, retry)) {
+            status(L.s(R.string.net_waiting), r, false);
+            remoteDiag(null, "aggiornamento " + kind + ": " + Diag.value("aggiornamenti.rete"));
+            return;
+        }
         status(L.f(R.string.upd_downloading, r.apkName), r, true);
         bg.post(() -> {
             byte[] apk;
@@ -578,8 +638,10 @@ public final class Updater {
                 apk = download(r.apkUrl, r, "", "application/octet-stream");
             } catch (Exception e) {
                 status(L.f(R.string.upd_download_failed, describe(e)), r, false);
-                remoteDiag(null, "aggiornamento " + kind + ": download non riuscito (" + describe(e) + ")");
+                remoteDiag(null, "aggiornamento " + kind + ": download non riuscito (" + describe(e) + ", riprende da dove era)");
                 return;
+            } finally {
+                NetGate.done(key(r));
             }
             if (!isApk(apk)) {
                 status(L.f(R.string.upd_invalid_apk, apk.length), r, false);

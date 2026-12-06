@@ -137,6 +137,8 @@ public final class SelfCheck {
         // 1.3.0: un controllo per ogni novità ("non disponibile su questa auto" non è un errore)
         l.add(new Item("meteo", R.string.chk_weather));
         l.add(new Item("tendina", R.string.chk_top_panel));
+        l.add(new Item("tendinaSistema", R.string.chk_top_panel_sys));
+        l.add(new Item("reteAggiornamenti", R.string.chk_net_updates));
         l.add(new Item("climaMenu", R.string.chk_clima_menu));
         return l;
     }
@@ -497,6 +499,21 @@ public final class SelfCheck {
             case "tendina": {
                 // 1.3.0 (punto 3): riquadri della tendina disponibili su questa auto
                 set(it, com.mg4.launcher.ui.TopPanel.checkOk(c) ? OK : ABSENT, com.mg4.launcher.ui.TopPanel.checkText(c), "");
+                break;
+            }
+            case "reteAggiornamenti": {
+                // 1.3.2 (punto 2): in Wi-Fi gli scaricamenti grossi partono subito, con i dati dell'auto si chiede
+                String net = NetGate.kind(c);
+                set(it, NetGate.NONE.equals(net) ? ABSENT : OK, NetGate.checkText(c), "");
+                break;
+            }
+            case "tendinaSistema": {
+                // 1.3.2 (issue #57): all'apertura della tendina nessuna finestra della SystemUI (dock, barra di stato,
+                // pannelli SAIC) deve comparire; esito dell'ultima apertura in questo avvio
+                String last = SystemPanels.lastOpen();
+                if (!new com.mg4.launcher.ui.Prefs(c).topSwipe()) set(it, SKIPPED, "tendina dall'alto spenta", "");
+                else if (last == null) set(it, SKIPPED, "non provato: apri la tendina una volta e rifai il controllo", "");
+                else set(it, SystemPanels.lastOpenOk() ? OK : FAIL, last, "");
                 break;
             }
             case "climaMenu": {
