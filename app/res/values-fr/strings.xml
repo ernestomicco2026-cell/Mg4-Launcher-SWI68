@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Caméra des clignotants aussi avec MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Cadre carte sans déformation</string>
     <string name="news_v134_5" formatted="false">Android Auto et CarPlay dans le cadre carte sans déformation ni coupure</string>
+    <string name="chk_home_radio" formatted="false">Accueil sans changement de station</string>
+    <string name="set_figure_title" formatted="false">Feux et pneus sur le dessin de la voiture</string>
+    <string name="set_figure_sub" formatted="false">Phares, clignotants qui clignotent et température des pneus à côté de la pression. En roulant, seulement ce que la voiture donne déjà</string>
+    <string name="news_v135_1" formatted="false">La touche Accueil ne change plus la station de radio</string>
+    <string name="news_v135_2" formatted="false">Nouvelle icône</string>
+    <string name="news_v135_3" formatted="false">Feux et pneus sur le dessin de la voiture (à activer dans Réglages)</string>
 </resources>

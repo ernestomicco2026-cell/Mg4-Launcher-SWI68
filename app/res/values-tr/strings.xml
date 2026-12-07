@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Sinyal kamerası artık MG4 Vista ile de</string>
     <string name="chk_map_tile" formatted="false">Harita kutusu bozulmasız</string>
     <string name="news_v134_5" formatted="false">Harita kutusunda Android Auto ve CarPlay bozulmadan ve kesilmeden</string>
+    <string name="chk_home_radio" formatted="false">İstasyon değişmeden Ana ekran</string>
+    <string name="set_figure_title" formatted="false">Araç resminde ışıklar ve lastikler</string>
+    <string name="set_figure_sub" formatted="false">Farlar, yanıp sönen sinyaller ve basıncın yanında lastik sıcaklığı. Sürüşte yalnızca aracın zaten verdikleri</string>
+    <string name="news_v135_1" formatted="false">Ana ekran tuşu artık radyo istasyonunu değiştirmiyor</string>
+    <string name="news_v135_2" formatted="false">Yeni simge</string>
+    <string name="news_v135_3" formatted="false">Araç resminde ışıklar ve lastikler (Ayarlar’dan açın)</string>
 </resources>

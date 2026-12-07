@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Blinker-Kamera auch mit MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Kartenfeld ohne Verzerrung</string>
     <string name="news_v134_5" formatted="false">Android Auto und CarPlay im Kartenfeld ohne Verzerrung oder Abschneiden</string>
+    <string name="chk_home_radio" formatted="false">Home ohne Senderwechsel</string>
+    <string name="set_figure_title" formatted="false">Licht und Reifen am Autobild</string>
+    <string name="set_figure_sub" formatted="false">Scheinwerfer, blinkende Blinker und Reifentemperatur neben dem Druck. Während der Fahrt nur, was das Auto schon liefert</string>
+    <string name="news_v135_1" formatted="false">Die Home-Taste wechselt den Radiosender nicht mehr</string>
+    <string name="news_v135_2" formatted="false">Neues Symbol</string>
+    <string name="news_v135_3" formatted="false">Licht und Reifen am Autobild (in den Einstellungen einschalten)</string>
 </resources>

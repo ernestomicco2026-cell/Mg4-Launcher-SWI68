@@ -2515,9 +2515,20 @@ public final class MediaClient {
      * servizio radio). Prima l'elenco restava quello vecchio fino a 30 s.
      */
     public void refreshRadioLists(String why) {
-        radioListWhy = why;
         Handler h = bg;
         if (h == null) return;
+        if (HOME_RETURN.equals(why)) {
+            // 1.3.5 (come la SWI69 0.6.5): al ritorno nella home nessuna richiesta al servizio radio con la radio in onda.
+            // Sulla SWI68 l'elenco (21/22) e i preferiti (7) sono letture della memoria del servizio in tutte le versioni
+            // (RadioService.getRadioList / getCollectionList), ma la regola è la stessa delle altre varianti: con la radio
+            // in onda si tiene l'elenco che il launcher ha già (aggiornato dagli eventi del servizio o ogni 30 s sulle
+            // radio senza eventi) e si controlla che la stazione non cambi.
+            // stazione "di prima" presa dopo il primo giro di lettura (0,5 s, come la SWI69 dopo poll): così un cambio
+            // fatto nell'app Radio mentre il launcher era dietro non viene contato come cambio dovuto al tasto Home
+            h.postDelayed(() -> homeReturnCheck(why), 500);
+            if (last.activeSrc == SRC_RADIO) return;
+        }
+        radioListWhy = why;
         // durante una ricerca il servizio radio avvisa a ogni stazione trovata: si rilegge una volta sola, 0,5 s dopo
         h.removeCallbacks(radioRefresh);
         h.postDelayed(radioRefresh, 500);
@@ -2562,6 +2573,43 @@ public final class MediaClient {
     }
 
     private volatile String radioListWhy = "avvio";
+    /** 1.3.5: motivo di MainActivity.onResume (ritorno nella home). */
+    public static final String HOME_RETURN = "ritorno nel launcher";
+
+    // ---- 1.3.5 (come la SWI69 0.6.5): controllo "Home senza cambio stazione" (solo letture già fatte) ----------
+
+    private String homeStationBefore = "";
+    private int homeReturns, homeChanges;
+    private String homeChangeLast = "";
+
+    private static String stationId(State st) {
+        if (st == null || st.activeSrc != SRC_RADIO) return "";
+        return st.radioBand + ":" + (st.stationKey.isEmpty() ? st.radioFreq + " " + st.title : st.stationKey);
+    }
+
+    /** Al ritorno nella home: stazione di prima, poi la stessa dopo 3 s (il giro di ogni secondo la rilegge già). */
+    private void homeReturnCheck(String why) {
+        Handler h = bg;
+        String before = stationId(last);
+        if (h == null || before.isEmpty() || !HOME_RETURN.equals(why)) return;
+        homeStationBefore = before;
+        h.postDelayed(() -> {
+            String after = stationId(last);
+            if (after.isEmpty() || homeStationBefore.isEmpty()) return;
+            homeReturns++;
+            if (!after.equals(homeStationBefore)) {
+                homeChanges++;
+                homeChangeLast = homeStationBefore + " → " + after;
+            }
+            Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
+                    + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : ""));
+        }, 3000);
+    }
+
+    /** 1.3.5: per il Controllo funzioni: {ritorni con la radio in onda, volte in cui la stazione è cambiata, ultimo cambio}. */
+    public Object[] homeReturnStats() {
+        return new Object[]{homeReturns, homeChanges, homeChangeLast};
+    }
     private volatile boolean radioListenerOn;
 
     /**
@@ -2579,9 +2627,9 @@ public final class MediaClient {
             if (code == 2) {
                 if (!radioListEventSeen) Diag.put("radio.pronta", "elenco stazioni arrivato dal servizio radio (callback)");
                 radioListEventSeen = true;
-                refreshRadioLists("servizio radio: elenco cambiato");
+                refreshRadioLists("evento del servizio: elenco cambiato (non chiesto dal launcher)");   // 1.3.5: testi della SWI69 0.6.5
             }
-            else if (code == 5) refreshRadioLists("servizio radio: preferiti cambiati");
+            else if (code == 5) refreshRadioLists("evento del servizio: preferiti cambiati (non chiesto dal launcher)");
             if (reply != null) reply.writeNoException();
             return true;
         }
@@ -2597,6 +2645,9 @@ public final class MediaClient {
             Rpc.call(radio.binder(), RAD, RAD_ADD_LISTENER, p -> p.writeStrongBinder(radioListener));
             radioListenerOn = true;
             Diag.put("radio.ascolto", "registrato (aggiornamento automatico di elenco e preferiti)");
+            // 1.3.5: stessa riga della SWI69 0.6.5; qui il launcher non chiede mai una ricerca al servizio
+            Diag.put("radio.elenco.primo", "non serve: sulla SWI68 l'elenco si legge dalla memoria del servizio (codice " + radList
+                    + ", sola lettura), nessuna ricerca");
         } catch (Exception e) {
             Diag.error("radio.ascolto", e.toString());
         }

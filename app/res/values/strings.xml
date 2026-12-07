@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Turn signal camera also with MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Map tile without distortion</string>
     <string name="news_v134_5" formatted="false">Android Auto and CarPlay in the map tile without distortion or cropping</string>
+    <string name="chk_home_radio" formatted="false">Home without station change</string>
+    <string name="set_figure_title" formatted="false">Lights and tyres on the car picture</string>
+    <string name="set_figure_sub" formatted="false">Headlights, flashing turn signals and tyre temperature next to the pressure. While driving only what the car already provides</string>
+    <string name="news_v135_1" formatted="false">The Home key no longer changes the radio station</string>
+    <string name="news_v135_2" formatted="false">New icon</string>
+    <string name="news_v135_3" formatted="false">Lights and tyres on the car picture (turn it on in Settings)</string>
 </resources>

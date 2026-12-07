@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Telecamera delle frecce anche con MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Riquadro mappe senza deformazioni</string>
     <string name="news_v134_5" formatted="false">Android Auto e CarPlay nel riquadro mappe senza deformazioni né tagli</string>
+    <string name="chk_home_radio" formatted="false">Home senza cambio stazione</string>
+    <string name="set_figure_title" formatted="false">Luci e gomme sulla figura dell\'auto</string>
+    <string name="set_figure_sub" formatted="false">Fari, frecce che lampeggiano e temperatura delle gomme accanto alla pressione. In marcia solo quello che l\'auto dà già</string>
+    <string name="news_v135_1" formatted="false">Il tasto Home non cambia più la stazione radio</string>
+    <string name="news_v135_2" formatted="false">Icona nuova</string>
+    <string name="news_v135_3" formatted="false">Luci e gomme sulla figura dell\'auto (da accendere in Impostazioni)</string>
 </resources>

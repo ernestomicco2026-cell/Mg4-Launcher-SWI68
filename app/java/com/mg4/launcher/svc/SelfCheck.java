@@ -112,6 +112,7 @@ public final class SelfCheck {
         l.add(new Item("usb", R.string.chk_usb));
         l.add(new Item("bluetooth", R.string.chk_bt));
         l.add(new Item("stazioni", R.string.chk_stations));
+        l.add(new Item("homeRadio", R.string.chk_home_radio));   // 1.3.5 (come SWI69 0.6.5): il tasto Home non cambia la stazione
         l.add(new Item("tastiVolante", R.string.chk_keys));
         l.add(new Item("tastoClima", R.string.chk_sys_button));
         l.add(new Item("sediliVolante", R.string.chk_comfort));
@@ -650,6 +651,20 @@ public final class SelfCheck {
                 if (st != 2) set(it, ABSENT, "nessun telefono collegato in Bluetooth (stato " + st + ")", "");
                 else set(it, OK, "telefono collegato · titoli da " + (MediaClient.btMetaSource.isEmpty() ? "— (aprire la sorgente Bluetooth)"
                         : MediaClient.btMetaSource) + " · " + Diag.value("media.bt.attesa"), "");
+                break;
+            }
+            case "homeRadio": {
+                // 1.3.5 (come SWI69 0.6.5): ritorni nella home con la radio in onda (stazione letta dopo il ritorno e 3 s
+                // dopo, nessuna chiamata in più). ✓ con almeno 10 ritorni e nessun cambio; ✗ se è cambiata; altrimenti non provato.
+                if (m == null) {
+                    set(it, ABSENT, "media non avviato", "");
+                    break;
+                }
+                Object[] r = m.homeReturnStats();
+                int n = (Integer) r[0], ch = (Integer) r[1];
+                if (ch > 0) set(it, FAIL, ch + " cambi di stazione su " + n + " ritorni nella home (ultimo: " + r[2] + ")", "");
+                else if (n >= 10) set(it, OK, n + " ritorni nella home con la radio in onda, stazione sempre la stessa", "");
+                else set(it, SKIPPED, "non provato: " + n + " ritorni su 10 con la radio in onda", "");
                 break;
             }
             case "stazioni": {

@@ -1,6 +1,6 @@
 {
-  "version": "1.3.4",
-  "apk": "releases/MG4Launcher-1.3.4.apk",
-  "size": 1604728,
-  "notes": "Il dock di sistema non compare più quando apri la tendina. Riavvii segnalati solo quando succedono davvero. Telecamera delle frecce anche con MG4 Vista. Meno chiamate alla radio, più stabilità. Android Auto e CarPlay nel riquadro mappe senza deformazioni né tagli."
+  "version": "1.3.5",
+  "apk": "releases/MG4Launcher-1.3.5.apk",
+  "size": 1612920,
+  "notes": "Il tasto Home non cambia più la stazione radio. Icona nuova. Luci e gomme sulla figura dell'auto (da accendere in Impostazioni)."
 }

@@ -163,6 +163,14 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
 
     /** Leva letta nell'ultimo giro: serve a riconoscere il fronte. */
     private int signal = TurnSignal.OFF;
+    /** 1.3.5 (come SWI69 0.6.5): ultima leva letta e quando (elapsedRealtime), per la figura dell'auto. */
+    private static volatile int lastLever = -1;
+    private static volatile long lastLeverAt;
+
+    /** 1.3.5: leva letta da meno di 2 s dalla telecamera delle frecce, altrimenti -1 (non si sa). */
+    public static int lastLever() {
+        return SystemClock.elapsedRealtime() - lastLeverAt < 2000 ? lastLever : -1;
+    }
     /** Lato che il riquadro dovrebbe mostrare adesso (0 = nessuno). */
     private int neededSide;
     /** Lato attaccato al servizio (0 = nessuno). */
@@ -361,6 +369,8 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
                 return;
             }
             int lever = TurnSignal.read();
+            lastLever = lever;   // 1.3.5: la figura dell'auto la riusa in marcia (nessuna lettura in più)
+            lastLeverAt = SystemClock.elapsedRealtime();
             Diag.putQuiet("indicatore.leva", String.valueOf(lever));   // 1.2.2: solo valore, niente riga a ogni giro
             if (lever != signal) {
                 signal = lever;

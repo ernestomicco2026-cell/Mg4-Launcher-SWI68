@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Cámara de los intermitentes también con MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Recuadro del mapa sin deformaciones</string>
     <string name="news_v134_5" formatted="false">Android Auto y CarPlay en el recuadro del mapa sin deformaciones ni recortes</string>
+    <string name="chk_home_radio" formatted="false">Inicio sin cambio de emisora</string>
+    <string name="set_figure_title" formatted="false">Luces y neumáticos en la figura del coche</string>
+    <string name="set_figure_sub" formatted="false">Faros, intermitentes que parpadean y temperatura de los neumáticos junto a la presión. En marcha solo lo que el coche ya da</string>
+    <string name="news_v135_1" formatted="false">La tecla Inicio ya no cambia la emisora de radio</string>
+    <string name="news_v135_2" formatted="false">Icono nuevo</string>
+    <string name="news_v135_3" formatted="false">Luces y neumáticos en la figura del coche (se activa en Ajustes)</string>
 </resources>

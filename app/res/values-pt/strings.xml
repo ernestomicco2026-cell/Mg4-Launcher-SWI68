@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Câmara dos piscas também com o MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Quadro do mapa sem deformações</string>
     <string name="news_v134_5" formatted="false">Android Auto e CarPlay no quadro do mapa sem deformações nem cortes</string>
+    <string name="chk_home_radio" formatted="false">Início sem mudança de estação</string>
+    <string name="set_figure_title" formatted="false">Luzes e pneus na figura do carro</string>
+    <string name="set_figure_sub" formatted="false">Faróis, piscas a piscar e temperatura dos pneus ao lado da pressão. Em andamento só o que o carro já dá</string>
+    <string name="news_v135_1" formatted="false">A tecla Início já não muda a estação de rádio</string>
+    <string name="news_v135_2" formatted="false">Ícone novo</string>
+    <string name="news_v135_3" formatted="false">Luzes e pneus na figura do carro (ativar nas Definições)</string>
 </resources>

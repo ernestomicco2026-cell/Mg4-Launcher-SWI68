@@ -893,4 +893,10 @@
     <string name="news_v134_3" formatted="false">Kamera kierunkowskazów także z MG4 Vista</string>
     <string name="chk_map_tile" formatted="false">Okno mapy bez zniekształceń</string>
     <string name="news_v134_5" formatted="false">Android Auto i CarPlay w oknie mapy bez zniekształceń i przycięć</string>
+    <string name="chk_home_radio" formatted="false">Ekran główny bez zmiany stacji</string>
+    <string name="set_figure_title" formatted="false">Światła i opony na rysunku auta</string>
+    <string name="set_figure_sub" formatted="false">Reflektory, migające kierunkowskazy i temperatura opon obok ciśnienia. W czasie jazdy tylko to, co auto już podaje</string>
+    <string name="news_v135_1" formatted="false">Przycisk Home nie zmienia już stacji radiowej</string>
+    <string name="news_v135_2" formatted="false">Nowa ikona</string>
+    <string name="news_v135_3" formatted="false">Światła i opony na rysunku auta (włącz w Ustawieniach)</string>
 </resources>

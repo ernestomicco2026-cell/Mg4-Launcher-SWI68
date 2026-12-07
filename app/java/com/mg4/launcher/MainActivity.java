@@ -525,6 +525,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.3.5":
+                return new int[]{R.string.news_v135_1, R.string.news_v135_2, R.string.news_v135_3};
             case "1.3.4":
                 return new int[]{R.string.news_v134_1, R.string.news_v134_2, R.string.news_v134_3, R.string.news_v134_4, R.string.news_v134_5};
             case "1.3.3":
@@ -756,7 +758,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.NetGate.setAsker(this::askDataDownload);
         com.mg4.launcher.svc.RetroReturn.noteLauncherShown("ritorno nello stack (la telecamera era sopra il launcher)");
         // 1.0.3: tornando dall'app Radio l'elenco delle stazioni si rilegge subito
-        if (media != null) media.refreshRadioLists("ritorno nel launcher");
+        if (media != null) media.refreshRadioLists(com.mg4.launcher.svc.MediaClient.HOME_RETURN);
         // 1.0.3: stato del telefono riletto (riquadro "Preferiti telefono"), anche se gli avvisi del servizio non arrivano
         com.mg4.launcher.svc.PhoneClient.get(this).refresh();
         if (wrongFirmware) {

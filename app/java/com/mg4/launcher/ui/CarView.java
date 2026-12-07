@@ -56,6 +56,30 @@ public final class CarView extends View {
     /** Fari accesi (anabbaglianti o posizione) disegnati sull'auto. */
     private boolean lights;
     private final Paint beamPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /**
+     * 1.3.5 (issue SWI69 #10, come la SWI69 0.6.5, «Luci e gomme» accesa): fari distinti (0 spenti, 1 posizione,
+     * 2 anabbaglianti, 3 abbaglianti; -1 = come prima, solo {@link #setLights}) e frecce (leva 0 spenta, 1 sinistra,
+     * 2 destra, 3 quattro frecce). Il lampeggio è disegnato dal launcher a 1 Hz (500 ms acceso, 500 ms spento): la leva
+     * non dice la fase della lampada, e 60 lampeggi al minuto è il minimo di legge, quindi mai più veloce del vero.
+     * Si ridisegna solo con la vista sullo schermo: con la home dietro o lo schermo spento il giro si ferma.
+     */
+    private int beamLevel = -1, lever;
+    private boolean blinkOn;
+    private final Paint turnPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path arrow = new android.graphics.Path();
+    private static final long BLINK_MS = 500;
+    private final Runnable blink = new Runnable() {
+        @Override
+        public void run() {
+            if (lever <= 0 || !isShown() || getWindowVisibility() != VISIBLE) {
+                blinkOn = false;
+                return;
+            }
+            blinkOn = !blinkOn;
+            invalidate();
+            postDelayed(this, BLINK_MS);
+        }
+    };
 
     public CarView(Context c) {
         super(c);
@@ -111,6 +135,42 @@ public final class CarView extends View {
         invalidate();
     }
 
+    /** 1.3.5: fari e frecce per la figura con «Luci e gomme» accesa; beam -1 torna al disegno di prima. */
+    public void setFigure(int beam, int leverNow) {
+        int lv = leverNow < 0 ? 0 : leverNow;
+        if (beam == beamLevel && lv == lever) return;
+        beamLevel = beam;
+        boolean was = lever > 0;
+        lever = lv;
+        if (lever > 0 && !was) {
+            removeCallbacks(blink);
+            blinkOn = true;
+            postDelayed(blink, BLINK_MS);
+        } else if (lever == 0) {
+            removeCallbacks(blink);
+            blinkOn = false;
+        }
+        invalidate();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int v) {
+        super.onWindowVisibilityChanged(v);
+        removeCallbacks(blink);
+        if (v == VISIBLE && lever > 0) {
+            blinkOn = true;
+            postDelayed(blink, BLINK_MS);
+        } else {
+            blinkOn = false;
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(blink);
+        super.onDetachedFromWindow();
+    }
+
     // ---- geometria: serve anche all'animazione di ricarica (stesso riquadro, stessi centri ruota) --
 
     /** Scala del riquadro in una vista w×h (stessa formula di onDraw). */
@@ -156,7 +216,55 @@ public final class CarView extends View {
         c.drawBitmap(body, null, dst, plain);
         if (blackRoof && roof != null) c.drawBitmap(roof, null, dst, roofLayer);
         drawWheels(c, s, left, top);
-        if (lights) drawLights(c, s, left, top);
+        if (beamLevel >= 0) {
+            // 1.3.5: posizione = solo fari e fanali, anabbaglianti = più il fascio, abbaglianti = fascio più lungo
+            if (beamLevel >= 1 && lightsBmp != null) c.drawBitmap(lightsBmp, null, dst, plain);
+            if (beamLevel >= 2) drawBeam(c, s, left, top, beamLevel == 3);
+        } else if (lights) {
+            drawLights(c, s, left, top);
+        }
+        if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+    }
+
+    /** 1.3.5: fascio davanti al faro; abbaglianti più lungo e più chiaro. */
+    private void drawBeam(Canvas c, float s, float left, float top, boolean high) {
+        float fx = left + 73 * s, fy = top + 171 * s;
+        float r = (high ? 300 : 188) * s, cx = fx - (high ? 90 : 50) * s;
+        int a0 = high ? 0x88 : 0x66, a1 = high ? 0x33 : 0x22;
+        beamPaint.setShader(new RadialGradient(cx, fy + 8 * s, r, new int[]{(a0 << 24) | 0xFFF6D8, (a1 << 24) | 0xFFF6D8, 0x00FFF6D8},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        c.save();
+        c.scale(1f, high ? 0.32f : 0.38f, cx, fy + 8 * s);
+        c.drawCircle(cx, fy + 8 * s, r, beamPaint);
+        c.restore();
+    }
+
+    /** 1.3.5: freccia accesa: luce ambra sul faro e sul fanale e una freccia sopra l'auto dal lato della leva. */
+    private void drawTurn(Canvas c, float s, float left, float top) {
+        int amber = 0xFFFFB020;
+        float[][] lamps = {{44f, 176f}, {905f, 104f}};
+        for (float[] l : lamps) {
+            float x = left + l[0] * s, y = top + l[1] * s, r = 38 * s;
+            turnPaint.setShader(new RadialGradient(x, y, r, new int[]{0xEEFFB020, 0x66FFB020, 0x00FFB020}, new float[]{0f, 0.45f, 1f},
+                    Shader.TileMode.CLAMP));
+            c.drawCircle(x, y, r, turnPaint);
+        }
+        turnPaint.setShader(null);
+        turnPaint.setColor(amber);
+        float y = top + 20 * s, h = 26 * s, w = 22 * s;
+        if (lever == 1 || lever == 3) arrowAt(c, left + 150 * s, y, -1, w, h);   // sinistra: punta a sinistra (verso il muso)
+        if (lever == 2 || lever == 3) arrowAt(c, left + 925 * s, y, 1, w, h);
+    }
+
+    /** Triangolo centrato in (x, y), largo w e alto h, con la punta verso dir (-1 sinistra, 1 destra). */
+    private void arrowAt(Canvas c, float x, float y, int dir, float w, float h) {
+        float tip = x + dir * w / 2f, back = x - dir * w / 2f;
+        arrow.reset();
+        arrow.moveTo(back, y - h / 2f);
+        arrow.lineTo(back, y + h / 2f);
+        arrow.lineTo(tip, y);
+        arrow.close();
+        c.drawPath(arrow, turnPaint);
     }
 
     /** Fari e fanali accesi dal render di notte, più un fascio morbido davanti al faro (muso a sinistra). */

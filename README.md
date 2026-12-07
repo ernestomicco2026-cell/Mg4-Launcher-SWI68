@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.3.4.apk"><img alt="Scarica / Download 1.3.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.3.5.apk"><img alt="Scarica / Download 1.3.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -401,6 +401,12 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.3.5
+Correzioni
+- Il tasto Home non cambia più la stazione radio
+- Icona nuova
+- Luci e gomme sulla figura dell'auto (da accendere in Impostazioni)
 
 #### 1.3.4
 Correzioni
@@ -1241,6 +1247,12 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.3.5
+Fixes
+- The Home key no longer changes the radio station
+- New icon
+- Lights and tyres on the car picture (turn it on in Settings)
 
 #### 1.3.4
 Fixes

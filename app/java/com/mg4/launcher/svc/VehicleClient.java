@@ -197,6 +197,14 @@ public final class VehicleClient {
         public String insideSource = "";
         /** Fari: 1 anabbaglianti/posizione accesi, 0 spenti, -1 non leggibile. */
         public int lights = -1;
+        /**
+         * 1.3.5 (issue SWI69 #10, come la SWI69 0.6.5): figura dell'auto con «Luci e gomme» accesa. Anabbaglianti 0/1,
+         * posizione (3 = accese), leva dei fari (2 = accesi) come già letti per {@link #lights}; abbaglianti 0/1
+         * (MAIN_BEAM_LGHT), leva delle frecce 0/1/2/3, temperatura gomme in °C (AS, AD, PS, PD); -1 / NaN = non letti.
+         */
+        public int lowBeam = -1, sideLight = -1, lightSwitch = -1;
+        public int highBeam = -1, lever = -1;
+        public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         /** Velocità dal servizio veicolo (grezza, NaN se non letta) e marcia (valore grezzo, MIN_VALUE se non letta). */
         public float speedRaw = Float.NaN;
         public int gearRaw = Integer.MIN_VALUE;
@@ -710,6 +718,83 @@ public final class VehicleClient {
         s.insideTemp = insideCache;
         s.insideSource = insideSrc;
         s.lights = lightsState;
+        s.lowBeam = lowBeamNow;
+        s.sideLight = sideLightNow;
+        s.lightSwitch = lightSwitchNow;
+        readFigure(s);   // 1.3.5
+    }
+
+    // ---- 1.3.5 (issue SWI69 #10, come la SWI69 0.6.5): luci e gomme sulla figura dell'auto ----------------------------
+
+    /** Impostazioni → Home «Luci e gomme sulla figura dell'auto» (spenta di serie): la imposta la home. */
+    public static volatile boolean figureWanted;
+    /** Abbaglianti (YFVehicleProperty.MAIN_BEAM_LGHT, CarLampManager SWI68: 0 spenti, 1 accesi). */
+    static final int MAIN_BEAM_LGHT = 555782943;
+    /** Leva delle frecce nel CarService (YFVehicleProperty.DIRCN_IND_LAMP, CarLampManager SWI68: 0, 1 sx, 2 dx, 3). */
+    static final int DIRCN_IND_LAMP = 557880102;
+    private long figureTempAt;
+    private int figureHigh = -1;
+    private final float[] figureTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
+    private String figureTempRaw = "", figureLast = "";
+
+    /**
+     * Valori per la figura. Con l'opzione spenta non si legge niente. In P e ferma: abbaglianti e leva a ogni giro,
+     * temperatura gomme ogni 5 s (le stesse proprietà che il modulo nel quadro legge già). In marcia (o marcia non
+     * ancora letta) nessuna chiamata nuova: abbaglianti e temperatura non si mostrano, la leva arriva solo dalla
+     * telecamera delle frecce se è già accesa.
+     */
+    private void readFigure(State s) {
+        if (!figureWanted) {
+            figureHigh = -1;
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+            figureLast = "";
+            return;
+        }
+        boolean stopped = SafetyPause.parked() == 1;
+        String leverSrc = "telecamera frecce";
+        if (stopped && props != null && props.ready()) {
+            int hb = props.getBoolQuiet(MAIN_BEAM_LGHT);
+            figureHigh = hb == Integer.MIN_VALUE ? -1 : hb;   // non leggibile = non si mostra
+            // leva: proprietà AVM (auto con la 360°), altrimenti il CarService (come la SWI69)
+            if (TurnSignal.avmPresent()) {
+                s.lever = TurnSignal.read();
+                leverSrc = "AVM";
+            } else {
+                int n = props.getIntQuiet(DIRCN_IND_LAMP);
+                s.lever = n == Integer.MIN_VALUE ? -1 : n >= 1 && n <= 3 ? n : 0;
+                leverSrc = n == Integer.MIN_VALUE ? "non leggibile" : "CarService";
+            }
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - figureTempAt > 5000) {
+                figureTempAt = now;
+                StringBuilder raw = new StringBuilder();
+                boolean allZero = true;
+                int[] v = new int[4];
+                for (int i = 0; i < 4; i++) {
+                    v[i] = props.getIntQuiet(ClusterModule.TIRE_TEMP[i]);
+                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+                }
+                // valore in °C (come nel modulo nel quadro); fuori da -30..110 o tutti 0 = non mostrata
+                for (int i = 0; i < 4; i++) figureTemp[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
+                figureTempRaw = raw.toString();
+            }
+        } else {
+            figureHigh = -1;
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+            s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
+        }
+        s.highBeam = figureHigh;
+        System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);
+        String desc = (stopped ? "in P" : "in marcia: niente letture nuove") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
+                + " · abbaglianti " + s.highBeam + " · leva " + s.lever + " (" + leverSrc + ")"
+                + " · gomme °C grezzo " + (figureTempRaw.isEmpty() ? "—" : figureTempRaw);
+        Diag.putQuiet("home.figura", desc);
+        // riga nel log solo quando cambia qualcosa (non a ogni giro)
+        if (!desc.equals(figureLast)) {
+            figureLast = desc;
+            Diag.put("home.figura", desc);
+        }
     }
 
     // ---- 1.0.2 (issue #8): temperatura interna --------------------------------------------------
@@ -772,6 +857,8 @@ public final class VehicleClient {
 
     // ---- 1.0.2: fari (auto disegnata e tema giorno/notte) ----------------------------------------
     private static volatile int lightsState = -1;
+    /** 1.3.5: valori grezzi già letti in readLights (per la figura): -1 non letti. */
+    private static volatile int lowBeamNow = -1, sideLightNow = -1, lightSwitchNow = -1;
     private static volatile String lightsDesc = "non letti";
 
     /** Fari accesi (anabbaglianti o posizione): 1 sì, 0 no, -1 non leggibili. */
@@ -820,6 +907,9 @@ public final class VehicleClient {
         }
         int before = lightsState;
         lightsState = v;
+        lowBeamNow = beam == null ? -1 : beam;
+        sideLightNow = side == null ? -1 : side;
+        lightSwitchNow = lever == null ? -1 : lever;
         // 1.0.6 (issue #43): fari prima non leggibili (CarService non pronto) e ora sì: il tema si ridecide subito
         if (before < 0 && v >= 0) DayNight.redecideNow("fari leggibili (" + (v == 1 ? "accesi" : "spenti") + ")");
         lightsDesc = "fonte " + src + " · anabbaglianti " + (beam == null ? "?" : beam) + " · posizione " + (side == null ? "?" : side)

@@ -32,6 +32,11 @@ public final class TurnSignal {
         }
     }
 
+    /** 1.3.5: la proprietà dell'AVM c'è (auto con la 360°)? Senza, {@link #read()} dà sempre OFF. */
+    public static boolean avmPresent() {
+        return !value(PROP).isEmpty();
+    }
+
     private static String value(String key) {
         try {
             if (!probed) {
