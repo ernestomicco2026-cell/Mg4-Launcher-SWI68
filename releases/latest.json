@@ -1,6 +1,6 @@
 {
-  "version": "1.3.5",
-  "apk": "releases/MG4Launcher-1.3.5.apk",
+  "version": "1.3.6",
+  "apk": "releases/MG4Launcher-1.3.6.apk",
   "size": 1612920,
-  "notes": "Il tasto Home non cambia più la stazione radio. Icona nuova. Luci e gomme sulla figura dell'auto (da accendere in Impostazioni)."
+  "notes": "Il tasto Home non cambia mai la stazione."
 }

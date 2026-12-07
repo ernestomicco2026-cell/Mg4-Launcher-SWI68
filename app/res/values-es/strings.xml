@@ -899,4 +899,5 @@
     <string name="news_v135_1" formatted="false">La tecla Inicio ya no cambia la emisora de radio</string>
     <string name="news_v135_2" formatted="false">Icono nuevo</string>
     <string name="news_v135_3" formatted="false">Luces y neumáticos en la figura del coche (se activa en Ajustes)</string>
+    <string name="news_v136_1" formatted="false">La tecla Inicio nunca cambia la emisora</string>
 </resources>

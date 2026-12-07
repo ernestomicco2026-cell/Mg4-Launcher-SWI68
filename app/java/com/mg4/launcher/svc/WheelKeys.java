@@ -34,15 +34,99 @@ public final class WheelKeys {
                     int code = i.getIntExtra("KEY_CODE", -1);
                     boolean down = i.getBooleanExtra("DOWN", false), lp = i.getBooleanExtra("LONG_PRESS", false);
                     note(code, down, lp);
+                    // 1.3.6: filtro all'ingresso. Un tasto di sistema (Home, Indietro, Menu, accensione, app recenti,
+                    // chiamata; volume e muto se arriva il loro codice Android) non arriva mai a chi aspetta
+                    // avanti/indietro. Volume e muto SAIC (1, 2, 3) passano come prima, ma direction() per loro dà 0.
+                    String sys = refused(code, i.getIntExtra(RAW_EXTRA, -1));
+                    if (sys != null) {
+                        refuse(code, sys);
+                        return;
+                    }
                     Listener l = probe;
                     if (l != null) l.onKey(code, down, lp);
                 }
             }, new IntentFilter(ACTION));
             registered = true;
             Diag.put("media.tastiVolante", "in ascolto (" + ACTION + ") · nessun tasto visto finora");
+            Diag.put("tasti.volante", "filtro attivo: Home, Indietro, Menu, accensione, app recenti, volume, muto e chiamata"
+                    + " non sono mai avanti/indietro · avanti/indietro solo KEY_CODE 5/4 · il launcher non manda comandi");
         } catch (Throwable e) {
             Diag.error("media.tastiVolante", e.toString());
         }
+    }
+
+    /**
+     * 1.3.6 (come la SWI69 0.6.6): tasti di sistema e di navigazione, con i codici KeyEvent di Android. Non sono MAI
+     * avanti/indietro e non cambiano mai stazione o sorgente. Sulla SWI68 questo broadcast porta codici SAIC (1..16),
+     * non codici Android: il codice Android grezzo si guarda solo se SystemUI lo aggiunge (extra RAW_EXTRA, oggi assente).
+     * Attenzione: i codici SAIC 4 e 5 sono indietro/avanti al volante e NON vanno confusi con KEYCODE_BACK (4) e
+     * KEYCODE_CALL (5).
+     */
+    private static final android.util.SparseArray<String> EXCLUDED = new android.util.SparseArray<>();
+    static {
+        EXCLUDED.put(3, "Home");                 // KEYCODE_HOME
+        EXCLUDED.put(4, "Indietro");             // KEYCODE_BACK
+        EXCLUDED.put(5, "Chiamata");             // KEYCODE_CALL
+        EXCLUDED.put(6, "Riaggancia");           // KEYCODE_ENDCALL
+        EXCLUDED.put(24, "Volume +");            // KEYCODE_VOLUME_UP
+        EXCLUDED.put(25, "Volume −");            // KEYCODE_VOLUME_DOWN
+        EXCLUDED.put(26, "Accensione");          // KEYCODE_POWER
+        EXCLUDED.put(82, "Menu");                // KEYCODE_MENU
+        EXCLUDED.put(84, "Cerca");               // KEYCODE_SEARCH
+        EXCLUDED.put(85, "Play/pausa");          // KEYCODE_MEDIA_PLAY_PAUSE
+        EXCLUDED.put(86, "Stop");                // KEYCODE_MEDIA_STOP
+        EXCLUDED.put(91, "Microfono muto");      // KEYCODE_MUTE
+        EXCLUDED.put(126, "Play");               // KEYCODE_MEDIA_PLAY
+        EXCLUDED.put(127, "Pausa");              // KEYCODE_MEDIA_PAUSE
+        EXCLUDED.put(164, "Muto");               // KEYCODE_VOLUME_MUTE
+        EXCLUDED.put(187, "App recenti");        // KEYCODE_APP_SWITCH
+        EXCLUDED.put(219, "Assistente");         // KEYCODE_ASSIST
+        EXCLUDED.put(220, "Luminosità −");       // KEYCODE_BRIGHTNESS_DOWN
+        EXCLUDED.put(221, "Luminosità +");       // KEYCODE_BRIGHTNESS_UP
+        EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
+        EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
+        EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
+    }
+    /** Extra del broadcast grezzo com.saic.keyevent.hardkey.report (codice Android): qui solo se SystemUI lo copia. */
+    static final String RAW_EXTRA = "android.intent.extra.hardkey.keycode";
+    /** Codice SAIC del tasto telefono (SystemUI: 291 → 16). */
+    static final int SAIC_PHONE = 16;
+
+    /** Nome del tasto di sistema per un codice KeyEvent di Android, null se non è un tasto di sistema. */
+    public static String excluded(int androidCode) {
+        return androidCode < 0 ? null : EXCLUDED.get(androidCode);
+    }
+
+    /** Nome del tasto di sistema se il tasto va rifiutato, null se passa. */
+    static String refused(int saicCode, int rawAndroidCode) {
+        String raw = excluded(rawAndroidCode);
+        if (raw != null) return raw;
+        if (saicCode == SAIC_PHONE) return "Chiamata";
+        return null;
+    }
+
+    /**
+     * Direzione di un tasto SAIC: +1 avanti (5), −1 indietro (4), 0 per tutto il resto (volume, muto, telefono, clima,
+     * codici sconosciuti). È l'unica regola usata per dire "avanti/indietro".
+     */
+    public static int direction(int saicCode) {
+        return saicCode == 5 ? 1 : saicCode == 4 ? -1 : 0;
+    }
+
+    private static int refusedCount;
+    private static long lastAt;
+    private static int lastCode = -1;
+
+    private static synchronized void refuse(int code, String sys) {
+        refusedCount++;
+        Diag.put("tasti.volante", "rifiutato KEY_CODE " + code + " (" + sys + ": tasto di sistema, mai avanti/indietro) · rifiutati "
+                + refusedCount);
+    }
+
+    /** Ultimo tasto visto negli ultimi ms millisecondi, "nessuno" altrimenti (per il log radio.ritornoHome). */
+    public static synchronized String recent(long ms) {
+        if (lastCode < 0 || android.os.SystemClock.elapsedRealtime() - lastAt > ms) return "nessuno";
+        return lastCode + " (" + name(lastCode) + ")";
     }
 
     /** Prova del Controllo funzioni: riceve i tasti finché non si rimette null. */
@@ -57,12 +141,15 @@ public final class WheelKeys {
             case 3: return "muto";
             case 4: return "indietro";
             case 5: return "avanti";
+            case 16: return "telefono";
             default: return "codice " + code;
         }
     }
 
     private static synchronized void note(int code, boolean down, boolean lp) {
         count++;
+        lastCode = code;
+        lastAt = android.os.SystemClock.elapsedRealtime();
         Integer n = perCode.get(code);
         perCode.put(code, n == null ? 1 : n + 1);
         StringBuilder sb = new StringBuilder();

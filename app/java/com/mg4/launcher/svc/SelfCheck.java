@@ -702,7 +702,7 @@ public final class SelfCheck {
                 final int[] seen = {-1};
                 Object lock = new Object();
                 WheelKeys.setProbe((code, down, lp) -> {
-                    if (code == 4 || code == 5) synchronized (lock) {
+                    if (WheelKeys.direction(code) != 0) synchronized (lock) {
                         seen[0] = code;
                         lock.notifyAll();
                     }

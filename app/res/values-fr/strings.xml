@@ -899,4 +899,5 @@
     <string name="news_v135_1" formatted="false">La touche Accueil ne change plus la station de radio</string>
     <string name="news_v135_2" formatted="false">Nouvelle icône</string>
     <string name="news_v135_3" formatted="false">Feux et pneus sur le dessin de la voiture (à activer dans Réglages)</string>
+    <string name="news_v136_1" formatted="false">La touche Accueil ne change jamais la station</string>
 </resources>

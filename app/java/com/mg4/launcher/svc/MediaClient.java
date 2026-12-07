@@ -2599,7 +2599,10 @@ public final class MediaClient {
             homeReturns++;
             if (!after.equals(homeStationBefore)) {
                 homeChanges++;
-                homeChangeLast = homeStationBefore + " → " + after;
+                // 1.3.6: ora del cambio e ultimo tasto al volante (per capire se c'entra un tasto)
+                homeChangeLast = homeStationBefore + " → " + after + " alle "
+                        + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date())
+                        + " · tasto al volante negli ultimi 5 s: " + WheelKeys.recent(5000);
             }
             Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
                     + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : ""));
