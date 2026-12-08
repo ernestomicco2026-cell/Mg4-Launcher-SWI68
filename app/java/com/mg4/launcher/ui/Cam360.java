@@ -32,7 +32,33 @@ public final class Cam360 {
 
     private static String lastDiag = "";
 
+    /**
+     * 1.3.7 (issue #62 di Bootino): app 360 sostitutive note, nell'ordine in cui compaiono nelle impostazioni. Nomi
+     * propri (non si traducono). MG4 Vista è la preferita per "Automatica" se ce n'è più d'una.
+     */
+    public static final String VISTA_PKG = "com.mg4.cam360";
+    public static final String[][] KNOWN = {
+            {"com.drivehub.kamera", "MG4-360-Camera-App"},
+            {VISTA_PKG, "MG4 Vista"},
+            {"com.mg4mod.view360", "MG4 Camera Mod"},
+    };
+
     private Cam360() {}
+
+    /** 1.3.7: app 360 note installate e apribili (pacchetto, nome), nell'ordine di {@link #KNOWN}. */
+    public static java.util.List<String[]> knownInstalled(Context c) {
+        java.util.List<String[]> l = new java.util.ArrayList<>();
+        for (String[] k : KNOWN) if (installed(c, k[0]) && launchable(c, k[0])) l.add(k);
+        return l;
+    }
+
+    /** 1.3.7: scelta "Automatica": l'app sostitutiva installata (MG4 Vista se più d'una), null = nessuna (originale). */
+    public static String autoPackage(Context c) {
+        java.util.List<String[]> l = knownInstalled(c);
+        if (l.isEmpty()) return null;
+        if (l.size() > 1) for (String[] k : l) if (VISTA_PKG.equals(k[0])) return k[0];
+        return l.get(0)[0];
+    }
 
     /** True se c'è l'app originale della telecamera 360 (l'auto ha la telecamera). */
     public static boolean hasOriginal(Context c) {
@@ -95,6 +121,14 @@ public final class Cam360 {
         String note = "";
         if (Prefs.CAM_HIDDEN.equals(v)) {
             t = new Target(HIDDEN, null, null, "");
+        } else if (Prefs.CAM_AUTO.equals(v)) {
+            // 1.3.7: automatica
+            String pkg = autoPackage(c);
+            if (pkg != null) t = new Target(APP, pkg, null, label(c, pkg));
+            else {
+                t = def(orig);
+                note = " (automatica: nessuna app 360 sostitutiva installata, " + (orig ? "originale)" : "originale assente: nascosto)");
+            }
         } else if (Prefs.CAM_MG4.equals(v)) {
             String pkg = mg4Package(c);
             if (pkg != null) t = new Target(MG4, pkg, null, label(c, pkg));
@@ -119,7 +153,7 @@ public final class Cam360 {
         String kind = t.kind == ORIGINAL ? "360 originale" : t.kind == MG4 ? "MG4 360 " + t.pkg
                 : t.kind == APP ? "app " + t.pkg : "nascosto";
         // 1.0.9: lo stato vero dell'originale (attiva / SPENTA), non solo "il pacchetto c'è"
-        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · telecamera originale "
+        String d = "scelta " + (v.isEmpty() ? "predefinita" : Prefs.CAM_AUTO.equals(v) ? "automatica" : v) + " → " + kind + note + " · telecamera originale "
                 + com.mg4.launcher.svc.OrigCamera.read(c).text() + " · app 360 sostitutiva " + subName(c);
         if (!d.equals(lastDiag)) {
             lastDiag = d;

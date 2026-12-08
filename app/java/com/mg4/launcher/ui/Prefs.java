@@ -565,6 +565,18 @@ public final class Prefs {
         return AA_PANEL_MG4LINK.equals(aaPanel());
     }
 
+    /**
+     * 1.3.7 (punto 8C): al collegamento del telefono Android Auto / CarPlay va nel riquadro mappe invece che a tutto
+     * schermo. SPENTA di serie (tutto schermo, come prima). Vale solo con il riquadro del launcher (aaWindow).
+     */
+    public boolean aaConnectTile() {
+        return sp.getBoolean("aaCollegamentoRiquadro", false);
+    }
+
+    public void setAaConnectTile(boolean b) {
+        sp.edit().putBoolean("aaCollegamentoRiquadro", b).apply();
+    }
+
     /** 1.1.0: Android Auto / CarPlay nel riquadro dal launcher (schermo virtuale; prima la prova 1.0.8). */
     public boolean aaWindow() {
         return AA_PANEL_LAUNCHER.equals(aaPanel());
@@ -657,6 +669,8 @@ public final class Prefs {
 
     /** Tasto 360 della barra: "" predefinito, "orig", "mg4", "app:<pacchetto>", "nascosto". */
     public static final String CAM_ORIGINAL = "orig", CAM_MG4 = "mg4", CAM_APP = "app:", CAM_HIDDEN = "nascosto";
+    /** 1.3.7 (issue #62): "Automatica" = l'app 360 sostitutiva installata (MG4 Vista se più d'una), altrimenti l'originale. */
+    public static final String CAM_AUTO = "auto";
 
     public String cam360() {
         return sp.getString("tasto360", "");

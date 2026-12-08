@@ -60,6 +60,10 @@
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     <!-- nel log anche i crash dei servizi dell'auto (es. radio), per capirne la causa -->
     <uses-permission android:name="android.permission.READ_LOGS" />
+    <!-- 1.3.7: con READ_LOGS serve per leggere il DropBox di Android dopo un riavvio inatteso (firma platform) -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- 1.3.7: studio della SystemUI (dumpsys statusbar una volta all'avvio, solo lettura) -->
+    <uses-permission android:name="android.permission.DUMP" />
     <!-- 0.8.2: riavvio del dongle CarPlay/AA (permesso USB e reset della porta, arresto del servizio Allgo) -->
     <uses-permission android:name="android.permission.MANAGE_USB" />
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />

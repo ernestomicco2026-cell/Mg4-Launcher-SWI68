@@ -900,4 +900,19 @@
     <string name="news_v135_2" formatted="false">Ícone novo</string>
     <string name="news_v135_3" formatted="false">Luzes e pneus na figura do carro (ativar nas Definições)</string>
     <string name="news_v136_1" formatted="false">A tecla Início nunca muda a estação</string>
+    <string name="set_aa_connect" formatted="false">Ao ligar o telemóvel</string>
+    <string name="set_aa_connect_sub" formatted="false">Onde abre o Android Auto / CarPlay quando ligas o telemóvel</string>
+    <string name="aa_connect_full" formatted="false">Ecrã inteiro</string>
+    <string name="aa_connect_tile" formatted="false">No painel do mapa</string>
+    <string name="chk_radio_tap" formatted="false">Toque na lista de estações</string>
+    <string name="cam360_auto" formatted="false">Automática</string>
+    <string name="chk_study_windows" formatted="false">Estudo: vidros (só leitura)</string>
+    <string name="chk_study_clima" formatted="false">Estudo: ecrã do clima ao ligar</string>
+    <string name="chk_systemui" formatted="false">Estudo da SystemUI (só leitura)</string>
+    <string name="news_v137_1" formatted="false">CarPlay e Android Auto completos no painel do mapa, sem cortes; «Abrir em ecrã inteiro» já não deixa o ecrã preto</string>
+    <string name="news_v137_2" formatted="false">Nova opção: CarPlay ou Android Auto no painel do mapa ao ligar o telemóvel (desligada de origem)</string>
+    <string name="news_v137_3" formatted="false">Botão 360: escolhe que app abre (Automática, 360 original, MG4 Vista e as outras apps 360)</string>
+    <string name="news_v137_4" formatted="false">Lista de estações: o toque toca exatamente a estação tocada</string>
+    <string name="news_v137_5" formatted="false">As apps abertas ficam à frente: Voltar e gestos já não desaparecem sobre as apps</string>
+    <string name="news_v137_6" formatted="false">Câmara dos piscas mais estável (obrigado a lukeet332)</string>
 </resources>

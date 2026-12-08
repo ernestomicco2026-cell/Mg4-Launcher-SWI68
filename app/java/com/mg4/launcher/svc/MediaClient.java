@@ -121,6 +121,8 @@ public final class MediaClient {
         public String radioFreq = "";      // es. "101,5"
         public String radioUnit = "MHz";
         public String stationKey = "";     // stazione in onda (per evidenziarla tra i preferiti)
+        /** 1.3.7: frequenza della stazione FM/AM in onda (kHz), 0 per il DAB: l'FM in onda si riconosce da qui, non dal nome RDS. */
+        public int radioKhz;
         public Bitmap logo;                // logo della stazione in onda, se disponibile
         public List<Station> favorites = new ArrayList<>();
         public List<Station> stations = new ArrayList<>();   // stazioni trovate sulla banda attuale
@@ -1032,6 +1034,7 @@ public final class MediaClient {
         }
         Diag.putQuiet("proiezione", "fonte " + projSrc + " · " + (s.deviceType == DEV_AAUTO ? "AA" : s.deviceType == DEV_CARPLAY ? "CarPlay" : "nessuna"));
         if (radioInsteadOfPhoneAt != 0 && s.deviceType != 0) phoneArrivedLate(s);
+        AaConnect.onDevice(ctx, s.deviceType);   // 1.3.7 (punto 8C): collegamento del telefono
 
         // sorgenti disponibili (come la lista dell'originale)
         s.sources.add(SRC_RADIO);
@@ -1256,6 +1259,7 @@ public final class MediaClient {
                         s.radioUnit = p.radioUnit;
                         s.radioBand = p.radioBand;
                         s.stationKey = p.stationKey;
+                        s.radioKhz = p.radioKhz;
                         s.logo = p.logo;
                         s.favorites = p.favorites;
                         s.stations = p.stations;
@@ -1308,6 +1312,7 @@ public final class MediaClient {
                     s.radioBand = type;
                     String stName = type == BAND_DAB && service != null ? new String(service).trim() : nz(name);
                     s.stationKey = StationLogos.key(type, sid, khz, stName);
+                    s.radioKhz = type == BAND_DAB ? 0 : khz;
                     if (type == BAND_DAB) {
                         s.radioFreq = "DAB";
                         s.radioUnit = ensemble != null ? new String(ensemble).trim() : "";
@@ -2639,6 +2644,9 @@ public final class MediaClient {
     };
 
     private void registerRadioListener() {
+        // 1.3.7: riga come la SWI69 0.6.7; sulla SWI68 la home non ha il pulsante Cerca
+        Diag.putQuiet("radio.ricerca", "pulsante Cerca non presente sulla SWI68: il launcher non chiede mai una ricerca al servizio "
+                + "(si fa dall'app Radio); l'elenco si rilegge quando il servizio avvisa");
         if (radList != 22) {
             Diag.put("radio.ascolto", "non registrato: tabella codici " + radTable + " (elenco riletto ogni 30 s e al ritorno nel launcher)");
             return;
@@ -2869,6 +2877,52 @@ public final class MediaClient {
         radioHoldUntil = android.os.SystemClock.uptimeMillis() + 3000;
     }
 
+    /** 1.3.7: esito dell'ultimo tocco sull'elenco (per il Controllo funzioni): null = nessun tocco in questo avvio. */
+    private static volatile String lastTap;
+    private static volatile boolean lastTapOk;
+
+    public static String lastTap() {
+        return lastTap;
+    }
+
+    public static boolean lastTapOk() {
+        return lastTapOk;
+    }
+
+    /**
+     * 1.3.7 (controllo dalla SWI69 0.6.7): tocco su una riga dell'elenco stazioni. Sintonizza esattamente quella
+     * stazione (stessa frequenza FM, stesso servizio DAB); dopo 2 s rilegge la stazione in onda e, se non è quella,
+     * riprova UNA volta con la stessa sintonia diretta. Log radio.tocco.
+     */
+    public void tapStation(Station st, int row, int rows) {
+        tune(st);
+        Handler h = bg;
+        if (h == null) return;
+        h.postDelayed(() -> checkTap(st, row, rows, false), 2000);
+    }
+
+    private void checkTap(Station st, int row, int rows, boolean retried) {
+        State l = last;
+        boolean same = l != null && l.radioBand == st.band && (st.band == BAND_DAB ? st.key.equals(l.stationKey) : l.radioKhz == st.khz);
+        if (!same && !retried) {
+            tune(st);
+            Handler h = bg;
+            if (h != null) {
+                h.postDelayed(() -> checkTap(st, row, rows, true), 2000);
+                return;
+            }
+        }
+        String band = st.band == BAND_DAB ? "DAB" : st.band == BAND_AM ? "AM" : "FM";
+        String what = st.band == BAND_DAB ? st.label() + " (servizio " + Long.toHexString(st.sid) + ")"
+                : st.label() + " " + String.format(java.util.Locale.ROOT, "%.1f", st.khz / 1000f) + " (" + st.khz + ")";
+        String now = l == null ? "—" : l.radioBand == BAND_DAB ? l.stationKey : l.radioKhz + " kHz";
+        String r = "toccata " + band + " " + what + " · riga " + (row + 1) + " di " + rows + " · in onda dopo 2 s: " + now
+                + " · uguale " + (same ? "sì" : "no") + " · riprovato " + (retried ? "sì" : "no");
+        lastTap = r;
+        lastTapOk = same;
+        Diag.put("radio.tocco", r);
+    }
+
     /** Sintonizza una stazione dei preferiti e passa alla radio. */
     public void tune(Station st) {
         chosen = SRC_RADIO;
@@ -3016,6 +3070,7 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        AaConnect.userOpened();   // 1.3.7: aperta dall'utente: niente riquadro automatico
         // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
         // schermo e non resta "agganciato" allo schermo del riquadro
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper())

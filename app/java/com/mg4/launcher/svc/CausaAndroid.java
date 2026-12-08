@@ -1,0 +1,279 @@
+package com.mg4.launcher.svc;
+
+import android.content.Context;
+import android.os.DropBoxManager;
+import android.os.SystemClock;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/**
+ * 1.3.7: «CAUSA SECONDO ANDROID». Dopo un riavvio inatteso si legge quello che Android stesso ha salvato: le voci del
+ * DropBoxManager (permessi READ_LOGS e PACKAGE_USAGE_STATS, concessi alla firma platform) e, se leggibili,
+ * /proc/last_kmsg e /sys/fs/pstore/*. Solo testo tecnico: righe con nomi, reti, posizioni o rubrica si tolgono, gli
+ * indirizzi MAC restano con le ultime 4 cifre, i testi tra virgolette si tolgono. Al massimo 80 righe utili.
+ * <p>
+ * Ripiego: ogni lettura è chiusa in try/catch e limitata (64 kB per voce, 3 s in tutto); se non si legge niente la
+ * sezione lo dice, con il motivo per ogni fonte.
+ */
+public final class CausaAndroid {
+    static final String[] TAGS = {"SYSTEM_LAST_KMSG", "SYSTEM_RESTART", "SYSTEM_TOMBSTONE", "system_server_crash",
+            "system_server_watchdog", "system_app_anr", "SYSTEM_BOOT"};
+    /** Voci che da sole dicono che Android si è fermato (per la classificazione). */
+    static final String[] HARD = {"SYSTEM_RESTART", "system_server_crash", "system_server_watchdog"};
+    static final int MAX_LINES = 80;
+    static final int ENTRY_MAX = 64 * 1024;
+    static final long TIME_MAX_MS = 3000;
+
+    private static final Pattern USEFUL = Pattern.compile("(?i)(panic|oops|watchdog|wdt|bug:|unable to handle|pc is at|lr is at"
+            + "|call trace|backtrace|reboot|restart|reset|shutdown|thermal|oom|low ?memory|lowmemorykiller|killed process"
+            + "|fatal|exception|signal \\d+|abort|crash|died|hung|hang|timeout|power|voltage|brown|rcu_|deadlock|sysrq"
+            + "|boot.?reason|subject:|process:|build:|cause|error)");
+    private static final Pattern PRIVATE = Pattern.compile("(?i)(ssid|bssid|name\\s*[=:]|device_name|friendly|contact|phonebook"
+            + "|pbap|latitude|longitude|\\blat\\b|\\blon\\b|location|gps|nmea|account|email|@[a-z0-9-]+\\.[a-z]|imei|imsi|iccid|msisdn"
+            + "|phone ?number|caller|\\+\\d{6,})");
+    private static final Pattern MAC = Pattern.compile("(?i)\\b([0-9a-f]{2}[:-]){5}([0-9a-f]{2})\\b");
+    private static final Pattern VIN = Pattern.compile("\\b[A-HJ-NPR-Z0-9]{17}\\b");
+
+    /** Per le prove: fonte finta delle voci del DropBox (null = quella vera). */
+    interface Source {
+        List<Entry> entries(long sinceMs);
+    }
+
+    static volatile Source testSource;
+    static volatile String[] testFiles;
+
+    static final class Entry {
+        final String tag;
+        final long at;
+        final String text;
+
+        Entry(String tag, long at, String text) {
+            this.tag = tag;
+            this.at = at;
+            this.text = text;
+        }
+    }
+
+    private CausaAndroid() {}
+
+    /** Voci del DropBox dal momento dato (vuoto se non si leggono). Esito della lettura in {@code note}. */
+    static List<Entry> dropbox(Context c, long sinceMs, StringBuilder note) {
+        Source s = testSource;
+        if (s != null) {
+            List<Entry> l = s.entries(sinceMs);
+            note.append("DropBox: ").append(l.size()).append(l.size() == 1 ? " voce" : " voci");
+            return l;
+        }
+        List<Entry> out = new ArrayList<>();
+        long t0 = SystemClock.elapsedRealtime();
+        DropBoxManager db;
+        try {
+            db = c == null ? null : (DropBoxManager) c.getSystemService(Context.DROPBOX_SERVICE);
+        } catch (Throwable e) {
+            note.append("DropBox: non disponibile (").append(e.getClass().getSimpleName()).append(')');
+            return out;
+        }
+        if (db == null) {
+            note.append("DropBox: non disponibile");
+            return out;
+        }
+        String err = null;
+        for (String tag : TAGS) {
+            long t = sinceMs;
+            for (int n = 0; n < 6 && SystemClock.elapsedRealtime() - t0 < TIME_MAX_MS; n++) {
+                DropBoxManager.Entry e = null;
+                try {
+                    e = db.getNextEntry(tag, t);
+                    if (e == null) break;
+                    t = e.getTimeMillis();
+                    String txt = e.getText(ENTRY_MAX);
+                    out.add(new Entry(tag, t, txt == null ? "(voce senza testo, " + tag + ")" : txt));
+                } catch (Throwable x) {
+                    err = x.getClass().getSimpleName();
+                    break;
+                } finally {
+                    if (e != null) e.close();
+                }
+            }
+        }
+        note.append("DropBox: ").append(out.size()).append(out.size() == 1 ? " voce" : " voci");
+        if (out.isEmpty() && err == null) note.append(" (nessuna voce o permesso negato)");
+        if (err != null) note.append(" (errore ").append(err).append(')');
+        return out;
+    }
+
+    /** true se il DropBox ha una voce che dice che Android si è fermato (riavvio di system_server o watchdog). */
+    public static String hardIndicator(Context c, long sinceMs) {
+        try {
+            for (Entry e : dropbox(c, sinceMs, new StringBuilder())) {
+                for (String h : HARD) if (h.equals(e.tag)) return h;
+                if ("SYSTEM_LAST_KMSG".equals(e.tag) && Pattern.compile("(?i)kernel panic|watchdog bark|wdog").matcher(e.text).find())
+                    return "SYSTEM_LAST_KMSG (panic del kernel)";
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /** Per il Controllo funzioni: cosa si riesce a leggere adesso (mai un'eccezione). */
+    public static String check(Context c) {
+        StringBuilder note = new StringBuilder();
+        try {
+            List<Entry> l = dropbox(c, CrashLog.bootWall() - 10 * 60_000L, note);
+            int boot = 0;
+            for (Entry e : l) if ("SYSTEM_BOOT".equals(e.tag)) boot++;
+            note.append(boot > 0 ? " (avvio di questa accensione visto: DropBox leggibile)" : "");
+            for (String f : kernelFiles()) {
+                String t = readFile(f);
+                note.append(" · ").append(f).append(t == null ? " non leggibile" : t.isEmpty() ? " vuoto" : " leggibile");
+            }
+        } catch (Throwable e) {
+            note.append(" errore ").append(e.getClass().getSimpleName());
+        }
+        String r = note.toString();
+        Diag.put("scatola.causeAndroid", r);
+        return r;
+    }
+
+    /** Sezione per il rapporto "riavvio-inatteso". Mai un'eccezione: nel caso peggiore dice che non ha letto niente. */
+    public static String section(Context c, long sinceMs) {
+        StringBuilder sb = new StringBuilder("===== CAUSA SECONDO ANDROID =====\n");
+        try {
+            StringBuilder note = new StringBuilder();
+            List<String> lines = new ArrayList<>();
+            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US);
+            for (Entry e : dropbox(c, sinceMs, note)) {
+                List<String> useful = useful(e.text, "SYSTEM_LAST_KMSG".equals(e.tag) ? 20 : 12);
+                if (useful.isEmpty()) continue;
+                lines.add("[" + e.tag + " " + f.format(new Date(e.at)) + "]");
+                lines.addAll(useful);
+            }
+            String props = bootProps();
+            if (!props.isEmpty()) lines.add(0, props);
+            String[] files = testFiles != null ? testFiles : kernelFiles();
+            for (String path : files) {
+                String txt = readFile(path);
+                note.append(" · ").append(path).append(": ").append(txt == null ? "non leggibile" : txt.isEmpty() ? "vuoto" : "letto");
+                if (txt == null || txt.isEmpty()) continue;
+                List<String> useful = useful(txt, 20);
+                if (useful.isEmpty()) continue;
+                lines.add("[" + path + "]");
+                lines.addAll(useful);
+            }
+            sb.append("fonti: ").append(note).append('\n');
+            if (lines.isEmpty()) {
+                sb.append("niente di leggibile: Android non ha salvato niente sul riavvio, oppure non lo lascia leggere\n");
+            } else {
+                int from = Math.max(0, lines.size() - MAX_LINES);
+                if (from > 0) sb.append("(").append(from).append(" righe più vecchie tolte)\n");
+                for (int i = from; i < lines.size(); i++) sb.append(lines.get(i)).append('\n');
+            }
+        } catch (Throwable e) {
+            sb.append("lettura non riuscita (").append(e.getClass().getSimpleName()).append(")\n");
+        }
+        return sb.toString();
+    }
+
+    /** Proprietà di sistema sul motivo dell'avvio (solo i valori tecnici). */
+    static String bootProps() {
+        StringBuilder sb = new StringBuilder();
+        for (String k : new String[]{"ro.boot.bootreason", "sys.boot.reason", "persist.sys.boot.reason", "ro.boot.reboot_reason"}) {
+            String v = prop(k);
+            if (v != null && !v.isEmpty()) sb.append(sb.length() == 0 ? "motivo dell'avvio: " : " · ").append(k).append('=').append(clean(v));
+        }
+        return sb.toString();
+    }
+
+    private static String prop(String k) {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            return (String) sp.getMethod("get", String.class).invoke(null, k);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    static String[] kernelFiles() {
+        List<String> l = new ArrayList<>();
+        l.add("/proc/last_kmsg");
+        try {
+            File[] p = new File("/sys/fs/pstore").listFiles();
+            if (p != null) for (File x : p) if (x.isFile()) l.add(x.getPath());
+            if (p == null || p.length == 0) l.add("/sys/fs/pstore");
+        } catch (Throwable e) {
+            l.add("/sys/fs/pstore");
+        }
+        return l.toArray(new String[0]);
+    }
+
+    /** Coda del file (al massimo 64 kB); null se non si legge, "" se vuoto o cartella. */
+    static String readFile(String path) {
+        File f = new File(path);
+        try {
+            if (f.isDirectory()) return "";
+            if (!f.canRead()) return null;
+            try (FileInputStream in = new FileInputStream(f)) {
+                byte[] b = new byte[ENTRY_MAX];
+                int n = 0, r;
+                // i file del kernel spesso dicono lunghezza 0: si legge a blocchi e si tiene la coda
+                byte[] chunk = new byte[8192];
+                java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+                while ((r = in.read(chunk)) > 0) {
+                    all.write(chunk, 0, r);
+                    if (all.size() > 4 * ENTRY_MAX) break;
+                }
+                byte[] a = all.toByteArray();
+                n = Math.min(a.length, ENTRY_MAX);
+                System.arraycopy(a, a.length - n, b, 0, n);
+                return new String(b, 0, n, "UTF-8").replace("\0", "");
+            }
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /**
+     * Righe utili di un testo: quelle con parole tecniche del riavvio (panic, watchdog, crash, reset, oom…) più le ultime
+     * {@code tail}, sempre ripulite dai dati personali.
+     */
+    static List<String> useful(String text, int tail) {
+        List<String> out = new ArrayList<>();
+        if (text == null) return out;
+        String[] all = text.split("\n");
+        int keepFrom = Math.max(0, all.length - tail);
+        for (int i = 0; i < all.length; i++) {
+            String l = all[i].trim();
+            if (l.isEmpty()) continue;
+            if (i < keepFrom && !USEFUL.matcher(l).find()) continue;
+            String c = clean(l);
+            if (c != null) out.add(c);
+        }
+        // niente doppioni di fila (i kernel ripetono la stessa riga)
+        List<String> dedup = new ArrayList<>();
+        for (String l : out) if (dedup.isEmpty() || !dedup.get(dedup.size() - 1).equals(l)) dedup.add(l);
+        return dedup;
+    }
+
+    /** Toglie i dati personali; null se la riga intera è da togliere. */
+    static String clean(String l) {
+        if (l == null) return null;
+        if (PRIVATE.matcher(l).find()) return null;
+        String c = l.replaceAll("\"[^\"]*\"", "\"…\"").replaceAll("'[^']{3,}'", "'…'");
+        java.util.regex.Matcher m = MAC.matcher(c);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String mac = m.group().replace("-", ":");
+            m.appendReplacement(sb, "xx:xx:xx:xx:" + mac.substring(mac.length() - 5));
+        }
+        m.appendTail(sb);
+        c = VIN.matcher(sb.toString()).replaceAll("[VIN]");
+        return c.length() > 240 ? c.substring(0, 240) + "…" : c;
+    }
+}

@@ -1802,6 +1802,18 @@ public final class HomeView extends LinearLayout {
         android.widget.ScrollView ss = new android.widget.ScrollView(c);
         ss.setVerticalScrollBarEnabled(false);
         ss.setOverScrollMode(OVER_SCROLL_NEVER);
+        // 1.3.7: si segna quando il dito è sull'elenco (l'elenco non si rifà sotto il dito)
+        ss.setOnTouchListener((v, e) -> {
+            int a = e.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN) {
+                stationTouching = true;
+                stationTouchAt = SystemClock.uptimeMillis();
+            } else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) {
+                stationTouching = false;
+                if (pendingStations != null) post(stationRetry);
+            }
+            return false;
+        });
         stationList = Ui.column(c);
         ss.addView(stationList, new FrameLayout.LayoutParams(-1, -2));
         stationScroll = ss;
@@ -2095,12 +2107,24 @@ public final class HomeView extends LinearLayout {
         boolean dab = m.radioBand == MediaClient.BAND_DAB;
         stationTitle.setText(L.f(R.string.stations_title, dab ? "DAB" : "FM").toUpperCase(L.locale()));
         stationCount.setText(m.stations.isEmpty() ? "" : String.valueOf(m.stations.size()));
-        StringBuilder sig = new StringBuilder(m.stationKey).append('#').append(m.radioBand);
+        // 1.3.7 (controllo dalla SWI69 0.6.7): la stazione FM in onda si riconosce dalla frequenza, non dal nome RDS (che
+        // su molte radio cambia ogni 2-3 s e faceva rifare l'elenco da zero, anche sotto il dito)
+        StringBuilder sig = new StringBuilder(onAirId(m)).append('#').append(m.radioBand);
         for (MediaClient.Station st : m.stations) sig.append('|').append(st.key).append(st.logo != null ? '+' : '-');
         boolean empty = m.stations.isEmpty();
         stationScroll.setVisibility(empty ? GONE : VISIBLE);
         stationEmpty.setVisibility(empty ? VISIBLE : GONE);
         if (sig.toString().equals(stationSignature)) return;
+        // 1.3.7: con il dito sull'elenco non si rifà: si aspetta che il dito si alzi (al massimo 1 s)
+        long now = SystemClock.uptimeMillis();
+        if (stationTouching && now - stationTouchAt < 1000) {
+            pendingStations = m;
+            removeCallbacks(stationRetry);
+            postDelayed(stationRetry, 1000 - (now - stationTouchAt));
+            return;
+        }
+        pendingStations = null;
+        int keepScroll = stationScroll.getScrollY();
         boolean firstForBand = m.radioBand != stationBand;
         stationBand = m.radioBand;
         stationSignature = sig.toString();
@@ -2109,10 +2133,15 @@ public final class HomeView extends LinearLayout {
         int currentIndex = -1;
         for (int i = 0; i < m.stations.size(); i++) {
             MediaClient.Station st = m.stations.get(i);
-            boolean cur = st.key.equals(m.stationKey);
+            boolean cur = onAir(st, m);
             if (cur) currentIndex = i;
-            stationList.addView(stationRow(c, st, cur), Ui.margins(new LayoutParams(-1, tp(STATION_ROW)), 0, 0, 0, dp(2)));
+            View rowV = stationRow(c, st, cur);
+            final int idx = i, rows = m.stations.size();
+            rowV.setOnClickListener(v -> media.tapStation(st, idx, rows));   // 1.3.7: tocco con verifica (radio.tocco)
+            stationList.addView(rowV, Ui.margins(new LayoutParams(-1, tp(STATION_ROW)), 0, 0, 0, dp(2)));
         }
+        // 1.3.7: stessa posizione di scorrimento dopo un aggiornamento dell'elenco
+        if (!firstForBand) stationScroll.post(() -> stationScroll.scrollTo(0, keepScroll));
         // porta in vista la stazione in onda
         if (currentIndex >= 0) {
             final int idx = currentIndex;
@@ -2127,14 +2156,33 @@ public final class HomeView extends LinearLayout {
         }
     }
 
+    /** 1.3.7: stazione in onda: FM/AM dalla frequenza, DAB dal servizio. */
+    static String onAirId(MediaClient.State m) {
+        return m.radioBand != MediaClient.BAND_DAB && m.radioKhz > 0 ? "khz:" + m.radioKhz : m.stationKey;
+    }
+
+    static boolean onAir(MediaClient.Station st, MediaClient.State m) {
+        if (st.band != MediaClient.BAND_DAB && m.radioBand != MediaClient.BAND_DAB && m.radioKhz > 0) return st.khz == m.radioKhz;
+        return st.key.equals(m.stationKey);
+    }
+
+    private boolean stationTouching;
+    private long stationTouchAt;
+    private MediaClient.State pendingStations;
+    private final Runnable stationRetry = () -> {
+        MediaClient.State p = pendingStations;
+        stationTouching = false;
+        if (p != null) showStations(p);
+    };
+
     private void showFavorites(MediaClient.State m) {
-        StringBuilder sig = new StringBuilder(m.stationKey);
+        StringBuilder sig = new StringBuilder(onAirId(m));
         for (MediaClient.Station st : m.favorites) sig.append('|').append(st.key).append(st.logo != null ? '+' : '-');
         if (sig.toString().equals(favSignature)) return;
         favSignature = sig.toString();
         favRow.removeAllViews();
         for (MediaClient.Station st : m.favorites) {
-            favRow.addView(stationTile(getContext(), st, st.key.equals(m.stationKey)), Ui.margins(new LayoutParams(-2, -2), 0, 0, dp(8), 0));
+            favRow.addView(stationTile(getContext(), st, onAir(st, m)), Ui.margins(new LayoutParams(-2, -2), 0, 0, dp(8), 0));
         }
     }
 
@@ -2215,6 +2263,7 @@ public final class HomeView extends LinearLayout {
             w[0] = new NavWindow(getContext(), prefs, new NavWindow.Listener() {
                 @Override
                 public void refused() {
+                    com.mg4.launcher.svc.AaConnect.tileFailed("non partita o errore");   // 1.3.7 (punto 8C)
                     post(() -> {
                         if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
                         if (aaWin == w[0]) aaWin = null;
@@ -2231,6 +2280,7 @@ public final class HomeView extends LinearLayout {
                 @Override
                 public void started() {
                     aaFails[ty] = 0;
+                    com.mg4.launcher.svc.AaConnect.tileStarted();   // 1.3.7 (punto 8C)
                 }
 
                 @Override
@@ -2239,6 +2289,29 @@ public final class HomeView extends LinearLayout {
                     if (aaWin == w[0]) aaWin = null;
                     updateTabsAutoHide();   // 1.3.4
                     media.openProjection();
+                }
+
+                /**
+                 * 1.3.7 (SWI69 #12): «ingrandisci» ha spostato la proiezione sullo schermo principale. Dopo 1,5 s si
+                 * controlla che sia davvero davanti; se no si apre come prima (mai schermo nero).
+                 */
+                @Override
+                public void movedToMain() {
+                    if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
+                    if (aaWin == w[0]) aaWin = null;
+                    updateTabsAutoHide();
+                    com.mg4.launcher.svc.AaConnect.userOpened();
+                    String want = MediaClient.projectionComponent(m.deviceType).getPackageName();
+                    postDelayed(() -> android.os.AsyncTask.THREAD_POOL_EXECUTOR.execute(() -> {
+                        String top = com.mg4.launcher.svc.StartGuard.topPackage(getContext());
+                        if (want.equals(top)) {
+                            com.mg4.launcher.svc.Diag.put("aa.finestra", "ingrandisci: " + want + " davanti a tutto schermo");
+                            return;
+                        }
+                        com.mg4.launcher.svc.Diag.put("aa.finestra", "ingrandisci: dopo 1,5 s davanti c'è " + top
+                                + " invece di " + want + ": riaperta a tutto schermo come prima");
+                        post(() -> media.openProjection());
+                    }), 1500);
                 }
             }, MediaClient.projectionComponent(m.deviceType));
             aaWin = w[0];
@@ -3247,7 +3320,8 @@ public final class HomeView extends LinearLayout {
                     res = "non aperta: " + e.getClass().getSimpleName();
                 }
                 com.mg4.launcher.svc.Diag.put("barra.tasto360", "premuto → " + what + " · " + res + " · originale " + state);
-                if (cam.kind != Cam360.MG4) return;
+                // 1.3.7 (issue #62): la rete di sicurezza vale per ogni app al posto dell'originale (prima solo MG4 360)
+                if (cam.kind != Cam360.MG4 && cam.kind != Cam360.APP) return;
                 postDelayed(() -> new Thread(() -> {
                     String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
                     if (cam.pkg.equals(top)) return;
@@ -3266,7 +3340,7 @@ public final class HomeView extends LinearLayout {
                         } catch (Throwable e) {
                             r2 = "360 originale non aperta: " + e.getClass().getSimpleName();
                         }
-                        com.mg4.launcher.svc.Diag.put("barra.tasto360", "MG4 360 non davanti dopo 3 s (davanti " + top + ") → " + r2);
+                        com.mg4.launcher.svc.Diag.put("barra.tasto360", what + " non davanti dopo 3 s (davanti " + top + ") → " + r2);
                     });
                 }, "mg4-tasto360").start(), 3000);
             });

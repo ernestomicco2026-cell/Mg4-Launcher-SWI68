@@ -900,4 +900,19 @@
     <string name="news_v135_2" formatted="false">Nowa ikona</string>
     <string name="news_v135_3" formatted="false">Światła i opony na rysunku auta (włącz w Ustawieniach)</string>
     <string name="news_v136_1" formatted="false">Przycisk Home nigdy nie zmienia stacji</string>
+    <string name="set_aa_connect" formatted="false">Po podłączeniu telefonu</string>
+    <string name="set_aa_connect_sub" formatted="false">Gdzie otwiera się Android Auto / CarPlay po podłączeniu telefonu</string>
+    <string name="aa_connect_full" formatted="false">Pełny ekran</string>
+    <string name="aa_connect_tile" formatted="false">W panelu mapy</string>
+    <string name="chk_radio_tap" formatted="false">Dotknięcie listy stacji</string>
+    <string name="cam360_auto" formatted="false">Automatycznie</string>
+    <string name="chk_study_windows" formatted="false">Badanie: szyby (tylko odczyt)</string>
+    <string name="chk_study_clima" formatted="false">Badanie: ekran klimatyzacji przy starcie</string>
+    <string name="chk_systemui" formatted="false">Badanie SystemUI (tylko odczyt)</string>
+    <string name="news_v137_1" formatted="false">CarPlay i Android Auto w całości w panelu mapy, bez przycięć; «Otwórz na pełnym ekranie» nie zostawia już czarnego ekranu</string>
+    <string name="news_v137_2" formatted="false">Nowa opcja: CarPlay lub Android Auto w panelu mapy po podłączeniu telefonu (domyślnie wyłączona)</string>
+    <string name="news_v137_3" formatted="false">Przycisk 360: wybierz, którą aplikację otwiera (Automatycznie, oryginalna 360, MG4 Vista i inne aplikacje 360)</string>
+    <string name="news_v137_4" formatted="false">Lista stacji: dotknięcie włącza dokładnie tę stację</string>
+    <string name="news_v137_5" formatted="false">Otwarte aplikacje zostają na wierzchu: Wstecz i gesty nie znikają już nad aplikacjami</string>
+    <string name="news_v137_6" formatted="false">Stabilniejsza kamera kierunkowskazów (dzięki lukeet332)</string>
 </resources>

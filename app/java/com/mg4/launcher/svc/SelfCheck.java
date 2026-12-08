@@ -112,7 +112,8 @@ public final class SelfCheck {
         l.add(new Item("usb", R.string.chk_usb));
         l.add(new Item("bluetooth", R.string.chk_bt));
         l.add(new Item("stazioni", R.string.chk_stations));
-        l.add(new Item("homeRadio", R.string.chk_home_radio));   // 1.3.5 (come SWI69 0.6.5): il tasto Home non cambia la stazione
+        l.add(new Item("homeRadio", R.string.chk_home_radio));
+        l.add(new Item("radioTocco", R.string.chk_radio_tap));   // 1.3.7 (controllo dalla SWI69 0.6.7)   // 1.3.5 (come SWI69 0.6.5): il tasto Home non cambia la stazione
         l.add(new Item("tastiVolante", R.string.chk_keys));
         l.add(new Item("tastoClima", R.string.chk_sys_button));
         l.add(new Item("sediliVolante", R.string.chk_comfort));
@@ -145,6 +146,10 @@ public final class SelfCheck {
         l.add(new Item("radioApp", R.string.chk_radio_app));
         l.add(new Item("cartellaComune", R.string.chk_shared_folder));
         l.add(new Item("climaMenu", R.string.chk_clima_menu));
+        // 1.3.7: studi in sola lettura (finestrini, schermata clima all'accensione, SystemUI)
+        l.add(new Item("studioFinestrini", R.string.chk_study_windows));
+        l.add(new Item("studioClima", R.string.chk_study_clima));
+        l.add(new Item("systemui", R.string.chk_systemui));
         return l;
     }
 
@@ -490,8 +495,10 @@ public final class SelfCheck {
                     set(it, FAIL, "non riesce a scrivere: " + err + " · " + prev, "");
                     break;
                 }
+                // 1.3.7: si dice anche se le cause salvate da Android (DropBox, last_kmsg, pstore) si possono leggere
                 set(it, OK, "scrive · " + (BlackBox.size() / 1024) + " kB su 128 · " + prev
-                        + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : ""), String.valueOf(BlackBox.size()));
+                        + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : "") + " · cause di Android: " + CausaAndroid.check(c),
+                        String.valueOf(BlackBox.size()));
                 break;
             }
             case "meteo": {
@@ -651,6 +658,36 @@ public final class SelfCheck {
                 if (st != 2) set(it, ABSENT, "nessun telefono collegato in Bluetooth (stato " + st + ")", "");
                 else set(it, OK, "telefono collegato · titoli da " + (MediaClient.btMetaSource.isEmpty() ? "— (aprire la sorgente Bluetooth)"
                         : MediaClient.btMetaSource) + " · " + Diag.value("media.bt.attesa"), "");
+                break;
+            }
+            case "studioFinestrini": {
+                // 1.3.7 (punto 8A): solo letture delle posizioni dei finestrini, una volta per accensione in P
+                String w = Diag.value("studio.finestrini");
+                if (!Studio.active(c)) set(it, ABSENT, "spento: 14 giorni passati", "");
+                else if ("—".equals(w)) set(it, SKIPPED, "non ancora letto: accendi l'auto in P e rifai il controllo", "");
+                else set(it, w.contains("errore") || w.contains("non collegato") ? FAIL : OK, w, "");
+                break;
+            }
+            case "studioClima": {
+                // 1.3.7 (punto 8B): schermata clima nei primi 60 s dall'accensione (solo osservazione)
+                String w = Diag.value("studio.climaAvvio");
+                if (!Studio.active(c)) set(it, ABSENT, "spento: 14 giorni passati", "");
+                else if (!Studio.familyA(c)) set(it, ABSENT, "non disponibile: SystemUI senza pannello clima «hvac page»", "");
+                else if ("—".equals(w)) set(it, SKIPPED, "non ancora osservato: serve un'accensione con il launcher già partito", "");
+                else set(it, OK, w, "");
+                break;
+            }
+            case "systemui": {
+                // 1.3.7 (punto 9): verifica.systemui
+                Object[] r = Studio.check(c);
+                set(it, (Boolean) r[0] ? OK : ABSENT, (String) r[1], "");
+                break;
+            }
+            case "radioTocco": {
+                // 1.3.7: l'ultimo tocco sull'elenco stazioni ha fatto partire proprio quella stazione (riletta dopo 2 s)
+                String tap = MediaClient.lastTap();
+                if (tap == null) set(it, SKIPPED, "non provato: tocca una stazione dell'elenco e rifai il controllo", "");
+                else set(it, MediaClient.lastTapOk() ? OK : FAIL, tap, "");
                 break;
             }
             case "homeRadio": {

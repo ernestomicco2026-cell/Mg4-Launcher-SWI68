@@ -55,6 +55,7 @@ public final class SafetyPause {
                     + " · READY " + ready + " · accensione " + ignition);
         }
         String old = gearName(lastGear);
+        Studio.vehicle(gear, speed, ready, ignition);   // 1.3.7: studi (solo letture)
         lastSpeedRaw = speed;
         lastGear = gear;
         lastReady = ready;
@@ -68,6 +69,18 @@ public final class SafetyPause {
     }
 
     private static volatile float lastSpeedRaw = Float.NaN;
+
+    /** 1.3.7: retromarcia inserita (ultima lettura). */
+    public static synchronized boolean reverse() {
+        return lastGear == 2;
+    }
+
+    /** 1.3.7: riga dell'auto con l'ultimo stato letto (per la fine normale), null se l'auto non è ancora stata letta. */
+    static synchronized String snapshot() {
+        if (lastGear == NONE) return null;
+        return "auto: marcia " + gearName(lastGear) + " · velocità " + (lastSpeed10 < 0 ? "?" : lastSpeed10 + " km/h")
+                + " · READY " + lastReady + " · accensione " + lastIgn;
+    }
 
     /** 1 in P e ferma, 0 no, -1 non si sa ancora (servizio dell'auto non letto). */
     public static synchronized int parked() {

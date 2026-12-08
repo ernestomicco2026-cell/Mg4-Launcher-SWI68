@@ -1,6 +1,6 @@
 {
-  "version": "1.3.6",
-  "apk": "releases/MG4Launcher-1.3.6.apk",
-  "size": 1612920,
-  "notes": "Il tasto Home non cambia mai la stazione."
+  "version": "1.3.7",
+  "apk": "releases/MG4Launcher-1.3.7.apk",
+  "size": 1645688,
+  "notes": "CarPlay e Android Auto interi nel riquadro mappe e «Apri a tutto schermo» senza schermo nero. Tocco sull'elenco stazioni preciso. Le app aperte restano davanti. Tasto 360 con scelta dell'app. Telecamera delle frecce più stabile."
 }

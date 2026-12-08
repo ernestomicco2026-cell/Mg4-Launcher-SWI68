@@ -500,6 +500,7 @@ public final class VehicleClient {
                     s.fanMin = fanMin;
                     s.fanMax = fanMax;
                     s.hvacPower = Rpc.callInt(a, AC, AC_GET_POWER);
+                    Studio.hvacPower(s.hvacPower);   // 1.3.7: studio della SystemUI (nessuna lettura in più)
                     s.outsideTemp = Rpc.callFloat(a, AC, AC_GET_OUT_TEMP);
                     // 0.9.3: valore non valido (flag del firmware, come il SystemUI originale) o -40 di "nessun dato": non si mostra
                     float rawOut = s.outsideTemp;

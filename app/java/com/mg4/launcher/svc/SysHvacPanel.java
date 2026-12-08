@@ -101,6 +101,7 @@ public final class SysHvacPanel {
         try {
             String desc = b.getInterfaceDescriptor();
             d.writeInterfaceToken(desc == null || desc.isEmpty() ? DESCRIPTOR : desc);
+            Studio.hvacCommand("openHvac");
             b.transact(OPEN_HVAC, d, r, 0);
             r.readException();
             Diag.put("clima.tasto", "pannello clima di sistema aperto");
@@ -127,6 +128,7 @@ public final class SysHvacPanel {
             // SWI68: IPageService.closeHvac(); SWI133: IStartActivityService.stopHVAC(). Stesso codice 2, nome letto dal servizio
             String desc = b.getInterfaceDescriptor();
             d.writeInterfaceToken(desc == null || desc.isEmpty() ? DESCRIPTOR : desc);
+            Studio.hvacCommand("closeHvac");
             b.transact(CLOSE_HVAC, d, r, 0);
             r.readException();
             return true;

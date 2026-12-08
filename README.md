@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.3.6.apk"><img alt="Scarica / Download 1.3.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.3.7.apk"><img alt="Scarica / Download 1.3.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -401,6 +401,19 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.3.7
+Correzioni
+- CarPlay e Android Auto nel riquadro mappe si vedono interi, senza tagli; «Apri a tutto schermo» sposta la proiezione sullo schermo principale invece di lasciarlo nero
+- Elenco stazioni: il tocco fa partire proprio la stazione toccata, anche con le radio che cambiano il nome RDS di continuo; l'elenco non si rifà più sotto il dito
+- Le app aperte (anche le app rapide) restano davanti: le finestre del launcher sopra le app non vengono più scambiate per il launcher, quindi Indietro galleggiante e gesti non spariscono
+- Riavvii inattesi: classificazione corretta (un'auto parcheggiata non risulta più «in marcia»), l'ultima riga dell'auto viene scritta anche allo spegnimento, e il rapporto contiene la sezione «Causa secondo Android» (DropBox, last_kmsg, pstore, solo testo tecnico)
+- Telecamera delle frecce più stabile: superficie nuova a ogni attivazione, nessuna pausa dopo un errore, immagine dritta, leva letta a eventi (contributo di lukeet332, PR #61)
+
+Novità
+- Tasto 360: scelta dell'app tra Automatica, 360 originale, MG4-360-Camera-App, MG4 Vista e MG4 Camera Mod (solo quelle installate); se l'app non si apre entro 3 s si apre l'originale
+- Opzione «Al collegamento del telefono»: CarPlay / Android Auto a tutto schermo (di serie) oppure nel riquadro mappe
+- Studi in sola lettura, per 14 giorni: finestrini, schermata clima all'accensione, SystemUI (nessun comando all'auto)
 
 #### 1.3.6
 Correzioni
@@ -1251,6 +1264,19 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.3.7
+Fixes
+- CarPlay and Android Auto in the map panel are shown whole, nothing cut off; «Open full screen» moves the projection to the main screen instead of leaving it black
+- Station list: a tap plays exactly the station you touched, even with stations that keep changing their RDS name; the list is no longer rebuilt under your finger
+- Opened apps (quick apps too) stay in front: launcher windows over apps are no longer mistaken for the launcher, so the floating Back button and gestures don't disappear
+- Unexpected restarts: correct classification (a parked car no longer shows as «driving»), the last car line is written at shutdown too, and the report includes a «Cause according to Android» section (DropBox, last_kmsg, pstore, technical text only)
+- More stable turn-signal camera: new surface on each activation, no pause after an error, upright image, lever read by events (contribution by lukeet332, PR #61)
+
+New
+- 360 button: choose the app among Automatic, original 360, MG4-360-Camera-App, MG4 Vista and MG4 Camera Mod (only the installed ones); if the app doesn't open within 3 s the original one opens
+- «When the phone connects» option: CarPlay / Android Auto full screen (default) or in the map panel
+- Read-only studies, for 14 days: windows, climate screen at start-up, SystemUI (no commands to the car)
 
 #### 1.3.6
 Fixes

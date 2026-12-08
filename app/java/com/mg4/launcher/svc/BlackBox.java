@@ -70,6 +70,10 @@ public final class BlackBox {
     private static volatile List<String> prevTail = new ArrayList<>();
     /** Stato dell'auto nell'ultima riga "auto:" dell'avvio precedente (per l'intestazione del rapporto). */
     private static volatile String prevCar = "";
+    /** 1.3.7: quanto prima della fine era stata scritta l'ultima riga dell'auto. */
+    private static volatile String prevCarAge = "";
+    /** 1.3.7: quando è stato preparato il rapporto (si può mandare in un avvio dopo). */
+    private static final String PREPARED = "rapporto preparato: ";
     /**
      * 1.3.0: dopo "fine normale" non si scrive più (Android può andare avanti ancora qualche secondo e le righe dopo
      * facevano sembrare la fine un riavvio): si contano soltanto, fino alla ripresa o al prossimo avvio.
@@ -270,6 +274,10 @@ public final class BlackBox {
      */
     static void endNow(String why) {
         if (ended) return;
+        // 1.3.7: l'ultima riga dell'auto anche allo spegnimento (prima, se non era cambiato niente, l'ultima poteva
+        // essere di molti minuti prima)
+        String car = SafetyPause.snapshot();
+        if (car != null) line(car + " (allo spegnimento)");
         line(FINE + " (" + why + ") uptime " + (SystemClock.elapsedRealtime() / 1000) + " s");
         ended = true;
         AFTER_END.set(0);
@@ -333,12 +341,15 @@ public final class BlackBox {
             else if (l.contains(FINE)) lastFine = i;
         }
         String sys = lastSys >= 0 ? lines.get(lastSys) : null;
-        String car = "";
+        String car = "", carWhen = "";
         boolean invalidAfter = false;
         for (int i = Math.max(0, lastSys + 1); i < lines.size(); i++) {
-            int k = lines.get(i).indexOf("auto: marcia ");
+            // 1.3.7: solo le righe dell'auto scritte da SafetyPause ("+Ns  auto: marcia …"). Prima contava anche
+            // "sicurezza.pausa = … all'auto: marcia D → P": un'auto parcheggiata sembrava "in marcia D" (374adadf 07/12)
+            int k = carLineStart(lines.get(i));
             if (k >= 0) {
                 car = lines.get(i).substring(k + 6);
+                carWhen = when(lines.get(i));
                 invalidAfter = false;
             } else if (lines.get(i).contains("(valido false)")) {
                 // 1.3.1 (decisione di Ernesto): dati dell'auto "non validi" dopo l'ultima riga dell'auto = si stava
@@ -348,6 +359,7 @@ public final class BlackBox {
         }
         prevCar = car;
         prevWhen = when(last);
+        prevCarAge = ageText(carWhen, prevWhen);
         boolean sameSystem = sys != null && sys.contains("boot=" + bootNow + " zygote=" + zygoteNow);
         if (lastFine > Math.max(lastSys, lastRes)) {
             String f = lines.get(lastFine);
@@ -365,15 +377,48 @@ public final class BlackBox {
         boolean ssCrash = CrashLog.systemServerCrash(end > 0 ? end - 10 * 60_000L : CrashLog.bootWall() - 15 * 60_000L);
         boolean moving = !invalidAfter && carMoving(car);
         boolean kernel = sys != null && !sys.contains("boot=" + bootNow);
-        if (ssCrash || moving) {
+        // 1.3.7: terzo indizio, quello che Android stesso ha salvato (riavvio di system_server, watchdog, panic)
+        String android = ssCrash || moving ? null : androidHint(end > 0 ? end - 10 * 60_000L : CrashLog.bootWall() - 15 * 60_000L);
+        if (ssCrash || moving || android != null) {
             prevEnd = END_CRASH;
             prevDetail = (kernel ? "riavvio completo (kernel)" : "riavvio del sistema Android (kernel rimasto acceso)")
-                    + " · indizio: " + (ssCrash ? "crash di system_server" : "auto in marcia nell'ultima riga");
+                    + " · indizio: " + (ssCrash ? "crash di system_server" : moving ? "auto in marcia nell'ultima riga"
+                    : "Android ha registrato " + android);
         } else {
             prevEnd = END_UNREGISTERED;
             prevDetail = "non so: nessuna \"fine normale\" e nessun indizio di crash ("
                     + (car.isEmpty() ? "stato dell'auto non letto" : invalidAfter || !gearValid(car)
                     ? "dati dell'auto non validi: si stava spegnendo" : "auto in P e ferma") + ")";
+        }
+    }
+
+    /** 1.3.7: posizione di "auto: marcia " solo se la riga è una riga dell'auto ("… +Ns  auto: marcia …"), altrimenti -1. */
+    static int carLineStart(String l) {
+        int k = l == null ? -1 : l.indexOf("s  auto: marcia ");
+        if (k < 0) return -1;
+        int p = l.lastIndexOf(" +", k);
+        if (p < 0) return -1;
+        for (int i = p + 2; i < k; i++) if (!Character.isDigit(l.charAt(i))) return -1;
+        return k + 3;
+    }
+
+    /** 1.3.7: "riga di 12 min prima della fine" (vuoto se le ore non si leggono). */
+    static String ageText(String carWhen, String endWhen) {
+        long a = parseWhen(carWhen), b = parseWhen(endWhen);
+        if (a <= 0 || b <= 0 || b < a) return "";
+        long s = (b - a) / 1000;
+        return s < 60 ? "riga di " + s + " s prima della fine" : "riga di " + (s / 60) + " min prima della fine";
+    }
+
+    /** 1.3.7: per le prove si può sostituire; di serie chiede al DropBox di Android (null = nessun indizio). */
+    static volatile java.util.function.LongFunction<String> androidHintFn;
+
+    private static String androidHint(long sinceMs) {
+        try {
+            java.util.function.LongFunction<String> f = androidHintFn;
+            return f != null ? f.apply(sinceMs) : CausaAndroid.hardIndicator(app, sinceMs);
+        } catch (Throwable e) {
+            return null;
         }
     }
 
@@ -434,8 +479,11 @@ public final class BlackBox {
         sb.append("motivo: ").append(prevDetail).append('\n');
         sb.append("ultima riga della scatola: ").append(prevWhen.isEmpty() ? "—" : prevWhen).append('\n');
         sb.append("auto nell'ultima riga: ").append(prevCar.isEmpty() ? "stato non letto"
-                : (carOn(prevCar) ? "ACCESA · " : "spenta · ") + prevCar).append('\n');
-        sb.append("questo avvio: ").append(SystemClock.elapsedRealtime() / 1000).append(" s dopo l'avvio di Android\n\n");
+                : (carOn(prevCar) ? "ACCESA · " : "spenta · ") + prevCar + (prevCarAge.isEmpty() ? "" : " (" + prevCarAge + ")"))
+                .append('\n');
+        sb.append("questo avvio: ").append(SystemClock.elapsedRealtime() / 1000).append(" s dopo l'avvio di Android\n");
+        sb.append(PREPARED).append(new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US).format(new Date()))
+                .append(" (all'avvio subito dopo il riavvio)\n\n");
         sb.append("===== SCATOLA NERA (avvio precedente, ultime ").append(lines.size() - from).append(" righe) =====\n");
         for (int i = from; i < lines.size(); i++) sb.append(lines.get(i)).append('\n');
         // crash intorno alla fine (riavvio "morbido": il buffer è rimasto); senza ora leggibile, da 15 minuti prima
@@ -444,6 +492,8 @@ public final class BlackBox {
         String crash = CrashLog.text(since, 150_000);
         sb.append("\n===== CRASH DAL ").append(new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(since)))
                 .append(" =====\n").append(crash.isEmpty() ? "nessuno (buffer vuoto: riavvio completo)\n" : crash);
+        // 1.3.7: quello che Android ha salvato sul riavvio (DropBox, last_kmsg, pstore), solo testo tecnico
+        sb.append('\n').append(CausaAndroid.section(app, Math.min(since, CrashLog.bootWall() - 2 * 60_000L)));
         try (FileOutputStream o = new FileOutputStream(new File(dir, "riavvio-inatteso.txt"), false)) {
             o.write(sb.toString().getBytes("UTF-8"));
         } catch (Throwable e) {
@@ -451,8 +501,11 @@ public final class BlackBox {
         }
     }
 
-    private static long parseWhen(String w) {
+    static long parseWhen(String w) {
         try {
+            // 1.3.7: "01/01" = orologio non ancora impostato all'avvio (non è il 1° gennaio)
+            if (w != null && w.startsWith("01/01") && java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) != java.util.Calendar.JANUARY)
+                return 0;
             SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm:ss.SSS", Locale.US);
             java.util.Calendar now = java.util.Calendar.getInstance(), s = java.util.Calendar.getInstance();
             s.setTime(f.parse(w));
@@ -463,6 +516,9 @@ public final class BlackBox {
             return 0;
         }
     }
+
+    static final String CURRENT_DIAG = "===== DIAGNOSTICA DELL'AVVIO IN CORSO (non di quello finito con il riavvio: "
+            + "la riga «scatola.avvioPrecedente» qui sotto parla dell'avvio appena prima di questo) =====";
 
     private static File pendingFile() {
         return dir == null ? null : new File(dir, "riavvio-inatteso.txt");
@@ -501,7 +557,9 @@ public final class BlackBox {
                 Diag.put("scatola.riavvio", "rapporto pronto: \"Invio log\" spento, si aggiunge al prossimo invio a mano");
                 return;
             }
-            LogUploader.sendReport("riavvio-inatteso", body + "\n\n" + Diag.buildLog(c), r -> {
+            // 1.3.7: la diagnostica in fondo è dell'avvio IN CORSO (il rapporto può essere stato preparato prima): lo si
+            // scrive, così "avvio precedente: normale" lì sotto non contraddice il motivo in cima
+            LogUploader.sendReport("riavvio-inatteso", body + "\n\n" + CURRENT_DIAG + "\n" + Diag.buildLog(c), r -> {
                 boolean done = r == LogUploader.ICON_SENT || r == LogUploader.ICON_QUEUED || r == LogUploader.ICON_RETRY;
                 Diag.put("scatola.riavvio", done ? "rapporto del riavvio inatteso " + (r == LogUploader.ICON_SENT ? "inviato" : "in coda")
                         : "rapporto non inviato (" + r + "), riprovo più tardi");
@@ -683,6 +741,8 @@ public final class BlackBox {
         prevDetail = "";
         prevTail = new ArrayList<>();
         prevCar = "";
+        prevCarAge = "";
+        androidHintFn = null;
         ended = false;
         AFTER_END.set(0);
         synchronized (RADIO_LOCK) {

@@ -157,7 +157,8 @@ public final class EdgeGestures {
         boolean swipe = mg4SwipeActive(c);
         String common = blockedCommon(svc, lastPkg);
         boolean ours = c.getPackageName().equals(lastPkg);
-        boolean wantBack = p.floatingBack() && !swipe && common == null && !ours;
+        // 1.3.7: la tendina del launcher sopra un'app non è più "launcher davanti" (issue #59): Indietro nascosto come prima
+        boolean wantBack = p.floatingBack() && !swipe && common == null && !ours && !com.mg4.launcher.ui.TopPanel.isOpen();
         boolean wantLeft = p.quickMenu() && !swipe && common == null && !QuickMenu.isOpen();
         // menu rapido e tendina aperti non devono restare sopra retrocamera/360, chiamata o tastiera
         if (common != null && !"app sconosciuta".equals(common)) {

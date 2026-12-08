@@ -20,6 +20,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import com.mg4.launcher.svc.Diag;
+import com.mg4.launcher.svc.LampEvents;
 import com.mg4.launcher.svc.TurnSignal;
 
 import java.util.concurrent.ExecutorService;
@@ -105,7 +106,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     /** Il servizio produce 720x240 RGBA (un campo del sensore), non ruotato e non specchiato. */
     private static final int FRAME_W = 720, FRAME_H = 240;
     /** Vista nella direzione di marcia: sinistra -90 (antioraria), destra +90 (oraria). */
-    private static final float ROTATION_LEFT = -90f, ROTATION_RIGHT = 90f;
+    private static final float ROTATION_LEFT = 0f, ROTATION_RIGHT = 0f;
     /**
      * true = riempie il riquadro ritagliando al centro, false = tutto il fotogramma con le bande.
      * Attenzione: con il fotogramma 720x240 ruotato di 90° resterebbe visibile solo la fascia centrale
@@ -116,9 +117,9 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     // =========================================================================================
     // Tempi
     // =========================================================================================
-    private static final long POLL_MS = 250;
+    private static final long POLL_MS = 100;
     private static final long WATCH_MS = 500;
-    private static final long FADE_IN_MS = 350, FADE_OUT_MS = 300;
+    private static final long FADE_IN_MS = 200, FADE_OUT_MS = 250;
     /** Un'attesa breve prima di tornare al riquadro: la freccia dura poco e non deve far lampeggiare. */
     private static final long HIDE_DELAY_MS = 400, MIN_ON_MS = 700;
     /** Dopo un attach riuscito il servizio deve mandare il primo fotogramma: oltre, si rinuncia. */
@@ -128,9 +129,8 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     /** Il servizio dichiara "pronto" se ha mandato un fotogramma negli ultimi 1500 ms. */
     private static final long STALE_FRAME_MS = 1500;
     /** Attaccati ma senza immagini per troppo: si stacca e si riprova con la prossima freccia. */
-    private static final long STALE_MAX_MS = 30000;
     /** Riprova mentre la leva resta accesa (servizio occupato): attesa crescente, poi si rinuncia. */
-    private static final long RETRY_MS = 900, GIVE_UP_MS = 15000;
+    private static final long RETRY_MS = 900;
     /** Errore o rinuncia: il prossimo tentativo solo con un nuovo fronte della leva. */
     private static final long QUIET_ATTACH_MS = 15000;
     /** Servizio assente/vecchio: non insistere a ogni giro. */
@@ -152,7 +152,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private static java.lang.ref.WeakReference<IndicatorCam> current;
 
     private final Context app;
-    private final TextureView tv;
+    private TextureView tv;
     /** Tutto il contenuto del riquadro: sfuma insieme, non solo l'auto. */
     private final View content;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -180,7 +180,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private long attachSentAt, attachOkAt;
     private long onSince, retrySince;
     private int retryCount;
-    private long nextAttachAt, quietUntil;
+    private long nextAttachAt, quietUntil, lastEventAt;
     private int staleCount;
     private long staleSince, framesAtStale;
 
@@ -193,17 +193,58 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private long framesSeen, framesAtAttach;
 
     private Surface surface;
+    private TextureView frozenTv;
+    private Surface frozenSurface;
     private int surfaceW, surfaceH;
+
+    /** Nuova TextureView per ogni attivazione: una superficie riusata dopo il detach non è più scrivibile. */
+    private TextureView newPreviewView() {
+        TextureView v = new TextureView(getContext());
+        v.setAlpha(0f);
+        v.setVisibility(VISIBLE);
+        v.setSurfaceTextureListener(this);
+        v.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return v;
+    }
+
+    private void discardPreviewView() {
+        clearFrozenView();
+        TextureView old = tv;
+        tv = null;
+        surface = null;
+        surfaceW = surfaceH = 0;
+        if (old == null) return;
+        old.setSurfaceTextureListener(null);
+        if (old.getParent() == this) removeView(old);
+    }
+
+    /** Per il cambio lato: il fotogramma vecchio resta congelato sopra/sotto mentre la nuova vista parte. */
+    private void freezeView() {
+        clearFrozenView();
+        frozenTv = tv;
+        frozenSurface = surface;
+        tv = null;
+        surface = null;
+        surfaceW = surfaceH = 0;
+    }
+
+    private void clearFrozenView() {
+        TextureView old = frozenTv;
+        Surface oldSurface = frozenSurface;
+        frozenTv = null;
+        frozenSurface = null;
+        if (old != null) {
+            old.setSurfaceTextureListener(null);
+            if (old.getParent() == this) removeView(old);
+        }
+        if (oldSurface != null) oldSurface.release();
+    }
 
     public IndicatorCam(Context c, View contentView) {
         super(c);
         app = c.getApplicationContext();
         content = contentView;
-        tv = new TextureView(c);
-        tv.setAlpha(0f);
-        tv.setVisibility(INVISIBLE);
-        tv.setSurfaceTextureListener(this);
-        tv.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tv = newPreviewView();
         addView(tv, new LayoutParams(-1, -1));
         setFocusable(false);
         setOnClickListener(v -> {
@@ -335,7 +376,9 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         signal = TurnSignal.OFF;
         quietUntil = 0;
         link.setWanted(true);
+        lastEventAt = 0;
         ui.post(poll);
+        LampEvents.start(app, this::onLampEvent);
     }
 
     /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
@@ -343,6 +386,8 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         if (!started) return;
         started = false;
         quietUntil = 0;
+        lastEventAt = 0;
+        LampEvents.stop();
         releaseIndication(true);
         ui.removeCallbacks(poll);
         ui.removeCallbacks(watch);
@@ -351,7 +396,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         link.setWanted(false);
     }
 
-    /** La leva è la nostra fonte: un giro ogni 250 ms (lettura della proprietà di sistema, costo minimo). */
+    /** La leva è la nostra fonte: evento quando disponibile, altrimenti un giro di polling. */
     private final Runnable poll = new Runnable() {
         @Override
         public void run() {
@@ -359,28 +404,61 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
             if (!cardOnScreen()) {
                 // pagina App o riquadro fuori schermo: niente telecamera che non si vede
                 if (neededSide != 0 || attachIssued) releaseIndication(true);
-                ui.postDelayed(this, POLL_MS);
+                ui.postDelayed(this, nextPollMs());
                 return;
             }
             link.ensureBound();
             long now = SystemClock.elapsedRealtime();
             if (now < quietUntil) {   // errore o chiusura volontaria: la leva non si registra
-                ui.postDelayed(this, POLL_MS);
+                ui.postDelayed(this, nextPollMs());
                 return;
             }
-            int lever = TurnSignal.read();
+            // Con il callback CarLampManager gli eventi arrivano subito; il polling resta solo
+            // come fallback e come controllo periodico se un evento va perso.
+            int lever = (LampEvents.active() && now - lastEventAt < 1500) ? signal : TurnSignal.read();
             lastLever = lever;   // 1.3.5: la figura dell'auto la riusa in marcia (nessuna lettura in più)
             lastLeverAt = SystemClock.elapsedRealtime();
             Diag.putQuiet("indicatore.leva", String.valueOf(lever));   // 1.2.2: solo valore, niente riga a ogni giro
             if (lever != signal) {
                 signal = lever;
-                onSignal(lever);
+                try {
+                    onSignal(lever);
+                } catch (Throwable t) {
+                    Diag.put("indicatore.errore", "leva: " + t);
+                }
             } else if (neededSide != 0 && state == S_IDLE && now >= nextAttachAt) {
-                attachNow();   // servizio collegato dopo, oppure si riprova dopo BUSY/BLOCKED
+                try {
+                    attachNow();   // servizio collegato dopo, oppure si riprova dopo BUSY/BLOCKED
+                } catch (Throwable t) {
+                    Diag.put("indicatore.errore", "attach: " + t);
+                }
             }
-            ui.postDelayed(this, POLL_MS);
+            ui.postDelayed(this, nextPollMs());
         }
     };
+
+    private long nextPollMs() {
+        return LampEvents.active() ? 1000 : POLL_MS;
+    }
+
+    /** Evento dal CarLampManager: il più recente vince e non passa dal polling. */
+    private void onLampEvent(int value) {
+        if (!started) return;
+        long now = SystemClock.elapsedRealtime();
+        int lever = value < 0 || value > TurnSignal.HAZARD ? TurnSignal.OFF : value;
+        lastEventAt = now;
+        lastLever = lever;
+        lastLeverAt = now;
+        if (now < quietUntil) return;
+        Diag.putQuiet("indicatore.leva", "evento=" + lever);
+        if (lever == signal) return;
+        signal = lever;
+        try {
+            onSignal(lever);
+        } catch (Throwable t) {
+            Diag.put("indicatore.errore", "evento: " + t);
+        }
+    }
 
     private void onSignal(int lever) {
         if (lever == TurnSignal.HAZARD) return;   // quattro frecce: si lascia com'è, non è una svolta
@@ -398,8 +476,14 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         nextAttachAt = 0;
         neededSide = side;
         Diag.put("indicatore.camera", side == CAM_LEFT ? "sinistra" : "destra");
-        // cambio lato: intanto si rivede il riquadro, la telecamera nuova si mostra al primo fotogramma
-        if (cameraShown) fadeCameraOut(false);
+        // Cambio lato con feed già visibile: il fotogramma precedente resta congelato e la nuova
+        // vista parte su una superficie nuova (riusare la vecchia fa fallire il lock nativo).
+        if (cameraShown && attachedSide != 0 && attachedSide != side) {
+            freezeView();
+            state = S_IDLE;
+            attachedSide = 0;
+            nextAttachAt = 0;
+        }
         attachNow();
     }
 
@@ -432,6 +516,9 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         attachGen++;   // i risultati in volo non valgono più
         fadeCameraOut(immediate);
         requestDetach();
+        final Surface old = surface;
+        discardPreviewView();
+        if (old != null) link.detachAsync(old::release);
     }
 
     /** Errore o servizio occupato: il riquadro torna normale e si riprova alla prossima freccia. */
@@ -441,15 +528,30 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         releaseIndication(false);
     }
 
-    /** Errore temporaneo (BUSY/BLOCKED): la leva è ancora accesa, si riprova fra poco. */
-    private void retryLater(long now, String why) {
-        if (now - retrySince > GIVE_UP_MS) {
-            giveUp(why);
-            return;
-        }
+    /**
+     * Errore temporaneo mentre la leva è ancora accesa: si torna al riquadro ma si continua a
+     * riprovare (nessun cooldown), così la telecamera ricompare da sola appena è di nuovo libera.
+     * Usato per errori transitori del ponte, immagini mancanti/ferme e servizio che non risponde.
+     */
+    private void retryWhileIndicating(String why, long delayMs) {
+        int want = signal == TurnSignal.LEFT ? CAM_LEFT : signal == TurnSignal.RIGHT ? CAM_RIGHT : 0;
+        Diag.put("indicatore.camera", why + " · riprovo");
+        releaseIndication(false);   // nasconde e stacca; il poll continua a leggere la leva
+        neededSide = want;
+        if (want == 0) return;
         state = S_IDLE;
         attachedSide = 0;
-        nextAttachAt = now + RETRY_MS * Math.min(4, ++retryCount);
+        retryCount = Math.min(6, retryCount + 1);
+        long wait = Math.max(delayMs, RETRY_MS * Math.min(6, retryCount));
+        nextAttachAt = SystemClock.elapsedRealtime() + wait;
+    }
+
+    /** Errore temporaneo (BUSY/BLOCKED): la leva è ancora accesa, si riprova fra poco. */
+    private void retryLater(long now, String why) {
+        state = S_IDLE;
+        attachedSide = 0;
+        retryCount = Math.min(6, retryCount + 1);
+        nextAttachAt = now + RETRY_MS * Math.min(6, retryCount);
         Diag.put("indicatore.camera", why + " · riprovo");
     }
 
@@ -459,6 +561,10 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
 
     private void attachNow() {
         if (!started || neededSide == 0) return;
+        // Un nuovo segnale può arrivare mentre è ancora in coda la chiusura della dissolvenza
+        // precedente: nascondere la TextureView in quel momento distacca la telecamera appena
+        // attaccata. La chiusura in coda non deve mai vincere su un nuovo attach.
+        ui.removeCallbacks(hideOverlay);
         long now = SystemClock.elapsedRealtime();
         if (now < nextAttachAt) return;
         final int side = neededSide;
@@ -467,11 +573,18 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         if (!link.ready()) return;   // servizio/API non ancora disponibili: ci pensa il giro dopo
         // 1.3.4: MG4 Vista ha già detto "non disponibile" in questa accensione: non si riprova a ogni freccia
         if (link.vista && com.mg4.launcher.svc.BlackBox.bootIdNow().equals(vistaOffBoot)) return;
+        if (tv == null) {
+            tv = newPreviewView();
+            int index = frozenTv != null ? indexOfChild(frozenTv) + 1 : 0;
+            addView(tv, index, new LayoutParams(-1, -1));
+            return;   // onSurfaceTextureAvailable crea la Surface e riattacca
+        }
         if (tv.getVisibility() != VISIBLE) {
             // la superficie nasce quando la vista è visibile: appena c'è, onSurfaceTextureAvailable riprova
             tv.setVisibility(VISIBLE);
-            return;
+            if (surface == null) return;
         }
+        if (detachPending) return;   // si aspetta il detach vecchio prima di riusare una superficie nuova
         Surface s = surface;
         int w = surfaceW, h = surfaceH;
         if (w <= 0 || h <= 0) {
@@ -554,15 +667,15 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
             return;
         }
         if (status == STATUS_CAMERA_UNAVAILABLE) {
-            giveUp("telecamera laterale non disponibile");
+            retryWhileIndicating("telecamera laterale non disponibile", 700);
             return;
         }
         if (status == STATUS_BIND_FAILED) {
-            giveUp("servizio MG4 360 perso");
+            retryWhileIndicating("servizio MG4 360 perso", 900);
             return;
         }
-        // -7 errore interno del servizio: si rinuncia a questa freccia
-        giveUp("errore dell'anteprima MG4 360 (" + status + ")");
+        // -7 errore interno del servizio: transitorio, si continua a riprovare mentre la leva è accesa
+        retryWhileIndicating("errore dell'anteprima MG4 360 (" + status + ")", 900);
     }
 
     // =========================================================================================
@@ -576,7 +689,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
             long now = SystemClock.elapsedRealtime();
             if (state == S_ATTACHING) {
                 if (now - attachSentAt > ATTACH_TIMEOUT_MS) {
-                    giveUp("il servizio non risponde");
+                    retryWhileIndicating("il servizio non risponde", 900);
                     return;
                 }
                 ui.postDelayed(this, WATCH_MS);
@@ -643,7 +756,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
                 fadeCameraIn();
                 Diag.put("indicatore.camera.prima", "prima immagine · " + (now - attachOkAt) + " ms");
             } else if (now - attachOkAt > FIRST_FRAME_MS) {
-                giveUp("nessuna immagine dalla telecamera");
+                retryWhileIndicating("nessuna immagine dalla telecamera", 500);
             }
             return;
         }
@@ -653,8 +766,9 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
                     state = S_STALE;
                     staleSince = now;
                     framesAtStale = framesSeen;
-                    fadeCameraOut(false);
-                    Diag.put("indicatore.camera", "immagine ferma · si rivede il riquadro");
+                    // si tiene l'ultimo fotogramma visibile mentre si riprova: la telecamera ha
+                    // priorità sul riquadro auto finché la leva è accesa
+                    Diag.put("indicatore.camera", "immagine ferma · riprovo");
                 }
             } else {
                 staleCount = 0;
@@ -667,8 +781,8 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
                 staleCount = 0;
                 fadeCameraIn();
                 Diag.put("indicatore.camera", "immagine di nuovo presente");
-            } else if (now - staleSince > STALE_MAX_MS) {
-                giveUp("immagine ferma da troppo");
+            } else if (now - staleSince > 2000) {
+                retryWhileIndicating("immagine ferma da troppo", 700);
             }
         }
     }
@@ -678,6 +792,8 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     // =========================================================================================
 
     private void fadeCameraIn() {
+        if (tv == null) return;
+        if (frozenTv != null) ui.postDelayed(this::clearFrozenView, FADE_IN_MS + 30);
         ui.removeCallbacks(hideOverlay);
         tv.animate().cancel();
         content.animate().cancel();
@@ -690,13 +806,14 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
 
     private void fadeCameraOut(boolean immediate) {
         touchable(false);
+        if (tv == null) return;
         tv.animate().cancel();
         content.animate().cancel();
         cameraShown = false;
         if (immediate) {
             ui.removeCallbacks(hideOverlay);
             tv.setAlpha(0f);
-            tv.setVisibility(INVISIBLE);
+            tv.setVisibility(VISIBLE);
             content.setAlpha(1f);
             return;
         }
@@ -710,9 +827,11 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private final Runnable hideOverlay = new Runnable() {
         @Override
         public void run() {
-            if (cameraShown) return;
+            // Si nasconde solo a leva spenta: nascondere mentre neededSide != 0 distrugge la
+            // SurfaceTexture durante l'attach e fa sparire l'anteprima.
+            if (cameraShown || neededSide != 0 || tv == null) return;
             tv.setAlpha(0f);
-            tv.setVisibility(INVISIBLE);
+            tv.setVisibility(VISIBLE);
         }
     };
 
@@ -790,6 +909,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     // =========================================================================================
 
     private void applyTransform(int side) {
+        if (tv == null) return;   // 1.3.7 (PR #61): la vista nuova non c'è ancora (cambio lato in corso)
         if (link.vista) {
             // 1.3.4: MG4 Vista disegna già nel verso giusto e riempie la superficie (ritaglio al centro)
             tv.setTransform(null);

@@ -900,4 +900,19 @@
     <string name="news_v135_2" formatted="false">Icona nuova</string>
     <string name="news_v135_3" formatted="false">Luci e gomme sulla figura dell\'auto (da accendere in Impostazioni)</string>
     <string name="news_v136_1" formatted="false">Il tasto Home non cambia mai la stazione</string>
+    <string name="set_aa_connect" formatted="false">Al collegamento del telefono</string>
+    <string name="set_aa_connect_sub" formatted="false">Dove si apre Android Auto / CarPlay quando colleghi il telefono</string>
+    <string name="aa_connect_full" formatted="false">Tutto schermo</string>
+    <string name="aa_connect_tile" formatted="false">Nel riquadro mappe</string>
+    <string name="chk_radio_tap" formatted="false">Tocco sull\'elenco stazioni</string>
+    <string name="cam360_auto" formatted="false">Automatica</string>
+    <string name="chk_study_windows" formatted="false">Studio: finestrini (solo lettura)</string>
+    <string name="chk_study_clima" formatted="false">Studio: schermata clima all\'accensione</string>
+    <string name="chk_systemui" formatted="false">Studio della SystemUI (solo lettura)</string>
+    <string name="news_v137_1" formatted="false">CarPlay e Android Auto nel riquadro mappe interi, senza tagli; «Apri a tutto schermo» non lascia più lo schermo nero</string>
+    <string name="news_v137_2" formatted="false">Nuova opzione: CarPlay o Android Auto nel riquadro mappe quando colleghi il telefono (spenta di serie)</string>
+    <string name="news_v137_3" formatted="false">Tasto 360: scegli quale app apre (Automatica, 360 originale, MG4 Vista e le altre app 360)</string>
+    <string name="news_v137_4" formatted="false">Elenco stazioni: il tocco fa partire proprio la stazione toccata</string>
+    <string name="news_v137_5" formatted="false">Le app aperte restano davanti: Indietro e gesti non spariscono più sopra le app</string>
+    <string name="news_v137_6" formatted="false">Telecamera delle frecce più stabile (grazie a lukeet332)</string>
 </resources>

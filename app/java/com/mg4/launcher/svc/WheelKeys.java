@@ -147,6 +147,7 @@ public final class WheelKeys {
     }
 
     private static synchronized void note(int code, boolean down, boolean lp) {
+        Studio.key(code);   // 1.3.7
         count++;
         lastCode = code;
         lastAt = android.os.SystemClock.elapsedRealtime();

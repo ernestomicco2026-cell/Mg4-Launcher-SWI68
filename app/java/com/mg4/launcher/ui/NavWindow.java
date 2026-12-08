@@ -55,6 +55,11 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         /** 1.1.0: Android Auto / CarPlay è partito nel riquadro (primo fotogramma arrivato). */
         default void started() {
         }
+
+        /** 1.3.7: «ingrandisci» ha spostato la proiezione sullo schermo principale: niente da riaprire (si controlla). */
+        default void movedToMain() {
+            openFull();
+        }
     }
 
     private final TextureView tv;
@@ -69,7 +74,18 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     private final android.content.ComponentName projection;
     private VirtualDisplay vd;
     private Surface surface;
+    private SurfaceTexture st;
     private int w, h;
+    /**
+     * 1.3.7 (SWI69 #12): misura dello schermo virtuale. Per Android Auto / CarPlay è quella dello schermo dell'auto
+     * (1920×720): AllGo disegna sempre come a tutto schermo e con uno schermo virtuale piccolo (1144×429) si vedeva solo
+     * la parte in alto. Il riquadro mostra l'immagine ridotta (la TextureView la scala). Per le app è la misura del
+     * riquadro, come prima.
+     */
+    private int vdW, vdH, vdDpi;
+    /** 1.3.7: lo schermo virtuale si crea solo quando la misura del riquadro è ferma da SETTLE_MS. */
+    static final long SETTLE_MS = 400;
+    private final Runnable startSettled = this::start;
     /** App messa nel riquadro (1.0.6: anche l'app di navigazione scelta). */
     private String pkg;
     /** 1.2.0: inoltro dei tocchi allo schermo virtuale (null = non disponibile: il tocco apre a tutto schermo). */
@@ -142,8 +158,49 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     }
 
     private void openFullNow(String why) {
+        // 1.3.7 (SWI69 #12): Android Auto / CarPlay si sposta sullo schermo principale invece di chiudersi con lo schermo
+        // virtuale (prima, chiuso e riaperto, poteva restare nero). Se lo spostamento non riesce: come prima
+        if (projection != null && vd != null && moveToMain()) {
+            release(why + " · spostata sullo schermo principale");
+            listener.movedToMain();
+            return;
+        }
         release(why);
         listener.openFull();
+    }
+
+    /**
+     * 1.3.7: sposta la pila con la proiezione dallo schermo virtuale allo schermo principale (display 0), con le API di
+     * Android 9 per i launcher di sistema (MANAGE_ACTIVITY_STACKS, INTERNAL_SYSTEM_WINDOW: firma platform). false se
+     * non riesce (si fa come prima).
+     */
+    private boolean moveToMain() {
+        long t0 = SystemClock.uptimeMillis();
+        try {
+            int id = vd.getDisplay().getDisplayId();
+            Object am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null);
+            java.util.List<?> stacks = (java.util.List<?>) am.getClass().getMethod("getAllStackInfos").invoke(am);
+            Integer stackId = null;
+            for (Object si : stacks) {
+                int disp = si.getClass().getField("displayId").getInt(si);
+                if (disp != id) continue;
+                android.content.ComponentName top = (android.content.ComponentName) si.getClass().getField("topActivity").get(si);
+                if (top == null || pkg == null || pkg.equals(top.getPackageName())) {
+                    stackId = si.getClass().getField("stackId").getInt(si);
+                    break;
+                }
+            }
+            if (stackId == null) throw new IllegalStateException("nessuna pila sullo schermo " + id);
+            am.getClass().getMethod("moveStackToDisplay", int.class, int.class).invoke(am, stackId, 0);
+            Diag.put("aa.finestra", "ingrandisci: " + nameOf() + " spostata dallo schermo " + id + " allo schermo principale (pila "
+                    + stackId + ") · " + (SystemClock.uptimeMillis() - t0) + " ms");
+            return true;
+        } catch (Throwable e) {
+            Throwable r = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            Diag.put("aa.finestra", "ingrandisci: spostamento non riuscito (" + r.getClass().getSimpleName()
+                    + (r.getMessage() == null ? "" : ": " + r.getMessage()) + "): riquadro chiuso e proiezione aperta a tutto schermo come prima");
+            return false;
+        }
     }
 
     /**
@@ -161,6 +218,12 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN && (c.getX() < 0 || c.getY() < 0 || c.getX() >= tv.getWidth() || c.getY() >= tv.getHeight())) {
                 c.recycle();
                 return true;   // tocco sulle bande
+            }
+            // 1.3.7: schermo virtuale più grande del riquadro (proiezioni): il tocco si porta alla sua scala
+            if (vdW > 0 && tv.getWidth() > 0 && tv.getHeight() > 0 && (vdW != tv.getWidth() || vdH != tv.getHeight())) {
+                android.graphics.Matrix mx = new android.graphics.Matrix();
+                mx.setScale(vdW / (float) tv.getWidth(), vdH / (float) tv.getHeight());
+                c.transform(mx);
             }
             try {
                 m.invoke(f, c);
@@ -372,9 +435,12 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         boolean ok = projection == null || sc[0] <= 0
                 || Math.abs(r[2] / (double) sc[0] - r[3] / (double) sc[1]) < 0.01;
         ok = ok && r[0] >= 0 && r[1] >= 0 && r[2] <= fw && r[3] <= fh;
+        // 1.3.7: le proiezioni hanno uno schermo virtuale grande come lo schermo dell'auto, ridotto nel riquadro
+        boolean proj = projection != null && sc[0] > 0;
         String m = (projection != null ? "proiezione " + projection.getPackageName() + " (schermo dell'auto " + sc[0] + "×" + sc[1] + ")"
-                : "app " + target(getContext(), prefs)) + " · riquadro " + fw + "×" + fh + " · data all'app " + r[2] + "×" + r[3]
-                + " densità " + density + " · scala " + scale + " · bande " + bands;
+                : "app " + target(getContext(), prefs)) + " · riquadro " + fw + "×" + fh
+                + (proj ? " · data all'app " + sc[0] + "×" + sc[1] + " densità " + sc[2] + ", mostrata " + r[2] + "×" + r[3]
+                : " · data all'app " + r[2] + "×" + r[3] + " densità " + density) + " · scala " + scale + " · bande " + bands;
         lastMeasure = m;
         lastMeasureOk = ok;
         Diag.put("riquadro.misura", m);
@@ -403,19 +469,49 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     public void onSurfaceTextureAvailable(SurfaceTexture st, int width, int height) {
         w = width;
         h = height;
+        this.st = st;
         surface = new Surface(st);
-        start();
+        // 1.3.7: si parte quando la misura è ferma (il riquadro passa per 2-3 misure nei primi millisecondi)
+        removeCallbacks(startSettled);
+        postDelayed(startSettled, SETTLE_MS);
     }
 
     @Override
     public void onSurfaceTextureSizeChanged(SurfaceTexture st, int width, int height) {
         w = width;
         h = height;
-        if (vd != null) vd.resize(width, height, density);
+        this.st = st;
+        if (vd == null) {
+            removeCallbacks(startSettled);
+            postDelayed(startSettled, SETTLE_MS);
+            return;
+        }
+        // 1.3.7: a ogni cambio di misura nuova superficie (e per le app anche lo schermo virtuale alla misura nuova)
+        try {
+            if (projection == null) {
+                vdW = width;
+                vdH = height;
+                vdDpi = density;
+                vd.resize(width, height, density);
+            }
+            Surface old = surface;
+            surface = new Surface(st);
+            vd.setSurface(surface);
+            if (old != null) old.release();
+            Diag.put(projection != null ? "aa.finestra" : "riquadro.app", "misura cambiata · riquadro " + width + "×" + height
+                    + " · schermo virtuale " + vdW + "×" + vdH + " densità " + vdDpi + " · superficie nuova");
+        } catch (Throwable e) {
+            Diag.put(projection != null ? "aa.finestra" : "riquadro.app", "misura cambiata " + width + "×" + height
+                    + ": ridimensionamento non riuscito (" + e.getClass().getSimpleName() + "), riquadro chiuso");
+            release("ridimensionamento non riuscito");
+            listener.refused();
+        }
     }
 
     @Override
     public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
+        removeCallbacks(startSettled);
+        this.st = null;
         release("superficie chiusa");
         if (surface != null) surface.release();
         surface = null;
@@ -428,8 +524,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         if (projection == null || firstFrame || vd == null) return;
         firstFrame = true;
         removeCallbacks(noFrame);
-        Diag.put("aa.finestra", "fonte Launcher · partita · " + nameOf() + " · " + w + "×" + h + " · prima immagine dopo "
-                + (SystemClock.uptimeMillis() - startAt) + " ms");
+        Diag.put("aa.finestra", "fonte Launcher · partita · " + nameOf() + " · schermo virtuale " + vdW + "×" + vdH
+                + " · riquadro " + w + "×" + h + " · prima immagine dopo " + (SystemClock.uptimeMillis() - startAt) + " ms");
         listener.started();
     }
 
@@ -443,6 +539,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         long pss0 = Debug.getPss();
         try {
             DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
+            vdW = w;
+            vdH = h;
+            vdDpi = density;
             vd = dm.createVirtualDisplay("mg4-navigatore", w, h, density, surface,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
                             | FLAG_DESTROY_CONTENT_ON_REMOVAL);
@@ -490,7 +589,13 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         firstFrame = false;
         try {
             DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
-            vd = dm.createVirtualDisplay("mg4-aa-riquadro", w, h, density, surface,
+            // 1.3.7 (SWI69 #12): schermo virtuale grande quanto lo schermo dell'auto, l'immagine si riduce nel riquadro
+            int[] sc = screen();
+            boolean full = sc[0] > 0 && sc[1] > 0;
+            vdW = full ? sc[0] : w;
+            vdH = full ? sc[1] : h;
+            vdDpi = full ? sc[2] : density;
+            vd = dm.createVirtualDisplay("mg4-aa-riquadro", vdW, vdH, vdDpi, surface,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
                             | FLAG_DESTROY_CONTENT_ON_REMOVAL);
             int id = vd.getDisplay().getDisplayId();
@@ -501,8 +606,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
             initForwarder(id);   // 1.3.4: i tocchi vanno anche ad Android Auto / CarPlay (con "comanda l'app")
-            Diag.put("aa.finestra", "fonte Launcher · avviata · schermo virtuale " + id + " · " + projection.flattenToShortString()
-                    + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");
+            Diag.put("aa.finestra", "fonte Launcher · avviata · schermo virtuale " + id + " " + vdW + "×" + vdH + " densità " + vdDpi
+                    + " · " + projection.flattenToShortString() + " · riquadro " + w + "×" + h + " · "
+                    + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");
             removeCallbacks(noFrame);
             postDelayed(noFrame, START_TIMEOUT_MS);
         } catch (Throwable e) {
@@ -533,7 +639,10 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         super.onWindowVisibilityChanged(visibility);
         if (visibility == VISIBLE) {
             removeCallbacks(pauseRelease);
-            if (vd == null && surface != null) start();
+            if (vd == null && surface != null) {
+                removeCallbacks(startSettled);
+                postDelayed(startSettled, SETTLE_MS);
+            }
         } else {
             postDelayed(pauseRelease, PAUSE_RELEASE_MS);
         }
@@ -541,6 +650,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     @Override
     protected void onDetachedFromWindow() {
+        removeCallbacks(startSettled);
         release("riquadro tolto dalla home");
         super.onDetachedFromWindow();
     }
