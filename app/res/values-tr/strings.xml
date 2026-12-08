@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Bir uygulama…</string>
     <string name="gest_right_pick_sub" formatted="false">Launcher bölgesiyle öne getirilecek uygulama</string>
     <string name="gest_projection" formatted="false">Android Auto ve CarPlay üzerinde de</string>
-    <string name="gest_projection_sub" formatted="false">Varsayılan olarak kapalı: telefonun üzerinde alt kenar serbest kalır</string>
+    <string name="gest_projection_sub" formatted="false">Varsayılan olarak açık: telefonun üzerinde alt kenarda yalnızca ince bir şerit kalır</string>
     <string name="gest_other_card" formatted="false">DİĞER HAREKETLER</string>
     <string name="gest_top" formatted="false">Üstten panel</string>
     <string name="gest_top_sub" formatted="false">Üst kenardan aşağı kaydır: ekran parlaklığıyla launcher paneli açılır</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">İstasyon listesi: dokunduğunuz istasyon çalar</string>
     <string name="news_v137_5" formatted="false">Açılan uygulamalar önde kalır: Geri ve hareketler artık uygulamaların üstünde kaybolmaz</string>
     <string name="news_v137_6" formatted="false">Daha kararlı sinyal kamerası (lukeet332\'ye teşekkürler)</string>
+    <string name="news_v138_1" formatted="false">Hareketler herkes için açık: alt kenardan kaydırma (Android Auto ve CarPlay üzerinde de), üst panel ve sol kenardan hızlı menü. Ayarlar → Hareketler bölümünden kapatılabilir</string>
+    <string name="news_v138_2" formatted="false">Harita kutusunda Android Auto: launcher görüntünün gerçekte nereye düştüğünü ölçer ve yerine koyar (üstte siyah şerit kalmaz)</string>
+    <string name="news_v138_3" formatted="false">Geri vites: 3 saniye sonra hiçbir kamera görünmezse launcher orijinal kamerayı açar</string>
+    <string name="news_v138_4" formatted="false">Yeni seçenekler, varsayılan olarak kapalı (Ayarlar → Araç): telefonun kablosuz şarj simgesi ve kendiliğinden inen klima panelini kapatma (deneysel)</string>
+    <string name="set_sys_card" formatted="false">Telefon ve klima paneli</string>
+    <string name="set_wireless_icon" formatted="false">Telefon kablosuz şarj simgesi</string>
+    <string name="set_wireless_icon_sub" formatted="false">Ana ekranda sağ üstte: telefon şarj oluyor ya da bir uyarı (nedeni için simgeye dokunun)</string>
+    <string name="set_hvac_close" formatted="false">Kendiliğinden inen klima panelini kapat (deneysel)</string>
+    <string name="set_hvac_close_sub" formatted="false">Klima açıldığında panel iner ve hemen kapanır. Siz açarsanız (tuş, direksiyon, klima kutusu, MG4 Clima) açık kalır</string>
+    <string name="wl_icon_desc" formatted="false">Telefon kablosuz şarjı</string>
+    <string name="wl_fod" formatted="false">Şarj yüzeyinde nesne olmadığından emin olun</string>
+    <string name="wl_over_voltage" formatted="false">Kablosuz şarj durdu: voltaj çok yüksek</string>
+    <string name="wl_low_voltage" formatted="false">Kablosuz şarj durdu: voltaj çok düşük</string>
+    <string name="wl_over_temp" formatted="false">Kablosuz şarj durdu: sıcaklık çok yüksek</string>
+    <string name="wl_fault" formatted="false">Kablosuz şarj durdu: şarj cihazı arızası</string>
+    <string name="chk_gestures138" formatted="false">Varsayılan olarak açık hareketler</string>
+    <string name="chk_wireless" formatted="false">Telefon kablosuz şarjı</string>
+    <string name="chk_hvac_close" formatted="false">Klima panelini kapatma</string>
+    <string name="chk_reverse" formatted="false">Geri viteste kamera</string>
 </resources>

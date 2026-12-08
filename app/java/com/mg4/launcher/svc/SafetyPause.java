@@ -72,7 +72,9 @@ public final class SafetyPause {
 
     /** 1.3.7: retromarcia inserita (ultima lettura). */
     public static synchronized boolean reverse() {
-        return lastGear == 2;
+        // 1.3.8: con il launcher in secondo piano la marcia arriva dagli avvisi del servizio dell'auto
+        int g = VehicleEvents.gear();
+        return g != Integer.MIN_VALUE ? g == 2 : lastGear == 2;
     }
 
     /** 1.3.7: riga dell'auto con l'ultimo stato letto (per la fine normale), null se l'auto non è ancora stata letta. */

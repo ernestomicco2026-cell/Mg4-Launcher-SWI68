@@ -185,7 +185,11 @@ public final class BootAccessibility extends AccessibilityService {
         if (started) return;
         started = true;
         StartGuard.a11yConnected = true;
+        VehicleEvents.start();   // 1.3.8: avvisi del servizio dell'auto (clima, ricarica wireless, marcia), solo ascolto
         Studio.start(this);   // 1.3.7 (punti 8A, 8B, 9): studi in sola lettura
+        RetroNet.start(this);   // 1.3.8 (punto 6): rete di sicurezza della retromarcia
+        HvacAutoClose.start(this);   // 1.3.8 (punto 4C): chiusura della tendina del clima (spenta di serie)
+        WirelessCharge.start(this);   // 1.3.8 (punto 4A): icona della ricarica wireless (spenta di serie)
         Diag.put("avvio.accessibilita", "attivo");
         HomeMode.checkExpiry(this);
         StartGuard.openWindow(this, "accensione");
@@ -245,6 +249,7 @@ public final class BootAccessibility extends AccessibilityService {
             BlackBox.foreground(fp, "com.android.systemui".equals(fp) ? SystemPanels.describe(this, e) : null);   // 1.2.3
             AaConnect.onForeground(this, fp);   // 1.3.7 (punto 8C)
             Studio.onForeground(fp);
+            RetroNet.onForeground(fp);   // 1.3.8 (punto 6): chi risponde alla R
         }
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
@@ -451,6 +456,7 @@ public final class BootAccessibility extends AccessibilityService {
         if (!started || !StartGuard.a11yConnected) return;
         if (!SYSTEMUI_PKG.equals(e.getPackageName().toString())) return;
         Studio.sysUiClick();   // 1.3.7: per sapere se il pannello clima è sceso dopo un tocco
+        HvacAutoClose.userOpened("tocco sulla barra della SystemUI");   // 1.3.8
         String label = dockHomeLabel();
         if (label == null || e.getText() == null || e.getText().isEmpty() || !label.contentEquals(e.getText().get(0))) return;
         RetroReturn.userPressedHome("casetta del dock");

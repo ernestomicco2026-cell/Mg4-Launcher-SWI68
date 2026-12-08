@@ -144,6 +144,16 @@ public final class CausaAndroid {
 
     /** Sezione per il rapporto "riavvio-inatteso". Mai un'eccezione: nel caso peggiore dice che non ha letto niente. */
     public static String section(Context c, long sinceMs) {
+        return section(c, sinceMs, 0);
+    }
+
+    /**
+     * 1.3.8 (punto 1): nei rapporti della 1.3.7 dopo un riavvio completo le voci di DropBox erano quelle di un avvio di
+     * PRIMA (esempio cf283f5a: riavvio alle 13:02, voci delle 12:59): Android aggiunge le voci del nuovo avvio qualche
+     * secondo dopo, quando il rapporto è già pronto. Con endMs (ultima riga della scatola) le voci più vecchie di un
+     * minuto prima della fine si segnano «avvio precedente»; la rilettura dopo 2 minuti è in {@link #reread}.
+     */
+    public static String section(Context c, long sinceMs, long endMs) {
         StringBuilder sb = new StringBuilder("===== CAUSA SECONDO ANDROID =====\n");
         try {
             StringBuilder note = new StringBuilder();
@@ -152,7 +162,11 @@ public final class CausaAndroid {
             for (Entry e : dropbox(c, sinceMs, note)) {
                 List<String> useful = useful(e.text, "SYSTEM_LAST_KMSG".equals(e.tag) ? 20 : 12);
                 if (useful.isEmpty()) continue;
-                lines.add("[" + e.tag + " " + f.format(new Date(e.at)) + "]");
+                boolean noClock = f.format(new Date(e.at)).startsWith("01/01")
+                        && java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) != java.util.Calendar.JANUARY;
+                boolean older = !noClock && endMs > 0 && e.at > 0 && e.at < endMs - 60_000L;
+                lines.add("[" + e.tag + " " + f.format(new Date(e.at)) + (older ? " · avvio precedente, non questo riavvio"
+                        : noClock ? " · orologio non ancora impostato" : "") + "]");
                 lines.addAll(useful);
             }
             String props = bootProps();
@@ -179,6 +193,34 @@ public final class CausaAndroid {
             sb.append("lettura non riuscita (").append(e.getClass().getSimpleName()).append(")\n");
         }
         return sb.toString();
+    }
+
+    /**
+     * 1.3.8 (punto 1): rilettura di DropBox 2 minuti dopo l'avvio, solo le voci arrivate dopo la fine dell'avvio
+     * precedente (endMs - 1 minuto): una riga scatola.causaRiletta con i tag e le prime righe utili (al massimo 12).
+     */
+    public static String reread(Context c, long endMs) {
+        StringBuilder note = new StringBuilder();
+        StringBuilder out = new StringBuilder();
+        int n = 0, shown = 0;
+        try {
+            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US);
+            for (Entry e : dropbox(c, endMs - 60_000L, note)) {
+                n++;
+                out.append(out.length() == 0 ? "" : " | ").append(e.tag).append(' ').append(f.format(new Date(e.at)));
+                for (String u : useful(e.text, 6)) {
+                    if (shown >= 12) break;
+                    out.append(" · ").append(u);
+                    shown++;
+                }
+            }
+        } catch (Throwable e) {
+            out.append("lettura non riuscita (").append(e.getClass().getSimpleName()).append(')');
+        }
+        String r = n == 0 && out.length() == 0 ? "nessuna voce nuova di DropBox dopo la fine dell'avvio precedente" + note
+                : (n == 1 ? "1 voce" : n + " voci") + " dopo la fine dell'avvio precedente: " + out;
+        Diag.put("scatola.causaRiletta", r);
+        return r;
     }
 
     /** Proprietà di sistema sul motivo dell'avvio (solo i valori tecnici). */

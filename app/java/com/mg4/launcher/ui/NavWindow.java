@@ -219,6 +219,12 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                 c.recycle();
                 return true;   // tocco sulle bande
             }
+            // 1.3.8 (punto 5): con la correzione della superficie video il tocco passa prima dall'inversa della correzione
+            android.graphics.Matrix fix = contentFix;
+            if (fix != null) {
+                android.graphics.Matrix inv = new android.graphics.Matrix();
+                if (fix.invert(inv)) c.transform(inv);
+            }
             // 1.3.7: schermo virtuale più grande del riquadro (proiezioni): il tocco si porta alla sua scala
             if (vdW > 0 && tv.getWidth() > 0 && tv.getHeight() > 0 && (vdW != tv.getWidth() || vdH != tv.getHeight())) {
                 android.graphics.Matrix mx = new android.graphics.Matrix();
@@ -388,7 +394,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     }
 
     public static boolean lastMeasureOk() {
-        return lastMeasureOk;
+        return lastMeasureOk && lastSurfaceOk;
     }
 
     /**
@@ -498,6 +504,12 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             surface = new Surface(st);
             vd.setSurface(surface);
             if (old != null) old.release();
+            if (projection != null && firstFrame) {   // 1.3.8: nuova misura del riquadro → si rilegge la superficie
+                contentFix = null;
+                tv.setTransform(null);
+                removeCallbacks(measureSurface);
+                postDelayed(measureSurface, SURFACE_CHECK_MS);
+            }
             Diag.put(projection != null ? "aa.finestra" : "riquadro.app", "misura cambiata · riquadro " + width + "×" + height
                     + " · schermo virtuale " + vdW + "×" + vdH + " densità " + vdDpi + " · superficie nuova");
         } catch (Throwable e) {
@@ -527,6 +539,156 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         Diag.put("aa.finestra", "fonte Launcher · partita · " + nameOf() + " · schermo virtuale " + vdW + "×" + vdH
                 + " · riquadro " + w + "×" + h + " · prima immagine dopo " + (SystemClock.uptimeMillis() - startAt) + " ms");
         listener.started();
+        // 1.3.8 (punto 5): dopo 1,5 s si legge dove l'app disegna davvero il video nello schermo virtuale
+        removeCallbacks(measureSurface);
+        postDelayed(measureSurface, SURFACE_CHECK_MS);
+    }
+
+    // ---- 1.3.8 (punto 5): superficie video della proiezione ---------------------------------------------------------
+    static final long SURFACE_CHECK_MS = 1500;
+    /** Correzione della TextureView (null = nessuna): porta la parte che si vede del video a riempire il riquadro. */
+    private android.graphics.Matrix contentFix;
+    private int surfaceChecks;
+    private static volatile String lastSurface;
+    private static volatile boolean lastSurfaceOk = true;
+
+    public static String lastSurface() {
+        return lastSurface;
+    }
+
+    /**
+     * Android Auto della SWI68 aa3ab396 (com.allgo.app.androidauto 2.2.6-debug) non è AllGo: è Open Headunit (pacchetto
+     * del codice com.andrerinas.openheadunit) installato con il nome di AllGo. Dal suo codice: la misura del video e i
+     * margini si decidono all'inizio della sessione sullo schermo dell'auto (barre di sistema, misure salvate, risoluzione
+     * bloccata) e la SurfaceView si scala e si sposta con quei numeri; nello schermo virtuale restano gli stessi, così
+     * il video esce in basso e a destra. Qui si legge (dumpsys SurfaceFlinger, solo lettura, una volta) il rettangolo
+     * della SurfaceView nello schermo virtuale e si fa vedere nel riquadro proprio quella parte, con le bande dove
+     * servono; i tocchi seguono la stessa correzione. Quello che l'app disegna fuori dallo schermo virtuale non si può
+     * recuperare: verifica.riquadroMappe ✗ e una riga nel log.
+     */
+    private final Runnable measureSurface = () -> {
+        android.content.ComponentName pj = NavWindow.this.projection;
+        if (pj == null || vd == null || surfaceChecks >= 2) return;
+        surfaceChecks++;
+        final String p = pj.getPackageName();
+        final int dw = vdW, dh = vdH;
+        new Thread(() -> {
+            long t0 = SystemClock.uptimeMillis();
+            String out = com.mg4.launcher.svc.SysWindows.dumpFor("SurfaceFlinger", 1500);
+            long ms = SystemClock.uptimeMillis() - t0;
+            int[][] r = out == null ? null : surfaceRect(out, p);
+            post(() -> applySurface(p, dw, dh, r, out == null ? "dumpsys SurfaceFlinger non riuscito o oltre 1,5 s" : null, ms));
+        }, "mg4-riquadro-superficie").start();
+    };
+
+    /**
+     * Dal dump di SurfaceFlinger (Android 9): il primo strato "SurfaceView - pkg/…" → {visibile [l,t,r,b] nello
+     * schermo, pieno [l,t,r,b] da pos, size e tr}. null se non trovato.
+     */
+    static int[][] surfaceRect(String dump, String pkg) {
+        String[] lines = dump.split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String l = lines[i];
+            if (!(l.contains("SurfaceView") && l.contains(pkg) && l.trim().startsWith("+"))) continue;
+            int[] vis = null, full = null;
+            for (int j = i + 1; j < lines.length && j < i + 40; j++) {
+                String m = lines[j];
+                if (m.trim().startsWith("+")) break;
+                if (vis == null && m.contains("visibleRegion") && j + 1 < lines.length) vis = box(lines[j + 1]);
+                int pi = m.indexOf("pos=(");
+                if (full == null && pi >= 0) {
+                    try {
+                        String[] pos = m.substring(pi + 5, m.indexOf(')', pi)).split(",");
+                        int si = m.indexOf("size=(");
+                        String[] size = m.substring(si + 6, m.indexOf(')', si)).split(",");
+                        float sx = 1f, sy = 1f;
+                        int ti = m.indexOf("tr=[");
+                        if (ti >= 0) {
+                            String tr = m.substring(ti + 4);
+                            sx = Float.parseFloat(tr.substring(0, tr.indexOf(',')).trim());
+                            int b2 = tr.indexOf('[');
+                            String row2 = tr.substring(b2 + 1, tr.indexOf(']', b2));
+                            sy = Float.parseFloat(row2.split(",")[1].trim());
+                        }
+                        int x = Math.round(Float.parseFloat(pos[0].trim())), y = Math.round(Float.parseFloat(pos[1].trim()));
+                        int w = Math.round(Integer.parseInt(size[0].trim()) * (sx == 0 ? 1 : sx));
+                        int h = Math.round(Integer.parseInt(size[1].trim()) * (sy == 0 ? 1 : sy));
+                        full = new int[]{x, y, x + w, y + h};
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            if (vis != null || full != null) return new int[][]{vis, full};
+        }
+        return null;
+    }
+
+    /** "    [  0, 108, 1920, 828]" → {0,108,1920,828}. */
+    static int[] box(String s) {
+        try {
+            String in = s.substring(s.indexOf('[') + 1, s.indexOf(']'));
+            String[] p = in.split(",");
+            return new int[]{Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), Integer.parseInt(p[2].trim()), Integer.parseInt(p[3].trim())};
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /**
+     * Correzione della TextureView: il rettangolo [l,t,r,b] dello schermo virtuale dw×dh (la parte del video che si vede)
+     * riempie la TextureView tw×th con le stesse proporzioni, centrato (bande dove servono).
+     */
+    static android.graphics.Matrix fixFor(int dw, int dh, float tw, float th, int l, int t, int r, int b) {
+        float kx = tw / dw, ky = th / dh;   // pixel dello schermo virtuale → pixel della TextureView
+        float vl = l * kx, vt = t * ky, vw = (r - l) * kx, vh = (b - t) * ky;
+        float sc = Math.min(tw / vw, th / vh);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setTranslate(-vl, -vt);
+        m.postScale(sc, sc);
+        m.postTranslate((tw - vw * sc) / 2f, (th - vh * sc) / 2f);
+        return m;
+    }
+
+    /** Applica la correzione (sul thread principale) e scrive riquadro.superficie. */
+    void applySurface(String p, int dw, int dh, int[][] r, String err, long ms) {
+        if (vd == null || projection == null || !p.equals(projection.getPackageName())) return;
+        String head = "proiezione " + p + " · schermo virtuale " + dw + "×" + dh + " · lettura " + ms + " ms";
+        if (err != null || r == null) {
+            lastSurface = head + " · " + (err != null ? err : "strato SurfaceView non trovato") + ": nessuna correzione";
+            lastSurfaceOk = true;   // non misurato: non è un errore dell'app
+            Diag.put("riquadro.superficie", lastSurface);
+            return;
+        }
+        // si preferisce il rettangolo pieno (posizione e misura dello strato); la regione visibile può essere spezzata
+        int[] full = r[1] != null ? r[1] : r[0];
+        int[] vis = full;
+        // parte che si vede: dentro lo schermo virtuale
+        int l = Math.max(0, vis[0]), t = Math.max(0, vis[1]), rr = Math.min(dw, vis[2]), b = Math.min(dh, vis[3]);
+        boolean outside = full[0] < -4 || full[1] < -4 || full[2] > dw + 4 || full[3] > dh + 4;
+        boolean same = Math.abs(l) <= 4 && Math.abs(t) <= 4 && Math.abs(rr - dw) <= 4 && Math.abs(b - dh) <= 4;
+        String rect = "video [" + full[0] + "," + full[1] + "][" + full[2] + "," + full[3] + "] · si vede [" + l + "," + t + "][" + rr + "," + b + "]";
+        lastSurfaceOk = same && !outside;
+        // CarPlay andava già bene (prova di Ernesto dell'08/12): la correzione vale solo per Android Auto, CarPlay si misura e basta
+        boolean aa = p.contains("androidauto");
+        if (same || !aa || rr - l < 100 || b - t < 100) {
+            contentFix = null;
+            tv.setTransform(null);
+            lastSurface = head + " · " + rect + (same ? " · coincide con lo schermo virtuale" : !aa ? " · NON coincide (solo misura: la correzione è solo per Android Auto)"
+                    : " · troppo piccolo: nessuna correzione")
+                    + (outside ? " · parte del video FUORI dallo schermo virtuale (tagliata dall'app)" : "");
+        } else {
+            // la parte che si vede riempie il riquadro, proporzioni tenute (bande dove servono)
+            float tw = tv.getWidth(), th = tv.getHeight();
+            android.graphics.Matrix m = fixFor(dw, dh, tw, th, l, t, rr, b);
+            float sc = Math.min(dw / (float) (rr - l), dh / (float) (b - t));   // ingrandimento della parte che si vede
+            contentFix = m;
+            tv.setTransform(m);
+            tv.invalidate();
+            lastSurface = head + " · " + rect + " · NON coincide: corretto nel riquadro (scala "
+                    + String.format(java.util.Locale.ROOT, "%.3f", sc) + ")" + (outside ? " · parte del video FUORI dallo schermo virtuale: tagliata dall'app, non recuperabile" : "");
+        }
+        Diag.put("riquadro.superficie", lastSurface);
+        Diag.put("riquadro.misura", lastMeasure + " · superficie video " + (lastSurfaceOk ? "coincide" : "NON coincide (vedi riquadro.superficie)"));
     }
 
     private void start() {
@@ -623,6 +785,12 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     public void release(String why) {
         removeCallbacks(pauseRelease);
         removeCallbacks(noFrame);
+        removeCallbacks(measureSurface);
+        surfaceChecks = 0;
+        if (contentFix != null) {
+            contentFix = null;
+            tv.setTransform(null);
+        }
         removeCallbacks(watch);
         forwarder = null;
         if (vd == null) return;

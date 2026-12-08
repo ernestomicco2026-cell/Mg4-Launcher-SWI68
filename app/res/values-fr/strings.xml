@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Une appli…</string>
     <string name="gest_right_pick_sub" formatted="false">Appli à remettre au premier plan avec la zone du launcher</string>
     <string name="gest_projection" formatted="false">Aussi par-dessus Android Auto et CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Désactivé par défaut : au-dessus du téléphone le bord bas reste libre</string>
+    <string name="gest_projection_sub" formatted="false">Activé par défaut : sur le téléphone il ne reste qu’une fine bande sur le bord inférieur</string>
     <string name="gest_other_card" formatted="false">AUTRES GESTES</string>
     <string name="gest_top" formatted="false">Volet depuis le haut</string>
     <string name="gest_top_sub" formatted="false">Glissez vers le bas depuis le bord haut : le volet du launcher s\'ouvre avec la luminosité de l\'écran</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Liste des stations : un appui lance exactement la station touchée</string>
     <string name="news_v137_5" formatted="false">Les apps ouvertes restent devant : Retour et les gestes ne disparaissent plus au-dessus des apps</string>
     <string name="news_v137_6" formatted="false">Caméra des clignotants plus stable (merci à lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gestes activés pour tous : glisser depuis le bord inférieur (aussi sur Android Auto et CarPlay), volet du haut et menu rapide depuis le bord gauche. Pour les désactiver : Réglages → Gestes</string>
+    <string name="news_v138_2" formatted="false">Android Auto dans le cadre de la carte : le launcher mesure où arrive vraiment la vidéo et la remet en place (plus de bande noire en haut)</string>
+    <string name="news_v138_3" formatted="false">Marche arrière : si aucune caméra n’apparaît après 3 secondes, le launcher ouvre celle d’origine</string>
+    <string name="news_v138_4" formatted="false">Nouvelles options, désactivées par défaut (Réglages → Voiture) : icône de recharge sans fil du téléphone et fermeture du volet de climatisation quand il descend tout seul (expérimental)</string>
+    <string name="set_sys_card" formatted="false">Téléphone et volet de climatisation</string>
+    <string name="set_wireless_icon" formatted="false">Icône de recharge sans fil du téléphone</string>
+    <string name="set_wireless_icon_sub" formatted="false">En haut à droite de l’accueil : téléphone en charge, ou un avertissement (touchez l’icône pour la raison)</string>
+    <string name="set_hvac_close" formatted="false">Refermer le volet de climatisation quand il descend tout seul (expérimental)</string>
+    <string name="set_hvac_close_sub" formatted="false">Quand la climatisation s’allume le volet descend puis se referme aussitôt. Si vous l’ouvrez vous-même (bouton, volant, cadre clim, MG4 Clima) il reste ouvert</string>
+    <string name="wl_icon_desc" formatted="false">Recharge sans fil du téléphone</string>
+    <string name="wl_fod" formatted="false">Vérifiez qu’aucun objet ne se trouve sur le socle de recharge</string>
+    <string name="wl_over_voltage" formatted="false">Recharge sans fil arrêtée : tension trop élevée</string>
+    <string name="wl_low_voltage" formatted="false">Recharge sans fil arrêtée : tension trop basse</string>
+    <string name="wl_over_temp" formatted="false">Recharge sans fil arrêtée : température trop élevée</string>
+    <string name="wl_fault" formatted="false">Recharge sans fil arrêtée : panne du chargeur</string>
+    <string name="chk_gestures138" formatted="false">Gestes activés par défaut</string>
+    <string name="chk_wireless" formatted="false">Recharge sans fil du téléphone</string>
+    <string name="chk_hvac_close" formatted="false">Fermeture du volet de climatisation</string>
+    <string name="chk_reverse" formatted="false">Caméra en marche arrière</string>
 </resources>

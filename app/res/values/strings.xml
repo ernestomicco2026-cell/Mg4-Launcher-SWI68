@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">An app…</string>
     <string name="gest_right_pick_sub" formatted="false">App to bring to the front with the launcher zone</string>
     <string name="gest_projection" formatted="false">Also over Android Auto and CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Off by default: over the phone the bottom edge stays free</string>
+    <string name="gest_projection_sub" formatted="false">On by default: over the phone only a thin strip stays on the bottom edge</string>
     <string name="gest_other_card" formatted="false">OTHER GESTURES</string>
     <string name="gest_top" formatted="false">Panel from the top</string>
     <string name="gest_top_sub" formatted="false">Swipe down from the top edge: the launcher panel opens with the screen brightness</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Station list: a tap plays exactly the station you touched</string>
     <string name="news_v137_5" formatted="false">Opened apps stay in front: Back and gestures no longer disappear over apps</string>
     <string name="news_v137_6" formatted="false">More stable turn-signal camera (thanks to lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gestures on for everyone: swipe from the bottom edge (also over Android Auto and CarPlay), top panel and quick menu from the left edge. Turn them off in Settings → Gestures</string>
+    <string name="news_v138_2" formatted="false">Android Auto in the map tile: the launcher measures where the video really lands and puts it back in place (no more black band at the top)</string>
+    <string name="news_v138_3" formatted="false">Reverse gear: if no camera shows up after 3 seconds, the launcher opens the original one</string>
+    <string name="news_v138_4" formatted="false">New options, off by default (Settings → Car): phone wireless charging icon and closing the climate panel when it drops by itself (experimental)</string>
+    <string name="set_sys_card" formatted="false">Phone and climate panel</string>
+    <string name="set_wireless_icon" formatted="false">Phone wireless charging icon</string>
+    <string name="set_wireless_icon_sub" formatted="false">Top right on the home screen: phone charging, or a warning (tap the icon for the reason)</string>
+    <string name="set_hvac_close" formatted="false">Close the climate panel when it drops by itself (experimental)</string>
+    <string name="set_hvac_close_sub" formatted="false">When the climate turns on the panel drops and closes again right away. If you open it yourself (button, steering wheel, climate tile, MG4 Clima) it stays open</string>
+    <string name="wl_icon_desc" formatted="false">Phone wireless charging</string>
+    <string name="wl_fod" formatted="false">Check that there are no objects on the charging pad</string>
+    <string name="wl_over_voltage" formatted="false">Wireless charging stopped: voltage too high</string>
+    <string name="wl_low_voltage" formatted="false">Wireless charging stopped: voltage too low</string>
+    <string name="wl_over_temp" formatted="false">Wireless charging stopped: temperature too high</string>
+    <string name="wl_fault" formatted="false">Wireless charging stopped: charger fault</string>
+    <string name="chk_gestures138" formatted="false">Gestures on by default</string>
+    <string name="chk_wireless" formatted="false">Phone wireless charging</string>
+    <string name="chk_hvac_close" formatted="false">Climate panel closing</string>
+    <string name="chk_reverse" formatted="false">Camera in reverse gear</string>
 </resources>

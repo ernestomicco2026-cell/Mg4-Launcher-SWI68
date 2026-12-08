@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.3.8: telefono in ricarica wireless (barra del launcher) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M6 2h12v20H6zM10 19h4" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M12.8 6.5L9.8 11.5h2.6l-1.2 4.5 3.1-5.2h-2.6z" android:fillColor="#FFFFFFFF"/>
+</vector>

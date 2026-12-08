@@ -82,6 +82,7 @@ public final class BottomSwipe {
         H.post(() -> {
             if (app == null) {
                 app = ac;
+                gesturesDefault(app);   // 1.3.8 (punto 3): prima della regola della 1.2.1, che così trova la scelta già fatta
                 defaultForNewInstall(app);
             }
             check();
@@ -149,6 +150,26 @@ public final class BottomSwipe {
                 : "accesa di serie (" + (had ? "valore scritto dalla 1.2.0" : "mai scelta") + ")") + ", avviso nelle novità");
     }
 
+    /**
+     * 1.3.8 (punto 3, decisione di Ernesto dell'08/12): bordo basso, sopra AA/CarPlay, tendina dall'alto e menu rapido
+     * accesi UNA volta a tutti, anche a chi li aveva spenti (riga nelle novità: si spengono da Impostazioni → Gesti).
+     * Dopo resta la scelta dell'utente (segno «gestiSerie138»). Riga gesti.serie a ogni avvio con lo stato attuale.
+     */
+    static void gesturesDefault(Context c) {
+        com.mg4.launcher.ui.Prefs p = new com.mg4.launcher.ui.Prefs(c);
+        boolean now = p.gesturesOnOnce();
+        Diag.put("gesti.serie", (now ? "accesi adesso (una volta, 1.3.8)" : "già accesi una volta: si rispetta la scelta dell'utente")
+                + " · " + gesturesState(c));
+    }
+
+    /** Stato attuale dei gesti, per gesti.serie e verifica.gesti. */
+    public static String gesturesState(Context c) {
+        com.mg4.launcher.ui.Prefs p = new com.mg4.launcher.ui.Prefs(c);
+        return "bordo basso " + (p.swipeBack() ? "acceso" : "spento") + " · sopra AA/CarPlay " + (p.gestureOverProjection() ? "acceso" : "spento")
+                + " · tendina dall'alto " + (p.topSwipe() ? "accesa" : "spenta") + " · menu rapido " + (p.quickMenu() ? "acceso" : "spento")
+                + (EdgeGestures.mg4SwipeActive(c) ? " · MG4 Swipe attiva: i nostri gesti restano spenti" : "");
+    }
+
     /** Per il controllo automatico: la regola di serie è stata applicata. */
     public static boolean onForAllDone(Context c) {
         return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_ON_121, false);
@@ -179,14 +200,21 @@ public final class BottomSwipe {
         if (top == null || top.isEmpty()) return "app davanti non leggibile";
         if (c.getPackageName().equals(top)) return "launcher davanti";
         if (top.startsWith("com.allgo.") && !p.gestureOverProjection()) return "sopra AA/CarPlay (opzione spenta)";
-        if (RetroReturn.isCamera(top) || Cam360.ORIG_PKG.equals(top) || top.equals(Cam360.mg4Package(c))) return "telecamera/360";
+        if (RetroReturn.isCamera(top) || Cam360.ORIG_PKG.equals(top) || top.equals(Cam360.mg4Package(c))
+                || OrigCamera.isAnyCamera(c, top) || isKnown360(top)) return "telecamera/360";   // 1.3.8: anche MG4 Vista e le app 360 note
         String cam = p.cam360();
         if (cam.startsWith(Prefs.CAM_APP) && top.equals(cam.substring(Prefs.CAM_APP.length()))) return "telecamera/360";
         VehicleClient v = SelfCheck.vehicle();
-        if (v != null && v.last().gearRaw == 2) return "retromarcia";
+        if ((v != null && v.last().gearRaw == 2) || SafetyPause.reverse()) return "retromarcia";
         if (EdgeGestures.inCall(c)) return "chiamata";
         if (keyboardOpen(c)) return "tastiera aperta";
         return null;
+    }
+
+    /** 1.3.8: app 360 note (MG4 Vista, MG4-360-Camera-App, MG4 Camera Mod). */
+    static boolean isKnown360(String pkg) {
+        for (String[] k : Cam360.KNOWN) if (k[0].equals(pkg)) return true;
+        return false;
     }
 
     /** Tastiera aperta: altezza visibile della finestra del metodo di input (metodo nascosto di Android 9). */

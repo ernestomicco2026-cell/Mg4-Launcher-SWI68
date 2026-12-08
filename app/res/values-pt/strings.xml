@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Uma app…</string>
     <string name="gest_right_pick_sub" formatted="false">App a trazer para a frente com a zona do launcher</string>
     <string name="gest_projection" formatted="false">Também sobre Android Auto e CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Desligado por defeito: sobre o telemóvel a margem inferior fica livre</string>
+    <string name="gest_projection_sub" formatted="false">Ligado por padrão: sobre o telefone fica só uma faixa fina na borda inferior</string>
     <string name="gest_other_card" formatted="false">OUTROS GESTOS</string>
     <string name="gest_top" formatted="false">Painel a partir do topo</string>
     <string name="gest_top_sub" formatted="false">Desliza para baixo a partir da margem superior: abre-se o painel do launcher com o brilho do ecrã</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Lista de estações: o toque toca exatamente a estação tocada</string>
     <string name="news_v137_5" formatted="false">As apps abertas ficam à frente: Voltar e gestos já não desaparecem sobre as apps</string>
     <string name="news_v137_6" formatted="false">Câmara dos piscas mais estável (obrigado a lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gestos ligados para todos: deslizar a partir da borda inferior (também sobre Android Auto e CarPlay), painel superior e menu rápido a partir da borda esquerda. Desligam-se em Definições → Gestos</string>
+    <string name="news_v138_2" formatted="false">Android Auto no quadro do mapa: o launcher mede onde o vídeo fica realmente e volta a colocá-lo no lugar (sem faixa preta em cima)</string>
+    <string name="news_v138_3" formatted="false">Marcha-atrás: se ao fim de 3 segundos não aparecer nenhuma câmara, o launcher abre a original</string>
+    <string name="news_v138_4" formatted="false">Novas opções, desligadas por padrão (Definições → Carro): ícone de carregamento sem fios do telefone e fecho do painel do clima quando desce sozinho (experimental)</string>
+    <string name="set_sys_card" formatted="false">Telefone e painel do clima</string>
+    <string name="set_wireless_icon" formatted="false">Ícone de carregamento sem fios do telefone</string>
+    <string name="set_wireless_icon_sub" formatted="false">No canto superior direito do ecrã inicial: telefone a carregar ou um aviso (toque no ícone para ver o motivo)</string>
+    <string name="set_hvac_close" formatted="false">Fechar o painel do clima quando desce sozinho (experimental)</string>
+    <string name="set_hvac_close_sub" formatted="false">Quando o clima liga o painel desce e volta a fechar logo. Se o abrir você (botão, volante, quadro do clima, MG4 Clima) fica aberto</string>
+    <string name="wl_icon_desc" formatted="false">Carregamento sem fios do telefone</string>
+    <string name="wl_fod" formatted="false">Verifique se não há objetos na base de carregamento</string>
+    <string name="wl_over_voltage" formatted="false">Carregamento sem fios parado: tensão demasiado alta</string>
+    <string name="wl_low_voltage" formatted="false">Carregamento sem fios parado: tensão demasiado baixa</string>
+    <string name="wl_over_temp" formatted="false">Carregamento sem fios parado: temperatura demasiado alta</string>
+    <string name="wl_fault" formatted="false">Carregamento sem fios parado: avaria do carregador</string>
+    <string name="chk_gestures138" formatted="false">Gestos ligados por padrão</string>
+    <string name="chk_wireless" formatted="false">Carregamento sem fios do telefone</string>
+    <string name="chk_hvac_close" formatted="false">Fecho do painel do clima</string>
+    <string name="chk_reverse" formatted="false">Câmara em marcha-atrás</string>
 </resources>

@@ -60,7 +60,11 @@ public final class TopSwipe {
         if (!new Prefs(c).topSwipe()) return "opzione spenta";
         if (pkg == null || pkg.isEmpty()) return "app sconosciuta";
         if ("com.android.systemui".equals(pkg)) return "pannelli di sistema";
-        if (Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))) return "telecamera/360";
+        if (Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c)) || OrigCamera.isAnyCamera(c, pkg)
+                || BottomSwipe.isKnown360(pkg)) return "telecamera/360";   // 1.3.8: anche MG4 Vista e le app 360 note
+        // 1.3.8 (punto 3): gesti accesi di serie: mai in retromarcia né durante una chiamata
+        if (SafetyPause.reverse()) return "retromarcia";
+        if (EdgeGestures.inCall(c)) return "chiamata";
         String cam = new Prefs(c).cam360();
         if (cam.startsWith(Prefs.CAM_APP) && pkg.equals(cam.substring(Prefs.CAM_APP.length()))) return "telecamera/360 (app scelta)";
         return null;
@@ -90,6 +94,14 @@ public final class TopSwipe {
                         if (Float.isNaN(downY[0])) return true;
                         float dy = e.getRawY() - downY[0];
                         if (!started[0] && dy >= startAt) {
+                            // 1.3.8: niente tendina nostra in retromarcia, chiamata o con la tendina della SystemUI aperta
+                            String no = SafetyPause.reverse() ? "retromarcia" : EdgeGestures.inCall(svc) ? "chiamata"
+                                    : Studio.expandOpen() ? "tendina della SystemUI aperta" : null;
+                            if (no != null) {
+                                downY[0] = Float.NaN;
+                                Diag.put("tendina.gesto", "non aperta: " + no);
+                                return true;
+                            }
                             if (com.mg4.launcher.ui.TopPanel.isOpen()) {
                                 downY[0] = Float.NaN;
                                 return true;

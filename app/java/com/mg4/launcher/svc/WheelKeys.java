@@ -148,6 +148,7 @@ public final class WheelKeys {
 
     private static synchronized void note(int code, boolean down, boolean lp) {
         Studio.key(code);   // 1.3.7
+        HvacAutoClose.userOpened("tasto al volante " + code);   // 1.3.8: un tasto subito prima = apertura voluta
         count++;
         lastCode = code;
         lastAt = android.os.SystemClock.elapsedRealtime();

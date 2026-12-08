@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Aplikacja…</string>
     <string name="gest_right_pick_sub" formatted="false">Aplikacja wyciągana na wierzch strefą launchera</string>
     <string name="gest_projection" formatted="false">Również nad Android Auto i CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Domyślnie wyłączone: nad telefonem dolna krawędź zostaje wolna</string>
+    <string name="gest_projection_sub" formatted="false">Domyślnie włączone: nad telefonem zostaje tylko wąski pasek przy dolnej krawędzi</string>
     <string name="gest_other_card" formatted="false">INNE GESTY</string>
     <string name="gest_top" formatted="false">Panel od góry</string>
     <string name="gest_top_sub" formatted="false">Przesuń w dół od górnej krawędzi: otwiera się panel launchera z jasnością ekranu</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Lista stacji: dotknięcie włącza dokładnie tę stację</string>
     <string name="news_v137_5" formatted="false">Otwarte aplikacje zostają na wierzchu: Wstecz i gesty nie znikają już nad aplikacjami</string>
     <string name="news_v137_6" formatted="false">Stabilniejsza kamera kierunkowskazów (dzięki lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gesty włączone dla wszystkich: przesunięcie od dolnej krawędzi (także nad Android Auto i CarPlay), panel u góry i szybkie menu od lewej krawędzi. Wyłączysz je w Ustawienia → Gesty</string>
+    <string name="news_v138_2" formatted="false">Android Auto w kafelku mapy: launcher mierzy, gdzie naprawdę trafia obraz, i ustawia go na miejscu (koniec z czarnym pasem u góry)</string>
+    <string name="news_v138_3" formatted="false">Bieg wsteczny: jeśli po 3 sekundach nie pojawi się żadna kamera, launcher otworzy oryginalną</string>
+    <string name="news_v138_4" formatted="false">Nowe opcje, domyślnie wyłączone (Ustawienia → Samochód): ikona ładowania bezprzewodowego telefonu i zamykanie panelu klimatyzacji, gdy zjeżdża sam (eksperymentalne)</string>
+    <string name="set_sys_card" formatted="false">Telefon i panel klimatyzacji</string>
+    <string name="set_wireless_icon" formatted="false">Ikona ładowania bezprzewodowego telefonu</string>
+    <string name="set_wireless_icon_sub" formatted="false">W prawym górnym rogu ekranu głównego: telefon się ładuje albo ostrzeżenie (dotknij ikony, aby poznać powód)</string>
+    <string name="set_hvac_close" formatted="false">Zamykaj panel klimatyzacji, gdy zjeżdża sam (eksperymentalne)</string>
+    <string name="set_hvac_close_sub" formatted="false">Gdy klimatyzacja się włącza, panel zjeżdża i od razu się zamyka. Jeśli otworzysz go sam (przycisk, kierownica, kafelek klimatyzacji, MG4 Clima), zostaje otwarty</string>
+    <string name="wl_icon_desc" formatted="false">Ładowanie bezprzewodowe telefonu</string>
+    <string name="wl_fod" formatted="false">Sprawdź, czy na podkładce ładującej nie ma przedmiotów</string>
+    <string name="wl_over_voltage" formatted="false">Ładowanie bezprzewodowe zatrzymane: za wysokie napięcie</string>
+    <string name="wl_low_voltage" formatted="false">Ładowanie bezprzewodowe zatrzymane: za niskie napięcie</string>
+    <string name="wl_over_temp" formatted="false">Ładowanie bezprzewodowe zatrzymane: za wysoka temperatura</string>
+    <string name="wl_fault" formatted="false">Ładowanie bezprzewodowe zatrzymane: usterka ładowarki</string>
+    <string name="chk_gestures138" formatted="false">Gesty domyślnie włączone</string>
+    <string name="chk_wireless" formatted="false">Ładowanie bezprzewodowe telefonu</string>
+    <string name="chk_hvac_close" formatted="false">Zamykanie panelu klimatyzacji</string>
+    <string name="chk_reverse" formatted="false">Kamera na biegu wstecznym</string>
 </resources>

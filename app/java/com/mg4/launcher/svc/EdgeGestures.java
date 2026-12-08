@@ -73,11 +73,12 @@ public final class EdgeGestures {
         Context c = svc.getApplicationContext();
         if (pkg == null || pkg.isEmpty()) return "app sconosciuta";
         if ("com.android.systemui".equals(pkg)) return "pannelli di sistema";
-        if (RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))) return "telecamera/360";
+        if (RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))
+                || OrigCamera.isAnyCamera(c, pkg) || BottomSwipe.isKnown360(pkg)) return "telecamera/360";   // 1.3.8: anche MG4 Vista
         String cam = new Prefs(c).cam360();
         if (cam.startsWith(Prefs.CAM_APP) && pkg.equals(cam.substring(Prefs.CAM_APP.length()))) return "telecamera/360";
         VehicleClient v = SelfCheck.vehicle();
-        if (v != null && v.last().gearRaw == 2) return "retromarcia";
+        if ((v != null && v.last().gearRaw == 2) || SafetyPause.reverse()) return "retromarcia";
         if (inCall(c)) return "chiamata";
         if (keyboardOpen(svc)) return "tastiera aperta";
         return null;

@@ -493,7 +493,12 @@ public final class BlackBox {
         sb.append("\n===== CRASH DAL ").append(new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(since)))
                 .append(" =====\n").append(crash.isEmpty() ? "nessuno (buffer vuoto: riavvio completo)\n" : crash);
         // 1.3.7: quello che Android ha salvato sul riavvio (DropBox, last_kmsg, pstore), solo testo tecnico
-        sb.append('\n').append(CausaAndroid.section(app, Math.min(since, CrashLog.bootWall() - 2 * 60_000L)));
+        sb.append('\n').append(CausaAndroid.section(app, Math.min(since, CrashLog.bootWall() - 2 * 60_000L), end));
+        // 1.3.8 (punto 1): Android scrive le voci del nuovo avvio poco dopo: si rilegge a 2 minuti dall'avvio (una riga)
+        if (end > 0 && bg != null) {
+            long wait = Math.max(5_000L, 120_000L - SystemClock.elapsedRealtime());
+            bg.postDelayed(() -> CausaAndroid.reread(app, end), wait);
+        }
         try (FileOutputStream o = new FileOutputStream(new File(dir, "riavvio-inatteso.txt"), false)) {
             o.write(sb.toString().getBytes("UTF-8"));
         } catch (Throwable e) {

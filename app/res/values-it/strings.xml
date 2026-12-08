@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Un\'app…</string>
     <string name="gest_right_pick_sub" formatted="false">App da riportare davanti con la zona del launcher</string>
     <string name="gest_projection" formatted="false">Anche sopra Android Auto e CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Spento di serie: sopra il telefono il bordo basso resta libero</string>
+    <string name="gest_projection_sub" formatted="false">Acceso di serie: sopra il telefono resta solo una striscia sottile sul bordo basso</string>
     <string name="gest_other_card" formatted="false">ALTRI GESTI</string>
     <string name="gest_top" formatted="false">Tendina dall\'alto</string>
     <string name="gest_top_sub" formatted="false">Scorri in giù dal bordo alto: si apre la tendina del launcher con la luminosità dello schermo</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Elenco stazioni: il tocco fa partire proprio la stazione toccata</string>
     <string name="news_v137_5" formatted="false">Le app aperte restano davanti: Indietro e gesti non spariscono più sopra le app</string>
     <string name="news_v137_6" formatted="false">Telecamera delle frecce più stabile (grazie a lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gesti accesi per tutti: scorrimento dal bordo basso (anche sopra Android Auto e CarPlay), tendina dall’alto e menu rapido dal bordo sinistro. Si spengono da Impostazioni → Gesti</string>
+    <string name="news_v138_2" formatted="false">Android Auto nel riquadro mappe: il launcher misura dove arriva davvero il video e lo rimette al suo posto (niente più fascia nera in alto)</string>
+    <string name="news_v138_3" formatted="false">Retromarcia: se dopo 3 secondi non compare nessuna telecamera, il launcher apre quella originale</string>
+    <string name="news_v138_4" formatted="false">Nuove opzioni, spente di serie (Impostazioni → Auto): icona della ricarica wireless del telefono e chiusura della tendina del clima quando scende da sola (sperimentale)</string>
+    <string name="set_sys_card" formatted="false">Telefono e pannello clima</string>
+    <string name="set_wireless_icon" formatted="false">Icona ricarica wireless del telefono</string>
+    <string name="set_wireless_icon_sub" formatted="false">In alto a destra nella home: telefono in carica, oppure un avviso (tocca l’icona per il motivo)</string>
+    <string name="set_hvac_close" formatted="false">Richiudi la tendina del clima quando scende da sola (sperimentale)</string>
+    <string name="set_hvac_close_sub" formatted="false">Quando il clima si accende la tendina scende e si richiude subito. Se la apri tu (tasto, volante, riquadro clima, MG4 Clima) resta aperta</string>
+    <string name="wl_icon_desc" formatted="false">Ricarica wireless del telefono</string>
+    <string name="wl_fod" formatted="false">Controlla che non ci siano oggetti sul piatto di ricarica</string>
+    <string name="wl_over_voltage" formatted="false">Ricarica wireless ferma: tensione troppo alta</string>
+    <string name="wl_low_voltage" formatted="false">Ricarica wireless ferma: tensione troppo bassa</string>
+    <string name="wl_over_temp" formatted="false">Ricarica wireless ferma: temperatura troppo alta</string>
+    <string name="wl_fault" formatted="false">Ricarica wireless ferma: guasto del caricatore</string>
+    <string name="chk_gestures138" formatted="false">Gesti accesi di serie</string>
+    <string name="chk_wireless" formatted="false">Ricarica wireless del telefono</string>
+    <string name="chk_hvac_close" formatted="false">Chiusura della tendina del clima</string>
+    <string name="chk_reverse" formatted="false">Telecamera in retromarcia</string>
 </resources>

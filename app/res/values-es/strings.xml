@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Una app…</string>
     <string name="gest_right_pick_sub" formatted="false">App que se trae al frente con la zona del launcher</string>
     <string name="gest_projection" formatted="false">También sobre Android Auto y CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Apagado por defecto: sobre el teléfono el borde inferior queda libre</string>
+    <string name="gest_projection_sub" formatted="false">Activado por defecto: sobre el teléfono solo queda una franja fina en el borde inferior</string>
     <string name="gest_other_card" formatted="false">OTROS GESTOS</string>
     <string name="gest_top" formatted="false">Panel desde arriba</string>
     <string name="gest_top_sub" formatted="false">Desliza hacia abajo desde el borde superior: se abre el panel del launcher con el brillo de la pantalla</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Lista de emisoras: el toque reproduce justo la emisora tocada</string>
     <string name="news_v137_5" formatted="false">Las apps abiertas se quedan delante: Atrás y los gestos ya no desaparecen sobre las apps</string>
     <string name="news_v137_6" formatted="false">Cámara de los intermitentes más estable (gracias a lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gestos activados para todos: deslizar desde el borde inferior (también sobre Android Auto y CarPlay), panel superior y menú rápido desde el borde izquierdo. Se desactivan en Ajustes → Gestos</string>
+    <string name="news_v138_2" formatted="false">Android Auto en el recuadro del mapa: el launcher mide dónde cae realmente el vídeo y lo vuelve a colocar (sin franja negra arriba)</string>
+    <string name="news_v138_3" formatted="false">Marcha atrás: si a los 3 segundos no aparece ninguna cámara, el launcher abre la original</string>
+    <string name="news_v138_4" formatted="false">Nuevas opciones, desactivadas por defecto (Ajustes → Coche): icono de carga inalámbrica del teléfono y cierre del panel del clima cuando baja solo (experimental)</string>
+    <string name="set_sys_card" formatted="false">Teléfono y panel del clima</string>
+    <string name="set_wireless_icon" formatted="false">Icono de carga inalámbrica del teléfono</string>
+    <string name="set_wireless_icon_sub" formatted="false">Arriba a la derecha en la pantalla de inicio: teléfono cargando o un aviso (toca el icono para ver el motivo)</string>
+    <string name="set_hvac_close" formatted="false">Cerrar el panel del clima cuando baja solo (experimental)</string>
+    <string name="set_hvac_close_sub" formatted="false">Cuando se enciende el clima el panel baja y se vuelve a cerrar enseguida. Si lo abres tú (botón, volante, recuadro del clima, MG4 Clima) se queda abierto</string>
+    <string name="wl_icon_desc" formatted="false">Carga inalámbrica del teléfono</string>
+    <string name="wl_fod" formatted="false">Comprueba que no haya objetos sobre la base de carga</string>
+    <string name="wl_over_voltage" formatted="false">Carga inalámbrica detenida: tensión demasiado alta</string>
+    <string name="wl_low_voltage" formatted="false">Carga inalámbrica detenida: tensión demasiado baja</string>
+    <string name="wl_over_temp" formatted="false">Carga inalámbrica detenida: temperatura demasiado alta</string>
+    <string name="wl_fault" formatted="false">Carga inalámbrica detenida: fallo del cargador</string>
+    <string name="chk_gestures138" formatted="false">Gestos activados por defecto</string>
+    <string name="chk_wireless" formatted="false">Carga inalámbrica del teléfono</string>
+    <string name="chk_hvac_close" formatted="false">Cierre del panel del clima</string>
+    <string name="chk_reverse" formatted="false">Cámara en marcha atrás</string>
 </resources>

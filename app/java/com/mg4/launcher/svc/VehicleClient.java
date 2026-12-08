@@ -501,6 +501,7 @@ public final class VehicleClient {
                     s.fanMax = fanMax;
                     s.hvacPower = Rpc.callInt(a, AC, AC_GET_POWER);
                     Studio.hvacPower(s.hvacPower);   // 1.3.7: studio della SystemUI (nessuna lettura in più)
+                    HvacAutoClose.polled(s.hvacPower);   // 1.3.8: ripiego se l'avviso 4001 non arriva
                     s.outsideTemp = Rpc.callFloat(a, AC, AC_GET_OUT_TEMP);
                     // 0.9.3: valore non valido (flag del firmware, come il SystemUI originale) o -40 di "nessun dato": non si mostra
                     float rawOut = s.outsideTemp;
@@ -589,6 +590,7 @@ public final class VehicleClient {
                         lastGearRaw = s.gearRaw;
                         // 1.2.3: scatola nera (solo i cambi) e pausa di sicurezza sui firmware vecchi
                         SafetyPause.vehicle(s.gearRaw, s.speedRaw, s.ready, s.ignition);
+                        VehicleEvents.setGear(s.gearRaw);   // 1.3.8: stessa marcia per la rete di sicurezza della retromarcia
                         long t = android.os.SystemClock.elapsedRealtime();
                         lastMotionAt = t;
                         if (Float.isNaN(s.speedRaw) || Math.abs(s.speedRaw) >= 0.5f) stoppedSince = -1;

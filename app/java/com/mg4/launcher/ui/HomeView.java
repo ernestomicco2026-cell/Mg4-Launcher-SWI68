@@ -145,7 +145,9 @@ public final class HomeView extends LinearLayout {
         return dp(20) + Math.max(0, (tp(FAV_H) - tp(TABS_H)) / 2);
     }
     private LinearLayout connRow;
-    private ImageView connBt, connWifi;
+    private ImageView connBt, connWifi, connPhone;
+    private com.mg4.launcher.svc.ConnClient.State lastConn;
+    private int phoneState = com.mg4.launcher.svc.WirelessCharge.HIDDEN, phoneValue = Integer.MIN_VALUE;
     private TextView connNet;
     private Bars.Signal connBars;
     private int tab = TAB_MEDIA;
@@ -1091,6 +1093,9 @@ public final class HomeView extends LinearLayout {
 
     /** Indicatori in alto a destra: visibili solo se c'è qualcosa da mostrare. */
     public void onConn(com.mg4.launcher.svc.ConnClient.State s) {
+        lastConn = s;
+        boolean phone = phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN && new Prefs(getContext()).wirelessIcon();
+        connPhone.setVisibility(phone ? VISIBLE : GONE);
         connBt.setVisibility(s.btOn ? VISIBLE : GONE);
         connBt.setAlpha(s.btConnected ? 1f : 0.4f);
         connWifi.setVisibility(s.wifiConnected ? VISIBLE : GONE);
@@ -1102,14 +1107,44 @@ public final class HomeView extends LinearLayout {
         connBars.setLevel(s.mobileType >= 2 ? s.mobileLevel : 0);
         // margine del primo elemento visibile
         boolean first = true;
-        for (View v : new View[]{connBt, connWifi, connNet}) {
+        for (View v : new View[]{connPhone, connBt, connWifi, connNet}) {
             if (v.getVisibility() != VISIBLE) continue;
             LayoutParams lp = (LayoutParams) v.getLayoutParams();
             lp.leftMargin = first ? 0 : dp(12);
             v.setLayoutParams(lp);
             first = false;
         }
-        connRow.setVisibility(s.btOn || s.wifiConnected || net ? VISIBLE : GONE);
+        connRow.setVisibility(phone || s.btOn || s.wifiConnected || net ? VISIBLE : GONE);
+    }
+
+    /** 1.3.8 (punto 4A): valore della ricarica wireless (dal servizio dell'auto, sul thread principale). */
+    public void onWireless(int v) {
+        phoneValue = v;
+        phoneState = com.mg4.launcher.svc.WirelessCharge.state(v);
+        boolean on = new Prefs(getContext()).wirelessIcon();
+        connPhone.setImageResource(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING ? R.drawable.ic_phone_warn : R.drawable.ic_phone_charge);
+        connPhone.setColorFilter(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING ? t.warm : t.text);
+        connPhone.setClickable(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING);
+        // oggetto estraneo: un messaggio breve una volta per accensione, solo con l'icona accesa
+        if (on && v == 5 && com.mg4.launcher.svc.WirelessCharge.takeFodToast())
+            android.widget.Toast.makeText(getContext(), L.s(R.string.wl_fod), android.widget.Toast.LENGTH_LONG).show();
+        if (lastConn != null) onConn(lastConn);
+        else {
+            connPhone.setVisibility(on && phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN ? VISIBLE : GONE);
+            connRow.setVisibility(connPhone.getVisibility());
+        }
+    }
+
+    /** Motivo dell'avviso (valori 3–7), null se non c'è avviso. */
+    static String wirelessReason(int v) {
+        switch (v) {
+            case 3: return L.s(R.string.wl_over_voltage);
+            case 4: return L.s(R.string.wl_low_voltage);
+            case 5: return L.s(R.string.wl_fod);
+            case 6: return L.s(R.string.wl_over_temp);
+            case 7: return L.s(R.string.wl_fault);
+            default: return null;
+        }
     }
 
     // =========================================================================================
@@ -1173,8 +1208,17 @@ public final class HomeView extends LinearLayout {
         connRow.setGravity(Gravity.CENTER_VERTICAL);
         connRow.setPadding(dp(14), 0, dp(14), 0);
         connRow.setBackground(Ui.round(t.overlay, dp(16)));
+        // 1.3.8 (punto 4A): telefono in ricarica wireless (opzione spenta di serie); con un avviso il tocco dice il motivo
+        connPhone = Ui.icon(c, R.drawable.ic_phone_charge, t.text, 24);
+        connPhone.setVisibility(GONE);
+        connPhone.setContentDescription(L.s(R.string.wl_icon_desc));
+        connPhone.setOnClickListener(v -> {
+            String why = wirelessReason(phoneValue);
+            if (why != null) android.widget.Toast.makeText(getContext(), why, android.widget.Toast.LENGTH_LONG).show();
+        });
+        connRow.addView(connPhone, new LayoutParams(dp(24), dp(24)));
         connBt = Ui.icon(c, R.drawable.ic_bluetooth, t.text, 22);
-        connRow.addView(connBt, new LayoutParams(dp(22), dp(22)));
+        connRow.addView(connBt, Ui.margins(new LayoutParams(dp(22), dp(22)), dp(12), 0, 0, 0));
         connWifi = Ui.icon(c, R.drawable.ic_wifi, t.text, 24);
         connRow.addView(connWifi, Ui.margins(new LayoutParams(dp(24), dp(24)), dp(12), 0, 0, 0));
         connNet = Ui.text(c, "4G", 14, t.text, Ui.MEDIUM);

@@ -655,7 +655,7 @@
     <string name="gest_right_app" formatted="false">Eine App…</string>
     <string name="gest_right_pick_sub" formatted="false">App, die mit der Launcher-Zone nach vorne geholt wird</string>
     <string name="gest_projection" formatted="false">Auch über Android Auto und CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Standardmäßig aus: über dem Telefon bleibt der untere Rand frei</string>
+    <string name="gest_projection_sub" formatted="false">Standardmäßig an: über dem Telefon bleibt nur ein schmaler Streifen am unteren Rand</string>
     <string name="gest_other_card" formatted="false">WEITERE GESTEN</string>
     <string name="gest_top" formatted="false">Bereich von oben</string>
     <string name="gest_top_sub" formatted="false">Vom oberen Rand nach unten wischen: der Launcher-Bereich mit der Bildschirmhelligkeit öffnet sich</string>
@@ -915,4 +915,23 @@
     <string name="news_v137_4" formatted="false">Senderliste: ein Tippen spielt genau den angetippten Sender</string>
     <string name="news_v137_5" formatted="false">Geöffnete Apps bleiben vorne: Zurück und Gesten verschwinden nicht mehr über Apps</string>
     <string name="news_v137_6" formatted="false">Stabilere Blinkerkamera (danke an lukeet332)</string>
+    <string name="news_v138_1" formatted="false">Gesten für alle eingeschaltet: Wischen vom unteren Rand (auch über Android Auto und CarPlay), oberes Panel und Schnellmenü vom linken Rand. Ausschalten unter Einstellungen → Gesten</string>
+    <string name="news_v138_2" formatted="false">Android Auto in der Kartenkachel: der Launcher misst, wo das Video wirklich liegt, und rückt es zurecht (kein schwarzer Streifen oben mehr)</string>
+    <string name="news_v138_3" formatted="false">Rückwärtsgang: erscheint nach 3 Sekunden keine Kamera, öffnet der Launcher die originale</string>
+    <string name="news_v138_4" formatted="false">Neue Optionen, standardmäßig aus (Einstellungen → Fahrzeug): Symbol für kabelloses Laden des Telefons und Schließen des Klimapanels, wenn es von selbst herunterfährt (experimentell)</string>
+    <string name="set_sys_card" formatted="false">Telefon und Klimapanel</string>
+    <string name="set_wireless_icon" formatted="false">Symbol kabelloses Laden des Telefons</string>
+    <string name="set_wireless_icon_sub" formatted="false">Oben rechts auf dem Startbildschirm: Telefon lädt oder ein Hinweis (Symbol antippen für den Grund)</string>
+    <string name="set_hvac_close" formatted="false">Klimapanel schließen, wenn es von selbst herunterfährt (experimentell)</string>
+    <string name="set_hvac_close_sub" formatted="false">Wenn das Klima angeht, fährt das Panel herunter und schließt sich gleich wieder. Öffnest du es selbst (Taste, Lenkrad, Klimakachel, MG4 Clima), bleibt es offen</string>
+    <string name="wl_icon_desc" formatted="false">Kabelloses Laden des Telefons</string>
+    <string name="wl_fod" formatted="false">Prüfe, dass keine Gegenstände auf der Ladefläche liegen</string>
+    <string name="wl_over_voltage" formatted="false">Kabelloses Laden gestoppt: Spannung zu hoch</string>
+    <string name="wl_low_voltage" formatted="false">Kabelloses Laden gestoppt: Spannung zu niedrig</string>
+    <string name="wl_over_temp" formatted="false">Kabelloses Laden gestoppt: Temperatur zu hoch</string>
+    <string name="wl_fault" formatted="false">Kabelloses Laden gestoppt: Fehler des Ladegeräts</string>
+    <string name="chk_gestures138" formatted="false">Gesten standardmäßig an</string>
+    <string name="chk_wireless" formatted="false">Kabelloses Laden des Telefons</string>
+    <string name="chk_hvac_close" formatted="false">Schließen des Klimapanels</string>
+    <string name="chk_reverse" formatted="false">Kamera im Rückwärtsgang</string>
 </resources>

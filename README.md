@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.3.7.apk"><img alt="Scarica / Download 1.3.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.3.8.apk"><img alt="Scarica / Download 1.3.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -401,6 +401,19 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.3.8
+Correzioni
+- Android Auto nel riquadro mappe: il launcher legge dove l'app disegna davvero il video e mostra proprio quella parte, con le bande dove servono (prima: fascia nera in alto e mappa che usciva in basso e a destra); i tocchi seguono la stessa correzione
+- Retromarcia: se dopo 3 s non c'è nessuna telecamera davanti, il launcher apre la telecamera originale; non riaccende ricevitori spenti da altre app, ma nel log scrive chi risponde alla R
+- Gesti e tendine mai in retromarcia, durante le chiamate o sopra MG4 Vista e le altre app 360
+- Riavvii inattesi: nella sezione «Causa secondo Android» le voci di un avvio precedente sono segnate come tali, e DropBox si rilegge 2 minuti dopo l'avvio (riga scatola.causaRiletta)
+
+Novità
+- Gesti accesi per tutti (bordo basso anche sopra Android Auto e CarPlay, tendina dall'alto, menu rapido): una volta sola, poi resta la scelta fatta in Impostazioni → Gesti
+- Icona della ricarica wireless del telefono nella home (spenta di serie, solo sulle auto con il piatto): telefono in carica o avviso con il motivo
+- «Richiudi la tendina del clima quando scende da sola» (sperimentale, spenta di serie): si chiude solo dopo che è comparsa e mai se l'hai aperta tu
+- Studio della SystemUI in sola lettura per 14 giorni: stato del bootloader, tendina del clima e tendina dall'alto lette con un dumpsys mirato, accensione del clima dall'avviso del servizio
 
 #### 1.3.7
 Correzioni
@@ -1264,6 +1277,19 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.3.8
+Fixes
+- Android Auto in the map panel: the launcher reads where the app really draws the video and shows exactly that part, with bands where needed (before: black band at the top and map running off the bottom and right); touches follow the same correction
+- Reverse gear: if no camera is in front after 3 s, the launcher opens the original camera; it does not re-enable receivers turned off by other apps, but the log says which app answers the R
+- Gestures and panels never in reverse, during calls or over MG4 Vista and the other 360 apps
+- Unexpected restarts: in the «Cause according to Android» section the entries of an earlier boot are marked as such, and DropBox is read again 2 minutes after boot (scatola.causaRiletta line)
+
+New
+- Gestures on for everyone (bottom edge also over Android Auto and CarPlay, top panel, quick menu): only once, then your choice in Settings → Gestures stays
+- Phone wireless charging icon on the home screen (off by default, only on cars with the pad): phone charging or a warning with the reason
+- «Close the climate panel when it drops by itself» (experimental, off by default): it closes only after it has appeared and never if you opened it
+- Read-only SystemUI study for 14 days: bootloader state, climate panel and top panel read with a targeted dumpsys, climate power-on from the service event
 
 #### 1.3.7
 Fixes

@@ -87,7 +87,7 @@ public final class Cam360 {
         return s == null ? "nessuna" : s;
     }
 
-    static boolean installed(Context c, String pkg) {
+    public static boolean installed(Context c, String pkg) {
         try {
             c.getPackageManager().getPackageInfo(pkg, 0);
             return true;

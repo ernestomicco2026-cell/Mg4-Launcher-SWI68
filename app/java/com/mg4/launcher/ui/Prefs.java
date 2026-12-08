@@ -429,9 +429,27 @@ public final class Prefs {
         sp.edit().putString("widgetSinistra", s).apply();
     }
 
-    /** 1.0.6 (issue SWI69 #2): "Scorri in su per tornare" sopra le altre app (predefinito: spento). */
+    /** 1.0.6 (issue SWI69 #2): "Scorri in su per tornare" sopra le altre app. 1.3.8: acceso di serie. */
     public boolean swipeBack() {
-        return sp.getBoolean("scorriPerTornare", false);
+        return sp.getBoolean("scorriPerTornare", true);
+    }
+
+    /** 1.3.8 (punto 3): i quattro gesti accesi di serie, una volta per tutti (anche per chi li aveva spenti). */
+    static final String GESTURES_ONCE = "gestiSerie138";
+
+    /**
+     * 1.3.8 (punto 3): accende UNA volta bordo basso, bordo basso sopra AA/CarPlay, tendina dall'alto e menu rapido, e
+     * salva il segno: dopo si rispetta la scelta dell'utente. true = accesi adesso (per la riga nelle novità e il log).
+     */
+    public synchronized boolean gesturesOnOnce() {
+        if (sp.getBoolean(GESTURES_ONCE, false)) return false;
+        sp.edit().putBoolean("scorriPerTornare", true).putBoolean("gestoSopraProiezione", true).putBoolean("tendinaDallAlto", true)
+                .putBoolean("menuRapido", true).putBoolean(GESTURES_ONCE, true).commit();
+        return true;
+    }
+
+    public boolean gesturesOnceDone() {
+        return sp.getBoolean(GESTURES_ONCE, false);
     }
 
     public void setSwipeBack(boolean b) {
@@ -457,9 +475,9 @@ public final class Prefs {
         sp.edit().putBoolean("gestoApertura", b).apply();
     }
 
-    /** Gesto del bordo basso anche sopra Android Auto / CarPlay (predefinito: spento). */
+    /** Gesto del bordo basso anche sopra Android Auto / CarPlay. 1.3.8: acceso di serie. */
     public boolean gestureOverProjection() {
-        return sp.getBoolean("gestoSopraProiezione", false);
+        return sp.getBoolean("gestoSopraProiezione", true);
     }
 
     public void setGestureOverProjection(boolean b) {
@@ -487,22 +505,40 @@ public final class Prefs {
         sp.edit().putInt("indietroX", x).putInt("indietroY", y).apply();
     }
 
-    /** Menu rapido dal bordo sinistro (predefinito: spento). */
+    /** Menu rapido dal bordo sinistro. 1.3.8: acceso di serie. */
     public boolean quickMenu() {
-        return sp.getBoolean("menuRapido", false);
+        return sp.getBoolean("menuRapido", true);
     }
 
     public void setQuickMenu(boolean b) {
         sp.edit().putBoolean("menuRapido", b).apply();
     }
 
-    /** 1.0.6 (issue #42): tendina dall'alto a schermo intero (predefinito: spento). */
+    /** 1.0.6 (issue #42): tendina dall'alto a schermo intero. 1.3.8: accesa di serie. */
     public boolean topSwipe() {
-        return sp.getBoolean("tendinaDallAlto", false);
+        return sp.getBoolean("tendinaDallAlto", true);
     }
 
     public void setTopSwipe(boolean b) {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
+    }
+
+    /** 1.3.8 (punto 4A): icona della ricarica wireless del telefono nella barra del launcher, spenta di serie. */
+    public boolean wirelessIcon() {
+        return sp.getBoolean("iconaRicaricaWireless", false);
+    }
+
+    public void setWirelessIcon(boolean b) {
+        sp.edit().putBoolean("iconaRicaricaWireless", b).apply();
+    }
+
+    /** 1.3.8 (punto 4C): «Richiudi la tendina del clima quando scende da sola», sperimentale, spenta di serie. */
+    public boolean hvacAutoClose() {
+        return sp.getBoolean("tendinaClimaChiudi", false);
+    }
+
+    public void setHvacAutoClose(boolean b) {
+        sp.edit().putBoolean("tendinaClimaChiudi", b).apply();
     }
 
     /** 1.3.4 (issue #57): «Nascondi sempre il dock di sistema», spenta di serie (vedi DockHide). */
