@@ -667,18 +667,12 @@ public final class SettingsView extends FrameLayout {
 
         // 1.3.8 (punto 4A e 4C): icona della ricarica wireless e chiusura della tendina del clima, spente di serie. Si
         // vedono solo se l'auto ha il caricatore (primo valore diverso da 0) e il servizio del pannello clima è riconosciuto.
-        boolean wl = com.mg4.launcher.svc.WirelessCharge.present();
+        // 1.3.9 (punto 3): l'icona della ricarica wireless non ha più un interruttore (segue lo stato del piatto)
         boolean hv = com.mg4.launcher.svc.HvacAutoClose.unavailable(c) == null;
-        if (wl || hv) {
-            col.addView(label(c, L.s(R.string.set_sys_card)), top(30));
+        if (hv) {
+            col.addView(label(c, L.s(R.string.set_sys_card2)), top(30));
             LinearLayout sc = card(c);
-            if (wl) sc.addView(row(c, L.s(R.string.set_wireless_icon), L.s(R.string.set_wireless_icon_sub),
-                    toggle(c, prefs.wirelessIcon(), on -> {
-                        prefs.setWirelessIcon(on);
-                        Diag.put("ricarica.wireless", "icona " + (on ? "accesa" : "spenta") + " dalle impostazioni");
-                        com.mg4.launcher.svc.WirelessCharge.refreshUi();
-                    }), !hv));
-            if (hv) sc.addView(row(c, L.s(R.string.set_hvac_close), L.s(R.string.set_hvac_close_sub),
+            sc.addView(row(c, L.s(R.string.set_hvac_close), L.s(R.string.set_hvac_close_sub),
                     toggle(c, prefs.hvacAutoClose(), on -> {
                         prefs.setHvacAutoClose(on);
                         Diag.put("tendina.clima", "opzione " + (on ? "accesa" : "spenta") + " dalle impostazioni");
@@ -1319,7 +1313,48 @@ public final class SettingsView extends FrameLayout {
      * (Google Maps, Waze, ABRP, OsmAnd...): quelle che aprono un indirizzo "geo:" o "google.navigation:" più quelle note.
      */
     private void pickNavApp(Context c) {
-        java.util.List<com.mg4.launcher.apps.AppCatalog.App> apps = host.navCandidateApps();
+        // 1.3.9 (punto 7, SWI68 #59 DeegayuA): i navigatori come prima PIÙ le app di proiezione CarPlay/Android Auto
+        // conosciute (MG4CPlay non è un navigatore per Android), più «Mostra tutte le app…» con tutte le app avviabili
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> nav = host.navCandidateApps();
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> all = host.allLaunchableApps();
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> apps = new java.util.ArrayList<>();
+        java.util.List<String> kinds = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (com.mg4.launcher.apps.AppCatalog.App a : nav)
+            if (a.packageName != null && seen.add(a.packageName)) {
+                apps.add(a);
+                kinds.add("navigatore");
+            }
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> proj = new java.util.ArrayList<>();
+        for (com.mg4.launcher.apps.AppCatalog.App a : all)
+            if (a.packageName != null && com.mg4.launcher.apps.AppCatalog.isProjection(a.packageName, a.label) && seen.add(a.packageName)) proj.add(a);
+        java.util.Collections.sort(proj, (x, y) -> x.label.compareToIgnoreCase(y.label));
+        for (com.mg4.launcher.apps.AppCatalog.App a : proj) {
+            apps.add(a);
+            kinds.add("proiezione");
+        }
+        String[] names = new String[apps.size() + 1];
+        int sel = -1;
+        for (int i = 0; i < apps.size(); i++) {
+            names[i] = apps.get(i).label + ("proiezione".equals(kinds.get(i)) ? " · " + L.s(R.string.nav_kind_projection) : "");
+            if (apps.get(i).packageName.equals(prefs.navApp())) sel = i;
+        }
+        names[apps.size()] = L.s(R.string.nav_show_all);
+        Confirm.pick(this, t, L.s(R.string.nav_other_app), L.s(R.string.nav_other_app_sub2), names, sel, L.s(R.string.btn_cancel), i -> {
+            if (i == apps.size()) {
+                pickNavAll(c, all);
+                return;
+            }
+            chooseNav(c, apps.get(i), kinds.get(i));
+        });
+    }
+
+    /** 1.3.9 (punto 7): tutte le app avviabili in ordine alfabetico. */
+    private void pickNavAll(Context c, java.util.List<com.mg4.launcher.apps.AppCatalog.App> all) {
+        java.util.List<com.mg4.launcher.apps.AppCatalog.App> apps = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (com.mg4.launcher.apps.AppCatalog.App a : all) if (a.packageName != null && seen.add(a.packageName)) apps.add(a);
+        java.util.Collections.sort(apps, (x, y) -> x.label.compareToIgnoreCase(y.label));
         if (apps.isEmpty()) {
             android.widget.Toast.makeText(c, L.s(R.string.nav_no_apps), android.widget.Toast.LENGTH_LONG).show();
             return;
@@ -1330,12 +1365,21 @@ public final class SettingsView extends FrameLayout {
             names[i] = apps.get(i).label;
             if (apps.get(i).packageName.equals(prefs.navApp())) sel = i;
         }
-        Confirm.pick(this, t, L.s(R.string.nav_other_app), L.s(R.string.nav_other_app_sub), names, sel, L.s(R.string.btn_cancel), i -> {
-            prefs.setNavApp(apps.get(i).packageName);
-            com.mg4.launcher.svc.Diag.put("nav.appScelta", apps.get(i).packageName + " (dalle impostazioni)");
-            host.settingsChanged(false);
-            reshow();
+        Confirm.pick(this, t, L.s(R.string.nav_show_all), "", names, sel, L.s(R.string.btn_cancel), i -> {
+            com.mg4.launcher.apps.AppCatalog.App a = apps.get(i);
+            chooseNav(c, a, com.mg4.launcher.apps.AppCatalog.isProjection(a.packageName, a.label) ? "proiezione" : "altra");
         });
+    }
+
+    private void chooseNav(Context c, com.mg4.launcher.apps.AppCatalog.App a, String kind) {
+        prefs.setNavApp(a.packageName);
+        com.mg4.launcher.svc.Diag.put("nav.appScelta", a.packageName + " (dalle impostazioni)");
+        // l'app che non si ridimensiona si apre a tutto schermo, come prima: lo si dice subito
+        boolean fits = com.mg4.launcher.svc.EmbedCheck.resizeable(c, a.packageName);
+        com.mg4.launcher.svc.Diag.put("navigatore.scelta", a.packageName + " · tipo " + kind + " · riquadro " + (fits ? "sì" : "no: si apre a tutto schermo"));
+        if (!fits) android.widget.Toast.makeText(c, L.s(R.string.nav_full_screen), android.widget.Toast.LENGTH_LONG).show();
+        host.settingsChanged(false);
+        reshow();
     }
 
     /** Elenco delle app installate (escluso noi) per scegliere "un'altra app" per il tasto 360. */
@@ -1720,6 +1764,11 @@ public final class SettingsView extends FrameLayout {
                         com.mg4.launcher.svc.Diag.put("aa.avvio", "opzione al collegamento del telefono: " + (on ? "nel riquadro mappe" : "tutto schermo"));
                         reshow();
                     }), true));
+            // 1.3.9 (punto 1, danlotfy): nel riquadro solo la mappa, senza la barra delle scorciatoie di CarPlay. Spenta di serie
+            card.addView(row(c, L.s(R.string.set_proj_bar), L.s(R.string.set_proj_bar_sub), toggle(c, prefs.projBarCrop(), on -> {
+                prefs.setProjBarCrop(on);
+                com.mg4.launcher.svc.Diag.put("riquadro.barra", "opzione " + (on ? "accesa" : "spenta") + " dalle impostazioni (vale dal prossimo collegamento)");
+            }), true));
         }
         col.addView(card, topFull(14));
         logosCards(c, col);
@@ -2016,6 +2065,7 @@ public final class SettingsView extends FrameLayout {
         updSub = (TextView) ((ViewGroup) ur.getChildAt(0)).getChildAt(1);
         card.addView(ur);
         col.addView(card, topFull(14));
+        adbCard(c, col);   // 1.3.9 (punto 4)
 
 
         // 1.0.4 (punto D): MG4 Store. Se l'utente l'ha tolto il launcher non lo rimette da solo: si reinstalla da qui
@@ -2229,6 +2279,120 @@ public final class SettingsView extends FrameLayout {
     }
 
     /** Ricostruisce la sezione (o il sottomenu) aperta, tenendo la posizione. */
+    // ---- 1.3.9 (punto 4): Debug ADB, tramite MG4 ADB --------------------------------------------------------------
+    private android.os.Bundle adbState;
+    private String adbErr;
+    private boolean adbAsked;
+
+    private void adbCard(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.adb_title)), top(30));
+        LinearLayout card = card(c);
+        if (!com.mg4.launcher.svc.AdbClient.installed(c)) {
+            card.addView(row(c, L.s(R.string.adb_title), L.s(R.string.adb_about), button(c, L.s(R.string.adb_install), v -> {
+                boolean ok = com.mg4.launcher.svc.AdbClient.openStore(c);
+                Diag.put("adb.launcher", "MG4 ADB non installata · apertura dello Store " + (ok ? "riuscita" : "non riuscita (Store assente)"));
+                if (!ok) android.widget.Toast.makeText(c, L.s(R.string.store_failed), android.widget.Toast.LENGTH_LONG).show();
+            }), true));
+            col.addView(card, topFull(14));
+            return;
+        }
+        android.os.Bundle b = adbState;
+        if (b == null) {
+            card.addView(row(c, L.s(R.string.adb_title), adbErr != null ? L.s(R.string.adb_unreachable) + " (" + adbErr + ")" : L.s(R.string.adb_reading),
+                    spacer0(c), false));
+        } else {
+            boolean busy = com.mg4.launcher.svc.AdbClient.busy() || b.getBoolean("occupato");
+            if (b.getBoolean("usbDisponibile", true)) {
+                card.addView(row(c, L.s(R.string.adb_usb), L.s(b.getBoolean("usb") ? R.string.adb_on : R.string.adb_off), toggle(c, b.getBoolean("usb"), on -> {
+                    if (busy) {
+                        reshow();
+                        return;
+                    }
+                    if (on) Confirm.show(this, t, L.s(R.string.adb_usb), L.s(R.string.adb_usb_warn), L.s(R.string.btn_cancel), L.s(R.string.adb_turn_on),
+                            () -> adbSet(c, false, true));
+                    else adbSet(c, false, false);
+                    if (on) post(this::reshowIfIdle);
+                }), false));
+            }
+            if (b.getBoolean("wifiDisponibile", true)) {
+                String addr = com.mg4.launcher.svc.AdbClient.address(b);
+                String sub = b.getBoolean("wifi") ? (addr != null ? addr + " · adb connect " + addr : L.s(R.string.adb_on) + " · " + L.s(R.string.adb_no_ip))
+                        : L.s(R.string.adb_off) + " · " + L.s(R.string.adb_wifi_park);
+                card.addView(row(c, L.s(R.string.adb_wifi), sub, toggle(c, b.getBoolean("wifi"), on -> {
+                    if (busy) {
+                        reshow();
+                        return;
+                    }
+                    if (on) {
+                        if (!parked()) {   // solo ad auto ferma: P o quadro spento
+                            Diag.put("adb.launcher", "wifi acceso · esito rifiutato · auto non in P (controllo del launcher)");
+                            Confirm.notice(this, t, L.s(R.string.adb_wifi), "", new String[]{L.s(R.string.adb_wifi_park)}, L.s(R.string.btn_ok), null);
+                            reshow();
+                            return;
+                        }
+                        Confirm.show(this, t, L.s(R.string.adb_wifi), L.s(R.string.adb_wifi_warn), L.s(R.string.btn_cancel), L.s(R.string.adb_turn_on),
+                                () -> adbSet(c, true, true));
+                        post(this::reshowIfIdle);
+                    } else adbSet(c, true, false);
+                }), false));
+            }
+            card.addView(row(c, L.s(R.string.adb_open), "MG4 ADB " + b.getString("versione", ""), button(c, L.s(R.string.adb_open_btn), v -> {
+                if (!com.mg4.launcher.svc.AdbClient.openApp(c)) Diag.put("adb.launcher", "apertura di MG4 ADB non riuscita");
+            }), true));
+        }
+        col.addView(card, topFull(14));
+        main.removeCallbacks(adbTick);
+        if (!adbAsked) {
+            adbAsked = true;
+            adbRefresh(c);
+        } else main.postDelayed(adbTick, 3000);
+    }
+
+    /** Dopo la finestra di conferma annullata l'interruttore torna allo stato riletto. */
+    private void reshowIfIdle() {
+        if (!com.mg4.launcher.svc.AdbClient.busy()) reshow();
+    }
+
+    /** Auto ferma: marcia P letta, oppure quadro spento. Marcia non letta = no (MG4 ADB rifiuta comunque). */
+    private boolean parked() {
+        com.mg4.launcher.svc.VehicleClient v = com.mg4.launcher.svc.SelfCheck.vehicle();
+        if (v == null) return false;
+        com.mg4.launcher.svc.VehicleClient.State s = v.last();
+        return s.gearRaw == com.mg4.launcher.svc.VehicleClient.GEAR_P || s.ignition == 0;
+    }
+
+    private void adbSet(Context c, boolean wifi, boolean on) {
+        android.widget.Toast.makeText(c, L.s(R.string.adb_working), android.widget.Toast.LENGTH_SHORT).show();
+        com.mg4.launcher.svc.AdbClient.Cb cb = (b, err) -> {
+            if (b != null) adbState = b;
+            adbErr = err;
+            String msg = b == null ? null : b.getString("messaggio", "");
+            String esito = b == null ? "errore" : b.getString("esito", "");
+            if (msg != null && !msg.isEmpty() && !"ok".equals(esito)) android.widget.Toast.makeText(c, msg, android.widget.Toast.LENGTH_LONG).show();
+            if (isAttachedToWindow()) reshow();
+        };
+        if (wifi) com.mg4.launcher.svc.AdbClient.wifi(c, on, cb);
+        else com.mg4.launcher.svc.AdbClient.usb(c, on, cb);
+    }
+
+    /** Stato riletto da MG4 ADB all'apertura della pagina e ogni 3 s mentre è aperta. */
+    private void adbRefresh(Context c) {
+        if (!isAttachedToWindow() && adbState != null) return;
+        com.mg4.launcher.svc.AdbClient.stato(c, (b, err) -> {
+            boolean changed = b == null ? adbState != null || !String.valueOf(err).equals(String.valueOf(adbErr))
+                    : adbState == null || b.getBoolean("usb") != adbState.getBoolean("usb") || b.getBoolean("wifi") != adbState.getBoolean("wifi")
+                    || !String.valueOf(com.mg4.launcher.svc.AdbClient.address(b)).equals(String.valueOf(com.mg4.launcher.svc.AdbClient.address(adbState)));
+            if (b != null) adbState = b;
+            adbErr = err;
+            if (!isAttachedToWindow()) return;
+            if (changed && !com.mg4.launcher.svc.AdbClient.busy()) reshow();
+            main.removeCallbacks(adbTick);
+            if (curKey == SEC_SYSTEM) main.postDelayed(adbTick, 3000);
+        });
+    }
+
+    private final Runnable adbTick = () -> adbRefresh(getContext());
+
     private void reshow() {
         showSection(section);
     }
@@ -2708,5 +2872,7 @@ public final class SettingsView extends FrameLayout {
         }
         host.updater().setListener(null);
         com.mg4.launcher.svc.LogoPacks.get(getContext()).removeListener(logoListener);
+        main.removeCallbacks(adbTick);   // 1.3.9
+        com.mg4.launcher.svc.AdbClient.release(getContext());
     }
 }

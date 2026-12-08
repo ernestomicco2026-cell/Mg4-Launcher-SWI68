@@ -934,4 +934,32 @@
     <string name="chk_wireless" formatted="false">Kabelloses Laden des Telefons</string>
     <string name="chk_hvac_close" formatted="false">Schließen des Klimapanels</string>
     <string name="chk_reverse" formatted="false">Kamera im Rückwärtsgang</string>
+    <string name="set_proj_bar" formatted="false">Im Feld nur die Karte zeigen (ohne CarPlay-Leiste)</string>
+    <string name="set_proj_bar_sub" formatted="false">Entfernt die Verknüpfungsspalte links nur im Feld; im Vollbild bleibt sie. Gilt ab der nächsten Verbindung</string>
+    <string name="set_sys_card2" formatted="false">Klimapanel</string>
+    <string name="nav_kind_projection" formatted="false">CarPlay / Android Auto</string>
+    <string name="nav_show_all" formatted="false">Alle Apps zeigen…</string>
+    <string name="nav_other_app_sub2" formatted="false">Navigations- und CarPlay-/Android-Auto-Apps im Auto</string>
+    <string name="nav_full_screen" formatted="false">Diese App lässt sich nicht verkleinern: sie öffnet im Vollbild</string>
+    <string name="adb_title" formatted="false">ADB-Debugging</string>
+    <string name="adb_about" formatted="false">Um einen Computer mit dem Infotainment zu verbinden (USB oder WLAN). Braucht die App MG4 ADB</string>
+    <string name="adb_install" formatted="false">Aus MG4 Store installieren</string>
+    <string name="adb_reading" formatted="false">Status wird von MG4 ADB gelesen…</string>
+    <string name="adb_unreachable" formatted="false">MG4 ADB antwortet nicht</string>
+    <string name="adb_usb" formatted="false">ADB über USB</string>
+    <string name="adb_wifi" formatted="false">ADB über WLAN</string>
+    <string name="adb_on" formatted="false">An</string>
+    <string name="adb_off" formatted="false">Aus</string>
+    <string name="adb_no_ip" formatted="false">Adresse nicht verfügbar (WLAN oder Hotspot aus)</string>
+    <string name="adb_wifi_park" formatted="false">lässt sich nur bei stehendem Auto in P einschalten</string>
+    <string name="adb_usb_warn" formatted="false">Der USB-C-Anschluss wechselt zum Computer: solange es an ist, können CarPlay und Android Auto per Kabel ausfallen. Den Computer beim ersten Mal am Bildschirm bestätigen.</string>
+    <string name="adb_wifi_warn" formatted="false">Jeder im selben WLAN kann ins Infotainment gelangen: nur in vertrauenswürdigen Netzen nutzen. Es bleibt an, bis du es ausschaltest, auch nach einem Neustart.</string>
+    <string name="adb_turn_on" formatted="false">Einschalten</string>
+    <string name="adb_open" formatted="false">MG4 ADB öffnen</string>
+    <string name="adb_open_btn" formatted="false">Öffnen</string>
+    <string name="adb_working" formatted="false">MG4 ADB arbeitet, ein paar Sekunden…</string>
+    <string name="news_v139_1" formatted="false">CarPlay in der Kartenkachel wie Android Auto: kein leerer Streifen oben mehr. Neue Option (aus), um nur die Karte ohne CarPlay-Leiste zu zeigen</string>
+    <string name="news_v139_2" formatted="false">Das Symbol für kabelloses Laden erscheint von selbst neben Bluetooth und WLAN, wenn das Telefon lädt oder es einen Hinweis gibt</string>
+    <string name="news_v139_3" formatted="false">Standard-Navigation: unter «Andere App…» stehen jetzt auch CarPlay-/Android-Auto-Apps (wie MG4CPlay) und «Alle Apps zeigen»</string>
+    <string name="news_v139_4" formatted="false">Neuer Punkt «ADB-Debugging» unter Einstellungen → System (mit der App MG4 ADB). Im Rückwärtsgang kommt die Ersatzkamera nach 1,5 Sekunden</string>
 </resources>

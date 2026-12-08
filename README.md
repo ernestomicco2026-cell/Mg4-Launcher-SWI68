@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.3.8.apk"><img alt="Scarica / Download 1.3.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.3.9.apk"><img alt="Scarica / Download 1.3.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.3.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -401,6 +401,20 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.3.9
+Correzioni
+- CarPlay nel riquadro mappe come Android Auto: si toglie la fascia vuota in alto (misurata a ogni collegamento) e nel riquadro si vede solo il video; i tocchi seguono la stessa correzione. Il controllo funzioni dà ✓ quando la parte mostrata coincide con il video
+- Righe del riquadro nel log scritte solo a misura ferma: niente più centinaia di righe uguali
+- Riavvii: nel rapporto restano il processo e il messaggio completo del tombstone, 200 righe del registro del kernel e il motivo dell'avvio dove Android lo lascia leggere
+- Retromarcia: la telecamera di riserva si apre dopo 1,5 s invece di 3
+
+Novità
+- «Nel riquadro mostra solo la mappa (senza la barra di CarPlay)» in Media e navigazione, spenta di serie
+- Icona della ricarica wireless senza interruttore: compare da sola accanto a Bluetooth e Wi-Fi (home e tendina) quando il telefono si carica o c'è un avviso
+- «Debug ADB» in Impostazioni → Sistema, con l'app MG4 ADB (USB e Wi-Fi, il Wi-Fi solo ad auto ferma)
+- Navigatore predefinito → «Altra app…»: anche le app CarPlay / Android Auto (come MG4CPlay) e «Mostra tutte le app»
+- Icone con lo stesso tratto ovunque; X e ingranaggio come modello per tutte le app MG4 (docs/modello-x-ingranaggio.md)
 
 #### 1.3.8
 Correzioni
@@ -1277,6 +1291,20 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.3.9
+Fixes
+- CarPlay in the map panel like Android Auto: the empty band at the top (measured at every connection) is removed and the panel shows only the video; touches follow the same correction. The function check says ✓ when the shown part matches the video
+- Map panel log lines written only when the size is steady: no more hundreds of identical lines
+- Restarts: the report keeps the process and the full tombstone message, 200 kernel log lines and the boot reason where Android allows reading it
+- Reverse gear: the backup camera opens after 1.5 s instead of 3
+
+New
+- «Show only the map in the panel (without the CarPlay bar)» in Media and navigation, off by default
+- Wireless charging icon without a switch: it appears by itself next to Bluetooth and Wi-Fi (home and top panel) when the phone is charging or there is a warning
+- «ADB debugging» in Settings → System, with the MG4 ADB app (USB and Wi-Fi, Wi-Fi only with the car parked)
+- Default navigator → «Other app…»: CarPlay / Android Auto apps too (like MG4CPlay) and «Show all apps»
+- Icons with the same stroke everywhere; X and gear as the model for all MG4 apps (docs/modello-x-ingranaggio.md)
 
 #### 1.3.8
 Fixes

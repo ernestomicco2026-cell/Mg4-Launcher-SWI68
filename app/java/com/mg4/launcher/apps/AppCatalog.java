@@ -257,6 +257,30 @@ public final class AppCatalog {
         return out;
     }
 
+    /** 1.3.9 (punto 7): app di proiezione CarPlay/Android Auto conosciute (MG4CPlay di shihab e simili). */
+    public static final String[] PROJECTION_PACKAGES = {"com.shihab.diplay.hudtest"};
+    static final String[] PROJECTION_WORDS = {"carplay", "androidauto", "android auto", "mg4link", "cplay", "autokit", "carlink", "zlink"};
+
+    /** true se il pacchetto o il nome fanno pensare a un'app di proiezione (CarPlay/Android Auto). */
+    public static boolean isProjection(String pkg, String label) {
+        for (String p : PROJECTION_PACKAGES) if (p.equals(pkg)) return true;
+        String a = (pkg + " " + label).toLowerCase(Locale.ROOT);
+        for (String w : PROJECTION_WORDS) if (a.contains(w)) return true;
+        return false;
+    }
+
+    /** 1.3.9 (punto 7): app di proiezione avviabili e installate, in ordine alfabetico. */
+    public List<App> projectionApps() {
+        List<App> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (App a : userApps()) {
+            if (a.packageName == null || !seen.add(a.packageName)) continue;
+            if (isProjection(a.packageName, a.label)) out.add(a);
+        }
+        Collections.sort(out, (x, y) -> x.label.compareToIgnoreCase(y.label));
+        return out;
+    }
+
     public Intent navIntent(String hint) {
         List<String> candidates = new ArrayList<>();
         if (hint != null && !hint.isEmpty()) candidates.add(hint);

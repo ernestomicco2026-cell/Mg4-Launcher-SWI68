@@ -449,7 +449,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                 : " · data all'app " + r[2] + "×" + r[3] + " densità " + density) + " · scala " + scale + " · bande " + bands;
         lastMeasure = m;
         lastMeasureOk = ok;
-        Diag.put("riquadro.misura", m);
+        Diag.putSettled("riquadro.misura", m);   // 1.3.9: solo a misura ferma
     }
 
     private int density = DENSITY;
@@ -504,13 +504,20 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             surface = new Surface(st);
             vd.setSurface(surface);
             if (old != null) old.release();
-            if (projection != null && firstFrame) {   // 1.3.8: nuova misura del riquadro → si rilegge la superficie
-                contentFix = null;
-                tv.setTransform(null);
-                removeCallbacks(measureSurface);
-                postDelayed(measureSurface, SURFACE_CHECK_MS);
+            if (projection != null && firstFrame) {
+                // 1.3.9: la parte utile è nello schermo virtuale, che non cambia: con il nuovo formato del riquadro la
+                // correzione si rifà subito (tre formati, tutto schermo ↔ riquadro) senza un'altra lettura; senza
+                // misura (o al primo giro) si rilegge come nella 1.3.8
+                if (useful != null) {
+                    setFix(useful[0] + barCut, useful[1], useful[2], useful[3]);
+                } else {
+                    contentFix = null;
+                    tv.setTransform(null);
+                    removeCallbacks(measureSurface);
+                    postDelayed(measureSurface, SURFACE_CHECK_MS);
+                }
             }
-            Diag.put(projection != null ? "aa.finestra" : "riquadro.app", "misura cambiata · riquadro " + width + "×" + height
+            Diag.putSettled(projection != null ? "aa.finestra" : "riquadro.app", "misura cambiata · riquadro " + width + "×" + height
                     + " · schermo virtuale " + vdW + "×" + vdH + " densità " + vdDpi + " · superficie nuova");
         } catch (Throwable e) {
             Diag.put(projection != null ? "aa.finestra" : "riquadro.app", "misura cambiata " + width + "×" + height
@@ -550,6 +557,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     private android.graphics.Matrix contentFix;
     private int surfaceChecks;
     private static volatile String lastSurface;
+    private String lastLayers = "";
     private static volatile boolean lastSurfaceOk = true;
 
     public static String lastSurface() {
@@ -577,7 +585,11 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             String out = com.mg4.launcher.svc.SysWindows.dumpFor("SurfaceFlinger", 1500);
             long ms = SystemClock.uptimeMillis() - t0;
             int[][] r = out == null ? null : surfaceRect(out, p);
-            post(() -> applySurface(p, dw, dh, r, out == null ? "dumpsys SurfaceFlinger non riuscito o oltre 1,5 s" : null, ms));
+            String layers = out == null ? "" : layersOf(out, p);
+            post(() -> {
+                lastLayers = layers;
+                applySurface(p, dw, dh, r, out == null ? "dumpsys SurfaceFlinger non riuscito o oltre 1,5 s" : null, ms);
+            });
         }, "mg4-riquadro-superficie").start();
     };
 
@@ -639,15 +651,152 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
      * riempie la TextureView tw×th con le stesse proporzioni, centrato (bande dove servono).
      */
     static android.graphics.Matrix fixFor(int dw, int dh, float tw, float th, int l, int t, int r, int b) {
-        float kx = tw / dw, ky = th / dh;   // pixel dello schermo virtuale → pixel della TextureView
-        float vl = l * kx, vt = t * ky, vw = (r - l) * kx, vh = (b - t) * ky;
-        float sc = Math.min(tw / vw, th / vh);
+        float kx = tw / dw, ky = th / dh;   // di serie: pixel dello schermo virtuale → pixel della TextureView
+        float s = Math.min(tw / (r - l), th / (b - t));   // pixel dello schermo virtuale → riquadro, stesse proporzioni
         android.graphics.Matrix m = new android.graphics.Matrix();
-        m.setTranslate(-vl, -vt);
-        m.postScale(sc, sc);
-        m.postTranslate((tw - vw * sc) / 2f, (th - vh * sc) / 2f);
+        m.setScale(s / kx, s / ky);   // 1.3.9: scala separata in x e y (vale anche se lo schermo virtuale non ha le proporzioni della vista)
+        m.postTranslate(-l * s + (tw - (r - l) * s) / 2f, -t * s + (th - (b - t) * s) / 2f);
         return m;
     }
+
+    /** 1.3.9: strati SurfaceFlinger dell'app (nome breve, posizione e misura), al massimo 6, per capire il layout. */
+    static String layersOf(String dump, String pkg) {
+        StringBuilder sb = new StringBuilder();
+        String[] lines = dump.split("\n");
+        int n = 0;
+        for (int i = 0; i < lines.length && n < 6; i++) {
+            String l = lines[i].trim();
+            if (!l.startsWith("+") || !l.contains(pkg)) continue;
+            int a = l.indexOf('('), z = l.lastIndexOf(')');
+            String name = (a >= 0 && z > a ? l.substring(a + 1, z) : l).replace(pkg + "/", "").replace(pkg, "");
+            String geo = "";
+            for (int j = i + 1; j < lines.length && j < i + 12; j++) {
+                String m = lines[j];
+                if (m.trim().startsWith("+")) break;
+                int pi = m.indexOf("pos=("), si = m.indexOf("size=(");
+                if (pi >= 0 && si > pi) {
+                    geo = m.substring(pi, Math.min(m.length(), m.indexOf(')', si) + 1)).replaceAll("\\s+", "");
+                    break;
+                }
+            }
+            sb.append(sb.length() == 0 ? "" : " | ").append(name).append(' ').append(geo);
+            n++;
+        }
+        return sb.toString();
+    }
+
+    // ---- 1.3.9 (punto 1): parte utile e barra delle scorciatoie di CarPlay ------------------------------------------
+    /** Massimo margine in alto: 1/3 dell'altezza. Barra a sinistra: al massimo 1/4 della larghezza. */
+    static final float MAX_TOP_PART = 1f / 3f, MAX_BAR_PART = 0.25f;
+    static final long BAR_CHECK_MS = 1200;
+    /** Parte utile del video nello schermo virtuale [l,t,r,b] (null = tutto); barra tolta a sinistra in px. */
+    private int[] useful;
+    private int barCut;
+
+    private void setFix(int l, int t, int r, int b) {
+        contentFix = fixFor(vdW, vdH, tv.getWidth(), tv.getHeight(), l, t, r, b);
+        tv.setTransform(contentFix);
+        tv.invalidate();
+    }
+
+    /** Larghezza salvata della barra per l'app (px dello schermo virtuale), 0 se nessuna. */
+    static int savedBar(Context c, String pkg) {
+        try {
+            return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getInt("riquadroBarra_" + pkg, 0);
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    static void saveBar(Context c, String pkg, int w) {
+        try {
+            c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit().putInt("riquadroBarra_" + pkg, w).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Bordo destro della colonna di sinistra, dai colori dell'immagine (una riga di pixel per colonna, niente salvato):
+     * media dei colori di ogni colonna nella parte utile; la barra è la zona a sinistra con il salto di colore più forte
+     * tra il 3% e il 25% della larghezza, e quel salto deve essere netto (almeno 3 volte la media dei salti). Restituisce
+     * la larghezza in colonne dell'immagine, 0 se non c'è una barra chiara.
+     */
+    static int barEdge(int[] px, int w, int h) {
+        if (w < 40 || h < 10) return 0;
+        float[][] mean = new float[w][3];
+        for (int x = 0; x < w; x++) {
+            float r = 0, g = 0, b = 0;
+            for (int y = 0; y < h; y++) {
+                int c = px[y * w + x];
+                r += (c >> 16) & 255;
+                g += (c >> 8) & 255;
+                b += c & 255;
+            }
+            mean[x][0] = r / h;
+            mean[x][1] = g / h;
+            mean[x][2] = b / h;
+        }
+        int from = Math.max(2, Math.round(w * 0.03f)), to = Math.round(w * MAX_BAR_PART);
+        float best = 0, sum = 0;
+        int bestX = 0, n = 0;
+        for (int x = 1; x < w; x++) {
+            float d = Math.abs(mean[x][0] - mean[x - 1][0]) + Math.abs(mean[x][1] - mean[x - 1][1]) + Math.abs(mean[x][2] - mean[x - 1][2]);
+            sum += d;
+            n++;
+            if (x >= from && x <= to && d > best) {
+                best = d;
+                bestX = x;
+            }
+        }
+        float avg = n == 0 ? 0 : sum / n;
+        // il bordo della barra deve essere unico: il secondo salto più forte (lontano almeno 3 colonne) vale meno della
+        // metà; così una mappa a strisce o con molte strade non sembra una barra
+        float second = 0;
+        for (int x = Math.max(1, from); x <= to && x < w; x++) {
+            if (Math.abs(x - bestX) <= 3) continue;
+            float d = Math.abs(mean[x][0] - mean[x - 1][0]) + Math.abs(mean[x][1] - mean[x - 1][1]) + Math.abs(mean[x][2] - mean[x - 1][2]);
+            if (d > second) second = d;
+        }
+        return best >= 12 && best >= 3 * avg && second < best / 2 ? bestX : 0;
+    }
+
+    /** Misura della barra (sul thread principale, una volta per collegamento) e ritaglio nel riquadro. */
+    private final Runnable measureBar = () -> {
+        android.content.ComponentName pj = NavWindow.this.projection;
+        if (pj == null || vd == null || !new Prefs(getContext()).projBarCrop()) return;
+        String p = pj.getPackageName();
+        int[] u = useful != null ? useful : new int[]{0, 0, vdW, vdH};
+        int measured = 0;
+        String how;
+        try {
+            android.graphics.Bitmap bm = NavWindow.this.tv.getBitmap(480, Math.max(1, Math.round(480f * vdH / vdW)));
+            if (bm == null) throw new IllegalStateException("immagine non disponibile");
+            int bw = bm.getWidth(), bh = bm.getHeight();
+            int x0 = u[0] * bw / vdW, x1 = u[2] * bw / vdW, y0 = u[1] * bh / vdH, y1 = u[3] * bh / vdH;
+            int cw = Math.max(1, x1 - x0), ch = Math.max(1, y1 - y0);
+            int[] px = new int[cw * ch];
+            bm.getPixels(px, 0, cw, x0, y0, cw, ch);
+            bm.recycle();
+            int e = barEdge(px, cw, ch);
+            measured = Math.round(e * (u[2] - u[0]) / (float) cw);
+            how = measured > 0 ? "misurata dai colori: " + measured + " px" : "nessuna barra chiara nei colori";
+        } catch (Throwable ex) {
+            how = "misura non riuscita (" + ex.getClass().getSimpleName() + ")";
+        }
+        int saved = savedBar(getContext(), p);
+        int use = measured > 0 ? measured : saved;
+        if (measured > 0 && measured != saved) saveBar(getContext(), p, measured);
+        if (use <= 0 || use > (u[2] - u[0]) * MAX_BAR_PART) {
+            barCut = 0;
+            Diag.put("riquadro.barra", p + " · " + how + " · nessun ritaglio");
+            return;
+        }
+        barCut = use;
+        useful = u;   // così ai cambi di formato del riquadro il ritaglio si rifà subito
+        setFix(u[0] + use, u[1], u[2], u[3]);
+        Diag.put("riquadro.barra", p + " · " + how + (measured <= 0 ? " · uso quella salvata: " + saved + " px" : "")
+                + " · tolti " + use + " px a sinistra solo nel riquadro (a tutto schermo la barra resta)");
+    };
 
     /** Applica la correzione (sul thread principale) e scrive riquadro.superficie. */
     void applySurface(String p, int dw, int dh, int[][] r, String err, long ms) {
@@ -661,34 +810,40 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
         // si preferisce il rettangolo pieno (posizione e misura dello strato); la regione visibile può essere spezzata
         int[] full = r[1] != null ? r[1] : r[0];
-        int[] vis = full;
-        // parte che si vede: dentro lo schermo virtuale
-        int l = Math.max(0, vis[0]), t = Math.max(0, vis[1]), rr = Math.min(dw, vis[2]), b = Math.min(dh, vis[3]);
+        // parte utile: il video dentro lo schermo virtuale
+        int l = Math.max(0, full[0]), t = Math.max(0, full[1]), rr = Math.min(dw, full[2]), b = Math.min(dh, full[3]);
         boolean outside = full[0] < -4 || full[1] < -4 || full[2] > dw + 4 || full[3] > dh + 4;
+        String ignored = "";
+        // 1.3.9 (punto 1): margine in alto misurato a ogni collegamento (1.3.8, 19 auto: [0,80]–[1920,720] per CarPlay e
+        // Android Auto). Oltre 1/3 dell'altezza la misura non è credibile: si ignora e resta la fascia (riga nel log)
+        if (t > dh * MAX_TOP_PART) {
+            ignored = " · margine in alto di " + t + " px oltre 1/3 dell'altezza: ignorato";
+            t = 0;
+        }
         boolean same = Math.abs(l) <= 4 && Math.abs(t) <= 4 && Math.abs(rr - dw) <= 4 && Math.abs(b - dh) <= 4;
-        String rect = "video [" + full[0] + "," + full[1] + "][" + full[2] + "," + full[3] + "] · si vede [" + l + "," + t + "][" + rr + "," + b + "]";
-        lastSurfaceOk = same && !outside;
-        // CarPlay andava già bene (prova di Ernesto dell'08/12): la correzione vale solo per Android Auto, CarPlay si misura e basta
-        boolean aa = p.contains("androidauto");
-        if (same || !aa || rr - l < 100 || b - t < 100) {
+        String rect = "video [" + full[0] + "," + full[1] + "][" + full[2] + "," + full[3] + "] · parte utile [" + l + "," + t + "][" + rr + "," + b + "]";
+        // ✓ quando quello che si mostra coincide con il video misurato; ✗ solo se resta una fascia o un taglio
+        lastSurfaceOk = !outside && ignored.isEmpty();
+        useful = new int[]{l, t, rr, b};
+        if (same || rr - l < 100 || b - t < 100) {
+            useful = null;
             contentFix = null;
             tv.setTransform(null);
-            lastSurface = head + " · " + rect + (same ? " · coincide con lo schermo virtuale" : !aa ? " · NON coincide (solo misura: la correzione è solo per Android Auto)"
-                    : " · troppo piccolo: nessuna correzione")
-                    + (outside ? " · parte del video FUORI dallo schermo virtuale (tagliata dall'app)" : "");
+            lastSurface = head + " · " + rect + (same ? " · coincide con lo schermo virtuale" : " · troppo piccolo: nessuna correzione")
+                    + (outside ? " · parte del video FUORI dallo schermo virtuale (tagliata dall'app)" : "") + ignored;
         } else {
-            // la parte che si vede riempie il riquadro, proporzioni tenute (bande dove servono)
-            float tw = tv.getWidth(), th = tv.getHeight();
-            android.graphics.Matrix m = fixFor(dw, dh, tw, th, l, t, rr, b);
-            float sc = Math.min(dw / (float) (rr - l), dh / (float) (b - t));   // ingrandimento della parte che si vede
-            contentFix = m;
-            tv.setTransform(m);
-            tv.invalidate();
-            lastSurface = head + " · " + rect + " · NON coincide: corretto nel riquadro (scala "
-                    + String.format(java.util.Locale.ROOT, "%.3f", sc) + ")" + (outside ? " · parte del video FUORI dallo schermo virtuale: tagliata dall'app, non recuperabile" : "");
+            // 1.3.9: CarPlay come Android Auto (decisione di Ernesto): la parte utile riempie il riquadro, proporzioni
+            // tenute, bande dove servono; i tocchi seguono la stessa correzione
+            setFix(l, t, rr, b);
+            lastSurface = head + " · " + rect + " · fascia tolta: nel riquadro solo la parte utile (" + (rr - l) + "×" + (b - t) + ")"
+                    + (outside ? " · parte del video FUORI dallo schermo virtuale: tagliata dall'app, non recuperabile" : "") + ignored;
         }
+        if (!lastLayers.isEmpty()) lastSurface += " · strati: " + lastLayers;
+        // 1.3.9 (punto 1): barra delle scorciatoie (opzione spenta di serie): si misura dopo che la correzione è a posto
+        removeCallbacks(measureBar);
+        if (new Prefs(getContext()).projBarCrop()) postDelayed(measureBar, BAR_CHECK_MS);
         Diag.put("riquadro.superficie", lastSurface);
-        Diag.put("riquadro.misura", lastMeasure + " · superficie video " + (lastSurfaceOk ? "coincide" : "NON coincide (vedi riquadro.superficie)"));
+        Diag.put("riquadro.misura", lastMeasure + " · parte mostrata " + (lastSurfaceOk ? "uguale al video misurato" : "con fascia o taglio (vedi riquadro.superficie)"));
     }
 
     private void start() {
@@ -786,7 +941,10 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         removeCallbacks(pauseRelease);
         removeCallbacks(noFrame);
         removeCallbacks(measureSurface);
+        removeCallbacks(measureBar);
         surfaceChecks = 0;
+        useful = null;
+        barCut = 0;
         if (contentFix != null) {
             contentFix = null;
             tv.setTransform(null);

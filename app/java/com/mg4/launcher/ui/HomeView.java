@@ -1094,7 +1094,7 @@ public final class HomeView extends LinearLayout {
     /** Indicatori in alto a destra: visibili solo se c'è qualcosa da mostrare. */
     public void onConn(com.mg4.launcher.svc.ConnClient.State s) {
         lastConn = s;
-        boolean phone = phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN && new Prefs(getContext()).wirelessIcon();
+        boolean phone = phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN;   // 1.3.9: niente interruttore, segue il piatto
         connPhone.setVisibility(phone ? VISIBLE : GONE);
         connBt.setVisibility(s.btOn ? VISIBLE : GONE);
         connBt.setAlpha(s.btConnected ? 1f : 0.4f);
@@ -1117,20 +1117,19 @@ public final class HomeView extends LinearLayout {
         connRow.setVisibility(phone || s.btOn || s.wifiConnected || net ? VISIBLE : GONE);
     }
 
-    /** 1.3.8 (punto 4A): valore della ricarica wireless (dal servizio dell'auto, sul thread principale). */
+    /** 1.3.9 (punto 3): valore della ricarica wireless (dal servizio dell'auto, sul thread principale). */
     public void onWireless(int v) {
         phoneValue = v;
         phoneState = com.mg4.launcher.svc.WirelessCharge.state(v);
-        boolean on = new Prefs(getContext()).wirelessIcon();
         connPhone.setImageResource(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING ? R.drawable.ic_phone_warn : R.drawable.ic_phone_charge);
         connPhone.setColorFilter(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING ? t.warm : t.text);
         connPhone.setClickable(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING);
-        // oggetto estraneo: un messaggio breve una volta per accensione, solo con l'icona accesa
-        if (on && v == 5 && com.mg4.launcher.svc.WirelessCharge.takeFodToast())
+        // oggetto estraneo: un messaggio breve una volta per accensione
+        if (v == 5 && com.mg4.launcher.svc.WirelessCharge.takeFodToast())
             android.widget.Toast.makeText(getContext(), L.s(R.string.wl_fod), android.widget.Toast.LENGTH_LONG).show();
         if (lastConn != null) onConn(lastConn);
         else {
-            connPhone.setVisibility(on && phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN ? VISIBLE : GONE);
+            connPhone.setVisibility(phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN ? VISIBLE : GONE);
             connRow.setVisibility(connPhone.getVisibility());
         }
     }
@@ -1209,14 +1208,14 @@ public final class HomeView extends LinearLayout {
         connRow.setPadding(dp(14), 0, dp(14), 0);
         connRow.setBackground(Ui.round(t.overlay, dp(16)));
         // 1.3.8 (punto 4A): telefono in ricarica wireless (opzione spenta di serie); con un avviso il tocco dice il motivo
-        connPhone = Ui.icon(c, R.drawable.ic_phone_charge, t.text, 24);
+        connPhone = Ui.icon(c, R.drawable.ic_phone_charge, t.text, 22);   // 1.3.9: stessa misura di Bluetooth
         connPhone.setVisibility(GONE);
         connPhone.setContentDescription(L.s(R.string.wl_icon_desc));
         connPhone.setOnClickListener(v -> {
             String why = wirelessReason(phoneValue);
             if (why != null) android.widget.Toast.makeText(getContext(), why, android.widget.Toast.LENGTH_LONG).show();
         });
-        connRow.addView(connPhone, new LayoutParams(dp(24), dp(24)));
+        connRow.addView(connPhone, new LayoutParams(dp(22), dp(22)));
         connBt = Ui.icon(c, R.drawable.ic_bluetooth, t.text, 22);
         connRow.addView(connBt, Ui.margins(new LayoutParams(dp(22), dp(22)), dp(12), 0, 0, 0));
         connWifi = Ui.icon(c, R.drawable.ic_wifi, t.text, 24);
@@ -2297,7 +2296,7 @@ public final class HomeView extends LinearLayout {
         int type = m.deviceType == MediaClient.DEV_AAUTO ? 0 : m.deviceType == MediaClient.DEV_CARPLAY ? 1 : -1;
         if (!aaSourceLogged && prefs.aaWindow()) {
             aaSourceLogged = true;
-            com.mg4.launcher.svc.Diag.put("aa.finestra", "fonte scelta all'avvio: Launcher (schermo virtuale)");
+            com.mg4.launcher.svc.Diag.putSettled("aa.finestra", "fonte scelta all'avvio: Launcher (schermo virtuale)");
         }
         boolean want = prefs.aaWindow() && type >= 0 && !aaSuspended[type] && SystemClock.uptimeMillis() >= aaRetryAt[type]
                 && mapShown() && !reverse && !call && getWindowVisibility() == VISIBLE;

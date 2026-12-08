@@ -71,7 +71,8 @@ public final class AppsView extends LinearLayout {
         editBtn.setContentDescription(L.s(R.string.edit_desc));
         editBtn.setOnClickListener(v -> setEditing(!editing));
         head.addView(editBtn, Ui.margins(Ui.lp(-2, dp(60)), 0, 0, dp(12), 0));
-        head.addView(Ui.iconButton(c, t, R.drawable.ic_gear, t.text, t.panel, 60, 28, 18, L.s(R.string.settings_desc),
+        // 1.3.9 (punto 6): ingranaggio del modello MG4 (cerchio 64 dp, icona 30 dp, sfondo chip), uguale alla X delle impostazioni
+        head.addView(Ui.iconButton(c, t, R.drawable.ic_gear, t.text, t.chip, 64, 30, 32, L.s(R.string.settings_desc),
                 v -> host.openSettings()));
         addView(head);
 

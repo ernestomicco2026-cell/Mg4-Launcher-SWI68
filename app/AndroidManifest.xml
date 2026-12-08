@@ -64,6 +64,8 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <!-- 1.3.7: studio della SystemUI (dumpsys statusbar una volta all'avvio, solo lettura) -->
     <uses-permission android:name="android.permission.DUMP" />
+    <!-- 1.3.9 (punto 4): servizio di MG4 ADB (permesso di firma, stessa chiave platform) -->
+    <uses-permission android:name="com.mg4.adb.permission.CONTROLLO" />
     <!-- 0.8.2: riavvio del dongle CarPlay/AA (permesso USB e reset della porta, arresto del servizio Allgo) -->
     <uses-permission android:name="android.permission.MANAGE_USB" />
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />

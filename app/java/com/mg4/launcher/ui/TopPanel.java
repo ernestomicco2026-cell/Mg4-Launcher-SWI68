@@ -70,7 +70,7 @@ public final class TopPanel {
     private static volatile boolean brightDead;
     private static String lastVoci = "";
     private static TextView clockTv, dateTv, wxTempTv, brightTv, netTypeTv;
-    private static ImageView wxIcon, btIcon, wifiIcon, sigIcon;
+    private static ImageView wxIcon, btIcon, wifiIcon, sigIcon, phoneIcon;
     private static BrightBar brightBar;
     private static final Map<String, Tile> TILES = new LinkedHashMap<>();
 
@@ -229,6 +229,9 @@ public final class TopPanel {
         h.addView(wxIcon, Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40)));
         wxTempTv = Ui.oneLine(Ui.text(c, "", 28, t.text, Ui.REGULAR));
         h.addView(wxTempTv, Ui.margins(Ui.lp(-2, -2), Ui.dp(c, 8), 0, Ui.dp(c, 28), 0));
+        // 1.3.9 (punto 3): ricarica wireless del telefono, accanto a Bluetooth e Wi-Fi, solo quando il piatto carica o avvisa
+        phoneIcon = Ui.icon(c, R.drawable.ic_phone_charge, t.sub, 24);
+        h.addView(phoneIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 18), 0));
         btIcon = Ui.icon(c, R.drawable.ic_bluetooth, t.sub, 24);
         h.addView(btIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 18), 0));
         wifiIcon = Ui.icon(c, R.drawable.ic_wifi, t.sub, 26);
@@ -237,9 +240,9 @@ public final class TopPanel {
         h.addView(netTypeTv, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 6), 0));
         sigIcon = Ui.icon(c, R.drawable.ic_signal, t.sub, 22);
         h.addView(sigIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 28), 0));
-        for (View v : new View[]{wxIcon, wxTempTv, btIcon, wifiIcon, netTypeTv, sigIcon}) v.setVisibility(View.GONE);
+        for (View v : new View[]{wxIcon, wxTempTv, phoneIcon, btIcon, wifiIcon, netTypeTv, sigIcon}) v.setVisibility(View.GONE);
         FrameLayout gear = new FrameLayout(c);
-        gear.setBackground(Ui.pressable(c, t.chip, 30, t));
+        gear.setBackground(Ui.pressable(c, t.chip, 32, t));   // 1.3.9 (punto 6): modello MG4, cerchio 64 dp
         gear.setClickable(true);
         gear.setContentDescription(L.s(R.string.tp_settings));
         gear.addView(Ui.icon(c, R.drawable.ic_gear, t.text, 30), new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
@@ -247,7 +250,7 @@ public final class TopPanel {
             Diag.put("tendina.riquadro", "rotella → impostazioni del launcher");
             openLauncherSettings(c, -1);
         });
-        h.addView(gear, Ui.lp(Ui.dp(c, 60), Ui.dp(c, 60)));
+        h.addView(gear, Ui.lp(Ui.dp(c, 64), Ui.dp(c, 64)));
         pn.addView(h, new LinearLayout.LayoutParams(-1, Ui.dp(c, 76)));
     }
 
@@ -671,6 +674,12 @@ public final class TopPanel {
         int btOn = bt != null ? (Integer) bt[0] : -1;
         btIcon.setVisibility(btOn == 1 ? View.VISIBLE : View.GONE);
         wifiIcon.setVisibility(wifiOn == 1 ? View.VISIBLE : View.GONE);
+        // 1.3.9 (punto 3): stessa regola della home (2 in carica; 3-7 avviso nel colore caldo; 0, 1, 8 nascosta)
+        int ws = com.mg4.launcher.svc.WirelessCharge.state(com.mg4.launcher.svc.WirelessCharge.value());
+        Theme th = theme != null ? theme : Theme.current(c, new Prefs(c));
+        phoneIcon.setImageResource(ws == com.mg4.launcher.svc.WirelessCharge.WARNING ? R.drawable.ic_phone_warn : R.drawable.ic_phone_charge);
+        phoneIcon.setColorFilter(ws == com.mg4.launcher.svc.WirelessCharge.WARNING ? th.warm : th.sub);
+        phoneIcon.setVisibility(ws == com.mg4.launcher.svc.WirelessCharge.HIDDEN ? View.GONE : View.VISIBLE);
         String type = data != null && (Integer) data[0] == 1 ? (String) data[1] : null;
         if (type != null && type.length() <= 4) {
             netTypeTv.setText(type);

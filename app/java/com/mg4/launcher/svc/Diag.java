@@ -48,6 +48,37 @@ public final class Diag {
         }
     }
 
+    // ---- 1.3.9 (punto 2): righe che si ripetono a ogni impaginazione -----------------------------------------------
+    static final long SETTLE_MS = 500;
+    private static final Map<String, String> PENDING = new java.util.HashMap<>();
+    private static volatile android.os.Handler settleH;
+
+    /**
+     * Come put, ma solo quando il valore resta fermo per 0,5 s: il riquadro passa per 2-3 misure a ogni impaginazione e
+     * nei log della 1.3.8 c'erano centinaia di righe riquadro.misura in pochi minuti. Vale l'ultimo valore; se è uguale
+     * all'ultimo scritto non si scrive (put lo salta già).
+     */
+    public static void putSettled(String key, Object value) {
+        android.os.Handler h = settleH;
+        if (h == null) {
+            synchronized (Diag.class) {
+                if (settleH == null) settleH = new android.os.Handler(android.os.Looper.getMainLooper());
+                h = settleH;
+            }
+        }
+        synchronized (PENDING) {
+            PENDING.put(key, String.valueOf(value));
+        }
+        h.removeCallbacksAndMessages(key);
+        h.postAtTime(() -> {
+            String v;
+            synchronized (PENDING) {
+                v = PENDING.remove(key);
+            }
+            if (v != null) put(key, v);
+        }, key, android.os.SystemClock.uptimeMillis() + SETTLE_MS);
+    }
+
     /** 1.0.3: ultimo valore di una voce ("—" se non c'è). */
     public static synchronized String value(String key) {
         String v = VALUES.get(key);

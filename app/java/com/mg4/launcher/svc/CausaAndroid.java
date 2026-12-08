@@ -27,7 +27,8 @@ public final class CausaAndroid {
             "system_server_watchdog", "system_app_anr", "SYSTEM_BOOT"};
     /** Voci che da sole dicono che Android si è fermato (per la classificazione). */
     static final String[] HARD = {"SYSTEM_RESTART", "system_server_crash", "system_server_watchdog"};
-    static final int MAX_LINES = 80;
+    static final int MAX_LINES = 260;   // 1.3.9 (punto 5): 200 righe del kernel più il resto
+    static final int KMSG_LINES = 200;
     static final int ENTRY_MAX = 64 * 1024;
     static final long TIME_MAX_MS = 3000;
 
@@ -160,7 +161,10 @@ public final class CausaAndroid {
             List<String> lines = new ArrayList<>();
             SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US);
             for (Entry e : dropbox(c, sinceMs, note)) {
-                List<String> useful = useful(e.text, "SYSTEM_LAST_KMSG".equals(e.tag) ? 20 : 12);
+                boolean kmsg = "SYSTEM_LAST_KMSG".equals(e.tag), tomb = "SYSTEM_TOMBSTONE".equals(e.tag);
+                // 1.3.9 (punto 5): del registro del kernel le ultime 200 righe utili; del tombstone anche il processo e
+                // l'«Abort message» completi (nella 1.3.8 la riga «pid: … name: …» la toglieva il filtro dei dati personali)
+                List<String> useful = tomb ? tombstone(e.text) : useful(e.text, kmsg ? KMSG_LINES : 12);
                 if (useful.isEmpty()) continue;
                 boolean noClock = f.format(new Date(e.at)).startsWith("01/01")
                         && java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) != java.util.Calendar.JANUARY;
@@ -169,8 +173,6 @@ public final class CausaAndroid {
                         : noClock ? " · orologio non ancora impostato" : "") + "]");
                 lines.addAll(useful);
             }
-            String props = bootProps();
-            if (!props.isEmpty()) lines.add(0, props);
             String[] files = testFiles != null ? testFiles : kernelFiles();
             for (String path : files) {
                 String txt = readFile(path);
@@ -182,6 +184,8 @@ public final class CausaAndroid {
                 lines.addAll(useful);
             }
             sb.append("fonti: ").append(note).append('\n');
+            // 1.3.9: il motivo dell'avvio c'è sempre (anche solo per dire che non si legge), ma non conta come contenuto
+            sb.append(bootProps()).append('\n');
             if (lines.isEmpty()) {
                 sb.append("niente di leggibile: Android non ha salvato niente sul riavvio, oppure non lo lascia leggere\n");
             } else {
@@ -223,17 +227,79 @@ public final class CausaAndroid {
         return r;
     }
 
-    /** Proprietà di sistema sul motivo dell'avvio (solo i valori tecnici). */
+    /**
+     * Proprietà di sistema sul motivo dell'avvio (solo i valori tecnici). 1.3.9 (punto 5): nei log della 1.3.8 SELinux
+     * nega al launcher (platform_app) proprio queste proprietà: avc denied su system_boot_reason_prop (sys.boot.reason),
+     * bootloader_boot_reason_prop (ro.boot.bootreason) e last_boot_reason_prop (persist.sys.boot.reason). Esistono, ma
+     * tornano vuote: si scrive che non sono leggibili e si prova la riga del kernel /proc/cmdline (solo androidboot.*reason
+     * e androidboot.mode, niente numeri di serie).
+     */
+    static final String[] BOOT_KEYS = {"ro.boot.bootreason", "sys.boot.reason", "sys.boot.reason.last", "persist.sys.boot.reason",
+            "persist.sys.boot.reason.history", "ro.boot.reboot_reason", "ro.boot.mode", "sys.powerctl"};
+    /** Per le prove: proprietà e cmdline finte (null = vere). */
+    static volatile java.util.function.Function<String, String> testProp;
+    static volatile String testCmdline;
+
     static String bootProps() {
         StringBuilder sb = new StringBuilder();
-        for (String k : new String[]{"ro.boot.bootreason", "sys.boot.reason", "persist.sys.boot.reason", "ro.boot.reboot_reason"}) {
+        for (String k : BOOT_KEYS) {
             String v = prop(k);
-            if (v != null && !v.isEmpty()) sb.append(sb.length() == 0 ? "motivo dell'avvio: " : " · ").append(k).append('=').append(clean(v));
+            if (v != null && !v.isEmpty()) sb.append(sb.length() == 0 ? "motivo dell'avvio: " : " · ").append(k).append('=').append(clean(v.replace('\n', ' ')));
         }
+        String cmd = testCmdline != null ? testCmdline : readFile("/proc/cmdline");
+        StringBuilder kc = new StringBuilder();
+        if (cmd != null) for (String w : cmd.trim().split("\\s+")) {
+            if (w.startsWith("androidboot.") && (w.contains("reason") || w.startsWith("androidboot.mode="))) kc.append(kc.length() == 0 ? "" : " ").append(clean(w));
+        }
+        if (sb.length() == 0) sb.append("motivo dell'avvio: proprietà ").append(String.join(", ", BOOT_KEYS))
+                .append(" vuote o non leggibili (SELinux le nega al launcher)");
+        sb.append(" · /proc/cmdline: ").append(cmd == null ? "non leggibile" : kc.length() == 0 ? "nessun motivo" : kc);
         return sb.toString();
     }
 
+    /**
+     * 1.3.9 (punto 5): righe utili di un tombstone. Si tengono sempre «Build fingerprint» no (solo «ABI»), la riga
+     * «pid: …, tid: …, name: …  >>> processo <<<», «signal …» e l'«Abort message» completo, più le prime righe del
+     * backtrace; MAC e telaio si coprono come nelle altre righe.
+     */
+    static List<String> tombstone(String text) {
+        List<String> out = new ArrayList<>();
+        if (text == null) return out;
+        int bt = 0;
+        boolean inBt = false;
+        for (String raw : text.split("\n")) {
+            String l = raw.trim();
+            if (l.isEmpty()) continue;
+            if (l.startsWith("pid:") && l.contains(">>>")) out.add(tech(l, 300));
+            else if (l.startsWith("Abort message:")) out.add(tech(l, 600));
+            else if (l.startsWith("signal ") || l.startsWith("ABI:") || l.startsWith("Cause:")) out.add(tech(l, 240));
+            else if (l.startsWith("backtrace:")) {
+                inBt = true;
+                out.add("backtrace:");
+            } else if (inBt && l.startsWith("#") && bt < 8) {
+                out.add(tech(l, 240));
+                bt++;
+            } else if (inBt && !l.startsWith("#")) inBt = false;
+        }
+        return out;
+    }
+
+    /** Testo tecnico: senza il filtro delle parole (che toglie «name:»), ma con MAC e telaio coperti e lunghezza massima. */
+    static String tech(String l, int max) {
+        java.util.regex.Matcher m = MAC.matcher(l);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String mac = m.group().replace("-", ":");
+            m.appendReplacement(sb, "xx:xx:xx:xx:" + mac.substring(mac.length() - 5));
+        }
+        m.appendTail(sb);
+        String c = VIN.matcher(sb.toString()).replaceAll("[VIN]");
+        return c.length() > max ? c.substring(0, max) + "…" : c;
+    }
+
     private static String prop(String k) {
+        java.util.function.Function<String, String> tp = testProp;
+        if (tp != null) return tp.apply(k);
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             return (String) sp.getMethod("get", String.class).invoke(null, k);

@@ -934,4 +934,32 @@
     <string name="chk_wireless" formatted="false">Phone wireless charging</string>
     <string name="chk_hvac_close" formatted="false">Climate panel closing</string>
     <string name="chk_reverse" formatted="false">Camera in reverse gear</string>
+    <string name="set_proj_bar" formatted="false">Show only the map in the panel (without the CarPlay bar)</string>
+    <string name="set_proj_bar_sub" formatted="false">Removes the shortcut column on the left only in the panel; in full screen it stays. Applies from the next connection</string>
+    <string name="set_sys_card2" formatted="false">Climate panel</string>
+    <string name="nav_kind_projection" formatted="false">CarPlay / Android Auto</string>
+    <string name="nav_show_all" formatted="false">Show all apps…</string>
+    <string name="nav_other_app_sub2" formatted="false">Navigation and CarPlay / Android Auto apps installed on the car</string>
+    <string name="nav_full_screen" formatted="false">This app can\'t be resized: it opens in full screen</string>
+    <string name="adb_title" formatted="false">ADB debugging</string>
+    <string name="adb_about" formatted="false">To connect a computer to the infotainment (USB or Wi-Fi). Needs the MG4 ADB app</string>
+    <string name="adb_install" formatted="false">Install from MG4 Store</string>
+    <string name="adb_reading" formatted="false">Reading the state from MG4 ADB…</string>
+    <string name="adb_unreachable" formatted="false">MG4 ADB is not responding</string>
+    <string name="adb_usb" formatted="false">ADB over USB</string>
+    <string name="adb_wifi" formatted="false">ADB over Wi-Fi</string>
+    <string name="adb_on" formatted="false">On</string>
+    <string name="adb_off" formatted="false">Off</string>
+    <string name="adb_no_ip" formatted="false">address not available (Wi-Fi or hotspot off)</string>
+    <string name="adb_wifi_park" formatted="false">turns on only with the car parked in P</string>
+    <string name="adb_usb_warn" formatted="false">The USB-C port switches to the computer: while it stays on, wired CarPlay and Android Auto may not work. Confirm the computer on the screen the first time.</string>
+    <string name="adb_wifi_warn" formatted="false">Anyone on the same Wi-Fi network can get into the infotainment: use it only on trusted networks. It stays on until you turn it off, even after a restart.</string>
+    <string name="adb_turn_on" formatted="false">Turn on</string>
+    <string name="adb_open" formatted="false">Open MG4 ADB</string>
+    <string name="adb_open_btn" formatted="false">Open</string>
+    <string name="adb_working" formatted="false">MG4 ADB is working, a few seconds…</string>
+    <string name="news_v139_1" formatted="false">CarPlay in the map panel like Android Auto: no more empty band at the top. New option (off) to show only the map without the CarPlay bar</string>
+    <string name="news_v139_2" formatted="false">The wireless charging icon appears by itself, next to Bluetooth and Wi-Fi, when the phone is charging or there is a warning</string>
+    <string name="news_v139_3" formatted="false">Default navigator: «Other app…» now also lists CarPlay / Android Auto apps (like MG4CPlay) and «Show all apps»</string>
+    <string name="news_v139_4" formatted="false">New «ADB debugging» item in Settings → System (with the MG4 ADB app). In reverse the backup camera comes after 1.5 seconds</string>
 </resources>

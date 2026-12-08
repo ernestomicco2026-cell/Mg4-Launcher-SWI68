@@ -934,4 +934,32 @@
     <string name="chk_wireless" formatted="false">Telefon kablosuz şarjı</string>
     <string name="chk_hvac_close" formatted="false">Klima panelini kapatma</string>
     <string name="chk_reverse" formatted="false">Geri viteste kamera</string>
+    <string name="set_proj_bar" formatted="false">Kutuda yalnızca haritayı göster (CarPlay çubuğu olmadan)</string>
+    <string name="set_proj_bar_sub" formatted="false">Soldaki kısayol sütununu yalnızca kutuda kaldırır; tam ekranda kalır. Bir sonraki bağlantıdan itibaren geçerli</string>
+    <string name="set_sys_card2" formatted="false">Klima paneli</string>
+    <string name="nav_kind_projection" formatted="false">CarPlay / Android Auto</string>
+    <string name="nav_show_all" formatted="false">Tüm uygulamaları göster…</string>
+    <string name="nav_other_app_sub2" formatted="false">Araçta yüklü navigasyon ve CarPlay / Android Auto uygulamaları</string>
+    <string name="nav_full_screen" formatted="false">Bu uygulama yeniden boyutlandırılamıyor: tam ekran açılır</string>
+    <string name="adb_title" formatted="false">ADB hata ayıklama</string>
+    <string name="adb_about" formatted="false">Bir bilgisayarı multimedya sistemine bağlamak için (USB veya Wi-Fi). MG4 ADB uygulaması gerekir</string>
+    <string name="adb_install" formatted="false">MG4 Store\'dan yükle</string>
+    <string name="adb_reading" formatted="false">Durum MG4 ADB\'den okunuyor…</string>
+    <string name="adb_unreachable" formatted="false">MG4 ADB yanıt vermiyor</string>
+    <string name="adb_usb" formatted="false">USB üzerinden ADB</string>
+    <string name="adb_wifi" formatted="false">Wi-Fi üzerinden ADB</string>
+    <string name="adb_on" formatted="false">Açık</string>
+    <string name="adb_off" formatted="false">Kapalı</string>
+    <string name="adb_no_ip" formatted="false">adres yok (Wi-Fi veya erişim noktası kapalı)</string>
+    <string name="adb_wifi_park" formatted="false">yalnızca araç P\'de dururken açılır</string>
+    <string name="adb_usb_warn" formatted="false">USB-C girişi bilgisayara geçer: açık kaldığı sürece kablolu CarPlay ve Android Auto çalışmayabilir. Bilgisayar ilk seferde ekranda onaylanır.</string>
+    <string name="adb_wifi_warn" formatted="false">Aynı Wi-Fi ağındaki herkes multimedya sistemine girebilir: yalnızca güvendiğin ağlarda kullan. Sen kapatana kadar, yeniden başlatmadan sonra da açık kalır.</string>
+    <string name="adb_turn_on" formatted="false">Aç</string>
+    <string name="adb_open" formatted="false">MG4 ADB\'yi aç</string>
+    <string name="adb_open_btn" formatted="false">Aç</string>
+    <string name="adb_working" formatted="false">MG4 ADB çalışıyor, birkaç saniye…</string>
+    <string name="news_v139_1" formatted="false">Harita kutusunda CarPlay artık Android Auto gibi: üstte boş şerit yok. Yalnızca haritayı CarPlay çubuğu olmadan göstermek için yeni seçenek (kapalı)</string>
+    <string name="news_v139_2" formatted="false">Kablosuz şarj simgesi, telefon şarj olurken veya bir uyarı olduğunda Bluetooth ve Wi-Fi\'nin yanında kendiliğinden görünür</string>
+    <string name="news_v139_3" formatted="false">Varsayılan navigasyon: «Diğer uygulama…» artık CarPlay / Android Auto uygulamalarını (MG4CPlay gibi) ve «Tüm uygulamaları göster»i de içeriyor</string>
+    <string name="news_v139_4" formatted="false">Ayarlar → Sistem\'de yeni «ADB hata ayıklama» (MG4 ADB uygulamasıyla). Geri viteste yedek kamera 1,5 saniye sonra gelir</string>
 </resources>

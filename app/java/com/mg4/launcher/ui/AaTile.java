@@ -285,7 +285,7 @@ public final class AaTile extends FrameLayout {
                 int present = answer.readInt();
                 com.mg4.launcher.svc.Diag.put("mappa.aa", "superficie prestata " + w + "x" + h + ", risposta " + present);
                 // 1.3.4: misura data a MG4Link (la scala dell'immagine la decide MG4Link, che disegna a questa misura)
-                com.mg4.launcher.svc.Diag.put("riquadro.misura", "proiezione MG4Link (com.allgo.app.androidauto) · riquadro "
+                com.mg4.launcher.svc.Diag.putSettled("riquadro.misura", "proiezione MG4Link (com.allgo.app.androidauto) · riquadro "
                         + getWidth() + "×" + getHeight() + " · data all'app " + w + "×" + h + " · scala decisa da MG4Link · bande nessuna");
                 picture(present == 1);
             } catch (Throwable e) {

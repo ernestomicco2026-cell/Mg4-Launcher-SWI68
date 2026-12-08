@@ -934,4 +934,32 @@
     <string name="chk_wireless" formatted="false">Recharge sans fil du téléphone</string>
     <string name="chk_hvac_close" formatted="false">Fermeture du volet de climatisation</string>
     <string name="chk_reverse" formatted="false">Caméra en marche arrière</string>
+    <string name="set_proj_bar" formatted="false">Dans le cadre, afficher seulement la carte (sans la barre CarPlay)</string>
+    <string name="set_proj_bar_sub" formatted="false">Retire la colonne de raccourcis à gauche seulement dans le cadre ; en plein écran elle reste. Vaut dès la prochaine connexion</string>
+    <string name="set_sys_card2" formatted="false">Volet de climatisation</string>
+    <string name="nav_kind_projection" formatted="false">CarPlay / Android Auto</string>
+    <string name="nav_show_all" formatted="false">Afficher toutes les apps…</string>
+    <string name="nav_other_app_sub2" formatted="false">Navigateurs et apps CarPlay / Android Auto installés dans la voiture</string>
+    <string name="nav_full_screen" formatted="false">Cette app ne se redimensionne pas : elle s\'ouvre en plein écran</string>
+    <string name="adb_title" formatted="false">Débogage ADB</string>
+    <string name="adb_about" formatted="false">Pour relier un ordinateur à l\'infodivertissement (USB ou Wi-Fi). Nécessite l\'app MG4 ADB</string>
+    <string name="adb_install" formatted="false">Installer depuis MG4 Store</string>
+    <string name="adb_reading" formatted="false">Lecture de l\'état depuis MG4 ADB…</string>
+    <string name="adb_unreachable" formatted="false">MG4 ADB ne répond pas</string>
+    <string name="adb_usb" formatted="false">ADB par USB</string>
+    <string name="adb_wifi" formatted="false">ADB par Wi-Fi</string>
+    <string name="adb_on" formatted="false">Activé</string>
+    <string name="adb_off" formatted="false">Désactivé</string>
+    <string name="adb_no_ip" formatted="false">adresse indisponible (Wi-Fi ou point d\'accès désactivés)</string>
+    <string name="adb_wifi_park" formatted="false">s\'active seulement voiture arrêtée en P</string>
+    <string name="adb_usb_warn" formatted="false">Le port USB-C passe à l\'ordinateur : tant qu\'il reste activé, CarPlay et Android Auto filaires peuvent ne pas fonctionner. L\'ordinateur se confirme à l\'écran la première fois.</string>
+    <string name="adb_wifi_warn" formatted="false">Toute personne sur le même Wi-Fi peut entrer dans l\'infodivertissement : utilise-le seulement sur des réseaux de confiance. Il reste activé jusqu\'à ce que tu le désactives, même après un redémarrage.</string>
+    <string name="adb_turn_on" formatted="false">Activer</string>
+    <string name="adb_open" formatted="false">Ouvrir MG4 ADB</string>
+    <string name="adb_open_btn" formatted="false">Ouvrir</string>
+    <string name="adb_working" formatted="false">MG4 ADB travaille, quelques secondes…</string>
+    <string name="news_v139_1" formatted="false">CarPlay dans le cadre de la carte comme Android Auto : plus de bande vide en haut. Nouvelle option (désactivée) pour n\'afficher que la carte sans la barre CarPlay</string>
+    <string name="news_v139_2" formatted="false">L\'icône de recharge sans fil apparaît toute seule, à côté du Bluetooth et du Wi-Fi, quand le téléphone charge ou qu\'il y a un avertissement</string>
+    <string name="news_v139_3" formatted="false">Navigateur par défaut : « Autre app… » propose aussi les apps CarPlay / Android Auto (comme MG4CPlay) et « Afficher toutes les apps »</string>
+    <string name="news_v139_4" formatted="false">Nouvelle option « Débogage ADB » dans Réglages → Système (avec l\'app MG4 ADB). En marche arrière la caméra de secours arrive après 1,5 seconde</string>
 </resources>

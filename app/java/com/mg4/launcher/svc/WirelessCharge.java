@@ -5,7 +5,8 @@ import android.os.Handler;
 import android.os.Looper;
 
 /**
- * 1.3.8 (punto 4A): icona della ricarica wireless del telefono nella barra del launcher. Opzione SPENTA di serie.
+ * 1.3.8 (punto 4A): icona della ricarica wireless del telefono nella barra del launcher. 1.3.9 (punto 3): senza
+ * interruttore, compare da sola quando il piatto carica (2) o avvisa (3-7), anche nella tendina dall'alto.
  * <p>
  * Solo lettura: IVehicleChargingService.getWirelessChargeStat (62), riletta a ogni avviso 3113 (VehicleEvents; ripiego
  * ogni 10 s). Valori (costanti della SystemUI SWI68): 0 riservato/spento, 1 in attesa, 2 in carica, 3 sovratensione,
@@ -94,15 +95,13 @@ public final class WirelessCharge {
         return true;
     }
 
-    /** verifica.ricaricaWireless: [ok, testo]. */
+    /** verifica.ricaricaWireless: [ok, testo]. 1.3.9: piatto presente sì/no, icona mostrata sì/no (niente interruttore). */
     public static Object[] check(Context c) {
-        boolean on = new com.mg4.launcher.ui.Prefs(c).wirelessIcon();
-        String v = value == Integer.MIN_VALUE ? "non ancora letta" : Studio.wirelessText(value);
         if (value == Integer.MIN_VALUE) return new Object[]{false, "non disponibile: lettura della ricarica wireless non riuscita finora ("
                 + VehicleEvents.mode("ricarica") + ")"};
-        if (!present) return new Object[]{true, "caricatore non visto in questa accensione (valore " + v + "): voce nascosta"};
-        return new Object[]{true, "caricatore presente · valore " + v + " · icona " + (on ? "accesa" : "spenta (di serie)")
-                + " · " + VehicleEvents.mode("ricarica")};
+        boolean shown = state(value) != HIDDEN;
+        return new Object[]{true, "piatto presente " + (present ? "sì" : "no (nessun valore diverso da 0 in questa accensione)")
+                + " · icona mostrata " + (shown ? "sì" : "no") + " · valore " + Studio.wirelessText(value) + " · " + VehicleEvents.mode("ricarica")};
     }
 
     /** Per le prove. */
