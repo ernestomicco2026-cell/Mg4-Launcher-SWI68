@@ -1,6 +1,6 @@
 {
   "version": "1.3.9",
   "apk": "releases/MG4Launcher-1.3.9.apk",
-  "size": 1707282,
-  "notes": "CarPlay nel riquadro mappe come Android Auto, senza fascia vuota in alto (opzione per mostrare solo la mappa). Icona della ricarica wireless automatica. Debug ADB in Impostazioni → Sistema (con MG4 ADB). Altra app del navigatore con le app CarPlay/Android Auto. Retromarcia: telecamera di riserva dopo 1,5 s."
+  "size": 1711378,
+  "notes": "Android Auto e CarPlay nel riquadro mappe rifatti: il video riempie il riquadro dall'angolo in alto a sinistra, senza fascia vuota né zona nera; pulsante a tutto schermo in basso a destra; al collegamento non si riapre più a tutto schermo per sbaglio. Opzione per mostrare solo la mappa senza la barra di CarPlay. Icona della ricarica wireless automatica. Debug ADB in Impostazioni → Sistema (con MG4 ADB). Altra app del navigatore con le app CarPlay/Android Auto. Retromarcia: telecamera di riserva dopo 1,5 s."
 }

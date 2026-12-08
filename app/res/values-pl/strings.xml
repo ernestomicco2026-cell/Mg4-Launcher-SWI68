@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">Otwórz MG4 ADB</string>
     <string name="adb_open_btn" formatted="false">Otwórz</string>
     <string name="adb_working" formatted="false">MG4 ADB pracuje, kilka sekund…</string>
-    <string name="news_v139_1" formatted="false">CarPlay w kafelku mapy jak Android Auto: koniec z pustym pasem u góry. Nowa opcja (wyłączona), by pokazać tylko mapę bez paska CarPlay</string>
+    <string name="news_v139_1" formatted="false">Android Auto i CarPlay w kafelku mapy: bez pustego pasa i czarnego obszaru, wideo wypełnia kafelek. Nowa opcja (wyłączona), by pokazać tylko mapę bez paska CarPlay</string>
     <string name="news_v139_2" formatted="false">Ikona ładowania bezprzewodowego pojawia się sama obok Bluetooth i Wi-Fi, gdy telefon się ładuje lub jest ostrzeżenie</string>
     <string name="news_v139_3" formatted="false">Domyślna nawigacja: w «Inna aplikacja…» są też aplikacje CarPlay / Android Auto (jak MG4CPlay) i «Pokaż wszystkie aplikacje»</string>
     <string name="news_v139_4" formatted="false">Nowa pozycja «Debugowanie ADB» w Ustawienia → System (z aplikacją MG4 ADB). Na biegu wstecznym kamera zapasowa pojawia się po 1,5 sekundy</string>

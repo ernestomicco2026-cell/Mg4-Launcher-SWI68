@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">Apri MG4 ADB</string>
     <string name="adb_open_btn" formatted="false">Apri</string>
     <string name="adb_working" formatted="false">MG4 ADB sta eseguendo, qualche secondo…</string>
-    <string name="news_v139_1" formatted="false">CarPlay nel riquadro mappe come Android Auto: niente più fascia vuota in alto. Nuova opzione (spenta) per mostrare solo la mappa senza la barra di CarPlay</string>
+    <string name="news_v139_1" formatted="false">Android Auto e CarPlay nel riquadro mappe: niente fascia vuota né zona nera, il video riempie il riquadro. Nuova opzione (spenta) per mostrare solo la mappa senza la barra di CarPlay</string>
     <string name="news_v139_2" formatted="false">L\'icona della ricarica wireless compare da sola, accanto a Bluetooth e Wi-Fi, quando il telefono si carica o c\'è un avviso</string>
     <string name="news_v139_3" formatted="false">Navigatore predefinito: in «Altra app…» ci sono anche le app CarPlay / Android Auto (come MG4CPlay) e «Mostra tutte le app»</string>
     <string name="news_v139_4" formatted="false">Nuova voce «Debug ADB» in Impostazioni → Sistema (con l\'app MG4 ADB). In retromarcia la telecamera di riserva arriva dopo 1,5 secondi</string>

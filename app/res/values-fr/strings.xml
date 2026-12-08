@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">Ouvrir MG4 ADB</string>
     <string name="adb_open_btn" formatted="false">Ouvrir</string>
     <string name="adb_working" formatted="false">MG4 ADB travaille, quelques secondes…</string>
-    <string name="news_v139_1" formatted="false">CarPlay dans le cadre de la carte comme Android Auto : plus de bande vide en haut. Nouvelle option (désactivée) pour n\'afficher que la carte sans la barre CarPlay</string>
+    <string name="news_v139_1" formatted="false">Android Auto et CarPlay dans le cadre de la carte : plus de bande vide ni de zone noire, la vidéo remplit le cadre. Nouvelle option (désactivée) pour n\'afficher que la carte sans la barre CarPlay</string>
     <string name="news_v139_2" formatted="false">L\'icône de recharge sans fil apparaît toute seule, à côté du Bluetooth et du Wi-Fi, quand le téléphone charge ou qu\'il y a un avertissement</string>
     <string name="news_v139_3" formatted="false">Navigateur par défaut : « Autre app… » propose aussi les apps CarPlay / Android Auto (comme MG4CPlay) et « Afficher toutes les apps »</string>
     <string name="news_v139_4" formatted="false">Nouvelle option « Débogage ADB » dans Réglages → Système (avec l\'app MG4 ADB). En marche arrière la caméra de secours arrive après 1,5 seconde</string>

@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">MG4 ADB öffnen</string>
     <string name="adb_open_btn" formatted="false">Öffnen</string>
     <string name="adb_working" formatted="false">MG4 ADB arbeitet, ein paar Sekunden…</string>
-    <string name="news_v139_1" formatted="false">CarPlay in der Kartenkachel wie Android Auto: kein leerer Streifen oben mehr. Neue Option (aus), um nur die Karte ohne CarPlay-Leiste zu zeigen</string>
+    <string name="news_v139_1" formatted="false">Android Auto und CarPlay in der Kartenkachel: kein leerer Streifen und keine schwarze Fläche, das Video füllt die Kachel. Neue Option (aus), um nur die Karte ohne CarPlay-Leiste zu zeigen</string>
     <string name="news_v139_2" formatted="false">Das Symbol für kabelloses Laden erscheint von selbst neben Bluetooth und WLAN, wenn das Telefon lädt oder es einen Hinweis gibt</string>
     <string name="news_v139_3" formatted="false">Standard-Navigation: unter «Andere App…» stehen jetzt auch CarPlay-/Android-Auto-Apps (wie MG4CPlay) und «Alle Apps zeigen»</string>
     <string name="news_v139_4" formatted="false">Neuer Punkt «ADB-Debugging» unter Einstellungen → System (mit der App MG4 ADB). Im Rückwärtsgang kommt die Ersatzkamera nach 1,5 Sekunden</string>

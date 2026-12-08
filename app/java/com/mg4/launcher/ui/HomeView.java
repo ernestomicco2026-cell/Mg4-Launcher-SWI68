@@ -3623,10 +3623,36 @@ public final class HomeView extends LinearLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         com.mg4.launcher.svc.Weather.setListener(this::updateWeather);
+        // 1.3.9 (punto 1.6): al collegamento del telefono AaConnect chiede alla home di rifare il conto del riquadro
+        com.mg4.launcher.svc.AaConnect.homeRetry = aaRetry;
+    }
+
+    private final java.util.concurrent.Callable<String> aaRetry = () -> {
+        MediaClient.State m = HomeView.this.media == null ? null : HomeView.this.media.last();
+        updateAaWindow(m);
+        return aaWin != null ? null : aaBlock(m);
+    };
+
+    /** 1.3.9: perché il riquadro di Android Auto / CarPlay non si apre adesso (null = si può aprire). */
+    private String aaBlock(MediaClient.State m) {
+        if (mapFrame == null) return "pannello mappe non ancora creato";
+        if (m == null) return "stato dei media non ancora letto";
+        int type = m.deviceType == MediaClient.DEV_AAUTO ? 0 : m.deviceType == MediaClient.DEV_CARPLAY ? 1 : -1;
+        VehicleClient.State v = lastVehicle;
+        if (!prefs.aaWindow()) return "riquadro mappe del launcher non scelto";
+        if (type < 0) return "telefono non ancora letto dalla home";
+        if (aaSuspended[type]) return "sospeso dopo 3 errori";
+        if (SystemClock.uptimeMillis() < aaRetryAt[type]) return "attesa di 30 s dopo un errore";
+        if (!mapShown()) return "pannello mappe non visibile";
+        if (v != null && v.gearRaw == 2) return "retromarcia";
+        if (inCall()) return "chiamata";
+        if (getWindowVisibility() != VISIBLE) return "home non visibile";
+        return null;
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        if (com.mg4.launcher.svc.AaConnect.homeRetry == aaRetry) com.mg4.launcher.svc.AaConnect.homeRetry = null;
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
         removeCallbacks(reverseCheck);

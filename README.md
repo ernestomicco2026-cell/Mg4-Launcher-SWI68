@@ -404,7 +404,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.3.9
 Correzioni
-- CarPlay nel riquadro mappe come Android Auto: si toglie la fascia vuota in alto (misurata a ogni collegamento) e nel riquadro si vede solo il video; i tocchi seguono la stessa correzione. Il controllo funzioni dà ✓ quando la parte mostrata coincide con il video
+- Riquadro mappe con CarPlay e Android Auto rifatto: il video (misurato a ogni collegamento, senza la fascia vuota in alto) si riscala per riempire il riquadro con le sue proporzioni e parte dall'angolo in alto a sinistra; tutto si calcola sulla misura finale del riquadro, e i tocchi seguono la stessa strada. Prima Android Auto finiva in basso a destra sotto una zona nera
+- Riquadro mappe: il pulsante per aprire a tutto schermo ora è in basso a destra (in alto lo copriva la fila di Bluetooth e Wi-Fi). Con «Tocco nel riquadro: comanda l'app» il tocco va all'app, con «apre a tutto schermo» apre come prima
+- Al collegamento del telefono non si riapre più a tutto schermo per sbaglio un riquadro già partito; se il riquadro non parte, la home riprova e il log dice il motivo
 - Righe del riquadro nel log scritte solo a misura ferma: niente più centinaia di righe uguali
 - Riavvii: nel rapporto restano il processo e il messaggio completo del tombstone, 200 righe del registro del kernel e il motivo dell'avvio dove Android lo lascia leggere
 - Retromarcia: la telecamera di riserva si apre dopo 1,5 s invece di 3
@@ -1294,7 +1296,9 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 #### 1.3.9
 Fixes
-- CarPlay in the map panel like Android Auto: the empty band at the top (measured at every connection) is removed and the panel shows only the video; touches follow the same correction. The function check says ✓ when the shown part matches the video
+- Map panel with CarPlay and Android Auto redone: the video (measured at every connection, without the empty band at the top) is scaled to fill the panel keeping its proportions and starts from the top left corner; everything is computed on the final size of the panel, and touches follow the same path. Before, Android Auto ended up bottom right under a black area
+- Map panel: the full screen button is now at the bottom right (at the top it was covered by the Bluetooth and Wi-Fi row). With «Touch in the panel: controls the app» the touch goes to the app, with «opens full screen» it opens as before
+- When the phone connects, a panel that has already started is no longer reopened full screen by mistake; if the panel does not start, the home retries and the log says why
 - Map panel log lines written only when the size is steady: no more hundreds of identical lines
 - Restarts: the report keeps the process and the full tombstone message, 200 kernel log lines and the boot reason where Android allows reading it
 - Reverse gear: the backup camera opens after 1.5 s instead of 3

@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">Abrir MG4 ADB</string>
     <string name="adb_open_btn" formatted="false">Abrir</string>
     <string name="adb_working" formatted="false">A MG4 ADB está a trabalhar, alguns segundos…</string>
-    <string name="news_v139_1" formatted="false">CarPlay no quadro do mapa como o Android Auto: sem faixa vazia em cima. Nova opção (desligada) para mostrar só o mapa sem a barra do CarPlay</string>
+    <string name="news_v139_1" formatted="false">Android Auto e CarPlay no quadro do mapa: sem faixa vazia nem zona preta, o vídeo preenche o quadro. Nova opção (desligada) para mostrar só o mapa sem a barra do CarPlay</string>
     <string name="news_v139_2" formatted="false">O ícone de carregamento sem fios aparece sozinho, ao lado do Bluetooth e do Wi-Fi, quando o telefone carrega ou há um aviso</string>
     <string name="news_v139_3" formatted="false">Navegador predefinido: em «Outra app…» também estão as apps CarPlay / Android Auto (como a MG4CPlay) e «Mostrar todas as apps»</string>
     <string name="news_v139_4" formatted="false">Nova opção «Depuração ADB» em Definições → Sistema (com a app MG4 ADB). Em marcha-atrás a câmara de reserva chega ao fim de 1,5 segundos</string>

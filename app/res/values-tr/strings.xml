@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">MG4 ADB\'yi aç</string>
     <string name="adb_open_btn" formatted="false">Aç</string>
     <string name="adb_working" formatted="false">MG4 ADB çalışıyor, birkaç saniye…</string>
-    <string name="news_v139_1" formatted="false">Harita kutusunda CarPlay artık Android Auto gibi: üstte boş şerit yok. Yalnızca haritayı CarPlay çubuğu olmadan göstermek için yeni seçenek (kapalı)</string>
+    <string name="news_v139_1" formatted="false">Harita kutusunda Android Auto ve CarPlay: boş şerit ya da siyah alan yok, video kutuyu dolduruyor. Yalnızca haritayı CarPlay çubuğu olmadan göstermek için yeni seçenek (kapalı)</string>
     <string name="news_v139_2" formatted="false">Kablosuz şarj simgesi, telefon şarj olurken veya bir uyarı olduğunda Bluetooth ve Wi-Fi\'nin yanında kendiliğinden görünür</string>
     <string name="news_v139_3" formatted="false">Varsayılan navigasyon: «Diğer uygulama…» artık CarPlay / Android Auto uygulamalarını (MG4CPlay gibi) ve «Tüm uygulamaları göster»i de içeriyor</string>
     <string name="news_v139_4" formatted="false">Ayarlar → Sistem\'de yeni «ADB hata ayıklama» (MG4 ADB uygulamasıyla). Geri viteste yedek kamera 1,5 saniye sonra gelir</string>

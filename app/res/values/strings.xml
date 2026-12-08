@@ -958,7 +958,7 @@
     <string name="adb_open" formatted="false">Open MG4 ADB</string>
     <string name="adb_open_btn" formatted="false">Open</string>
     <string name="adb_working" formatted="false">MG4 ADB is working, a few seconds…</string>
-    <string name="news_v139_1" formatted="false">CarPlay in the map panel like Android Auto: no more empty band at the top. New option (off) to show only the map without the CarPlay bar</string>
+    <string name="news_v139_1" formatted="false">Android Auto and CarPlay in the map panel: no empty band or black area, the video fills the panel. New option (off) to show only the map without the CarPlay bar</string>
     <string name="news_v139_2" formatted="false">The wireless charging icon appears by itself, next to Bluetooth and Wi-Fi, when the phone is charging or there is a warning</string>
     <string name="news_v139_3" formatted="false">Default navigator: «Other app…» now also lists CarPlay / Android Auto apps (like MG4CPlay) and «Show all apps»</string>
     <string name="news_v139_4" formatted="false">New «ADB debugging» item in Settings → System (with the MG4 ADB app). In reverse the backup camera comes after 1.5 seconds</string>
