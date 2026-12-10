@@ -85,8 +85,12 @@ public final class StartGuard {
         return v;
     }
 
-    /** App che all'accensione non si coprono: retrocamera, telefonate, CarPlay/Android Auto, navigatore. */
-    private static boolean keepInFront(String pkg) {
+    /**
+     * App che all'accensione non si coprono: telecamere (1.4.0: elenco unico {@link Cameras}, prima mancavano MG4 Vista,
+     * com.saicmotor.evs, com.drivehub.kamera e com.mg4mod.view360), telefonate, CarPlay/Android Auto, navigatore.
+     */
+    static boolean keepInFront(Context c, String pkg) {
+        if (Cameras.isCamera(c, pkg)) return true;
         String p = pkg.toLowerCase(java.util.Locale.ROOT);
         for (String k : new String[]{"aroundview", "avm", "rvc", "camera", "btcall", "phone", "dialer", "incall", "carplay",
                 "androidauto", "allgo", "telenav", "navi", "map", "waze"}) {
@@ -103,8 +107,15 @@ public final class StartGuard {
         if (windowStart < 0 || !windowOpen() || mgInWindow || tOurs >= 0 && oursSince >= 0) return;
         if (!HomeMode.active(c) || originalGrace(c)) return;
         String top = topPackage(c);
-        if (top != null && (c.getPackageName().equals(top) || keepInFront(top))) {
+        if (top != null && (c.getPackageName().equals(top) || keepInFront(c, top))) {
             Diag.put("avvio.homeAssente", "home MG non comparsa; davanti " + top + ": lasciata");
+            return;
+        }
+        // 1.4.0 (punto 1): mai sopra una telecamera, né in R né nei 3 s dopo (09/12, auto di Ernesto: launcher aperto
+        // sopra MG4 Vista in retromarcia). Il controllo si ripete da solo (servizio di accessibilità): niente ripresa qui.
+        String no = Front.blockReason(c, false);
+        if (no != null) {
+            noteBlocked(c, no, top);
             return;
         }
         if (restarts < MAX_RESTARTS) {
@@ -112,6 +123,18 @@ public final class StartGuard {
             HomeMode.openOurs(c);
             Diag.put("avvio.homeRipresa", "aperto il launcher: home MG non comparsa, davanti " + (top == null ? "nessuna app" : top));
         }
+    }
+
+    private static String lastBlockedLine = "";
+    private static volatile boolean retryQueued;
+
+    /** 1.4.0: «non aperto: leva in R / telecamera davanti (pkg)», una riga per motivo (il controllo si ripete). */
+    private static void noteBlocked(Context c, String why, String top) {
+        String line = "non aperto: " + why + (top == null || why.contains(top) ? "" : " · davanti " + top) + " (" + windowWhy + ")";
+        if (line.equals(lastBlockedLine)) return;
+        lastBlockedLine = line;
+        Diag.put("avvio.homeRipresa", line);
+        Diag.put("front.bloccato", "avvio (StartGuard) · " + why);
     }
 
     private static SharedPreferences sp(Context c) {
@@ -201,6 +224,21 @@ public final class StartGuard {
                 return;
             }
             if (restarts < MAX_RESTARTS) {
+                String no = Front.blockReason(c, false);   // 1.4.0: in R o subito dopo non si apre niente
+                if (no != null) {
+                    noteBlocked(c, no, pkg);
+                    // la home MG resta davanti e non arrivano altri eventi: si riprova UNA volta a R finita da 3 s
+                    if (!retryQueued) {
+                        retryQueued = true;
+                        final Context app = c.getApplicationContext();
+                        Front.canTakeFront(app, "avvio (home MG da sostituire)", false, () -> {
+                            retryQueued = false;
+                            String t = topPackage(app);
+                            if (t != null && isHome(app, t)) onForeground(app, t);
+                        });
+                    }
+                    return;
+                }
                 restarts++;
                 HomeMode.openOurs(c);
                 Diag.put("avvio.homeRipresa", "riaperto il launcher (tentativo " + restarts + ", " + windowWhy + ")");
@@ -225,6 +263,21 @@ public final class StartGuard {
 
     /** App che stanno su altri schermi (il quadro, display 1): non sono mai "davanti" sullo schermo centrale. */
     private static final String[] OTHER_DISPLAY_PKGS = {"com.saicmotor.hmi.clusterprojection"};
+    /** Per le prove: app davanti finta (null = vera). */
+    static volatile java.util.function.Supplier<String> testTop;
+
+    /** Per le prove: stato dell'avvio come a processo appena partito. */
+    static synchronized void resetForTest() {
+        tProcess = tA11y = tBoot = tMg = tOurs = -1;
+        windowStart = oursSince = deadline = -1;
+        mgInWindow = false;
+        restarts = 0;
+        windowWhy = "";
+        lastBlockedLine = "";
+        retryQueued = false;
+        testTop = null;
+    }
+
     private static java.lang.reflect.Method stackInfos;
     private static volatile boolean stacksFailed;
     private static volatile String topHow = "";
@@ -236,6 +289,8 @@ public final class StartGuard {
      * Riserva: getRunningTasks (REAL_GET_TASKS) saltando le app note degli altri schermi.
      */
     public static String topPackage(Context c) {
+        java.util.function.Supplier<String> tt = testTop;
+        if (tt != null) return tt.get();
         if (!stacksFailed) {
             try {
                 if (stackInfos == null) {

@@ -477,6 +477,13 @@ public final class DeepCheck {
         OPTIONAL.put("android.permission.ACCESS_FINE_LOCATION", "la posizione del sole nel tema automatico");
         OPTIONAL.put("com.allgo.app.androidauto.permission.PROJECTION_TILE", "Android Auto nel riquadro con MG4Link");
         OPTIONAL.put("com.drivehub.kamera.permission.PREVIEW_TILE", "la telecamera degli indicatori con l'app 360");
+        // 1.4.0 (punto 6, SWI68 9223f417): unico permesso mancante su un'auto dove tutti gli altri di firma ci sono:
+        // su quel firmware è riservato alle app di sistema (privileged), che il launcher installato come aggiornamento
+        // normale non è. Senza: per disinstallare un'app Android mostra la sua finestra di conferma (AppUninstall e
+        // SelfUninstall lo gestiscono già). Non è un errore del launcher; cosa fare è scritto nella riga.
+        OPTIONAL.put("android.permission.DELETE_PACKAGES", "disinstallare le app senza la conferma di Android: su questo firmware è riservato"
+                + " alle app di sistema. Senza, la disinstallazione chiede conferma (funziona lo stesso). Niente da fare;"
+                + " se lo si vuole, serve il launcher installato come app di sistema");
     }
 
     /** Per il Controllo funzioni: permessi che servono davvero e mancano (vuoto = nessuno). */

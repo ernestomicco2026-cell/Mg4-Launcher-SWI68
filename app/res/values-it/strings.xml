@@ -962,4 +962,23 @@
     <string name="news_v139_2" formatted="false">L\'icona della ricarica wireless compare da sola, accanto a Bluetooth e Wi-Fi, quando il telefono si carica o c\'è un avviso</string>
     <string name="news_v139_3" formatted="false">Navigatore predefinito: in «Altra app…» ci sono anche le app CarPlay / Android Auto (come MG4CPlay) e «Mostra tutte le app»</string>
     <string name="news_v139_4" formatted="false">Nuova voce «Debug ADB» in Impostazioni → Sistema (con l\'app MG4 ADB). In retromarcia la telecamera di riserva arriva dopo 1,5 secondi</string>
+    <string name="chk_reverse_start" formatted="false">Telecamera mai coperta dal launcher</string>
+    <string name="set_fit" formatted="false">Adattamento nel riquadro</string>
+    <string name="set_fit_sub" formatted="false">Come stanno CarPlay e Android Auto nel riquadro mappe</string>
+    <string name="fit_fill" formatted="false">Riempi</string>
+    <string name="fit_whole" formatted="false">Intera</string>
+    <string name="fit_stretch" formatted="false">Allarga</string>
+    <string name="prf_auto_applied">Profilo %d applicato</string>
+    <string name="prf_auto_rest">Profilo %d: il resto alla prima sosta</string>
+    <string name="prf_rest_manual" formatted="false">Applicato; il resto alla prima sosta in P</string>
+    <string name="set_tyre_temp" formatted="false">Temperatura delle gomme</string>
+    <string name="set_tyre_temp_sub" formatted="false">Sotto la pressione, nella home</string>
+    <string name="quick_not_openable" formatted="false">non apribile</string>
+    <string name="quick_broken_title">«%s» non si apre</string>
+    <string name="quick_broken_sub" formatted="false">L\'app è installata ma non ha una schermata da aprire: toglila dalle app rapide</string>
+    <string name="quick_remove" formatted="false">Togli</string>
+    <string name="news_v140_1" formatted="false">Sicurezza: il launcher non si mette più sopra la telecamera della retromarcia, neanche all\'accensione</string>
+    <string name="news_v140_2" formatted="false">CarPlay e Android Auto riempiono il riquadro mappe. In Media e navigazione puoi scegliere Riempi, Intera o Allarga</string>
+    <string name="news_v140_3" formatted="false">Il profilo all\'accensione si applica anche in marcia; le voci che vanno cambiate da fermi partono alla prima sosta in P</string>
+    <string name="news_v140_4" formatted="false">Temperatura delle gomme nella home: nuova voce, spenta di serie. La barra del brano di CarPlay non torna più a zero</string>
 </resources>

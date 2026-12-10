@@ -106,6 +106,13 @@ public final class AaConnect {
             Diag.put("aa.avvio", type + " al collegamento: tutto schermo (chiamata)");
             return;
         }
+        // 1.4.0 (punto 1): mai sopra una telecamera (anche nei 3 s dopo la R)
+        String camNo = Front.blockReason(c, false);
+        if (camNo != null) {
+            Diag.put("aa.avvio", type + " al collegamento: tutto schermo, launcher non riportato davanti (" + camNo + ")");
+            Diag.put("front.bloccato", "AA/CarPlay al collegamento · fermato: " + camNo);
+            return;
+        }
         // 1.3.9 (punto 1.6): la home può aver già messo la proiezione nel riquadro prima di questo controllo (log
         // dell'08/12: «partita» prima di «in partenza» e poi, dopo 6 s, riaperta a tutto schermo per sbaglio)
         if (running()) {
@@ -211,6 +218,10 @@ public final class AaConnect {
         }
         if (SafetyPause.reverse() || inCall(c)) {
             Diag.put("aa.avvio", type + " al collegamento: " + why + " · retromarcia o chiamata: non si riapre adesso");
+            return;
+        }
+        if (!Front.canTakeFront(c, "AA/CarPlay a tutto schermo dopo il riquadro non partito", false)) {
+            Diag.put("aa.avvio", type + " al collegamento: " + why + " · telecamera: non si riapre adesso");
             return;
         }
         Diag.put("aa.avvio", type + " al collegamento: " + why + " · riaperta a tutto schermo come prima");

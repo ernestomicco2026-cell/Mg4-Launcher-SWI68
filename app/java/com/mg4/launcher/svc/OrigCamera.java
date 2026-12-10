@@ -84,6 +84,7 @@ public final class OrigCamera {
      */
     public static boolean isAnyCamera(Context c, String pkg) {
         if (pkg == null) return false;
+        if (Cameras.isCamera(c, pkg)) return true;   // 1.4.0: elenco unico
         if (RetroReturn.isCamera(pkg)) return true;
         for (String k : KNOWN_SUBSTITUTES) if (k.equals(pkg)) return true;
         if (pkg.equals(Cam360.mg4Package(c))) return true;

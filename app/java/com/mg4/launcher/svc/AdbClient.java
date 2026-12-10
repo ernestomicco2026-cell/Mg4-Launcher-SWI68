@@ -51,7 +51,7 @@ public final class AdbClient {
     public static boolean openStore(Context c) {
         try {
             Intent i = c.getPackageManager().getLaunchIntentForPackage("com.mg4.store");
-            if (i == null) return false;
+            if (i == null || !Front.canTakeFront(c, "Store (MG4 ADB)", true)) return false;   // 1.4.0
             i.putExtra("com.mg4.store.extra.APP", "adb").putExtra("com.mg4.store.extra.PACKAGE", PKG).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
             return true;
@@ -63,7 +63,7 @@ public final class AdbClient {
     public static boolean openApp(Context c) {
         try {
             Intent i = c.getPackageManager().getLaunchIntentForPackage(PKG);
-            if (i == null) return false;
+            if (i == null || !Front.canTakeFront(c, "MG4 ADB", true)) return false;   // 1.4.0
             c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
         } catch (Throwable e) {

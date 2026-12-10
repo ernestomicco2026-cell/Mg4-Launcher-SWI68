@@ -60,9 +60,10 @@ public final class Diag {
      */
     public static void putSettled(String key, Object value) {
         android.os.Handler h = settleH;
-        if (h == null) {
+        if (h == null || h.getLooper() != android.os.Looper.getMainLooper()) {   // 1.4.0: sempre il thread principale di adesso
             synchronized (Diag.class) {
-                if (settleH == null) settleH = new android.os.Handler(android.os.Looper.getMainLooper());
+                if (settleH == null || settleH.getLooper() != android.os.Looper.getMainLooper())
+                    settleH = new android.os.Handler(android.os.Looper.getMainLooper());
                 h = settleH;
             }
         }

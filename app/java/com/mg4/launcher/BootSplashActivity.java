@@ -74,6 +74,20 @@ public final class BootSplashActivity extends Activity {
         if (done) return;
         done = true;
         h.removeCallbacks(poll);
+        // 1.4.0 (punto 1): accensione con la R inserita: la home non si apre sopra la telecamera. La schermata nera
+        // si chiude subito; la home si apre UNA volta a R finita da 3 s (o la apre il controllo dell'avvio)
+        final android.content.Context app = getApplicationContext();
+        Runnable later = () -> {
+            try {
+                app.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .setComponent(new ComponentName(app, MainActivity.class)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable ignored) {
+            }
+        };
+        if (!com.mg4.launcher.svc.Front.canTakeFront(app, "avvio (schermata di attesa)", false, later)) {
+            finish();
+            return;
+        }
         try {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                     .setComponent(new ComponentName(this, MainActivity.class))

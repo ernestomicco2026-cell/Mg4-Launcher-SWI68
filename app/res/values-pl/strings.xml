@@ -962,4 +962,23 @@
     <string name="news_v139_2" formatted="false">Ikona ładowania bezprzewodowego pojawia się sama obok Bluetooth i Wi-Fi, gdy telefon się ładuje lub jest ostrzeżenie</string>
     <string name="news_v139_3" formatted="false">Domyślna nawigacja: w «Inna aplikacja…» są też aplikacje CarPlay / Android Auto (jak MG4CPlay) i «Pokaż wszystkie aplikacje»</string>
     <string name="news_v139_4" formatted="false">Nowa pozycja «Debugowanie ADB» w Ustawienia → System (z aplikacją MG4 ADB). Na biegu wstecznym kamera zapasowa pojawia się po 1,5 sekundy</string>
+    <string name="chk_reverse_start" formatted="false">Kamera nigdy niezasłonięta przez launcher</string>
+    <string name="set_fit" formatted="false">Dopasowanie w kafelku</string>
+    <string name="set_fit_sub" formatted="false">Jak CarPlay i Android Auto mieszczą się w kafelku mapy</string>
+    <string name="fit_fill" formatted="false">Wypełnij</string>
+    <string name="fit_whole" formatted="false">Całość</string>
+    <string name="fit_stretch" formatted="false">Rozciągnij</string>
+    <string name="prf_auto_applied">Profil %d zastosowany</string>
+    <string name="prf_auto_rest">Profil %d: reszta na pierwszym postoju</string>
+    <string name="prf_rest_manual" formatted="false">Zastosowano; reszta na pierwszym postoju w P</string>
+    <string name="set_tyre_temp" formatted="false">Temperatura opon</string>
+    <string name="set_tyre_temp_sub" formatted="false">Pod ciśnieniem, na ekranie głównym</string>
+    <string name="quick_not_openable" formatted="false">nie da się otworzyć</string>
+    <string name="quick_broken_title">„%s” się nie otwiera</string>
+    <string name="quick_broken_sub" formatted="false">Aplikacja jest zainstalowana, ale nie ma ekranu do otwarcia: usuń ją z szybkich aplikacji</string>
+    <string name="quick_remove" formatted="false">Usuń</string>
+    <string name="news_v140_1" formatted="false">Bezpieczeństwo: launcher nie zasłania już kamery cofania, nawet przy uruchomieniu</string>
+    <string name="news_v140_2" formatted="false">CarPlay i Android Auto wypełniają kafelek mapy. W Multimedia i nawigacja możesz wybrać Wypełnij, Całość lub Rozciągnij</string>
+    <string name="news_v140_3" formatted="false">Profil startowy działa też w czasie jazdy; ustawienia wymagające postoju włączą się na pierwszym postoju w P</string>
+    <string name="news_v140_4" formatted="false">Temperatura opon na ekranie głównym: nowa opcja, domyślnie wyłączona. Pasek utworu CarPlay nie wraca już do zera</string>
 </resources>

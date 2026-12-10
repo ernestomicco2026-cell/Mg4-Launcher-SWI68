@@ -157,6 +157,10 @@ public final class SystemPanels {
                     : "circa " + (r[1] - r[0] + SAMPLE_MS) + " ms") + " (comparso dopo " + r[0] + " ms)");
         }
         lastOpenOk = false;   // è comparso qualcosa: il controllo lo segnala anche se poi è sparito
+        // 1.4.0 (punto 7, issue #57): riga dedicata al menu SAIC a sinistra (il dock)
+        for (String k : seen.keySet()) if (k.startsWith("NavigationBar"))
+            Diag.put("tendina.menuSaic", "comparso all'apertura della tendina" + (still.contains(k) ? " (ancora visibile)" : " (sparito da solo)")
+                    + (act != null ? " → " + act : ""));
         lastOpen = "comparsi all'apertura: " + android.text.TextUtils.join(", ", parts);
         Diag.put("tendina.sistema", "apertura: comparso " + android.text.TextUtils.join(", ", parts)
                 + (act != null ? " → " + act : ""));
@@ -171,6 +175,9 @@ public final class SystemPanels {
                 return;
             }
             String act = fix(s, left);
+            // 1.4.0 (punto 7): sulla SWI68 l'unico comando sicuro già usato è rimettere lo schermo intero del launcher
+            // (com.system.menu.visibility = 3 è il comando della famiglia B, non verificato su questo firmware): niente altri comandi
+            for (String k : left) if (k.startsWith("NavigationBar")) Diag.put("tendina.menuSaic", "rimasto dopo la chiusura → " + act);
             MAIN.postDelayed(() -> {
                 List<String> still = added(visible(s), beforeOpen);
                 Diag.put("tendina.sistema", "chiusura: rimasti " + list(left) + " → " + act + " · dopo 300 ms: "

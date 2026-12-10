@@ -67,6 +67,7 @@ public final class RadioApp {
      */
     public static boolean open(Context ctx, Runnable original) {
         Context c = ctx.getApplicationContext();
+        if (!Front.canTakeFront(c, "tasto Radio", true)) return false;   // 1.4.0 (punto 1)
         String[] why = {""};
         Intent i = mg4Radio(c, why);
         if (i != null) {

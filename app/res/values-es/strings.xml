@@ -962,4 +962,23 @@
     <string name="news_v139_2" formatted="false">El icono de carga inalámbrica aparece solo, junto a Bluetooth y Wi-Fi, cuando el teléfono carga o hay un aviso</string>
     <string name="news_v139_3" formatted="false">Navegador predeterminado: en «Otra app…» también están las apps CarPlay / Android Auto (como MG4CPlay) y «Mostrar todas las apps»</string>
     <string name="news_v139_4" formatted="false">Nueva opción «Depuración ADB» en Ajustes → Sistema (con la app MG4 ADB). En marcha atrás la cámara de reserva llega a los 1,5 segundos</string>
+    <string name="chk_reverse_start" formatted="false">Cámara nunca tapada por el launcher</string>
+    <string name="set_fit" formatted="false">Ajuste en el recuadro</string>
+    <string name="set_fit_sub" formatted="false">Cómo se ven CarPlay y Android Auto en el recuadro del mapa</string>
+    <string name="fit_fill" formatted="false">Llenar</string>
+    <string name="fit_whole" formatted="false">Entera</string>
+    <string name="fit_stretch" formatted="false">Estirar</string>
+    <string name="prf_auto_applied">Perfil %d aplicado</string>
+    <string name="prf_auto_rest">Perfil %d: el resto en la primera parada</string>
+    <string name="prf_rest_manual" formatted="false">Aplicado; el resto en la primera parada en P</string>
+    <string name="set_tyre_temp" formatted="false">Temperatura de los neumáticos</string>
+    <string name="set_tyre_temp_sub" formatted="false">Debajo de la presión, en la pantalla de inicio</string>
+    <string name="quick_not_openable" formatted="false">no se puede abrir</string>
+    <string name="quick_broken_title">«%s» no se abre</string>
+    <string name="quick_broken_sub" formatted="false">La app está instalada pero no tiene una pantalla que abrir: quítala de las apps rápidas</string>
+    <string name="quick_remove" formatted="false">Quitar</string>
+    <string name="news_v140_1" formatted="false">Seguridad: el launcher ya no tapa la cámara de marcha atrás, ni siquiera al arrancar</string>
+    <string name="news_v140_2" formatted="false">CarPlay y Android Auto llenan el recuadro del mapa. En Multimedia y navegación puedes elegir Llenar, Entera o Estirar</string>
+    <string name="news_v140_3" formatted="false">El perfil de arranque se aplica también en marcha; los ajustes que requieren el coche parado se aplican en la primera parada en P</string>
+    <string name="news_v140_4" formatted="false">Temperatura de los neumáticos en inicio: nueva opción, desactivada por defecto. La barra de la canción de CarPlay ya no vuelve a cero</string>
 </resources>

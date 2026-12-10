@@ -962,4 +962,23 @@
     <string name="news_v139_2" formatted="false">L\'icône de recharge sans fil apparaît toute seule, à côté du Bluetooth et du Wi-Fi, quand le téléphone charge ou qu\'il y a un avertissement</string>
     <string name="news_v139_3" formatted="false">Navigateur par défaut : « Autre app… » propose aussi les apps CarPlay / Android Auto (comme MG4CPlay) et « Afficher toutes les apps »</string>
     <string name="news_v139_4" formatted="false">Nouvelle option « Débogage ADB » dans Réglages → Système (avec l\'app MG4 ADB). En marche arrière la caméra de secours arrive après 1,5 seconde</string>
+    <string name="chk_reverse_start" formatted="false">Caméra jamais couverte par le launcher</string>
+    <string name="set_fit" formatted="false">Ajustement dans le cadre</string>
+    <string name="set_fit_sub" formatted="false">Comment CarPlay et Android Auto s’affichent dans le cadre de la carte</string>
+    <string name="fit_fill" formatted="false">Remplir</string>
+    <string name="fit_whole" formatted="false">Entière</string>
+    <string name="fit_stretch" formatted="false">Étirer</string>
+    <string name="prf_auto_applied">Profil %d appliqué</string>
+    <string name="prf_auto_rest">Profil %d : le reste au premier arrêt</string>
+    <string name="prf_rest_manual" formatted="false">Appliqué ; le reste au premier arrêt en P</string>
+    <string name="set_tyre_temp" formatted="false">Température des pneus</string>
+    <string name="set_tyre_temp_sub" formatted="false">Sous la pression, sur l’accueil</string>
+    <string name="quick_not_openable" formatted="false">impossible à ouvrir</string>
+    <string name="quick_broken_title">« %s » ne s’ouvre pas</string>
+    <string name="quick_broken_sub" formatted="false">L’app est installée mais n’a pas d’écran à ouvrir : retirez-la des apps rapides</string>
+    <string name="quick_remove" formatted="false">Retirer</string>
+    <string name="news_v140_1" formatted="false">Sécurité : le launcher ne couvre plus la caméra de recul, même au démarrage</string>
+    <string name="news_v140_2" formatted="false">CarPlay et Android Auto remplissent le cadre de la carte. Dans Médias et navigation : Remplir, Entière ou Étirer</string>
+    <string name="news_v140_3" formatted="false">Le profil de démarrage s’applique aussi en roulant ; les réglages qui demandent l’arrêt s’appliquent au premier arrêt en P</string>
+    <string name="news_v140_4" formatted="false">Température des pneus sur l’accueil : nouvelle option, désactivée par défaut. La barre du morceau CarPlay ne revient plus à zéro</string>
 </resources>

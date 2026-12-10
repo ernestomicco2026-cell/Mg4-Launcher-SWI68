@@ -3100,8 +3100,10 @@ public final class HomeView extends LinearLayout {
 
     /** 1.3.5: "24° · 25°C" sotto la pressione; nascosta se l'auto non dà la temperatura (o in marcia). */
     private void showTyreTemp(float[] c) {
-        setTyreTemp(tpmsFront, c[0], c[1]);
-        setTyreTemp(tpmsRear, c[2], c[3]);
+        // 1.4.0 (punto 4): «Temperatura delle gomme» spenta → la riga sparisce, la pressione resta uguale e centrata
+        boolean on = prefs.tyreTemp();
+        setTyreTemp(tpmsFront, on ? c[0] : Float.NaN, on ? c[1] : Float.NaN);
+        setTyreTemp(tpmsRear, on ? c[2] : Float.NaN, on ? c[3] : Float.NaN);
     }
 
     private static void setTyreTemp(LinearLayout block, float left, float right) {
@@ -4038,7 +4040,9 @@ public final class HomeView extends LinearLayout {
                         com.mg4.launcher.svc.DriveProfiles.apply(getContext(), idx, com.mg4.launcher.svc.DriveProfiles.WHY_MANUAL, (ok, why) -> {
                             int msg = ok ? R.string.prf_applied : "moving".equals(why) ? R.string.prf_stopped : "busy".equals(why) ? R.string.prf_busy
                                     : R.string.prf_partial;
-                            android.widget.Toast.makeText(getContext(), L.s(msg), android.widget.Toast.LENGTH_LONG).show();
+                            // 1.4.0 (punto 3): in marcia le voci da fermo partono alla prima sosta in P
+                            String tx = "rest".equals(why) ? String.format(L.s(R.string.prf_auto_rest), idx + 1) : L.s(msg);
+                            android.widget.Toast.makeText(getContext(), tx, android.widget.Toast.LENGTH_LONG).show();
                         });
                     });
                     row.addView(ch, Ui.margins(new LayoutParams(-2, big ? dp(56) : tp(48)), i % 2 == 0 ? 0 : dp(8), 0, 0, 0));

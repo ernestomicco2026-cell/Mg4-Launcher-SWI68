@@ -962,4 +962,23 @@
     <string name="news_v139_2" formatted="false">Kablosuz şarj simgesi, telefon şarj olurken veya bir uyarı olduğunda Bluetooth ve Wi-Fi\'nin yanında kendiliğinden görünür</string>
     <string name="news_v139_3" formatted="false">Varsayılan navigasyon: «Diğer uygulama…» artık CarPlay / Android Auto uygulamalarını (MG4CPlay gibi) ve «Tüm uygulamaları göster»i de içeriyor</string>
     <string name="news_v139_4" formatted="false">Ayarlar → Sistem\'de yeni «ADB hata ayıklama» (MG4 ADB uygulamasıyla). Geri viteste yedek kamera 1,5 saniye sonra gelir</string>
+    <string name="chk_reverse_start" formatted="false">Kamera başlatıcı tarafından hiç örtülmedi</string>
+    <string name="set_fit" formatted="false">Kutuya sığdırma</string>
+    <string name="set_fit_sub" formatted="false">CarPlay ve Android Auto harita kutusunda nasıl görünür</string>
+    <string name="fit_fill" formatted="false">Doldur</string>
+    <string name="fit_whole" formatted="false">Tamamı</string>
+    <string name="fit_stretch" formatted="false">Uzat</string>
+    <string name="prf_auto_applied">Profil %d uygulandı</string>
+    <string name="prf_auto_rest">Profil %d: kalanı ilk duruşta</string>
+    <string name="prf_rest_manual" formatted="false">Uygulandı; kalanı P\'de ilk duruşta</string>
+    <string name="set_tyre_temp" formatted="false">Lastik sıcaklığı</string>
+    <string name="set_tyre_temp_sub" formatted="false">Ana ekranda basıncın altında</string>
+    <string name="quick_not_openable" formatted="false">açılamıyor</string>
+    <string name="quick_broken_title">“%s” açılmıyor</string>
+    <string name="quick_broken_sub" formatted="false">Uygulama yüklü ama açılacak ekranı yok: hızlı uygulamalardan çıkarın</string>
+    <string name="quick_remove" formatted="false">Çıkar</string>
+    <string name="news_v140_1" formatted="false">Güvenlik: başlatıcı artık geri görüş kamerasını kapatmıyor, açılışta bile</string>
+    <string name="news_v140_2" formatted="false">CarPlay ve Android Auto harita kutusunu dolduruyor. Medya ve navigasyonda Doldur, Tamamı veya Uzat seçilebilir</string>
+    <string name="news_v140_3" formatted="false">Açılış profili sürüşte de uygulanır; durmayı gerektiren ayarlar P\'de ilk duruşta uygulanır</string>
+    <string name="news_v140_4" formatted="false">Ana ekranda lastik sıcaklığı: yeni seçenek, varsayılan kapalı. CarPlay parça çubuğu artık sıfıra dönmüyor</string>
 </resources>

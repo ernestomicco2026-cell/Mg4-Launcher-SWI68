@@ -477,7 +477,18 @@ public final class Updater {
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 // senza il permesso di sistema Android chiede conferma: si mostra la schermata standard
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                // 1.4.0 (punto 1): la conferma arriva da sola: mai sopra una telecamera, si riprova una volta dopo
+                if (confirm != null) {
+                    Intent ci = confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    Runnable show = () -> {
+                        try {
+                            ctx.startActivity(ci);
+                        } catch (Throwable e) {
+                            Diag.error("aggiornamento.conferma", e.getClass().getSimpleName());
+                        }
+                    };
+                    if (Front.canTakeFront(ctx, "conferma dell'aggiornamento", false, show)) show.run();
+                }
                 status(L.s(R.string.upd_confirm), null, true);
                 return;
             }
@@ -562,6 +573,8 @@ public final class Updater {
                 }
                 r.newer = compare(r.tag, currentVersion()) > 0;
                 out.release = r;
+                lastOkAt = System.currentTimeMillis();   // 1.4.0 (punto 6): per controllo.aggiornamento
+                lastOkVersion = r.tag;
                 out.minima = o.optString("minima", "").trim();
                 out.belowMinima = !out.minima.isEmpty() && compare(currentVersion(), out.minima) < 0 && r.newer && r.apkUrl != null;
                 Offline.ok();
@@ -572,9 +585,17 @@ public final class Updater {
             try {
                 JSONObject a = new JSONObject(get(OWN_RAW + "releases/avvisi.json"));
                 out.notices = a.optJSONArray("avvisi");
+                lastNoticesOkAt = System.currentTimeMillis();
+                lastNoticesN = out.notices == null ? 0 : out.notices.length();
             } catch (Exception e) {
                 out.notices = null;   // file assente o non leggibile: nessun avviso, nessun errore mostrato
                 Diag.put("avvisi.lettura", "avvisi.json non letto (" + e.getClass().getSimpleName() + ")");
+            }
+            // 1.4.0 (punto 2c): regolazioni del riquadro mappe (pochi byte, stessa regola di latest.json); cache se manca
+            try {
+                TileConfig.store(ctx, get(OWN_RAW + "releases/riquadro.json"));
+            } catch (Exception e) {
+                Diag.put("riquadro.json", "non letto (" + e.getClass().getSimpleName() + "): restano i valori salvati o quelli di serie");
             }
             lastRemote = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date());
             remoteDiag(out, out.release == null ? "non riuscito: " + out.error
@@ -705,6 +726,11 @@ public final class Updater {
             f.delete();
         }
     }
+
+    /** 1.4.0 (punto 6): esito dell'ULTIMO controllo da remoto riuscito (ora, versione / numero di avvisi). */
+    public static volatile long lastOkAt, lastNoticesOkAt;
+    public static volatile String lastOkVersion = "";
+    public static volatile int lastNoticesN;
 
     /** 1.0.3 (Controllo funzioni): legge latest.json e avvisi.json senza toccare lo stato degli aggiornamenti. */
     public static String[] probeRemote() {

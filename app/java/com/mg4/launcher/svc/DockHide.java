@@ -37,6 +37,20 @@ public final class DockHide {
     }
 
     /** Il launcher ha messo il suo valore e non l'ha ancora tolto? */
+    /**
+     * 1.4.0 (punto 6, SWI133 9c9c392c): il valore nasconde il dock su tutte le app? Vale anche un valore composto scritto
+     * da un'altra app, es. «immersive.full=app1,app2:immersive.navigation=*,-com.allgo.app.androidauto» (prima il
+     * controllo voleva esattamente «immersive.navigation=*» e segnava ✗).
+     */
+    public static boolean hidesNav(String v) {
+        if (v == null) return false;
+        for (String part : v.split(":")) {
+            String p = part.trim();
+            if (p.startsWith("immersive.navigation=*") || p.startsWith("immersive.full=*")) return true;
+        }
+        return false;
+    }
+
     public static boolean applied(Context c) {
         return sp(c).getBoolean(APPLIED, false);
     }
@@ -57,6 +71,10 @@ public final class DockHide {
                 p.edit().putString(PREV, now).putBoolean(PREV_NULL, now == null).putBoolean(APPLIED, true).commit();
             } else if (VALUE.equals(now)) {
                 Diag.put("dock.sistema", "nascosto (già) · " + why);
+                return;
+            } else if (hidesNav(now)) {
+                // 1.4.0: un'altra app ha scritto un valore che nasconde già il dock: lo si lascia (niente lotta)
+                Diag.put("dock.sistema", "nascosto (valore di un'altra app, lasciato) · " + why + " · " + show(now));
                 return;
             }
             boolean ok = write(c, VALUE);

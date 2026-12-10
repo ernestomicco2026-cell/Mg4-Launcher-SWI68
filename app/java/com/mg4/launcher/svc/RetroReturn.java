@@ -48,6 +48,7 @@ public final class RetroReturn {
     public static boolean isCamera(String pkg) {
         if (pkg == null) return false;
         String p = pkg.toLowerCase(java.util.Locale.ROOT);
+        if (Cameras.isKnown(pkg)) return true;   // 1.4.0: elenco unico (MG4 Vista, EVS, app 360 di altri)
         if (p.equals("com.saicmotor.hmi.aroundview") || p.equals("com.saicmotor.hmi.camera")) return true;
         return p.startsWith("com.saicmotor.") && (p.contains("aroundview") || p.contains(".avm") || p.contains("rvc") || p.contains("rearview"));
     }
@@ -213,6 +214,11 @@ public final class RetroReturn {
         String top = StartGuard.topPackage(c);
         String how = broughtBy.isEmpty() ? "" : " · launcher riportato da " + broughtBy;
         if (userActed) return;   // già scritto da userPressedHome
+        // 1.4.0 (punto 1): mai nei 3 s dopo la R né sopra una telecamera; si riprova una volta quando si può
+        if (!Front.canTakeFront(c, "ritorno dopo la retromarcia (" + pkg + ")", false, () -> reopen(c, pkg, head))) {
+            Diag.put("retro.ritorno", head + how + " · rimandato: regola «mai sopra una telecamera»");
+            return;
+        }
         if (top != null && !isHomeLike(c, top)) {
             Diag.put("retro.ritorno", head + how + " · non riaperta: l'utente ha scelto " + top);
             return;

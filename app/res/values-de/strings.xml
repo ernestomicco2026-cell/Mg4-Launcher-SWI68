@@ -962,4 +962,23 @@
     <string name="news_v139_2" formatted="false">Das Symbol für kabelloses Laden erscheint von selbst neben Bluetooth und WLAN, wenn das Telefon lädt oder es einen Hinweis gibt</string>
     <string name="news_v139_3" formatted="false">Standard-Navigation: unter «Andere App…» stehen jetzt auch CarPlay-/Android-Auto-Apps (wie MG4CPlay) und «Alle Apps zeigen»</string>
     <string name="news_v139_4" formatted="false">Neuer Punkt «ADB-Debugging» unter Einstellungen → System (mit der App MG4 ADB). Im Rückwärtsgang kommt die Ersatzkamera nach 1,5 Sekunden</string>
+    <string name="chk_reverse_start" formatted="false">Kamera nie vom Launcher verdeckt</string>
+    <string name="set_fit" formatted="false">Anpassung in der Kachel</string>
+    <string name="set_fit_sub" formatted="false">Wie CarPlay und Android Auto in der Kartenkachel erscheinen</string>
+    <string name="fit_fill" formatted="false">Füllen</string>
+    <string name="fit_whole" formatted="false">Ganz</string>
+    <string name="fit_stretch" formatted="false">Strecken</string>
+    <string name="prf_auto_applied">Profil %d angewendet</string>
+    <string name="prf_auto_rest">Profil %d: der Rest beim ersten Halt</string>
+    <string name="prf_rest_manual" formatted="false">Angewendet; der Rest beim ersten Halt in P</string>
+    <string name="set_tyre_temp" formatted="false">Reifentemperatur</string>
+    <string name="set_tyre_temp_sub" formatted="false">Unter dem Druck, auf dem Startbildschirm</string>
+    <string name="quick_not_openable" formatted="false">nicht zu öffnen</string>
+    <string name="quick_broken_title">„%s“ öffnet sich nicht</string>
+    <string name="quick_broken_sub" formatted="false">Die App ist installiert, hat aber keinen Bildschirm zum Öffnen: aus den Schnell-Apps entfernen</string>
+    <string name="quick_remove" formatted="false">Entfernen</string>
+    <string name="news_v140_1" formatted="false">Sicherheit: Der Launcher verdeckt die Rückfahrkamera nicht mehr, auch nicht beim Start</string>
+    <string name="news_v140_2" formatted="false">CarPlay und Android Auto füllen die Kartenkachel. Unter Medien und Navigation: Füllen, Ganz oder Strecken</string>
+    <string name="news_v140_3" formatted="false">Das Startprofil wird auch während der Fahrt angewendet; Einstellungen, die den Stillstand brauchen, beim ersten Halt in P</string>
+    <string name="news_v140_4" formatted="false">Reifentemperatur auf dem Startbildschirm: neue Option, standardmäßig aus. Die CarPlay-Titelleiste springt nicht mehr auf null</string>
 </resources>

@@ -110,6 +110,67 @@ public final class CausaAndroid {
         return out;
     }
 
+    /** 1.4.0 (punto 9): voci del DropBox che dicono che un programma si è chiuso (crash nativo o Java). */
+    static final String[] CRASH_TAGS = {"SYSTEM_TOMBSTONE", "system_server_crash", "system_app_crash", "data_app_crash",
+            "system_app_native_crash", "data_app_native_crash"};
+    private static final Pattern TOMB_NAME = Pattern.compile(">>> ([^ <]+) <<<"), PROCESS = Pattern.compile("(?m)^Process: ([^\\s]+)");
+
+    /** Per le prove: voci finte dei crash (null = DropBox vero). */
+    static volatile Source testCrashSource;
+
+    /** «riavvio.crash: vpud ×3, …» con i programmi chiusi nei 10 minuti prima di endMs (tombstone e DropBox). */
+    static String crashSummary(Context c, long endMs) {
+        long from = endMs - 10 * 60_000L;
+        java.util.Map<String, Integer> n = new java.util.TreeMap<>();
+        try {
+            List<Entry> l;
+            Source ts = testCrashSource;
+            if (ts != null) l = ts.entries(from);
+            else {
+                l = new ArrayList<>();
+                DropBoxManager db = c == null ? null : (DropBoxManager) c.getSystemService(Context.DROPBOX_SERVICE);
+                long t0 = SystemClock.elapsedRealtime();
+                if (db != null) for (String tag : CRASH_TAGS) {
+                    long t = from;
+                    for (int k = 0; k < 30 && SystemClock.elapsedRealtime() - t0 < TIME_MAX_MS; k++) {
+                        DropBoxManager.Entry e = null;
+                        try {
+                            e = db.getNextEntry(tag, t);
+                            if (e == null) break;
+                            t = e.getTimeMillis();
+                            String txt = e.getText(4096);
+                            l.add(new Entry(tag, t, txt == null ? "" : txt));
+                        } catch (Throwable x) {
+                            break;
+                        } finally {
+                            if (e != null) e.close();
+                        }
+                    }
+                }
+            }
+            for (Entry e : l) {
+                if (e.at < from || e.at > endMs + 60_000L) continue;
+                String name;
+                if ("system_server_crash".equals(e.tag)) name = "system_server";
+                else {
+                    java.util.regex.Matcher m = TOMB_NAME.matcher(e.text);
+                    java.util.regex.Matcher p = PROCESS.matcher(e.text);
+                    name = m.find() ? m.group(1) : p.find() ? p.group(1) : e.tag;
+                }
+                name = tech(name, 80);
+                Integer v = n.get(name);
+                n.put(name, v == null ? 1 : v + 1);
+            }
+        } catch (Throwable e) {
+            return "riavvio.crash: non letto (" + e.getClass().getSimpleName() + ")";
+        }
+        if (n.isEmpty()) return "riavvio.crash: nessun programma chiuso nei 10 minuti prima del riavvio";
+        StringBuilder b = new StringBuilder("riavvio.crash: ");
+        for (java.util.Map.Entry<String, Integer> e : n.entrySet())
+            b.append(b.length() > 15 ? ", " : "").append(e.getKey()).append(" ×").append(e.getValue());
+        return b.append(" (negli ultimi 10 minuti prima del riavvio)").toString();
+    }
+
     /** true se il DropBox ha una voce che dice che Android si è fermato (riavvio di system_server o watchdog). */
     public static String hardIndicator(Context c, long sinceMs) {
         try {
@@ -184,6 +245,10 @@ public final class CausaAndroid {
                 lines.addAll(useful);
             }
             sb.append("fonti: ").append(note).append('\n');
+            // 1.4.0 (punto 9): riassunto dei programmi chiusi negli ultimi 10 minuti prima del riavvio
+            String crash = crashSummary(c, endMs > 0 ? endMs : System.currentTimeMillis());
+            sb.append(crash).append('\n');
+            Diag.put("riavvio.crash", crash.substring(crash.indexOf(':') + 2));
             // 1.3.9: il motivo dell'avvio c'è sempre (anche solo per dire che non si legge), ma non conta come contenuto
             sb.append(bootProps()).append('\n');
             if (lines.isEmpty()) {
@@ -251,9 +316,10 @@ public final class CausaAndroid {
         if (cmd != null) for (String w : cmd.trim().split("\\s+")) {
             if (w.startsWith("androidboot.") && (w.contains("reason") || w.startsWith("androidboot.mode="))) kc.append(kc.length() == 0 ? "" : " ").append(clean(w));
         }
-        if (sb.length() == 0) sb.append("motivo dell'avvio: proprietà ").append(String.join(", ", BOOT_KEYS))
-                .append(" vuote o non leggibili (SELinux le nega al launcher)");
-        sb.append(" · /proc/cmdline: ").append(cmd == null ? "non leggibile" : kc.length() == 0 ? "nessun motivo" : kc);
+        // 1.4.0 (punto 9): sulle auto viste le proprietà sono sempre vuote: una sola riga, senza l'elenco delle chiavi
+        if (sb.length() == 0 && kc.length() == 0) return "motivo dell'avvio: non salvato dal sistema";
+        if (sb.length() == 0) return "motivo dell'avvio: " + kc + " (da /proc/cmdline)";
+        if (kc.length() > 0) sb.append(" · /proc/cmdline: ").append(kc);
         return sb.toString();
     }
 

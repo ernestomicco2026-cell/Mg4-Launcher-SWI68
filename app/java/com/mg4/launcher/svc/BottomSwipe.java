@@ -334,6 +334,12 @@ public final class BottomSwipe {
 
     /** Zona destra: il launcher già aperto, oppure l'app scelta se è già aperta (riportata davanti, mai da zero). */
     private static String right(Context c) {
+        // 1.4.0 (punto 1): gesto dell'utente, ma mai in R né nei 3 s dopo
+        String no = Front.blockReason(c, true);
+        if (no != null) {
+            Diag.put("front.bloccato", "gesto dal basso (destra) · fermato: " + no);
+            return "fermato: " + no;
+        }
         String a = new Prefs(c).gestureApp();
         if (!a.isEmpty() && !a.equals(c.getPackageName())) {
             int task = EdgeGestures.runningTask(c, a);

@@ -820,6 +820,7 @@ public final class TopPanel {
         Diag.put("tendina.riquadro", "pressione lunga " + tile.id + " → " + (ok ? action : i != null ? "impostazioni di sistema SAIC" : "nessuna schermata"));
         if (i == null) return;
         close("pressione lunga");
+        if (!com.mg4.launcher.svc.Front.canTakeFront(c, "tendina: " + tile.id, true)) return;   // 1.4.0
         try {
             c.startActivity(i);
         } catch (Exception e) {
@@ -830,6 +831,7 @@ public final class TopPanel {
     /** Apre le impostazioni del launcher (section -1 = l'ultima vista). */
     private static void openLauncherSettings(Context c, int section) {
         close("impostazioni del launcher");
+        if (!com.mg4.launcher.svc.Front.canTakeFront(c, "tendina: impostazioni del launcher", true)) return;   // 1.4.0
         Intent i = new Intent(c, com.mg4.launcher.MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(com.mg4.launcher.MainActivity.EXTRA_SETTINGS, section);
         try {

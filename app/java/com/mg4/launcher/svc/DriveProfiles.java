@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 
+import com.mg4.launcher.L;
+import com.mg4.launcher.R;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -322,7 +325,7 @@ public final class DriveProfiles {
         VehicleClient v = vehicle;
         List<Profile> list = load(c);
         String head = "profilo " + (idx + 1) + " · " + whyText(why) + (trip > 0 ? " · viaggio " + trip : "");
-        if (v == null || idx < 0 || idx >= list.size()) {
+        if ((v == null && testCar == null) || idx < 0 || idx >= list.size()) {
             Diag.put("profilo.applica", head + " · profilo non trovato");
             return new String[]{"0", "none"};
         }
@@ -343,7 +346,7 @@ public final class DriveProfiles {
                 if (p.regen >= 0) items.add(new int[]{VehicleClient.DRV_REGEN, p.regen});
                 if (p.opd >= 0) items.add(new int[]{VehicleClient.PRF_OPD, p.opd});
                 // le voci Custom valgono solo con la modalità Custom
-                boolean custom = p.mode == 7 || (p.mode < 0 && v.last().driveMode == 7);
+                boolean custom = p.mode == 7 || (p.mode < 0 && v != null && v.last().driveMode == 7);
                 if (custom) {
                     if (p.power >= 0) items.add(new int[]{VehicleClient.DRV_POWER, p.power});
                     if (p.steer >= 0) items.add(new int[]{VehicleClient.DRV_STEER, p.steer});
@@ -364,50 +367,190 @@ public final class DriveProfiles {
                 return new String[]{"1", ""};
             }
             StringBuilder sb = new StringBuilder(head);
-            boolean allOk = true;
+            boolean allOk = true, changed = false;
+            List<int[]> later = new ArrayList<>();
             for (int k = 0; k < items.size(); k++) {
                 int[] it = items.get(k);
-                // velocità (e marcia per i profili automatici) rilette subito prima di ogni voce
-                float sp = v.speedNow();
-                int gear = why == WHY_MANUAL ? VehicleClient.GEAR_P : v.gearNow();
-                if (Float.isNaN(sp) || sp >= 1f || gear != VehicleClient.GEAR_P) {
-                    StringBuilder rest = new StringBuilder();
-                    for (int j = k; j < items.size(); j++) rest.append(j == k ? "" : ", ").append(itemName(items.get(j)[0]));
-                    sb.append(" · FERMATO: ").append(Float.isNaN(sp) ? "velocità non leggibile" : sp >= 1f
-                            ? String.format(java.util.Locale.US, "auto in movimento (%.0f km/h)", sp) : "non in P (marcia " + gear + ")")
-                            .append(" · rimasto da fare: ").append(rest);
-                    Diag.put("profilo.applica", sb.toString());
-                    lastOk = 0;
-                    lastText = sb.toString();
-                    return new String[]{"0", "moving"};
+                // 1.4.0 (punto 3, decisione di Ernesto): anche in marcia, ma solo le voci che l'app originale permette in
+                // marcia. Velocità (e marcia per i profili automatici) rilette subito prima di ogni voce; le altre voci
+                // aspettano la prima sosta in P di questo viaggio e partono da sole
+                float sp = speedOf(v);
+                int gear = why == WHY_MANUAL ? VehicleClient.GEAR_P : gearOf(v);
+                boolean stopped = !Float.isNaN(sp) && sp < 1f && gear == VehicleClient.GEAR_P;
+                if (!stopped && !inMotion(it[0])) {
+                    later.add(it);
+                    sb.append(" · ").append(itemName(it[0])).append(" alla prima sosta (")
+                            .append(Float.isNaN(sp) ? "velocità non leggibile" : sp >= 1f ? String.format(java.util.Locale.US, "%.0f km/h", sp)
+                                    : "marcia " + gear).append(')');
+                    continue;
                 }
-                int before, after, res;
-                if (it[0] < VehicleClient.PRF_LKA) {
-                    int[] r = v.setDriveSync(it[0], it[1], "profilo " + (idx + 1));
-                    after = r[0];
-                    res = r[1];
-                    before = res == VehicleClient.DRV_SAME ? after : Integer.MIN_VALUE;
-                } else {
-                    int[] r = v.setProfileItemSync(it[0], it[1]);
-                    before = r[0];
-                    after = r[1];
-                    res = r[2];
-                }
-                boolean ok = res == VehicleClient.DRV_OK || res == VehicleClient.DRV_SAME;
+                int[] r = setItem(v, it, idx);
+                boolean ok = r[2] == VehicleClient.DRV_OK || r[2] == VehicleClient.DRV_SAME;
+                if (r[2] == VehicleClient.DRV_OK) changed = true;
                 if (!ok) allOk = false;
-                sb.append(" · ").append(itemName(it[0])).append(' ')
-                        .append(before == Integer.MIN_VALUE ? "" : before + " → ").append(after == Integer.MIN_VALUE ? "?" : String.valueOf(after))
-                        .append(res == VehicleClient.DRV_SAME ? " (già così)" : ok ? " ok" : " NON cambiato (voluto " + it[1] + ")");
+                sb.append(" · ").append(itemText(it, r)).append(stopped ? "" : " (in marcia)");
             }
-            sb.append(allOk ? " · tutto riletto giusto" : " · qualche voce non è cambiata");
+            if (!later.isEmpty()) {
+                deferred = later;
+                deferredIdx = idx;
+                deferredTrip = trip;
+                sb.append(" · ").append(later.size()).append(" voci alla prima sosta in P");
+                watchStop();
+            }
+            sb.append(later.isEmpty() ? (allOk ? " · tutto riletto giusto" : " · qualche voce non è cambiata") : "");
             Diag.put("profilo.applica", sb.toString());
             tripLevel = Math.max(tripLevel, why);
             lastOk = allOk ? 1 : 0;
             lastText = sb.toString();
+            // avviso in alto (solo se qualcosa è cambiato o resta da fare: decisione di Ernesto del 10/12)
+            if (why != WHY_MANUAL && (changed || !later.isEmpty())) notice(c, idx, !later.isEmpty());
+            if (!later.isEmpty()) return new String[]{allOk ? "1" : "0", "rest"};
             return new String[]{allOk ? "1" : "0", allOk ? "" : "refused"};
         } finally {
             busy = false;
         }
+    }
+
+    /**
+     * 1.4.0 (punto 3): voci che l'app originale lascia cambiare in marcia (resoconto 1.4.0, tabella voce per voce):
+     * modalità di guida e recupero (1.2.0), One Pedal e LKA (1.0.8), riscaldamento della batteria (1.2.2), temperatura del
+     * clima. Solo da fermo: le voci Custom (potenza, sterzo, pedale) e l'assistente ACC/TJA.
+     */
+    static boolean inMotion(int item) {
+        switch (item) {
+            case VehicleClient.DRV_MODE:
+            case VehicleClient.DRV_REGEN:
+            case VehicleClient.PRF_OPD:
+            case VehicleClient.PRF_LKA:
+            case VehicleClient.PRF_HEAT:
+            case VehicleClient.PRF_TEMP:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** Per le prove: auto finta (null = VehicleClient vero). */
+    interface Car {
+        float speed();
+
+        int gear();
+
+        int[] set(int[] item);
+    }
+
+    static volatile Car testCar;
+
+    static float speedOf(VehicleClient v) {
+        Car t = testCar;
+        return t != null ? t.speed() : v.speedNow();
+    }
+
+    static int gearOf(VehicleClient v) {
+        Car t = testCar;
+        return t != null ? t.gear() : v.gearNow();
+    }
+
+    /** {prima, dopo, esito DRV_*}. */
+    private static int[] setItem(VehicleClient v, int[] it, int idx) {
+        Car t = testCar;
+        if (t != null) return t.set(it);
+        if (it[0] < VehicleClient.PRF_LKA) {
+            int[] r = v.setDriveSync(it[0], it[1], "profilo " + (idx + 1));
+            return new int[]{r[1] == VehicleClient.DRV_SAME ? r[0] : Integer.MIN_VALUE, r[0], r[1]};
+        }
+        return v.setProfileItemSync(it[0], it[1]);
+    }
+
+    private static String itemText(int[] it, int[] r) {
+        return itemName(it[0]) + ' ' + (r[0] == Integer.MIN_VALUE ? "" : r[0] + " → ") + (r[1] == Integer.MIN_VALUE ? "?" : String.valueOf(r[1]))
+                + (r[2] == VehicleClient.DRV_SAME ? " (già così)" : r[2] == VehicleClient.DRV_OK ? " ok" : " NON cambiato (voluto " + it[1] + ")");
+    }
+
+    // ---- 1.4.0 (punto 3): voci rimandate alla prima sosta in P di questo viaggio ------------------------------------
+    private static volatile List<int[]> deferred;
+    private static volatile int deferredIdx = -1, deferredTrip = -1;
+    static final long STOP_POLL_MS = 3000;
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Per le prove: avviso mostrato (null = Toast vero). */
+    static volatile java.util.function.Consumer<String> testNotice;
+
+    private static void watchStop() {
+        MAIN.removeCallbacks(STOP_CHECK);
+        MAIN.postDelayed(STOP_CHECK, STOP_POLL_MS);
+    }
+
+    private static final Runnable STOP_CHECK = () -> exec.execute(DriveProfiles::stopCheck);
+
+    /** Thread dei profili: alla prima sosta in P (ferma) applica le voci rimandate, una volta sola. */
+    static void stopCheck() {
+        List<int[]> list = deferred;
+        VehicleClient v = vehicle;
+        Context c = app;
+        if (list == null || (v == null && testCar == null)) return;
+        if (deferredTrip != trip) {   // viaggio finito: le voci rimandate non valgono più
+            Diag.put("profilo.applica", "profilo " + (deferredIdx + 1) + " · voci rimandate lasciate: viaggio finito");
+            deferred = null;
+            return;
+        }
+        float sp = speedOf(v);
+        int gear = gearOf(v);
+        if (Float.isNaN(sp) || sp >= 1f || gear != VehicleClient.GEAR_P || busy) {
+            watchStop();
+            return;
+        }
+        deferred = null;
+        busy = true;
+        try {
+            StringBuilder sb = new StringBuilder("profilo " + (deferredIdx + 1) + " · prima sosta in P · viaggio " + trip);
+            boolean allOk = true, changed = false;
+            for (int[] it : list) {
+                float s2 = speedOf(v);
+                if (Float.isNaN(s2) || s2 >= 1f || gearOf(v) != VehicleClient.GEAR_P) {   // ripartita: si aspetta la sosta dopo
+                    List<int[]> rest = new ArrayList<>(list.subList(list.indexOf(it), list.size()));
+                    deferred = rest;
+                    sb.append(" · ripartita: ").append(rest.size()).append(" voci alla sosta dopo");
+                    Diag.put("profilo.applica", sb.toString());
+                    watchStop();
+                    return;
+                }
+                int[] r = setItem(v, it, deferredIdx);
+                if (r[2] == VehicleClient.DRV_OK) changed = true;
+                if (r[2] != VehicleClient.DRV_OK && r[2] != VehicleClient.DRV_SAME) allOk = false;
+                sb.append(" · ").append(itemText(it, r));
+            }
+            sb.append(allOk ? " · tutto riletto giusto" : " · qualche voce non è cambiata");
+            Diag.put("profilo.applica", sb.toString());
+            lastOk = allOk ? 1 : 0;
+            lastText = sb.toString();
+            if (changed && c != null) notice(c, deferredIdx, false);
+        } finally {
+            busy = false;
+        }
+    }
+
+    /** Piccolo avviso in alto: «Profilo N applicato» / «Profilo N: il resto alla prima sosta». Mai sopra una telecamera. */
+    static void notice(Context c, int idx, boolean rest) {
+        String txt;
+        try {
+            txt = String.format(L.s(rest ? R.string.prf_auto_rest : R.string.prf_auto_applied), idx + 1);
+        } catch (Throwable e) {
+            return;   // testi non ancora pronti: resta la riga di log
+        }
+        java.util.function.Consumer<String> t = testNotice;
+        if (t != null) {
+            t.accept(txt);
+            return;
+        }
+        MAIN.post(() -> {
+            if (Front.blockReason(c, false) != null) return;
+            try {
+                android.widget.Toast tt = android.widget.Toast.makeText(c, txt, android.widget.Toast.LENGTH_LONG);
+                tt.setGravity(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL, 0, 24);
+                tt.show();
+            } catch (Throwable ignored) {
+            }
+        });
     }
 
     private static String itemName(int item) {

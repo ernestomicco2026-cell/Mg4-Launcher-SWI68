@@ -188,6 +188,7 @@ public final class BootAccessibility extends AccessibilityService {
         VehicleEvents.start();   // 1.3.8: avvisi del servizio dell'auto (clima, ricarica wireless, marcia), solo ascolto
         Studio.start(this);   // 1.3.7 (punti 8A, 8B, 9): studi in sola lettura
         RetroNet.start(this);   // 1.3.8 (punto 6): rete di sicurezza della retromarcia
+        Front.start();   // 1.4.0 (punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
         HvacAutoClose.start(this);   // 1.3.8 (punto 4C): chiusura della tendina del clima (spenta di serie)
         WirelessCharge.start(this);   // 1.3.8 (punto 4A): icona della ricarica wireless (spenta di serie)
         Diag.put("avvio.accessibilita", "attivo");

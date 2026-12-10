@@ -1,0 +1,8 @@
+{
+  "versione": 1,
+  "tutte": {
+    "carplay": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
+    "androidauto": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
+    "altre": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}}
+  }
+}

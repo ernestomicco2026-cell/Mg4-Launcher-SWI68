@@ -501,6 +501,8 @@ public final class MediaClient {
     /** Apre l'app della musica online (login, libreria): si usa quando non suona nulla. */
     public void openOnlineApp(String why) {
         String pkg = onlinePkg;
+        // 1.4.0 (punto 1): aperture che possono partire da sole (ripresa della sorgente): mai sopra una telecamera
+        if (!Front.canTakeFront(ctx, "app della musica online (" + why + ")", why.startsWith("tocco"))) return;
         Diag.put("media.online.appAperta", (pkg == null ? "nessuna app" : pkg) + " · " + why + " · " + clock());
         if (pkg == null) return;
         main.post(() -> {
@@ -607,6 +609,7 @@ public final class MediaClient {
             Diag.put("radio.appAperta", "no (riparazione in corso): " + why + " · " + clock());
             return;
         }
+        if (!Front.canTakeFront(ctx, "app radio originale (" + why + ")", false)) return;   // 1.4.0 (punto 1)
         Diag.put("radio.appAperta", why + " · " + clock());
         main.post(() -> {
             try {
@@ -714,6 +717,81 @@ public final class MediaClient {
         return durationMs > 0 ? Math.min(pos, durationMs) : pos;
     }
 
+    static final PosGuard POS = new PosGuard();
+
+    /**
+     * 1.4.0 (punto 5, SWI68 #59 W4DDA): posizione del brano di CarPlay / Android Auto. La barra avanza da sola
+     * dall'ultima posizione valida; torna indietro solo se cambia il brano, oppure se la posizione nuova è aggiornata
+     * davvero (lastPositionUpdateTime più recente) e diversa di oltre 3 s. Una posizione rimandata a 0 con lo stesso brano
+     * in riproduzione non conta (è il ritorno a zero segnalato). Log media.posizione: una riga per brano e una a ogni
+     * posizione che torna indietro (sorgente, posizione, durata, velocità, età dell'aggiornamento, stato; nessun titolo).
+     */
+    static final class PosGuard {
+        static final long BACK_MS = 3000;
+        private String track;
+        private long accPos = -1, accAt, accUpd;
+        private float speed = 1f;
+        private boolean playing;
+        private int ignored;
+        /** Per le prove: ora finta (elapsedRealtime). */
+        java.util.function.LongSupplier testNow;
+
+        private long now() {
+            java.util.function.LongSupplier t = testNow;
+            return t != null ? t.getAsLong() : android.os.SystemClock.elapsedRealtime();
+        }
+
+        synchronized long next(String src, String title, long dur, PlaybackState ps, long raw) {
+            long now = now();
+            String key = src + "|" + title + "|" + dur;
+            long upd = ps.getLastPositionUpdateTime();
+            float sp = ps.getPlaybackSpeed() > 0 ? ps.getPlaybackSpeed() : 1f;
+            boolean play = ps.getState() == PlaybackState.STATE_PLAYING;
+            String info = src + " · posizione " + (raw < 0 ? "?" : raw / 1000 + " s") + " (inviata " + Math.max(-1, ps.getPosition() / 1000)
+                    + " s) · durata " + (dur > 0 ? dur / 1000 + " s" : "?") + " · velocità " + sp + " · aggiornata "
+                    + (upd > 0 ? (now - upd) + " ms fa" : "mai") + " · stato " + ps.getState();
+            if (!key.equals(track) || accPos < 0 || raw < 0) {
+                boolean newTrack = !key.equals(track);
+                track = key;
+                accept(raw, now, upd, sp, play);
+                if (newTrack) {
+                    ignored = 0;
+                    Diag.put("media.posizione", "brano nuovo · " + info);
+                }
+                return raw;
+            }
+            long predicted = playing ? accPos + (long) ((now - accAt) * speed) : accPos;
+            if (dur > 0) predicted = Math.min(predicted, dur);
+            if (raw >= predicted - 1000) {   // avanti, o quasi uguale: va bene
+                accept(raw, now, upd, sp, play);
+                return raw;
+            }
+            boolean fresher = upd > accUpd;
+            boolean bigJump = predicted - raw > BACK_MS;
+            boolean toZero = ps.getPosition() == 0 && play && predicted > BACK_MS;
+            if (fresher && bigJump && !toZero) {
+                accept(raw, now, upd, sp, play);
+                Diag.put("media.posizione", "indietro (aggiornata davvero, spostata dall'utente?) da " + predicted / 1000 + " s · " + info);
+                return raw;
+            }
+            ignored++;
+            if (ignored == 1 || ignored == 10 || ignored % 100 == 0)   // una riga, non a ogni lettura
+                Diag.put("media.posizione", "indietro IGNORATA ×" + ignored + " (resta " + predicted / 1000 + " s"
+                    + (toZero ? ": rimandata a 0 con lo stesso brano" : !fresher ? ": aggiornamento non più recente" : ": meno di 3 s") + ") · " + info);
+            // si resta sulla posizione prevista; stato e velocità nuovi valgono da adesso
+            accept(predicted, now, accUpd, sp, play);
+            return predicted;
+        }
+
+        private void accept(long pos, long now, long upd, float sp, boolean play) {
+            accPos = pos;
+            accAt = now;
+            accUpd = upd;
+            speed = sp;
+            playing = play;
+        }
+    }
+
     // ---- 1.0.8 (punto 12): sorgente "App in riproduzione" ------------------------------------------------------
     private volatile MediaController appController;
     private String appLog = "";
@@ -786,6 +864,7 @@ public final class MediaClient {
     public boolean openApp() {
         String pkg = last.appPkg;
         if (pkg.isEmpty()) return false;
+        if (!Front.canTakeFront(ctx, "app che suona (tocco)", true)) return false;   // 1.4.0: in R o subito dopo no
         try {
             Intent i = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
             if (i == null) return false;
@@ -1387,7 +1466,8 @@ public final class MediaClient {
                     if (ps != null) {
                         s.playing = ps.getState() == PlaybackState.STATE_PLAYING;
                         // 1.0.8 (issue #46): AA manda la posizione di rado: si fa avanzare dall'ora dell'ultimo aggiornamento
-                        s.positionMs = position(ps, s.durationMs);
+                        // 1.4.0 (punto 5): e non torna indietro per sbaglio (Spotify su CarPlay tornava a zero dopo 4–14 s)
+                        s.positionMs = POS.next(src == SRC_CARPLAY ? "CarPlay" : "Android Auto", s.title, s.durationMs, ps, position(ps, s.durationMs));
                     }
                 }
                 // 1.0.6: se la sessione RemoteUI è vuota, titolo e artista dalla sessione dell'app AllGo; copertina se c'è
@@ -1611,6 +1691,13 @@ public final class MediaClient {
         if (b == null) throw new RemoteException("servizio radio non collegato");
         Station cur = current;
         boolean otherSource = last.activeSrc != SRC_RADIO;
+        // 1.4.0 (punto 6, SWI133 e43336ec): alla ripresa dell'accensione, se la radio è GIÀ in onda (anche su un'altra
+        // stazione) non si risintonizza: il cambio fm_9860fm → fm_mdueo a 1–2 s dalla ripresa veniva da qui
+        if (resuming && !otherSource && last.playing && !stationId(last).isEmpty()) {
+            Diag.put("media.ripresa", "radio già in onda su " + stationId(last) + ": nessun cambio di stazione · " + clock());
+            radioPlaying = true;
+            return;
+        }
         if (otherSource && radPlay >= 0) radioSourceUp("prima suonava " + sourceName(last.activeSrc));
         if (cur != null && cur.band == BAND_DAB && cur.sid != 0) {
             markRadio("ripresa DAB (9)");
@@ -1779,7 +1866,7 @@ public final class MediaClient {
                 }
                 Diag.put("media.bt.esito", "non partito dopo " + (n + 1) + " tentativi" + (error == null ? "" : " (" + error + ")")
                         + (byUser ? ": apro l'app Musica" : ""));
-                if (byUser) {
+                if (byUser && Front.canTakeFront(ctx, "app Musica (Bluetooth non partito)", true)) {
                     main.post(() -> {
                         try {
                             ctx.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName("com.saicmotor.hmi.music",
@@ -1932,7 +2019,11 @@ public final class MediaClient {
      */
     public static final String KEY_RESUMING = "mg4_ripresa_sorgente";
 
+    /** 1.4.0 (punto 6): fine dell'ultima ripresa all'accensione (uptime), per non contarla come «ritorno nella home». */
+    private volatile long resumeEndAt;
+
     private void setResuming(boolean on) {
+        if (resuming && !on) resumeEndAt = android.os.SystemClock.uptimeMillis();
         resuming = on;
         try {
             String v = on ? "1" : "0";
@@ -2597,6 +2688,11 @@ public final class MediaClient {
         Handler h = bg;
         String before = stationId(last);
         if (h == null || before.isEmpty() || !HOME_RETURN.equals(why)) return;
+        // 1.4.0 (punto 6): la ripresa dell'accensione (e i 10 s dopo) non è un «ritorno nella home»
+        if (resuming || android.os.SystemClock.uptimeMillis() - resumeEndAt < 10_000 && resumeEndAt > 0) {
+            Diag.put("radio.ritornoHome", "non contato: ripresa della sorgente all'accensione in corso o appena finita");
+            return;
+        }
         homeStationBefore = before;
         h.postDelayed(() -> {
             String after = stationId(last);
@@ -3070,6 +3166,7 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        if (!Front.canTakeFront(ctx, "CarPlay/Android Auto a tutto schermo", true)) return false;   // 1.4.0 (punto 1)
         AaConnect.userOpened();   // 1.3.7: aperta dall'utente: niente riquadro automatico
         // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
         // schermo e non resta "agganciato" allo schermo del riquadro

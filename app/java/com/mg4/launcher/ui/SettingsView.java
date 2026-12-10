@@ -826,7 +826,9 @@ public final class SettingsView extends FrameLayout {
     private void profileToast(boolean ok, String why) {
         int msg = ok ? R.string.prf_applied : "moving".equals(why) ? R.string.prf_stopped : "level".equals(why) ? R.string.prf_level
                 : "busy".equals(why) ? R.string.prf_busy : R.string.prf_partial;
-        android.widget.Toast.makeText(getContext(), L.s(msg), android.widget.Toast.LENGTH_LONG).show();
+        // 1.4.0 (punto 3): applicato in marcia, il resto alla prima sosta in P
+        String tx = "rest".equals(why) ? L.s(R.string.prf_rest_manual) : L.s(msg);
+        android.widget.Toast.makeText(getContext(), tx, android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** Scelte "Non cambiare" + valori: indice 0 = -1. */
@@ -1022,12 +1024,30 @@ public final class SettingsView extends FrameLayout {
         if (qn > 0) {
             java.util.List<String> qa = prefs.quickApps();
             StringBuilder names = new StringBuilder();
+            java.util.List<String> broken = new java.util.ArrayList<>();
             for (int i = 0; i < Math.min(qn, qa.size()); i++) {
                 if (names.length() > 0) names.append(" · ");
                 names.append(Cam360.label(c, qa.get(i)));
+                // 1.4.0 (punto 6): installata ma non apribile (es. app.mg4dash): lo si dice e si propone di toglierla
+                if (Cam360.installed(c, qa.get(i)) && c.getPackageManager().getLaunchIntentForPackage(qa.get(i)) == null) {
+                    names.append(" (").append(L.s(R.string.quick_not_openable)).append(')');
+                    broken.add(qa.get(i));
+                }
             }
             card.addView(row(c, L.s(R.string.set_quick_apps), names.length() > 0 ? names.toString() : L.s(R.string.set_quick_apps_none),
-                    button(c, L.s(R.string.set_quick_apps_pick), v -> pickQuickApps(c)), true));
+                    button(c, L.s(R.string.set_quick_apps_pick), v -> pickQuickApps(c)), broken.isEmpty()));
+            for (String bp : broken) {
+                card.addView(row(c, String.format(L.s(R.string.quick_broken_title), Cam360.label(c, bp)), L.s(R.string.quick_broken_sub),
+                        button(c, L.s(R.string.quick_remove), v -> {
+                            java.util.List<String> now = new java.util.ArrayList<>(prefs.quickApps());
+                            now.remove(bp);
+                            prefs.setQuickApps(now);
+                            prefs.setQuickCount(Math.min(prefs.quickCount(), now.size()));
+                            com.mg4.launcher.svc.Diag.put("home.appRapide", "tolta un'app non apribile dalle impostazioni");
+                            host.settingsChanged(true);
+                            reshow();
+                        }), bp.equals(broken.get(broken.size() - 1))));
+            }
         }
         col.addView(card, topFull(14));
 
@@ -1100,6 +1120,15 @@ public final class SettingsView extends FrameLayout {
                     host.settingsChanged(true);
                     reshow();
                 }), false));
+        // 1.4.0 (punto 4): temperatura delle gomme sotto la pressione, spenta di serie (la pressione resta sempre)
+        if (prefs.showTpms()) {
+            card.addView(row(c, L.s(R.string.set_tyre_temp), L.s(R.string.set_tyre_temp_sub),
+                    toggle(c, prefs.tyreTemp(), on -> {
+                        prefs.setTyreTemp(on);
+                        com.mg4.launcher.svc.Diag.put("home.temperaturaGomme", on ? "accesa" : "spenta");
+                        host.settingsChanged(true);
+                    }), false));
+        }
         // 1.3.5 (issue SWI69 #10, come SWI69 0.6.5): luci e gomme sulla figura dell'auto (spenta di serie)
         card.addView(row(c, L.s(R.string.set_figure_title), L.s(R.string.set_figure_sub),
                 toggle(c, prefs.carFigure(), on -> {
@@ -1762,6 +1791,17 @@ public final class SettingsView extends FrameLayout {
                         if (on == prefs.aaConnectTile()) return;
                         prefs.setAaConnectTile(on);
                         com.mg4.launcher.svc.Diag.put("aa.avvio", "opzione al collegamento del telefono: " + (on ? "nel riquadro mappe" : "tutto schermo"));
+                        reshow();
+                    }), true));
+            // 1.4.0 (punto 2b): come stanno CarPlay e Android Auto nel riquadro. «Riempi» di serie; la scelta a mano vince
+            // sempre su riquadro.json
+            int fitSel = com.mg4.launcher.svc.TileConfig.entry(c, "com.allgo.carplay.service", 1920, 720, prefs.fitMode()).mode;
+            card.addView(row(c, L.s(R.string.set_fit), L.s(R.string.set_fit_sub),
+                    choices(c, new String[]{L.s(R.string.fit_fill), L.s(R.string.fit_whole), L.s(R.string.fit_stretch)}, fitSel, i -> {
+                        if (i == prefs.fitMode()) return;
+                        prefs.setFitMode(i);
+                        com.mg4.launcher.svc.Diag.put("riquadro.adatta", "modo scelto dall'utente: " + TileFit.MODE_NAMES[i]);
+                        NavWindow.relayoutActive();
                         reshow();
                     }), true));
             // 1.3.9 (punto 1, danlotfy): nel riquadro solo la mappa, senza la barra delle scorciatoie di CarPlay. Spenta di serie
