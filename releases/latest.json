@@ -1,6 +1,7 @@
 {
-  "version": "1.4.0",
-  "apk": "releases/MG4Launcher-1.4.0.apk",
-  "size": 1735954,
-  "notes": "Sicurezza: il launcher non si mette più sopra la telecamera della retromarcia, neanche all'accensione. CarPlay e Android Auto riempiono il riquadro mappe (Riempi / Intera / Allarga). Profilo all'accensione anche in marcia, il resto alla prima sosta in P. Temperatura delle gomme nella home (spenta di serie). Barra del brano di CarPlay che non torna più a zero. Controlli della diagnostica corretti."
+  "version": "1.4.1",
+  "apk": "releases/MG4Launcher-1.4.1.apk",
+  "size": 1772818,
+  "notes": "Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un'altra app; aggiornamenti controllati con sha256. CarPlay e Android Auto nel riquadro mappe con la forma giusta: mappa intera in alto, musica sotto. Tema delle feste fino al 6 gennaio. Clima scorrendo dall'alto al centro (Gesti). Tema giorno/notte più rapido e senza cambi avanti e indietro. Riquadro Wi-Fi della tendina che non sparisce più, tendina che scende meglio, barra SAIC che resta nel launcher originale. Diagnostica corretta.",
+  "sha256": "74c659a90c69810a4008d043df60aca747db438fda5cc6d4da30f1fae98b6ceb"
 }

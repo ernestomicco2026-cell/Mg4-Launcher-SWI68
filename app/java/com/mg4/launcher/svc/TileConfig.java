@@ -3,22 +3,21 @@ package com.mg4.launcher.svc;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.mg4.launcher.ui.TileFit;
-
 import org.json.JSONObject;
 
 /**
  * 1.4.0 (punto 2c): regolazioni del riquadro mappe da remoto, file releases/riquadro.json di questo repository, letto
  * insieme a latest.json (stessa regola) e tenuto in cache. Formato:
  * <pre>
- * {"versione": 1,
- *  "tutte": {"carplay": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
+ * {"versione": 2,
+ *  "tutte": {"carplay": {"margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
  *            "androidauto": {...}, "altre": {...}},
  *  "SWI68": {"carplay": {...}}}
  * </pre>
- * Per ogni app vale prima la variante (SWI68, SWI69, SWI132, SWI133), poi «tutte». Modi solo «riempi», «intera»,
- * «allarga»; ancoraggio solo «sinistra», «centro», «destra»; margini interi da 0 a 1/4 del lato. Valori fuori limite o
- * file rotto = ignorati con una riga di log (riquadro.json). La scelta fatta a mano dall'utente vince sempre sul file.
+ * Per ogni app vale prima la variante (SWI68, SWI69, SWI132, SWI133), poi «tutte». Margini (fasce da togliere dalla parte
+ * utile) interi da 0 a 1/4 del lato. Valori fuori limite o file rotto = ignorati con una riga di log (riquadro.json).
+ * 1.4.1 (punto 1): restano solo i margini. I campi «modo» e «ancoraggio» della 1.4.0 si accettano ancora (file vecchio
+ * in cache) ma non contano più: il riquadro prende la forma dell'immagine (TileFit).
  */
 public final class TileConfig {
     /** Variante di questo repository. */
@@ -29,9 +28,8 @@ public final class TileConfig {
 
     private TileConfig() {}
 
-    /** Regolazione per un'app: modo (-1 = non detto), ancoraggio (-1), margini per lato e fonte. */
+    /** Regolazione per un'app: margini per lato e fonte. */
     public static final class Entry {
-        public int mode = -1, anchor = -1;
         public int[] margins = new int[4];
         public String source = "serie";
     }
@@ -97,11 +95,9 @@ public final class TileConfig {
         while (it.hasNext()) {
             String f = it.next();
             switch (f) {
-                case "modo":
-                    if (modeOf(e.optString(f)) < 0) return "modo «" + e.optString(f) + "» non previsto";
-                    break;
+                case "modo":         // 1.4.0: non conta più (1.4.1), si accetta solo per il file vecchio
                 case "ancoraggio":
-                    if (anchorOf(e.optString(f)) < 0) return "ancoraggio «" + e.optString(f) + "» non previsto";
+                    if (!(e.opt(f) instanceof String)) return f + " non è un testo";
                     break;
                 case "margini": {
                     JSONObject m = e.optJSONObject(f);
@@ -120,24 +116,6 @@ public final class TileConfig {
             }
         }
         return null;
-    }
-
-    static int modeOf(String s) {
-        switch (s) {
-            case "riempi": return TileFit.FILL;
-            case "intera": return TileFit.WHOLE;
-            case "allarga": return TileFit.STRETCH;
-            default: return -1;
-        }
-    }
-
-    static int anchorOf(String s) {
-        switch (s) {
-            case "sinistra": return TileFit.ANCHOR_LEFT;
-            case "centro": return TileFit.ANCHOR_CENTER;
-            case "destra": return TileFit.ANCHOR_RIGHT;
-            default: return -1;
-        }
     }
 
     static int sideOf(String s) {
@@ -177,10 +155,10 @@ public final class TileConfig {
     }
 
     /**
-     * Regolazione per l'app pkg in uno schermo virtuale dw×dh: prima la scelta dell'utente (solo il modo), poi la
-     * variante, poi «tutte», poi i valori di serie (Riempi, ancoraggio a sinistra, nessun margine).
+     * Regolazione per l'app pkg in uno schermo virtuale dw×dh: prima la variante, poi «tutte», poi i valori di serie
+     * (nessun margine).
      */
-    public static Entry entry(Context c, String pkg, int dw, int dh, int userMode) {
+    public static Entry entry(Context c, String pkg, int dw, int dh) {
         Entry out = new Entry();
         String key = appKey(pkg);
         JSONObject o = current(c);
@@ -190,10 +168,6 @@ public final class TileConfig {
                 JSONObject e = v == null ? null : v.optJSONObject(key);
                 if (e == null) continue;
                 out.source = "riquadro.json";
-                int m = modeOf(e.optString("modo", ""));
-                if (m >= 0) out.mode = m;
-                int a = anchorOf(e.optString("ancoraggio", ""));
-                if (a >= 0) out.anchor = a;
                 JSONObject mg = e.optJSONObject("margini");
                 if (mg != null) {
                     int[] lim = {dw / 4, dh / 4, dw / 4, dh / 4};
@@ -209,12 +183,6 @@ public final class TileConfig {
                 }
             }
         }
-        if (userMode >= TileFit.FILL && userMode <= TileFit.STRETCH) {
-            out.mode = userMode;
-            out.source = "utente";
-        }
-        if (out.mode < 0) out.mode = TileFit.FILL;
-        if (out.anchor < 0) out.anchor = TileFit.ANCHOR_LEFT;
         return out;
     }
 

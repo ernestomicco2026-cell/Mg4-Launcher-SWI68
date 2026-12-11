@@ -41,11 +41,35 @@ public final class Bars {
             invalidate();
         }
 
+        /** 1.4.1 (punto 8e, tema delle feste): parte piena a righe di due colori larghe step px (0 = colore unico). */
+        private int stripeA, stripeB, stripeStep;
+        private final Paint stripe = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path clip = new android.graphics.Path();
+
+        public void setStripes(int a, int b, int step) {
+            stripeA = a;
+            stripeB = b;
+            stripeStep = step;
+            invalidate();
+        }
+
         @Override
         protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
             c.drawRoundRect(0, 0, w, h, r, r, track);
-            if (value > 0) {
+            if (value > 0 && stripeStep > 0) {
+                float fw = Math.max(h, w * Math.min(1f, value));
+                clip.reset();
+                clip.addRoundRect(0, 0, fw, h, r, r, android.graphics.Path.Direction.CW);
+                c.save();
+                c.clipPath(clip);
+                int k = 0;
+                for (float x = 0; x < fw; x += stripeStep, k++) {
+                    stripe.setColor(k % 2 == 0 ? stripeA : stripeB);
+                    c.drawRect(x, 0, Math.min(fw, x + stripeStep), h, stripe);
+                }
+                c.restore();
+            } else if (value > 0) {
                 float fw = Math.max(h, w * Math.min(1f, value));
                 c.drawRoundRect(0, 0, fw, h, r, r, fill);
             }

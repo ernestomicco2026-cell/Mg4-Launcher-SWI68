@@ -121,7 +121,15 @@ public final class LogUploader {
     private static volatile int lastSendOk = -1;
     private static volatile String lastSendText = "";
 
+    /** 1.4.1 (punto 6): almeno un invio riuscito da quando il launcher è partito. */
+    private static volatile boolean everOk;
+
+    public static boolean everOk() {
+        return everOk;
+    }
+
     private static void lastSend(boolean ok, String what) {
+        if (ok) everOk = true;
         lastSendOk = ok ? 1 : 0;
         lastSendText = what + " alle " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
     }

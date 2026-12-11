@@ -667,7 +667,7 @@
     <string name="news_v108_3" formatted="false">Plus de question « Toujours / Juste une fois » · la radio ne démarre plus sous Android Auto · source Appli en lecture</string>
     <string name="news_v109_1" formatted="false">La caméra 360 d\'origine est toujours rétablie si une autre appli l\'avait désactivée</string>
     <string name="heat_refused" formatted="false">La voiture n\'a pas accepté la commande : vous pouvez le modifier dans l\'appli d\'origine</string>
-    <string name="aa_panel" formatted="false">Android Auto dans le panneau carte</string>
+    <string name="aa_panel" formatted="false">Android Auto / CarPlay dans le panneau carte</string>
     <string name="aa_panel_sub" formatted="false">Téléphone connecté, affiche Android Auto (ou CarPlay) dans le panneau carte ; un appui l\'ouvre en plein écran. Jamais pendant un appel ni en marche arrière.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher : Android Auto ou CarPlay dans le panneau, depuis le launcher. MG4Link : la carte Android Auto fournie par MG4Link. Un appui ouvre en plein écran ; jamais pendant un appel ni en marche arrière.</string>
     <string name="aa_panel_launcher" formatted="false">Du launcher</string>
@@ -963,11 +963,6 @@
     <string name="news_v139_3" formatted="false">Navigateur par défaut : « Autre app… » propose aussi les apps CarPlay / Android Auto (comme MG4CPlay) et « Afficher toutes les apps »</string>
     <string name="news_v139_4" formatted="false">Nouvelle option « Débogage ADB » dans Réglages → Système (avec l\'app MG4 ADB). En marche arrière la caméra de secours arrive après 1,5 seconde</string>
     <string name="chk_reverse_start" formatted="false">Caméra jamais couverte par le launcher</string>
-    <string name="set_fit" formatted="false">Ajustement dans le cadre</string>
-    <string name="set_fit_sub" formatted="false">Comment CarPlay et Android Auto s’affichent dans le cadre de la carte</string>
-    <string name="fit_fill" formatted="false">Remplir</string>
-    <string name="fit_whole" formatted="false">Entière</string>
-    <string name="fit_stretch" formatted="false">Étirer</string>
     <string name="prf_auto_applied">Profil %d appliqué</string>
     <string name="prf_auto_rest">Profil %d : le reste au premier arrêt</string>
     <string name="prf_rest_manual" formatted="false">Appliqué ; le reste au premier arrêt en P</string>
@@ -981,4 +976,26 @@
     <string name="news_v140_2" formatted="false">CarPlay et Android Auto remplissent le cadre de la carte. Dans Médias et navigation : Remplir, Entière ou Étirer</string>
     <string name="news_v140_3" formatted="false">Le profil de démarrage s’applique aussi en roulant ; les réglages qui demandent l’arrêt s’appliquent au premier arrêt en P</string>
     <string name="news_v140_4" formatted="false">Température des pneus sur l’accueil : nouvelle option, désactivée par défaut. La barre du morceau CarPlay ne revient plus à zéro</string>
+    <string name="proj_connecting" formatted="false">Connexion…</string>
+    <string name="gest_top_center" formatted="false">Glisser du haut au centre</string>
+    <string name="gest_top_center_sub" formatted="false">Le tiers central du bord haut ouvre le panneau ou la climatisation ; sur les côtés reste le panneau</string>
+    <string name="gest_top_center_panel" formatted="false">Volet rapide</string>
+    <string name="gest_top_center_clima" formatted="false">Climatisation</string>
+    <string name="holiday_greeting" formatted="false">Joyeuses fêtes</string>
+    <string name="set_holiday" formatted="false">Thème des fêtes</string>
+    <string name="holiday_auto" formatted="false">Automatique</string>
+    <string name="holiday_on" formatted="false">Activé</string>
+    <string name="holiday_off" formatted="false">Désactivé</string>
+    <string name="holiday_from" formatted="false">S’active à partir du 8 décembre</string>
+    <string name="holiday_until" formatted="false">Activé jusqu’au 6 janvier</string>
+    <string name="holiday_clock" formatted="false">En attente de l’heure correcte de la voiture</string>
+    <string name="holiday_snow" formatted="false">Neige qui tombe</string>
+    <string name="holiday_snow_sub" formatted="false">S’arrête en roulant au-dessus de 5 km/h, en appel et en marche arrière</string>
+    <string name="chk_holiday" formatted="false">Thème des fêtes</string>
+    <string name="news_v141_1" formatted="false">CarPlay et Android Auto dans le panneau carte ont la bonne forme : la carte entière en haut, la musique et ses commandes en dessous</string>
+    <string name="news_v141_2" formatted="false">Thème des fêtes jusqu’au 6 janvier (Réglages → Apparence et langue)</string>
+    <string name="news_v141_3" formatted="false">Glisser du haut au centre peut ouvrir la climatisation (Réglages → Gestes) ; le volet descend plus facilement</string>
+    <string name="news_v141_4" formatted="false">Thème jour/nuit plus rapide à l’aube et au crépuscule, sans allers-retours</string>
+    <string name="news_v141_5" formatted="false">La tuile Wi-Fi du volet ne disparaît plus ; la barre latérale SAIC reste dans le launcher d’origine</string>
+    <string name="news_v141_6" formatted="false">Sécurité : en marche arrière la caméra revient toujours devant, même si Android remet le launcher ou une autre app</string>
 </resources>

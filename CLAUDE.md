@@ -37,6 +37,8 @@
 ./build.sh
 ```
 - Serve Java (JDK 17 o più recente), `python3`, `zip`, `unzip`, `curl`.
+- Serve anche `tools/MG4Store.apk` (escluso da git): l'ultimo `MG4Store-<versione>.apk` del repository Store
+  (`apk/store/`), con la firma platform del launcher. Senza, `build.sh` si ferma e dice da dove prenderlo.
 - La versione viene letta da `version.properties`.
 - Se mancano `tools/android.jar` o `tools/d8.jar`, `build.sh` li scarica da dl.google.com
   (piattaforma Android API 28 `platform-28_r06` e R8/D8 8.5.35 da Google Maven) e controlla l'hash SHA-256.
@@ -45,5 +47,8 @@
 - Se manca il token (né `tools/log-token.txt` né `MG4_LOG_TOKEN`), compila lo stesso ma avvisa
   che l'APK non invierà i log.
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
-- L'APK esce in `build/MG4Launcher-<VERSION_NAME>.apk` (la cartella `build/` è esclusa da git).
+- L'APK esce in `build/MG4Launcher-<VERSION_NAME>.apk` (la cartella `build/` è esclusa da git), con accanto il suo `.sha256`.
   Va copiato in `releases/` solo per una nuova versione, e solo con l'ok di Ernesto.
+- Dalla 1.4.1 il launcher rifiuta un aggiornamento se `releases/latest.json` non ha lo `sha256` giusto: `build.sh` lo
+  scrive da solo in `latest.json` quando l'APK indicato è già in `releases/` (alla pubblicazione: copiare l'APK, scrivere
+  latest.json, rilanciare `./build.sh`).

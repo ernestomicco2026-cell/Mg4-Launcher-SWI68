@@ -533,6 +533,37 @@ public final class Prefs {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
     }
 
+    /** 1.4.1 (punto 8): «Tema delle feste»: automatico (di serie), acceso, spento. */
+    public String holidayTheme() {
+        String v = sp.getString("temaFeste", Festive.AUTO);
+        return Festive.ON.equals(v) || Festive.OFF.equals(v) ? v : Festive.AUTO;
+    }
+
+    public void setHolidayTheme(String v) {
+        sp.edit().putString("temaFeste", v).apply();
+    }
+
+    /** 1.4.1 (punto 8): «Neve che scende», accesa di serie. */
+    public boolean holidaySnow() {
+        return sp.getBoolean("temaFesteNeve", true);
+    }
+
+    public void setHolidaySnow(boolean b) {
+        sp.edit().putBoolean("temaFesteNeve", b).apply();
+    }
+
+    /** 1.4.1 (punto 3, SWI68 #65): «Scorrimento dall'alto al centro»: tendina (di serie) o clima. */
+    public static final String TOP_CENTER_PANEL = "tendina", TOP_CENTER_CLIMA = "clima";
+
+    public String topCenter() {
+        String v = sp.getString("altoCentro", TOP_CENTER_PANEL);
+        return TOP_CENTER_CLIMA.equals(v) ? TOP_CENTER_CLIMA : TOP_CENTER_PANEL;
+    }
+
+    public void setTopCenter(String v) {
+        sp.edit().putString("altoCentro", TOP_CENTER_CLIMA.equals(v) ? TOP_CENTER_CLIMA : TOP_CENTER_PANEL).apply();
+    }
+
     /** 1.3.9 (punto 1): «Nel riquadro mostra solo la mappa (senza la barra di CarPlay)», spenta di serie. */
     public boolean projBarCrop() {
         return sp.getBoolean("riquadroSenzaBarra", false);
@@ -540,15 +571,6 @@ public final class Prefs {
 
     public void setProjBarCrop(boolean b) {
         sp.edit().putBoolean("riquadroSenzaBarra", b).apply();
-    }
-
-    /** 1.4.0 (punto 2b): «Adattamento nel riquadro» scelto a mano (TileFit.FILL/WHOLE/STRETCH), -1 = mai scelto. */
-    public int fitMode() {
-        return sp.getInt("riquadroAdatta", -1);
-    }
-
-    public void setFitMode(int m) {
-        sp.edit().putInt("riquadroAdatta", m).apply();
     }
 
     /** 1.3.8 (punto 4C): «Richiudi la tendina del clima quando scende da sola», sperimentale, spenta di serie. */

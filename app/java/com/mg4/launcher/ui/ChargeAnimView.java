@@ -384,7 +384,7 @@ public final class ChargeAnimView extends View {
                         return;
                     }
                 }
-                long next = t0 + (long) (++ticks) * FRAME_MS;
+                long next = t0 + ++ticks * FRAME_MS;
                 p.h.postAtTime(this, Math.max(next, SystemClock.uptimeMillis() + 1));
             }
 

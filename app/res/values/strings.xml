@@ -667,7 +667,7 @@
     <string name="news_v108_3" formatted="false">No more \"Always / Just once\" question · radio no longer starts under Android Auto · Playing app source</string>
     <string name="news_v109_1" formatted="false">The original 360 camera is always restored if another app had disabled it</string>
     <string name="heat_refused" formatted="false">The car did not accept the command: you can change it in the original app</string>
-    <string name="aa_panel" formatted="false">Android Auto in the map panel</string>
+    <string name="aa_panel" formatted="false">Android Auto / CarPlay in the map panel</string>
     <string name="aa_panel_sub" formatted="false">With the phone connected, shows Android Auto (or CarPlay) in the map panel; a tap opens it full screen. Never during a call or in reverse.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto or CarPlay in the panel, from the launcher. MG4Link: the Android Auto map provided by MG4Link. A tap opens full screen; never during a call or in reverse.</string>
     <string name="aa_panel_launcher" formatted="false">Launcher</string>
@@ -963,11 +963,6 @@
     <string name="news_v139_3" formatted="false">Default navigator: «Other app…» now also lists CarPlay / Android Auto apps (like MG4CPlay) and «Show all apps»</string>
     <string name="news_v139_4" formatted="false">New «ADB debugging» item in Settings → System (with the MG4 ADB app). In reverse the backup camera comes after 1.5 seconds</string>
     <string name="chk_reverse_start" formatted="false">Camera never covered by the launcher</string>
-    <string name="set_fit" formatted="false">Fit in the panel</string>
-    <string name="set_fit_sub" formatted="false">How CarPlay and Android Auto sit in the map panel</string>
-    <string name="fit_fill" formatted="false">Fill</string>
-    <string name="fit_whole" formatted="false">Whole</string>
-    <string name="fit_stretch" formatted="false">Stretch</string>
     <string name="prf_auto_applied">Profile %d applied</string>
     <string name="prf_auto_rest">Profile %d: the rest at the first stop</string>
     <string name="prf_rest_manual" formatted="false">Applied; the rest at the first stop in P</string>
@@ -981,4 +976,26 @@
     <string name="news_v140_2" formatted="false">CarPlay and Android Auto fill the map panel. In Media and navigation you can choose Fill, Whole or Stretch</string>
     <string name="news_v140_3" formatted="false">The start-up profile is applied while driving too; settings that need the car stopped are applied at the first stop in P</string>
     <string name="news_v140_4" formatted="false">Tyre temperature on the home screen: new option, off by default. The CarPlay track bar no longer jumps back to zero</string>
+    <string name="proj_connecting" formatted="false">Connecting…</string>
+    <string name="gest_top_center" formatted="false">Swipe down from the top centre</string>
+    <string name="gest_top_center_sub" formatted="false">The middle third of the top edge opens the panel or the climate; the sides keep the panel</string>
+    <string name="gest_top_center_panel" formatted="false">Quick panel</string>
+    <string name="gest_top_center_clima" formatted="false">Climate</string>
+    <string name="holiday_greeting" formatted="false">Happy holidays</string>
+    <string name="set_holiday" formatted="false">Holiday theme</string>
+    <string name="holiday_auto" formatted="false">Automatic</string>
+    <string name="holiday_on" formatted="false">On</string>
+    <string name="holiday_off" formatted="false">Off</string>
+    <string name="holiday_from" formatted="false">Turns on from 8 December</string>
+    <string name="holiday_until" formatted="false">On until 6 January</string>
+    <string name="holiday_clock" formatted="false">Waiting for the car clock to be set</string>
+    <string name="holiday_snow" formatted="false">Falling snow</string>
+    <string name="holiday_snow_sub" formatted="false">Stops when driving above 5 km/h, during calls and in reverse</string>
+    <string name="chk_holiday" formatted="false">Holiday theme</string>
+    <string name="news_v141_1" formatted="false">CarPlay and Android Auto in the map panel have the right shape: the whole map on top, the music with its controls below</string>
+    <string name="news_v141_2" formatted="false">Holiday theme until 6 January (Settings → Look and language)</string>
+    <string name="news_v141_3" formatted="false">Swiping down from the top centre can open the climate (Settings → Gestures); the quick panel opens more easily</string>
+    <string name="news_v141_4" formatted="false">Day/night theme faster at dawn and dusk, without switching back and forth</string>
+    <string name="news_v141_5" formatted="false">The Wi-Fi tile in the quick panel no longer disappears; the SAIC side bar stays in the original launcher</string>
+    <string name="news_v141_6" formatted="false">Safety: in reverse the camera always comes back in front, even if Android brings back the launcher or another app</string>
 </resources>

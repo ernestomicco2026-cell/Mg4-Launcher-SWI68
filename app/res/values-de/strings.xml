@@ -667,7 +667,7 @@
     <string name="news_v108_3" formatted="false">Keine Frage „Immer / Nur einmal“ mehr · Radio startet nicht mehr unter Android Auto · Quelle Wiedergabe-App</string>
     <string name="news_v109_1" formatted="false">Die originale 360-Kamera ist immer wieder verfügbar, wenn eine andere App sie ausgeschaltet hatte</string>
     <string name="heat_refused" formatted="false">Das Auto hat den Befehl nicht angenommen: du kannst es in der Original-App ändern</string>
-    <string name="aa_panel" formatted="false">Android Auto im Kartenfeld</string>
+    <string name="aa_panel" formatted="false">Android Auto / CarPlay im Kartenfeld</string>
     <string name="aa_panel_sub" formatted="false">Bei verbundenem Telefon zeigt es Android Auto (oder CarPlay) im Kartenfeld; ein Tippen öffnet es im Vollbild. Nie während eines Anrufs oder im Rückwärtsgang.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto oder CarPlay im Feld, vom Launcher. MG4Link: die Android-Auto-Karte von MG4Link. Ein Tippen öffnet das Vollbild; nie während eines Anrufs oder im Rückwärtsgang.</string>
     <string name="aa_panel_launcher" formatted="false">Vom Launcher</string>
@@ -963,11 +963,6 @@
     <string name="news_v139_3" formatted="false">Standard-Navigation: unter «Andere App…» stehen jetzt auch CarPlay-/Android-Auto-Apps (wie MG4CPlay) und «Alle Apps zeigen»</string>
     <string name="news_v139_4" formatted="false">Neuer Punkt «ADB-Debugging» unter Einstellungen → System (mit der App MG4 ADB). Im Rückwärtsgang kommt die Ersatzkamera nach 1,5 Sekunden</string>
     <string name="chk_reverse_start" formatted="false">Kamera nie vom Launcher verdeckt</string>
-    <string name="set_fit" formatted="false">Anpassung in der Kachel</string>
-    <string name="set_fit_sub" formatted="false">Wie CarPlay und Android Auto in der Kartenkachel erscheinen</string>
-    <string name="fit_fill" formatted="false">Füllen</string>
-    <string name="fit_whole" formatted="false">Ganz</string>
-    <string name="fit_stretch" formatted="false">Strecken</string>
     <string name="prf_auto_applied">Profil %d angewendet</string>
     <string name="prf_auto_rest">Profil %d: der Rest beim ersten Halt</string>
     <string name="prf_rest_manual" formatted="false">Angewendet; der Rest beim ersten Halt in P</string>
@@ -981,4 +976,26 @@
     <string name="news_v140_2" formatted="false">CarPlay und Android Auto füllen die Kartenkachel. Unter Medien und Navigation: Füllen, Ganz oder Strecken</string>
     <string name="news_v140_3" formatted="false">Das Startprofil wird auch während der Fahrt angewendet; Einstellungen, die den Stillstand brauchen, beim ersten Halt in P</string>
     <string name="news_v140_4" formatted="false">Reifentemperatur auf dem Startbildschirm: neue Option, standardmäßig aus. Die CarPlay-Titelleiste springt nicht mehr auf null</string>
+    <string name="proj_connecting" formatted="false">Verbinden…</string>
+    <string name="gest_top_center" formatted="false">Von oben in der Mitte wischen</string>
+    <string name="gest_top_center_sub" formatted="false">Das mittlere Drittel des oberen Rands öffnet das Panel oder die Klimaanlage; an den Seiten bleibt das Panel</string>
+    <string name="gest_top_center_panel" formatted="false">Schnellbereich</string>
+    <string name="gest_top_center_clima" formatted="false">Klima</string>
+    <string name="holiday_greeting" formatted="false">Frohe Festtage</string>
+    <string name="set_holiday" formatted="false">Festtags-Design</string>
+    <string name="holiday_auto" formatted="false">Automatisch</string>
+    <string name="holiday_on" formatted="false">Ein</string>
+    <string name="holiday_off" formatted="false">Aus</string>
+    <string name="holiday_from" formatted="false">Schaltet sich ab dem 8. Dezember ein</string>
+    <string name="holiday_until" formatted="false">Eingeschaltet bis 6. Januar</string>
+    <string name="holiday_clock" formatted="false">Wartet auf die richtige Uhrzeit des Autos</string>
+    <string name="holiday_snow" formatted="false">Fallender Schnee</string>
+    <string name="holiday_snow_sub" formatted="false">Stoppt bei Fahrt über 5 km/h, bei Anrufen und im Rückwärtsgang</string>
+    <string name="chk_holiday" formatted="false">Festtags-Design</string>
+    <string name="news_v141_1" formatted="false">CarPlay und Android Auto im Kartenfeld haben die richtige Form: oben die ganze Karte, darunter die Musik mit den Tasten</string>
+    <string name="news_v141_2" formatted="false">Festtags-Design bis 6. Januar (Einstellungen → Aussehen und Sprache)</string>
+    <string name="news_v141_3" formatted="false">Wischen von oben in der Mitte kann die Klima öffnen (Einstellungen → Gesten); das Schnellmenü öffnet leichter</string>
+    <string name="news_v141_4" formatted="false">Tag/Nacht-Design schneller bei Sonnenauf- und -untergang, ohne Hin und Her</string>
+    <string name="news_v141_5" formatted="false">Die WLAN-Kachel im Schnellmenü verschwindet nicht mehr; die SAIC-Seitenleiste bleibt im Original-Launcher</string>
+    <string name="news_v141_6" formatted="false">Sicherheit: Im Rückwärtsgang kommt die Kamera immer wieder nach vorne, auch wenn Android den Launcher oder eine andere App zurückholt</string>
 </resources>

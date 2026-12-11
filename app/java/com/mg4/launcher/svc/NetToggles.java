@@ -120,9 +120,10 @@ public final class NetToggles {
             }
         }
         boolean ok = err == null && after == (on ? 1 : 0);
-        if (!ok) dead[kind] = true;
+        // 1.4.1 (punto 2, SWI68 #66): un comando rifiutato NON nasconde più la voce (prima restava nascosta fino al
+        // prossimo avvio: il riquadro Wi-Fi spariva). Chi chiama decide il ripiego (impostazioni di sistema)
         Diag.put("tendina.rete", NAMES[kind] + " · prima " + txt(before) + " · comando " + cmd + (err != null ? " (" + err + ")" : "")
-                + " · dopo " + txt(after) + " · " + (ok ? "ok" : "NON cambiato: voce nascosta fino al prossimo avvio"));
+                + " · dopo " + txt(after) + " · " + (ok ? "ok" : "NON cambiato: la voce resta"));
         return ok;
     }
 

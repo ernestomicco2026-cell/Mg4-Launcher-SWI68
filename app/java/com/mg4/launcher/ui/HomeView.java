@@ -101,6 +101,14 @@ public final class HomeView extends LinearLayout {
     private final Runnable hideTabs = this::hideTabsNow;
 
     /** 1.3.4: c'è un'app (o Android Auto / CarPlay) nel riquadro mappe visibile? */
+    private boolean stripHidTabs;
+
+    /** 1.4.1: la striscia della musica del riquadro B è sullo schermo (CarPlay/AA nel riquadro o MG4Link). */
+    private boolean stripShown() {
+        return mapShown() && tab == TAB_MAP && (aaWin != null && aaStrip != null && aaStrip.getVisibility() == VISIBLE
+                || aaTile != null && aaTile.getVisibility() == VISIBLE && tileStrip != null && tileStrip.getVisibility() == VISIBLE);
+    }
+
     private boolean appInMap() {
         return mapShown() && tab == TAB_MAP && (aaWin != null || mapWin != null && mapWin.getParent() != null
                 || aaTile != null && aaTile.getVisibility() == VISIBLE);
@@ -110,6 +118,21 @@ public final class HomeView extends LinearLayout {
     private void updateTabsAutoHide() {
         if (tabsBox == null || tabsHandle == null) return;
         removeCallbacks(hideTabs);
+        // 1.4.1 (punto 1, riquadro B): con la striscia della musica sotto la mappa l'interruttore Mappa/Media sta nella
+        // striscia; la fila della home, la linguetta e gli indicatori in alto a destra (sopra la mappa) si tolgono
+        boolean b = stripShown();
+        if (topRightBox != null) topRightBox.setVisibility(b ? INVISIBLE : VISIBLE);
+        if (b) {
+            stripHidTabs = true;
+            tabsBox.animate().cancel();
+            tabsBox.setVisibility(INVISIBLE);
+            tabsHandle.setVisibility(GONE);
+            return;
+        }
+        if (stripHidTabs) {
+            stripHidTabs = false;
+            showTabsNow();
+        }
         if (appInMap()) {
             if (!tabsHidden) postDelayed(hideTabs, TABS_HIDE_MS);
         } else if (tabsHidden) {
@@ -239,6 +262,113 @@ public final class HomeView extends LinearLayout {
     /** 1.0.5: riquadro auto mostrato (altrimenti widget a scelta nel pannello sinistro). */
     private final boolean carShown;
 
+    // ---- 1.4.1 (punto 8): tema delle feste ------------------------------------------------------------------------------
+    private final boolean festive;
+    private View carPanelView, bottomBarView, carContentView;
+    private Festive.Snow snow;
+    private android.graphics.Bitmap lightsL, lightsR;
+    private final android.graphics.Rect fr = new android.graphics.Rect(), fr2 = new android.graphics.Rect();
+    private int snowCheck;
+    private boolean snowOk, snowRunning;
+    private static volatile boolean festiveShown, homeBuilt;
+
+    /** Per verifica.temaFeste: la home costruita per ultima ha il tema delle feste. */
+    static boolean festiveShown() {
+        return festiveShown;
+    }
+
+    static boolean homeBuilt() {
+        return homeBuilt;
+    }
+
+    /** La neve può scendere: home sullo schermo, niente chiamata né retromarcia, ferma o sotto i 5 km/h. */
+    private boolean snowAllowed() {
+        if (!prefs.holidaySnow() || !isShown() || getWindowVisibility() != VISIBLE) return false;
+        VehicleClient.State v = lastVehicle;
+        if (v != null && (v.gearRaw == 2 || !Float.isNaN(v.speedKmh) && v.speedKmh > Festive.STOP_KMH)) return false;
+        return !inCall();
+    }
+
+    /** Rettangolo di una vista discendente nelle coordinate della home. */
+    private boolean rectOf(View v, android.graphics.Rect out) {
+        if (v == null || v.getVisibility() != VISIBLE || v.getWidth() == 0) return false;
+        out.set(0, 0, v.getWidth(), v.getHeight());
+        try {
+            offsetDescendantRectToMyCoords(v, out);
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private android.graphics.Bitmap lightsBitmap(android.graphics.Bitmap old, int w) {
+        int h = dp(44);
+        if (old != null && old.getWidth() == w) return old;
+        if (old != null) old.recycle();
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(Math.max(1, w), h, android.graphics.Bitmap.Config.ARGB_8888);
+        Festive.drawLights(new android.graphics.Canvas(b), new android.graphics.Rect(0, 0, w, h), getResources().getDisplayMetrics().density, t.day);
+        return b;
+    }
+
+    /**
+     * Decorazioni sopra la home già disegnata: lucine sul bordo alto dei pannelli (quella del pannello di destra no con
+     * un'app o CarPlay/AA nel riquadro mappe), due fiocchi sulla barra in basso, neve che scende.
+     */
+    @Override
+    protected void dispatchDraw(android.graphics.Canvas cv) {
+        super.dispatchDraw(cv);
+        if (!festive) return;
+        float d = getResources().getDisplayMetrics().density;
+        // mai sopra una telecamera: con la telecamera degli indicatori nel riquadro auto, niente lucine e niente neve lì
+        boolean camL = carContentView != null && carContentView.getAlpha() < 0.99f;
+        android.graphics.Rect camRect = null;
+        if (rectOf(carPanelView, fr)) {
+            if (camL) camRect = new android.graphics.Rect(fr);
+            else {
+                lightsL = lightsBitmap(lightsL, fr.width());
+                cv.drawBitmap(lightsL, fr.left, fr.top, null);
+            }
+        }
+        boolean appMap = appInMap();
+        if (!appMap && rectOf(right, fr)) {
+            lightsR = lightsBitmap(lightsR, fr.width());
+            cv.drawBitmap(lightsR, fr.left, fr.top, null);
+        }
+        if (rectOf(bottomBarView, fr2)) {
+            int col = t.day ? 0xFF8FA3B8 : 0xFFE8EEF5;
+            Festive.drawFlake(cv, getWidth() * 0.29f, fr2.top + dp(2), dp(9), col);
+            Festive.drawFlake(cv, getWidth() * 0.885f, fr2.top + dp(2), dp(9), col);
+        }
+        if (!prefs.holidaySnow()) return;
+        if (snowCheck-- <= 0) {
+            snowCheck = 15;   // le condizioni si rileggono due volte al secondo
+            snowOk = snowAllowed();
+        }
+        if (snow == null) snow = new Festive.Snow(Festive.MAX_FLAKES, t.day);
+        snow.size(getWidth(), getHeight(), d);
+        if (!snowOk) {
+            snow.pause();
+            snowRunning = false;
+            return;
+        }
+        snow.step(SystemClock.uptimeMillis());
+        snow.draw(cv, new android.graphics.Rect[]{appMap && rectOf(right, fr) ? fr : null, camRect});
+        snowRunning = true;
+        postInvalidateDelayed(Festive.FRAME_MS);
+    }
+
+    /** La neve ferma riparte (fine della chiamata, auto ferma, ritorno alla home). */
+    private void wakeSnow() {
+        if (!festive || snowRunning || !prefs.holidaySnow()) return;
+        snowCheck = 0;
+        if (snowAllowed()) invalidate();
+    }
+
+    /** Per la misura del consumo nel simulatore: {fotogrammi, ns}. */
+    long[] snowStats() {
+        return snow == null ? new long[]{0, 0} : new long[]{snow.frames, snow.nanos};
+    }
+
     public HomeView(Context c, Theme t, Prefs prefs, Host host, VehicleClient vehicle, MediaClient media, NavClient nav) {
         super(c);
         this.t = t;
@@ -259,11 +389,15 @@ public final class HomeView extends LinearLayout {
         sysIndicator = CarFeatures.hasSystemLightIndicator(c) || carRhd;
         big = prefs.bigBar();
         carShown = prefs.carPanel();
+        festive = Festive.active(c, prefs);   // 1.4.1 (punto 8)
+        festiveShown = festive;
+        homeBuilt = true;
 
         LinearLayout top = Ui.row(c);
         top.setGravity(Gravity.FILL_VERTICAL);
         addView(top, Ui.lpWeight(LayoutParams.MATCH_PARENT, 0, 1f));
         View carPanel = buildCarPanel(c);
+        carPanelView = carPanel;
         right = buildRightPanel(c);
         if (!rhd) {
             top.addView(carPanel, new LayoutParams(dp(720), LayoutParams.MATCH_PARENT));
@@ -273,7 +407,9 @@ public final class HomeView extends LinearLayout {
             top.addView(right, Ui.lpWeight(0, LayoutParams.MATCH_PARENT, 1f));
             top.addView(carPanel, Ui.margins(new LayoutParams(dp(720), LayoutParams.MATCH_PARENT), dp(16), 0, 0, 0));
         }
-        addView(buildBottomBar(c), Ui.margins(new LayoutParams(LayoutParams.MATCH_PARENT, big ? dp(BIG_BAR) : tp(100)), 0, dp(14), 0, 0));
+        bottomBarView = buildBottomBar(c);
+        addView(bottomBarView, Ui.margins(new LayoutParams(LayoutParams.MATCH_PARENT, big ? dp(BIG_BAR) : tp(100)), 0, dp(14), 0, 0));
+        if (festive) setWillNotDraw(false);
 
         applyCarLook();
         selectTab(TAB_MEDIA, false);
@@ -312,6 +448,7 @@ public final class HomeView extends LinearLayout {
 
     private View buildCarPanel(Context c) {
         LinearLayout p = Ui.column(c);
+        carContentView = p;   // 1.4.1: con la telecamera degli indicatori sopra (contenuto sfumato) niente decorazioni
         p.setBackground(Ui.pressable(c, t.panel, 24, t));
         p.setPadding(dp(32), dp(28), dp(32), dp(24));
         p.setClickable(true);
@@ -346,6 +483,7 @@ public final class HomeView extends LinearLayout {
         batRow.setGravity(Gravity.CENTER_VERTICAL);
         battery = new Bars.Progress(c);
         battery.setColors(t.track, t.battery);
+        if (festive) battery.setStripes(Festive.RED, Festive.GREEN, dp(14));   // 1.4.1 (punto 8e)
         batRow.addView(battery, Ui.lpWeight(0, dp(8), 1));
         socTv = Ui.text(c, "—", 32, t.text, Ui.MEDIUM);   // 0.8.6-beta: più grande (era 24)
         batRow.addView(socTv, Ui.margins(Ui.lp(-2, -2), dp(16), 0, 0, 0));
@@ -376,6 +514,8 @@ public final class HomeView extends LinearLayout {
         outRow.setGravity(Gravity.CENTER_VERTICAL);
         outTv = Ui.oneLine(Ui.text(c, "", 26, t.text, Ui.REGULAR));
         outRow.addView(outTv);
+        // 1.4.1 (punto 8d): alberello accanto alla temperatura esterna
+        if (festive) outRow.addView(Festive.tree(c), Ui.margins(new LayoutParams(dp(26), dp(40)), dp(30), 0, 0, 0));
         // 1.3.0 (punto 4): parola del meteo dopo la temperatura, colore secondario come nell'immagine di riferimento
         wxTv = Ui.oneLine(Ui.text(c, "", 20, t.sub, Ui.REGULAR));
         wxTv.setVisibility(GONE);
@@ -394,6 +534,7 @@ public final class HomeView extends LinearLayout {
         p.addView(status, Ui.margins(new LayoutParams(-1, -2), 0, dp(14), 0, 0));
 
         car = new CarView(c);
+        car.setFestive(festive);   // 1.4.1 (punto 8c): neve sul tetto e velo bianco sotto le ruote
         if (carShown) {
             // 1.0.4 (punto F): l'animazione di ricarica sta sopra l'auto, nello stesso riquadro
             FrameLayout carFrame = new FrameLayout(c);
@@ -912,6 +1053,7 @@ public final class HomeView extends LinearLayout {
         }
         boolean revBefore = wasReverse;
         lastVehicle = s;
+        wakeSnow();   // 1.4.1 (punto 8)
         checkReverseCamera(s);
         // 1.1.0: con la retromarcia AA nel riquadro si chiude, e si riapre quando la si toglie
         if (revBefore != wasReverse) {
@@ -1079,6 +1221,9 @@ public final class HomeView extends LinearLayout {
             sideDate.setText(longDate(now));
         }
         if (dateTv != null && dateTv.getVisibility() == VISIBLE) dateTv.setText(shortDate(now));
+        // 1.4.1 (punto 8): il tema delle feste comincia o finisce (8 dicembre, 7 gennaio, orologio messo a posto)
+        if (Festive.active(getContext(), prefs) != festive) com.mg4.launcher.MainActivity.rebuildIfFront("tema delle feste");
+        else wakeSnow();
     }
 
     /** "Ven 16 ott" nella lingua scelta (giorno e mese abbreviati, senza punti). */
@@ -1226,6 +1371,15 @@ public final class HomeView extends LinearLayout {
         connBars.setColors(t.text, t.track);
         connRow.addView(connBars, Ui.margins(new LayoutParams(dp(22), dp(18)), dp(5), 0, 0, dp(2)));
         connRow.setVisibility(GONE);
+        // 1.4.1 (punto 8g): «Buone feste» in oro nella fascia in alto a destra
+        if (festive) {
+            LinearLayout greet = Ui.row(c);
+            greet.setGravity(Gravity.CENTER_VERTICAL);
+            greet.addView(Festive.star(c), new LayoutParams(dp(22), dp(22)));
+            greet.addView(Ui.oneLine(Ui.text(c, L.s(R.string.holiday_greeting), 22, Festive.GOLD, Ui.MEDIUM)),
+                    Ui.margins(new LayoutParams(-2, -2), dp(10), 0, 0, 0));
+            topRight.addView(greet, Ui.margins(new LayoutParams(-2, tp(SRC_H)), 0, 0, dp(28), 0));
+        }
         topRight.addView(connRow, new LayoutParams(-2, tp(SRC_H)));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         lp.setMargins(0, dp(20), dp(20), 0);
@@ -1316,6 +1470,7 @@ public final class HomeView extends LinearLayout {
         FrameLayout f = new FrameLayout(c);
         mapFrame = f;
         aaTile = null;
+        tileStrip = null;   // 1.4.1
         mapWin = null;   // 1.3.4
         tabsHidden = false;
         Bars.MapDecor decor = new Bars.MapDecor(c);
@@ -1450,7 +1605,14 @@ public final class HomeView extends LinearLayout {
                     media.openProjection();
                 }
             });
-            f.addView(aaTile, new FrameLayout.LayoutParams(-1, -1));
+            f.addView(aaTile, new FrameLayout.LayoutParams(-1, -1, Gravity.TOP));
+            // 1.4.1 (punto 1, riquadro B): MG4Link riceve la misura della mappa B (larga quanto il pannello, con la forma
+            // dello schermo dell'auto) e ci disegna già in quella forma; sotto, la striscia della musica
+            tileStrip = newStrip(c, () -> media.openProjection());
+            tileStrip.setClickable(true);
+            tileStrip.setVisibility(GONE);
+            f.addView(tileStrip, new FrameLayout.LayoutParams(-1, 1, Gravity.BOTTOM));
+            f.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> layoutTileB(r - l, b - tp));
             updateAaSource(media.last());
         }
         // pannello stretto (guida a destra, comandi grandi): il riquadro non esce dal pannello
@@ -1491,6 +1653,7 @@ public final class HomeView extends LinearLayout {
                 break;
             }
         }
+        if (tileStrip != null) tileStrip.bringToFront();   // 1.4.1: la striscia sopra l'etichetta e l'arrivo
         return f;
     }
 
@@ -1771,6 +1934,7 @@ public final class HomeView extends LinearLayout {
         ctr.addView(Ui.iconButton(c, t, R.drawable.ic_prev, t.text, t.chip, prevSz, Math.round(28 * cf), 32 * cf, L.s(R.string.previous), v -> media.skip(false)));
         FrameLayout play = Ui.iconButton(c, t, R.drawable.ic_pause, t.panel, t.text, playSz, Math.round(36 * cf), 42 * cf, L.s(R.string.play_pause), v -> media.playPause());
         playIcon = (ImageView) play.getChildAt(0);
+        if (festive) play.setForeground(Festive.goldRing(c, 999));   // 1.4.1 (punto 8f): cerchio dorato
         int gap = dp(Ui.K > 1 ? 14 : 20);
         ctr.addView(play, Ui.margins(Ui.lp(tp(playSz), tp(playSz)), gap, 0, gap, 0));
         ctr.addView(Ui.iconButton(c, t, R.drawable.ic_next, t.text, t.chip, prevSz, Math.round(28 * cf), 32 * cf, L.s(R.string.next), v -> media.skip(true)));
@@ -2022,6 +2186,7 @@ public final class HomeView extends LinearLayout {
             boolean on = src == selected;
             // 1.0.4: ogni pulsante ha il suo fondo (chip) e un bordo leggero (track); quello scelto resta pieno come prima
             b.setBackground(on ? Ui.round(t.text, dp(14)) : sourceBg());
+            b.setForeground(festive && on ? Festive.goldRing(getContext(), dp(14)) : null);   // 1.4.1 (punto 8f)
             b.setTextColor(on ? t.panel : t.text);
             boolean compact = srcCompact;
             b.setText(compact && !on ? "" : sourceLabel(src));
@@ -2309,7 +2474,10 @@ public final class HomeView extends LinearLayout {
                     com.mg4.launcher.svc.AaConnect.tileFailed("non partita o errore");   // 1.3.7 (punto 8C)
                     post(() -> {
                         if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
-                        if (aaWin == w[0]) aaWin = null;
+                        if (aaWin == w[0]) {
+                            aaWin = null;
+                            aaStrip = null;
+                        }
                         updateTabsAutoHide();   // 1.3.4
                         aaRetryAt[ty] = SystemClock.uptimeMillis() + 30_000;
                         if (++aaFails[ty] >= 3 && !aaSuspended[ty]) {
@@ -2329,7 +2497,10 @@ public final class HomeView extends LinearLayout {
                 @Override
                 public void openFull() {
                     if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
-                    if (aaWin == w[0]) aaWin = null;
+                    if (aaWin == w[0]) {
+                        aaWin = null;
+                        aaStrip = null;
+                    }
                     updateTabsAutoHide();   // 1.3.4
                     media.openProjection();
                 }
@@ -2341,7 +2512,10 @@ public final class HomeView extends LinearLayout {
                 @Override
                 public void movedToMain() {
                     if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
-                    if (aaWin == w[0]) aaWin = null;
+                    if (aaWin == w[0]) {
+                        aaWin = null;
+                        aaStrip = null;
+                    }
                     updateTabsAutoHide();
                     com.mg4.launcher.svc.AaConnect.userOpened();
                     String want = MediaClient.projectionComponent(m.deviceType).getPackageName();
@@ -2356,18 +2530,78 @@ public final class HomeView extends LinearLayout {
                         post(() -> media.openProjection());
                     }), 1500);
                 }
+                /** 1.4.1: la striscia della musica è comparsa o sparita (mappa a tutta altezza). */
+                @Override
+                public void stripChanged() {
+                    post(HomeView.this::updateTabsAutoHide);
+                }
             }, MediaClient.projectionComponent(m.deviceType));
             aaWin = w[0];
+            // 1.4.1 (punto 1, riquadro B): la striscia della musica sotto la mappa
+            aaStrip = newStrip(getContext(), () -> w[0].openFullFromStrip());
+            w[0].setStrip(aaStrip);
+            updateStrip(m);
             mapFrame.addView(aaWin, new FrameLayout.LayoutParams(-1, -1));
             updateTabsAutoHide();   // 1.3.4
         } else if (!want && aaWin != null) {
             NavWindow w = aaWin;
             aaWin = null;
+            aaStrip = null;
             w.release(reverse ? "retromarcia" : call ? "chiamata" : type < 0 ? "telefono scollegato" : !mapShown() ? "pannello mappe nascosto"
                     : getWindowVisibility() != VISIBLE ? "home non visibile" : "opzione spenta");
             if (w.getParent() != null) ((ViewGroup) w.getParent()).removeView(w);
             updateTabsAutoHide();   // 1.3.4
         }
+    }
+
+    /** 1.4.1 (punto 1): striscia della musica del riquadro B (CarPlay/AA del launcher) e di MG4Link. */
+    private MediaStrip aaStrip, tileStrip;
+    private String lastProjKey = "";
+
+    private MediaStrip newStrip(Context c, Runnable openFull) {
+        return new MediaStrip(c, t, prefs.pipTouchControl(), new MediaStrip.Actions() {
+            @Override
+            public void prev() {
+                media.skip(false);
+            }
+
+            @Override
+            public void playPause() {
+                media.playPause();
+            }
+
+            @Override
+            public void next() {
+                media.skip(true);
+            }
+
+            @Override
+            public void showMedia() {
+                selectTab(TAB_MEDIA, true);
+            }
+
+            @Override
+            public void openFull() {
+                openFull.run();
+            }
+        });
+    }
+
+    /** Contenuto della striscia: come il pannello Media (radio: logo e banda · frequenza; altro: copertina e artista). */
+    private void updateStrip(MediaClient.State m) {
+        if (m == null || aaStrip == null && tileStrip == null) return;
+        boolean radio = m.source == MediaClient.SRC_RADIO;
+        String sub;
+        if (radio) {
+            boolean dab = m.radioBand == MediaClient.BAND_DAB;
+            String band = dab ? "DAB+" : m.radioBand == MediaClient.BAND_AM ? "AM" : "FM";
+            sub = dab ? band + (m.radioUnit.isEmpty() ? "" : " · " + m.radioUnit) : band + (m.radioFreq.isEmpty() ? "" : " · " + m.radioFreq + " " + m.radioUnit);
+        } else {
+            sub = m.subtitle.isEmpty() ? sourceLabel(m.source) : m.subtitle;
+        }
+        String title = m.title.isEmpty() ? sourceLabel(m.source) : m.title;
+        android.graphics.Bitmap img = radio ? m.logo : m.art;
+        for (MediaStrip s : new MediaStrip[]{aaStrip, tileStrip}) if (s != null) s.set(title, sub, img, sourceIcon(m.source), m.playing);
     }
 
     /** 1.1.0: una delle due fonti di Android Auto nel riquadro è davvero attiva (MG4Link solo se ha il servizio). */
@@ -2387,6 +2621,7 @@ public final class HomeView extends LinearLayout {
         if (visibility == VISIBLE && media != null) post(() -> {
             updateAaWindow(media.last());
             updateAaSource(media.last());
+            wakeSnow();   // 1.4.1 (punto 8)
         });
     }
 
@@ -2401,6 +2636,48 @@ public final class HomeView extends LinearLayout {
         }
     }
 
+    private String lastTileB = "";
+
+    /**
+     * 1.4.1: misura della mappa B per MG4Link nel pannello fw×fh: larghezza del pannello, altezza con la forma dello schermo
+     * dell'auto; se sotto non resta spazio per la striscia, la mappa prende tutto il pannello come prima.
+     */
+    private void layoutTileB(int fw, int fh) {
+        if (aaTile == null || tileStrip == null || fw <= 0 || fh <= 0) return;
+        android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+        int sw = 1920, sh = 720;
+        try {
+            ((android.view.WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
+            if (dm.widthPixels > 0 && dm.heightPixels > 0) {
+                sw = Math.max(dm.widthPixels, dm.heightPixels);
+                sh = Math.min(dm.widthPixels, dm.heightPixels);
+            }
+        } catch (Throwable ignored) {
+        }
+        TileFit.Result r = TileFit.fit(fw, fh, sw, sh, 0, 0, sw, sh, dp(NavWindow.MIN_STRIP_DP));
+        int mapH = r.stripH > 0 ? r.mapH : fh;
+        FrameLayout.LayoutParams al = (FrameLayout.LayoutParams) aaTile.getLayoutParams();
+        FrameLayout.LayoutParams sl = (FrameLayout.LayoutParams) tileStrip.getLayoutParams();
+        int stripH = Math.max(1, fh - mapH);
+        if (al.height == mapH && sl.height == stripH) return;
+        al.height = mapH;
+        sl.height = stripH;
+        tileB = r.stripH > 0;
+        post(() -> {
+            aaTile.setLayoutParams(al);
+            tileStrip.setLayoutParams(sl);
+            updateAaSource(media.last());
+        });
+        String txt = "riquadro B per MG4Link: mappa " + fw + "×" + mapH + " (forma dello schermo " + sw + "×" + sh + ") · striscia "
+                + (r.stripH > 0 ? stripH + " px" : "no (mappa a tutta altezza)");
+        if (!txt.equals(lastTileB)) {
+            lastTileB = txt;
+            com.mg4.launcher.svc.Diag.putSettled("mappa.aa", txt);
+        }
+    }
+
+    private boolean tileB;
+
     /** patch 1.0.9-aa: attiva la mappa Android Auto solo con il telefono collegato e il pannello mappe visibile. */
     private void updateAaSource(MediaClient.State m) {
         if (aaTile == null) return;
@@ -2412,6 +2689,11 @@ public final class HomeView extends LinearLayout {
         boolean reverse = v != null && v.gearRaw == 2;
         boolean want = prefs.aaMap() && m != null && m.deviceType == MediaClient.DEV_AAUTO && mapShown() && !inCall() && !reverse;
         aaTile.shown(want);
+        if (tileStrip != null) {
+            int sv = want && tileB ? VISIBLE : GONE;
+            if (tileStrip.getVisibility() != sv) tileStrip.setVisibility(sv);
+            if (want) updateStrip(m);
+        }
         updateTabsAutoHide();   // 1.3.4
     }
 
@@ -2420,6 +2702,16 @@ public final class HomeView extends LinearLayout {
         appLabel = m.appLabel;
         updateAaWindow(m);
         updateAaSource(m);
+        updateStrip(m);   // 1.4.1
+        // 1.4.1 (punto 1): cambio di stato della proiezione (telefono, sorgente): la parte utile si rimisura
+        String pk = m.deviceType + "/" + m.source + "/" + isProjection(m.source);
+        if (!pk.equals(lastProjKey)) {
+            boolean had = !lastProjKey.isEmpty();
+            lastProjKey = pk;
+            if (had) NavWindow.remeasureActive("stato della proiezione cambiato");
+        }
+        // 1.4.1 (punto 7): studio in sola lettura del quadro, una volta per avvio con il telefono collegato
+        if (m.deviceType == MediaClient.DEV_AAUTO || m.deviceType == MediaClient.DEV_CARPLAY) com.mg4.launcher.svc.ClusterStudy.maybeRun(getContext());
         showSources(m);
         if (!m.title.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno

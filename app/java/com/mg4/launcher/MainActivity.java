@@ -80,6 +80,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             return;
         }
         com.mg4.launcher.svc.BlackBox.start(this);   // 1.2.3: scatola nera (se il servizio di accessibilità non l'ha già avviata)
+        // 1.4.1 (punto 7): studio del quadro in sola lettura, una volta per avvio (dopo 20 s, a CarService collegato)
+        getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.ClusterStudy.atStart(this), 20_000);
         com.mg4.launcher.svc.Weather.start(this);    // 1.3.0 (punto 4): meteo accanto alla temperatura
         catalog = new AppCatalog(this);
         vehicle = new VehicleClient(this);
@@ -526,6 +528,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.4.1":
+                return new int[]{R.string.news_v141_6, R.string.news_v141_1, R.string.news_v141_2, R.string.news_v141_3, R.string.news_v141_4, R.string.news_v141_5};
             case "1.4.0":
                 return new int[]{R.string.news_v140_1, R.string.news_v140_2, R.string.news_v140_3, R.string.news_v140_4};
             case "1.3.9":
@@ -779,6 +783,17 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onResume();
         inFront = true;
         front = new java.lang.ref.WeakReference<>(this);
+        // 1.4.1 (punto 10a): con la leva in R il launcher non resta davanti (all'accensione Android lo rimette davanti da
+        // solo, è la home): si toglie subito e si chiede la telecamera
+        if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
+            boolean back;
+            try {
+                back = moveTaskToBack(true);
+            } catch (Throwable e) {
+                back = false;
+            }
+            com.mg4.launcher.svc.RetroNet.launcherResumedInReverse(this, back);
+        }
         // 1.3.2 (issue #57): se dopo la tendina restano dock o barra di stato, si rimette lo schermo intero
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(() -> runOnUiThread(this::forceFullscreen));
         // 1.3.2 (punto 2): domanda "Scarica ora / Aspetta il Wi-Fi" con i dati dell'auto, solo col launcher davanti

@@ -104,6 +104,12 @@ public final class ClusterModule {
         H.post(ClusterModule::tick);
     }
 
+    /** 1.4.1 (punto 7, studio): pagina del quadro adesso e come è stata letta, solo lettura. */
+    static Object[] tabNow() {
+        int t = readTab();
+        return new Object[]{t, tabHow};
+    }
+
     /** Pagina del quadro: CarService (proprietà), altrimenti CarVendorInstrumentClusterManager come l'app del quadro. */
     private static int readTab() {
         CarProps p = VehicleClient.carProps();

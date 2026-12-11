@@ -81,6 +81,71 @@ public final class CarView extends View {
         }
     };
 
+    /** 1.4.1 (punto 8c): tema delle feste: neve sul tetto e velo bianco sotto le ruote. */
+    private boolean festive;
+    private static float[] roofTop;
+    private static int roofFor = -1;
+    private final Paint snowPaint = new Paint(Paint.ANTI_ALIAS_FLAG), veilPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path snowPath = new android.graphics.Path();
+
+    public void setFestive(boolean on) {
+        if (on == festive) return;
+        festive = on;
+        invalidate();
+    }
+
+    /**
+     * Profilo alto dell'auto dall'immagine (prima riga non trasparente per colonna, in px della foto), calcolato una volta
+     * per colore. -1 = colonna vuota.
+     */
+    private static synchronized float[] roof(Bitmap b, int idx) {
+        if (roofTop != null && roofFor == idx) return roofTop;
+        int w = b.getWidth(), h = b.getHeight();
+        float[] top = new float[w];
+        int[] col = new int[h];
+        for (int x = 0; x < w; x++) {
+            b.getPixels(col, 0, 1, x, 0, 1, h);
+            top[x] = -1;
+            for (int y = 0; y < h; y++) if ((col[y] >>> 24) > 160) {
+                top[x] = y;
+                break;
+            }
+        }
+        roofTop = top;
+        roofFor = idx;
+        return top;
+    }
+
+    /** Neve sul tetto: le colonne vicine al punto più alto (la linea del tetto), con lo spessore che cala ai bordi. */
+    private void drawRoofSnow(Canvas c, float s, float left, float top) {
+        float[] rt = roof(body, bodyIdx);
+        float min = Float.MAX_VALUE;
+        for (float v : rt) if (v >= 0 && v < min) min = v;
+        if (min == Float.MAX_VALUE) return;
+        float lim = min + PHOTO_H * 0.07f;
+        int a = -1, z = -1;
+        for (int x = 0; x < rt.length; x++) if (rt[x] >= 0 && rt[x] <= lim) {
+            if (a < 0) a = x;
+            z = x;
+        }
+        if (a < 0 || z - a < 20) return;
+        snowPath.reset();
+        float th = 11;   // spessore al centro, in px della foto
+        int step = Math.max(1, (z - a) / 120);
+        snowPath.moveTo(left + a * s, top + rt[a] * s);
+        for (int x = a; x <= z; x += step) {
+            float u = (x - a) / (float) (z - a);
+            float k = (float) Math.sin(Math.PI * u);   // più spessa al centro
+            float bump = (float) Math.sin(x * 0.21) * 0.25f + 1;
+            snowPath.lineTo(left + x * s, top + (rt[x] - th * k * bump) * s);
+        }
+        for (int x = z; x >= a; x -= step) snowPath.lineTo(left + x * s, top + (rt[x] + 1) * s);
+        snowPath.close();
+        snowPaint.setColor(0xFFF7FAFD);
+        snowPaint.setShadowLayer(3 * s + 1, 0, 1, 0x40000000);
+        c.drawPath(snowPath, snowPaint);
+    }
+
     public CarView(Context c) {
         super(c);
         roofLayer.setColorFilter(new PorterDuffColorFilter(0xFF1A1B1E, PorterDuff.Mode.MULTIPLY));
@@ -213,8 +278,17 @@ public final class CarView extends View {
         c.drawCircle(w / 2f, cy, dw * 0.55f, floor);
         c.restore();
 
+        if (festive) {
+            // 1.4.1 (punto 8c): velo bianco sotto le ruote, sopra l'alone
+            veilPaint.setShader(new RadialGradient(w / 2f, cy, dw * 0.5f, 0x99FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+            c.save();
+            c.scale(1f, 0.07f, w / 2f, cy);
+            c.drawCircle(w / 2f, cy, dw * 0.5f, veilPaint);
+            c.restore();
+        }
         c.drawBitmap(body, null, dst, plain);
         if (blackRoof && roof != null) c.drawBitmap(roof, null, dst, roofLayer);
+        if (festive) drawRoofSnow(c, s, left, top);
         drawWheels(c, s, left, top);
         if (beamLevel >= 0) {
             // 1.3.5: posizione = solo fari e fanali, anabbaglianti = più il fascio, abbaglianti = fascio più lungo

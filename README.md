@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.4.0.apk"><img alt="Scarica / Download 1.4.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.4.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.4.1.apk"><img alt="Scarica / Download 1.4.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.4.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -39,8 +39,20 @@
 <p align="center"><img src="docs/home-1.0.4-ricarica.gif" alt="Home di MG4 Launcher SWI68 SAIC 1.0+ con l'animazione di ricarica (simulazione) · MG4 Launcher SWI68 SAIC 1.0+ home with the charging animation (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza e tempo restante accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power and time left next to the temperature</i></sub></p>
 
-<p align="center"><img src="docs/riquadro-1.4.0.png" alt="CarPlay e Android Auto nel riquadro mappe: Riempi, Intera, Allarga (simulazione) · CarPlay and Android Auto in the map panel: Fill, Whole, Stretch (mock-up)" width="100%"></p>
-<p align="center"><sub><b>Adattamento nel riquadro</b> (1.4.0): «Riempi» di serie, oppure «Intera» o «Allarga» · <i><b>Fit in the panel</b> (1.4.0): «Fill» by default, or «Whole» or «Stretch»</i></sub></p>
+<p align="center"><img src="docs/home-1.4.1-carplay.png" alt="Home con CarPlay nel riquadro mappe: mappa intera in alto, musica sotto (simulazione) · Home with CarPlay in the map panel: whole map on top, music below (mock-up)" width="100%"></p>
+<p align="center"><sub><b>CarPlay e Android Auto nel riquadro</b> (1.4.1): la mappa prende la forma dell'immagine, sotto la musica con i comandi e Mappa/Media · <i><b>CarPlay and Android Auto in the panel</b> (1.4.1): the map takes the shape of the picture, with the music, its controls and Map/Media below</i></sub></p>
+
+<p align="center"><img src="docs/home-1.4.1-feste.png" alt="Home con il tema delle feste, tema notte (simulazione) · Home with the holiday theme, night theme (mock-up)" width="100%"></p>
+<p align="center"><sub><b>Tema delle feste</b> (1.4.1): lucine, neve leggera, alberello e «Buone feste», dall'8 dicembre al 6 gennaio · <i><b>Holiday theme</b> (1.4.1): lights, light snow, a small tree and «Happy holidays», from 8 December to 6 January</i></sub></p>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.4.1-notte.png" alt="Impostazioni: tema delle feste, clima al centro, Android Auto / CarPlay nel riquadro (simulazione)" width="100%"><br>
+<sub>Impostazioni nuove (1.4.1), tema notte · <i>New settings (1.4.1), night theme</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.4.1-giorno.png" alt="Impostazioni nuove, tema giorno (simulazione)" width="100%"><br>
+<sub>Impostazioni nuove (1.4.1), tema giorno · <i>New settings (1.4.1), day theme</i></sub></td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -404,6 +416,27 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.4.1
+Sicurezza
+- Retromarcia: la rete di sicurezza non si arrende più dopo 3 tentativi. Finché la leva è in R e davanti non c'è una telecamera, la telecamera si rimette davanti ogni mezzo secondo, anche se Android rimette davanti il launcher (all'accensione) o un'altra app (CarPlay, Android Auto, home MG). Il launcher che torna davanti in R si toglie subito. La telecamera delle frecce si chiude appena arriva la R e non si apre in R
+- Aggiornamenti: l'APK scaricato deve avere lo sha256 scritto in latest.json, altrimenti non si installa
+
+Novità
+- CarPlay e Android Auto nel riquadro mappe prendono la forma dell'immagine: la mappa sta in alto, intera, senza bande, tagli né deformazioni; sotto c'è una striscia con la musica (copertina o logo, titolo, indietro / play / avanti) e l'interruttore Mappa/Media. Se l'immagine è meno larga, la mappa usa tutta l'altezza con bande ai lati. Le app di navigazione restano a riquadro intero
+- La parte utile si misura meglio: dal video di sistema e, se non torna, dai pixel (la fascia vuota in alto non si vede più). Finché non è misurata compare «Collegamento…», mai la fascia vuota. MG4Link riconosciuto e misura passata a MG4Link
+- La voce si chiama «Android Auto / CarPlay nel riquadro mappe»; tolta la scelta Riempi / Intera / Allarga (non serve più)
+- Tema delle feste (Impostazioni → Aspetto e lingua): Automatico di serie, dall'8 dicembre al 6 gennaio. Lucine sui pannelli, neve che scende (si ferma in marcia sopra i 5 km/h, in chiamata e in retromarcia), neve sul tetto dell'auto, alberello, barra della batteria a righe, bordo dorato, «Buone feste»
+- Gesti: «Scorrimento dall'alto al centro» può aprire il clima (MG4 Clima o l'originale); ai lati resta la tendina. Vale anche sopra CarPlay e Android Auto a tutto schermo
+
+Correzioni
+- Tendina dall'alto: il riquadro Wi-Fi non sparisce più se il comando non riesce (si aprono le impostazioni Wi-Fi). Nessun riquadro sparisce per un errore
+- Tendina dall'alto che a volte non scendeva: zona di partenza più alta sulla home, scorrimento breve accettato, gesto rimesso dopo un pannello di sistema
+- Barra laterale SAIC: con «Nascondi sempre il dock di sistema» resta nel launcher originale; il valore scritto da altre app si conserva
+- Tema giorno/notte: segue i fari in circa 5 s (prima più di un minuto), un solo passaggio all'alba e al tramonto, all'avvio parte dal tema dell'ultimo viaggio senza lampeggi, e se l'auto cambia il tema da sola il launcher non lo ribalta
+- Diagnostica: permessi spiegati quando il launcher è installato come app normale, telecamera spenta da MG4 Camera Mod non più segnata come errore, errori 502 del ponte dei log non più segnati come errore
+- Studio in sola lettura del quadro strumenti (schermi, zona libera, pagina, servizi dell'auto e di AllGo): solo log, niente disegnato sul quadro
+- Log più puliti (permesso dei sensori delle gomme negato scritto una volta sola); compilazione: il CLAUDE.md dice da dove prendere MG4 Store; tolto un test che non valeva per questa variante
 
 #### 1.4.0
 Sicurezza
@@ -1312,6 +1345,27 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.4.1
+Safety
+- Reverse: the safety net no longer gives up after 3 attempts. While the lever is in R and no camera is in front, the camera is brought back every half second, even if Android brings back the launcher (at start-up) or another app (CarPlay, Android Auto, MG home). A launcher that comes back in front in R leaves right away. The turn-signal camera closes as soon as R arrives and never opens in R
+- Updates: the downloaded APK must match the sha256 written in latest.json, otherwise it is not installed
+
+New
+- CarPlay and Android Auto in the map panel take the shape of the picture: the map sits on top, whole, with no bands, cuts or stretching; below there is a strip with the music (cover or logo, title, previous / play / next) and the Map/Media switch. If the picture is narrower, the map uses the full height with side bands. Navigation apps keep the whole panel
+- The useful area is measured better: from the system video and, if that does not add up, from the pixels (the empty band on top is gone). Until it is measured «Connecting…» is shown, never the empty band. MG4Link recognised and given the panel size
+- The option is now called «Android Auto / CarPlay in the map panel»; the Fill / Whole / Stretch choice is gone (no longer needed)
+- Holiday theme (Settings → Look and language): Automatic by default, from 8 December to 6 January. Lights on the panels, falling snow (stops when driving above 5 km/h, during calls and in reverse), snow on the car roof, a small tree, striped battery bar, golden border, «Happy holidays»
+- Gestures: «Swipe down from the top centre» can open the climate (MG4 Clima or the original); the sides keep the quick panel. Works over full-screen CarPlay and Android Auto too
+
+Fixes
+- Quick panel: the Wi-Fi tile no longer disappears when the command fails (the Wi-Fi settings open). No tile disappears because of an error
+- Quick panel that sometimes did not come down: taller start area on the home, short swipes accepted, gesture restored after a system panel
+- SAIC side bar: with «Always hide the system dock» it stays in the original launcher; values written by other apps are kept
+- Day/night theme: follows the headlights in about 5 s (before, over a minute), a single switch at dawn and dusk, starts with the theme of the last trip without flashing, and no longer reverses a change made by the car
+- Diagnostics: permissions explained when the launcher is installed as a normal app, camera turned off by MG4 Camera Mod no longer marked as an error, log relay 502 errors no longer marked as errors
+- Read-only study of the instrument cluster (screens, free area, page, car and AllGo services): log only, nothing drawn on the cluster
+- Cleaner logs (denied tyre sensor permission written only once); build: CLAUDE.md says where to get MG4 Store; removed a test that did not apply to this variant
 
 #### 1.4.0
 Safety

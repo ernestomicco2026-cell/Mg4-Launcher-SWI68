@@ -915,6 +915,7 @@ public final class VehicleClient {
         lightSwitchNow = lever == null ? -1 : lever;
         // 1.0.6 (issue #43): fari prima non leggibili (CarService non pronto) e ora sì: il tema si ridecide subito
         if (before < 0 && v >= 0) DayNight.redecideNow("fari leggibili (" + (v == 1 ? "accesi" : "spenti") + ")");
+        else if (before >= 0 && v >= 0 && before != v) DayNight.lightsChanged(v);   // 1.4.1 (punto 9a): il tema segue in ~5 s
         lightsDesc = "fonte " + src + " · anabbaglianti " + (beam == null ? "?" : beam) + " · posizione " + (side == null ? "?" : side)
                 + " · leva " + (lever == null ? "?" : lever) + " → " + (v == 1 ? "accesi" : v == 0 ? "spenti" : "non leggibili");
         Diag.put("luci.fari", lightsDesc);

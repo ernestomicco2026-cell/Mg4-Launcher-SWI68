@@ -1793,17 +1793,7 @@ public final class SettingsView extends FrameLayout {
                         com.mg4.launcher.svc.Diag.put("aa.avvio", "opzione al collegamento del telefono: " + (on ? "nel riquadro mappe" : "tutto schermo"));
                         reshow();
                     }), true));
-            // 1.4.0 (punto 2b): come stanno CarPlay e Android Auto nel riquadro. «Riempi» di serie; la scelta a mano vince
-            // sempre su riquadro.json
-            int fitSel = com.mg4.launcher.svc.TileConfig.entry(c, "com.allgo.carplay.service", 1920, 720, prefs.fitMode()).mode;
-            card.addView(row(c, L.s(R.string.set_fit), L.s(R.string.set_fit_sub),
-                    choices(c, new String[]{L.s(R.string.fit_fill), L.s(R.string.fit_whole), L.s(R.string.fit_stretch)}, fitSel, i -> {
-                        if (i == prefs.fitMode()) return;
-                        prefs.setFitMode(i);
-                        com.mg4.launcher.svc.Diag.put("riquadro.adatta", "modo scelto dall'utente: " + TileFit.MODE_NAMES[i]);
-                        NavWindow.relayoutActive();
-                        reshow();
-                    }), true));
+            // 1.4.1 (punto 1): tolta la scelta Riempi / Intera / Allarga della 1.4.0: il riquadro prende la forma dell'immagine
             // 1.3.9 (punto 1, danlotfy): nel riquadro solo la mappa, senza la barra delle scorciatoie di CarPlay. Spenta di serie
             card.addView(row(c, L.s(R.string.set_proj_bar), L.s(R.string.set_proj_bar_sub), toggle(c, prefs.projBarCrop(), on -> {
                 prefs.setProjBarCrop(on);
@@ -1914,6 +1904,17 @@ public final class SettingsView extends FrameLayout {
                     com.mg4.launcher.svc.TopSwipe.refresh(c);
                     reshow();   // 1.3.0: compare/sparisce la scelta dei riquadri
                 }), false));
+        // 1.4.1 (punto 3, SWI68 #65): al centro del bordo alto la tendina (di serie) o il clima
+        if (prefs.topSwipe()) {
+            card.addView(row(c, L.s(R.string.gest_top_center), L.s(R.string.gest_top_center_sub),
+                    choices(c, new String[]{L.s(R.string.gest_top_center_panel), L.s(R.string.gest_top_center_clima)},
+                            Prefs.TOP_CENTER_CLIMA.equals(prefs.topCenter()) ? 1 : 0, i -> {
+                                String v = i == 1 ? Prefs.TOP_CENTER_CLIMA : Prefs.TOP_CENTER_PANEL;
+                                if (v.equals(prefs.topCenter())) return;
+                                prefs.setTopCenter(v);
+                                com.mg4.launcher.svc.Diag.put("gesto.alto", "opzione centro: " + v);
+                            }), false));
+        }
         // 1.0.8 (punto 7): menu rapido dal bordo sinistro
         card.addView(row(c, L.s(R.string.qm_title), L.s(R.string.gest_quick_sub),
                 toggle(c, prefs.quickMenu(), on -> {
@@ -2003,6 +2004,36 @@ public final class SettingsView extends FrameLayout {
             LinearLayout srcCard = card(c);
             srcCard.addView(row(c, L.s(R.string.theme_src), L.s(R.string.theme_src_sub), null, true));
             col.addView(srcCard, topFull(14));
+        }
+
+        // 1.4.1 (punto 8): tema delle feste (Automatico di serie: 8 dicembre – 6 gennaio) e neve che scende
+        col.addView(label(c, L.s(R.string.set_holiday)), top(28));
+        String hm = prefs.holidayTheme();
+        String[][] hms = {{Festive.AUTO, L.s(R.string.holiday_auto)}, {Festive.ON, L.s(R.string.holiday_on)}, {Festive.OFF, L.s(R.string.holiday_off)}};
+        Flow fh = new Flow(c);
+        for (String[] m : hms) {
+            fh.addView(choice(c, m[1], m[0].equals(hm), v -> {
+                if (m[0].equals(prefs.holidayTheme())) return;
+                prefs.setHolidayTheme(m[0]);
+                Festive.active(c, prefs);   // riga tema.feste
+                host.settingsChanged(true);
+            }));
+        }
+        col.addView(fh, topFull(14));
+        Boolean hAct = Festive.activeAt(hm, java.util.Calendar.getInstance());
+        if (Festive.AUTO.equals(hm)) {
+            LinearLayout hc = card(c);
+            hc.addView(row(c, L.s(hAct == null ? R.string.holiday_clock : hAct ? R.string.holiday_until : R.string.holiday_from), null, null, true));
+            col.addView(hc, topFull(14));
+        }
+        if (Boolean.TRUE.equals(hAct)) {
+            LinearLayout sc = card(c);
+            sc.addView(row(c, L.s(R.string.holiday_snow), L.s(R.string.holiday_snow_sub), toggle(c, prefs.holidaySnow(), on -> {
+                prefs.setHolidaySnow(on);
+                Festive.active(c, prefs);
+                host.settingsChanged(true);
+            }), true));
+            col.addView(sc, topFull(14));
         }
 
         col.addView(label(c, L.s(R.string.set_apps_size)), top(28));

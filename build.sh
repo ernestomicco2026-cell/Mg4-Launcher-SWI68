@@ -96,7 +96,8 @@ if [ -d "$APP/assets" ]; then ASSETS=(-A "$APP/assets"); fi
 STORE_APK="${STORE_APK:-$T/MG4Store.apk}"
 if [ ! -f "$STORE_APK" ]; then
   echo "ERRORE: manca l'APK di MG4 Store ($STORE_APK)."
-  echo "        Copia l'ultimo MG4Store-<versione>.apk (repo Store, cartella apk/store) in tools/MG4Store.apk e rilancia."
+  echo "        Copia l'ultimo MG4Store-<versione>.apk dal repository Store (github.com/ernestomicco2026-cell/Store,"
+  echo "        cartella apk/store/) in tools/MG4Store.apk e rilancia. Deve avere la firma platform del launcher (si controlla qui sotto)."
   exit 1
 fi
 # deve essere firmato con la stessa chiave platform del launcher (altrimenti non si installa in silenzio)
@@ -199,3 +200,27 @@ java -cp "$OUT/tools:$SIGN_CP" Sign "$KEYSTORE" "$KEY_PASS" "$KEY_ALIAS" \
   "$OUT/unsigned.apk" "$OUT/$OUT_NAME" 2>&1 | grep -v 'Picked up' || true
 test -f "$OUT/$OUT_NAME"
 ls -la "$OUT/$OUT_NAME"
+
+# 1.4.1 (punto 10b): sha256 dell'APK. Si scrive accanto all'APK e, se releases/latest.json indica un APK che c'è in
+# releases/, il suo sha256 si mette (o si corregge) in latest.json: il launcher rifiuta un aggiornamento senza sha256
+sha256sum "$OUT/$OUT_NAME" | cut -d' ' -f1 > "$OUT/$OUT_NAME.sha256"
+echo "sha256: $(cat "$OUT/$OUT_NAME.sha256")"
+python3 - "$ROOT/releases/latest.json" "$ROOT" <<'PY'
+import hashlib, json, os, sys
+p, root = sys.argv[1], sys.argv[2]
+if not os.path.isfile(p):
+    sys.exit(0)
+d = json.load(open(p, encoding="utf-8"))
+apk = os.path.join(root, d.get("apk", ""))
+if not d.get("apk") or not os.path.isfile(apk):
+    print("latest.json: APK indicato non trovato, sha256 non aggiornato")
+    sys.exit(0)
+h = hashlib.sha256(open(apk, "rb").read()).hexdigest()
+if d.get("sha256") != h:
+    d["sha256"] = h
+    json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    open(p, "a").write("\n")
+    print("latest.json: sha256 aggiornato per " + d["apk"])
+else:
+    print("latest.json: sha256 già giusto")
+PY

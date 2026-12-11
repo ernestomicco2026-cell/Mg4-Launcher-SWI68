@@ -152,12 +152,21 @@ public final class CarProps {
 
     /** Intero o Integer.MIN_VALUE se non leggibile. */
     public int getInt(int prop) {
+        // 1.4.1 (punto 10e): una proprietà negata dall'auto (es. CAR_ENGINE_DETAILED per le gomme) non si rilegge e non
+        // riempie il log a ogni giro: una riga per proprietà e per accensione
+        if (denied.contains(prop)) return Integer.MIN_VALUE;
         try {
             Object p = pm();
             if (p == null) return Integer.MIN_VALUE;
             Method m = p.getClass().getMethod("getIntProperty", int.class, int.class);
             return (Integer) m.invoke(p, prop, area(prop));
         } catch (Throwable e) {
+            Throwable c = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            if (c instanceof SecurityException) {
+                denied.add(prop);
+                Diag.put("auto.permessoNegato." + Integer.toHexString(prop), "non letta più in questa sessione (" + c.getMessage() + ")");
+                return Integer.MIN_VALUE;
+            }
             error("lettura " + prop, e);
             return Integer.MIN_VALUE;
         }

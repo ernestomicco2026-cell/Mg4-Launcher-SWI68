@@ -456,6 +456,8 @@ public final class DeepCheck {
      */
     static String permissionLine(Context c, String perm, boolean granted) {
         if (granted) return "✓ " + perm;
+        // 1.4.1 (punto 6): su Android 9 non esistono come permessi a sé: niente controllo
+        if (NOT_ON_9.contains(perm)) return "— " + perm + " · non esiste su Android 9 (non serve)";
         try {
             c.getPackageManager().getPermissionInfo(perm, 0);
         } catch (PackageManager.NameNotFoundException e) {
@@ -484,6 +486,21 @@ public final class DeepCheck {
         OPTIONAL.put("android.permission.DELETE_PACKAGES", "disinstallare le app senza la conferma di Android: su questo firmware è riservato"
                 + " alle app di sistema. Senza, la disinstallazione chiede conferma (funziona lo stesso). Niente da fare;"
                 + " se lo si vuole, serve il launcher installato come app di sistema");
+    }
+
+    static final java.util.Set<String> NOT_ON_9 = new java.util.HashSet<>(java.util.Arrays.asList(
+            "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.ACCESS_MEDIA_LOCATION"));
+
+    /**
+     * 1.4.1 (punto 6, SWI68 d8698770): il launcher ha la firma del sistema di questa auto? Se no è installato come app
+     * normale e tutti i permessi di sistema mancano insieme. null = non si sa.
+     */
+    static Boolean systemSigned(Context c) {
+        try {
+            return c.getPackageManager().checkSignatures("android", c.getPackageName()) == PackageManager.SIGNATURE_MATCH;
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     /** Per il Controllo funzioni: permessi che servono davvero e mancano (vuoto = nessuno). */

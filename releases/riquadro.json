@@ -1,8 +1,8 @@
 {
-  "versione": 1,
+  "versione": 2,
   "tutte": {
-    "carplay": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
-    "androidauto": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
-    "altre": {"modo": "riempi", "ancoraggio": "sinistra", "margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}}
+    "carplay": {"margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
+    "androidauto": {"margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}},
+    "altre": {"margini": {"sinistra": 0, "sopra": 0, "destra": 0, "sotto": 0}}
   }
 }

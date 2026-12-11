@@ -667,7 +667,7 @@
     <string name="news_v108_3" formatted="false">Ya no aparece «Siempre / Solo una vez» · la radio ya no arranca bajo Android Auto · fuente App en reproducción</string>
     <string name="news_v109_1" formatted="false">La cámara 360 original vuelve a estar siempre disponible si otra app la había desactivado</string>
     <string name="heat_refused" formatted="false">El coche no aceptó la orden: puedes cambiarlo desde la app original</string>
-    <string name="aa_panel" formatted="false">Android Auto en el panel de mapas</string>
+    <string name="aa_panel" formatted="false">Android Auto / CarPlay en el panel de mapas</string>
     <string name="aa_panel_sub" formatted="false">Con el teléfono conectado muestra Android Auto (o CarPlay) en el panel de mapas; un toque lo abre a pantalla completa. Nunca durante una llamada ni marcha atrás.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay en el panel, desde el launcher. MG4Link: el mapa de Android Auto que da MG4Link. Un toque abre a pantalla completa; nunca durante una llamada ni marcha atrás.</string>
     <string name="aa_panel_launcher" formatted="false">Del launcher</string>
@@ -963,11 +963,6 @@
     <string name="news_v139_3" formatted="false">Navegador predeterminado: en «Otra app…» también están las apps CarPlay / Android Auto (como MG4CPlay) y «Mostrar todas las apps»</string>
     <string name="news_v139_4" formatted="false">Nueva opción «Depuración ADB» en Ajustes → Sistema (con la app MG4 ADB). En marcha atrás la cámara de reserva llega a los 1,5 segundos</string>
     <string name="chk_reverse_start" formatted="false">Cámara nunca tapada por el launcher</string>
-    <string name="set_fit" formatted="false">Ajuste en el recuadro</string>
-    <string name="set_fit_sub" formatted="false">Cómo se ven CarPlay y Android Auto en el recuadro del mapa</string>
-    <string name="fit_fill" formatted="false">Llenar</string>
-    <string name="fit_whole" formatted="false">Entera</string>
-    <string name="fit_stretch" formatted="false">Estirar</string>
     <string name="prf_auto_applied">Perfil %d aplicado</string>
     <string name="prf_auto_rest">Perfil %d: el resto en la primera parada</string>
     <string name="prf_rest_manual" formatted="false">Aplicado; el resto en la primera parada en P</string>
@@ -981,4 +976,26 @@
     <string name="news_v140_2" formatted="false">CarPlay y Android Auto llenan el recuadro del mapa. En Multimedia y navegación puedes elegir Llenar, Entera o Estirar</string>
     <string name="news_v140_3" formatted="false">El perfil de arranque se aplica también en marcha; los ajustes que requieren el coche parado se aplican en la primera parada en P</string>
     <string name="news_v140_4" formatted="false">Temperatura de los neumáticos en inicio: nueva opción, desactivada por defecto. La barra de la canción de CarPlay ya no vuelve a cero</string>
+    <string name="proj_connecting" formatted="false">Conectando…</string>
+    <string name="gest_top_center" formatted="false">Deslizar desde arriba en el centro</string>
+    <string name="gest_top_center_sub" formatted="false">El tercio central del borde superior abre el panel o el climatizador; a los lados queda el panel</string>
+    <string name="gest_top_center_panel" formatted="false">Panel rápido</string>
+    <string name="gest_top_center_clima" formatted="false">Clima</string>
+    <string name="holiday_greeting" formatted="false">Felices fiestas</string>
+    <string name="set_holiday" formatted="false">Tema festivo</string>
+    <string name="holiday_auto" formatted="false">Automático</string>
+    <string name="holiday_on" formatted="false">Activado</string>
+    <string name="holiday_off" formatted="false">Desactivado</string>
+    <string name="holiday_from" formatted="false">Se activa a partir del 8 de diciembre</string>
+    <string name="holiday_until" formatted="false">Activado hasta el 6 de enero</string>
+    <string name="holiday_clock" formatted="false">Esperando la hora correcta del coche</string>
+    <string name="holiday_snow" formatted="false">Nieve que cae</string>
+    <string name="holiday_snow_sub" formatted="false">Se detiene en marcha por encima de 5 km/h, en llamada y en marcha atrás</string>
+    <string name="chk_holiday" formatted="false">Tema festivo</string>
+    <string name="news_v141_1" formatted="false">CarPlay y Android Auto en el panel de mapas tienen la forma correcta: el mapa entero arriba y debajo la música con sus controles</string>
+    <string name="news_v141_2" formatted="false">Tema festivo hasta el 6 de enero (Ajustes → Aspecto e idioma)</string>
+    <string name="news_v141_3" formatted="false">Deslizando desde arriba en el centro puedes abrir el clima (Ajustes → Gestos); el panel baja con más facilidad</string>
+    <string name="news_v141_4" formatted="false">Tema día/noche más rápido al amanecer y al atardecer, sin cambios de ida y vuelta</string>
+    <string name="news_v141_5" formatted="false">El botón Wi-Fi del panel ya no desaparece; la barra lateral SAIC se queda en el launcher original</string>
+    <string name="news_v141_6" formatted="false">Seguridad: en marcha atrás la cámara vuelve siempre al frente, aunque Android vuelva a poner el launcher u otra app</string>
 </resources>

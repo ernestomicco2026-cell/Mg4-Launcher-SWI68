@@ -667,7 +667,7 @@
     <string name="news_v108_3" formatted="false">\"Her zaman / Yalnızca bir kez\" sorusu yok · radyo artık Android Auto altında başlamıyor · Çalan uygulama kaynağı</string>
     <string name="news_v109_1" formatted="false">Başka bir uygulama kapattıysa orijinal 360 kamera her zaman yeniden kullanılabilir</string>
     <string name="heat_refused" formatted="false">Araç komutu kabul etmedi: orijinal uygulamadan değiştirebilirsin</string>
-    <string name="aa_panel" formatted="false">Harita panelinde Android Auto</string>
+    <string name="aa_panel" formatted="false">Harita panelinde Android Auto / CarPlay</string>
     <string name="aa_panel_sub" formatted="false">Telefon bağlıyken Android Auto\'yu (veya CarPlay\'i) harita panelinde gösterir; bir dokunuş tam ekran açar. Arama sırasında veya geri viteste asla.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher: panelde Android Auto veya CarPlay, launcher\'dan. MG4Link: MG4Link\'in sağladığı Android Auto haritası. Bir dokunuş tam ekran açar; arama sırasında veya geri viteste asla.</string>
     <string name="aa_panel_launcher" formatted="false">Launcher\'dan</string>
@@ -963,11 +963,6 @@
     <string name="news_v139_3" formatted="false">Varsayılan navigasyon: «Diğer uygulama…» artık CarPlay / Android Auto uygulamalarını (MG4CPlay gibi) ve «Tüm uygulamaları göster»i de içeriyor</string>
     <string name="news_v139_4" formatted="false">Ayarlar → Sistem\'de yeni «ADB hata ayıklama» (MG4 ADB uygulamasıyla). Geri viteste yedek kamera 1,5 saniye sonra gelir</string>
     <string name="chk_reverse_start" formatted="false">Kamera başlatıcı tarafından hiç örtülmedi</string>
-    <string name="set_fit" formatted="false">Kutuya sığdırma</string>
-    <string name="set_fit_sub" formatted="false">CarPlay ve Android Auto harita kutusunda nasıl görünür</string>
-    <string name="fit_fill" formatted="false">Doldur</string>
-    <string name="fit_whole" formatted="false">Tamamı</string>
-    <string name="fit_stretch" formatted="false">Uzat</string>
     <string name="prf_auto_applied">Profil %d uygulandı</string>
     <string name="prf_auto_rest">Profil %d: kalanı ilk duruşta</string>
     <string name="prf_rest_manual" formatted="false">Uygulandı; kalanı P\'de ilk duruşta</string>
@@ -981,4 +976,26 @@
     <string name="news_v140_2" formatted="false">CarPlay ve Android Auto harita kutusunu dolduruyor. Medya ve navigasyonda Doldur, Tamamı veya Uzat seçilebilir</string>
     <string name="news_v140_3" formatted="false">Açılış profili sürüşte de uygulanır; durmayı gerektiren ayarlar P\'de ilk duruşta uygulanır</string>
     <string name="news_v140_4" formatted="false">Ana ekranda lastik sıcaklığı: yeni seçenek, varsayılan kapalı. CarPlay parça çubuğu artık sıfıra dönmüyor</string>
+    <string name="proj_connecting" formatted="false">Bağlanıyor…</string>
+    <string name="gest_top_center" formatted="false">Üst ortadan aşağı kaydırma</string>
+    <string name="gest_top_center_sub" formatted="false">Üst kenarın orta üçte biri paneli veya kliması açar; yanlarda panel kalır</string>
+    <string name="gest_top_center_panel" formatted="false">Hızlı panel</string>
+    <string name="gest_top_center_clima" formatted="false">Klima</string>
+    <string name="holiday_greeting" formatted="false">Mutlu yıllar</string>
+    <string name="set_holiday" formatted="false">Bayram teması</string>
+    <string name="holiday_auto" formatted="false">Otomatik</string>
+    <string name="holiday_on" formatted="false">Açık</string>
+    <string name="holiday_off" formatted="false">Kapalı</string>
+    <string name="holiday_from" formatted="false">8 Aralık\'tan itibaren açılır</string>
+    <string name="holiday_until" formatted="false">6 Ocak\'a kadar açık</string>
+    <string name="holiday_clock" formatted="false">Aracın saatinin ayarlanması bekleniyor</string>
+    <string name="holiday_snow" formatted="false">Yağan kar</string>
+    <string name="holiday_snow_sub" formatted="false">5 km/s üzerinde sürüşte, aramada ve geri viteste durur</string>
+    <string name="chk_holiday" formatted="false">Bayram teması</string>
+    <string name="news_v141_1" formatted="false">Harita panelinde CarPlay ve Android Auto doğru biçimde: üstte haritanın tamamı, altta müzik ve tuşları</string>
+    <string name="news_v141_2" formatted="false">6 Ocak\'a kadar bayram teması (Ayarlar → Görünüm ve dil)</string>
+    <string name="news_v141_3" formatted="false">Üst ortadan kaydırarak klimayı açabilirsiniz (Ayarlar → Hareketler); panel daha kolay iniyor</string>
+    <string name="news_v141_4" formatted="false">Gün doğumu ve batımında daha hızlı gündüz/gece teması, ileri geri geçiş yok</string>
+    <string name="news_v141_5" formatted="false">Paneldeki Wi-Fi kutusu artık kaybolmuyor; SAIC yan çubuğu orijinal başlatıcıda kalıyor</string>
+    <string name="news_v141_6" formatted="false">Güvenlik: geri viteste kamera her zaman öne gelir, Android başlatıcıyı ya da başka bir uygulamayı geri getirse bile</string>
 </resources>

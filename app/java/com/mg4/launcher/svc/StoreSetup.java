@@ -34,7 +34,7 @@ public final class StoreSetup {
 
     public static boolean hasBundledStore(Context c) {
         try (InputStream in = c.getAssets().open(ASSET)) {
-            return true;
+            return in != null;
         } catch (Exception e) {
             return false;
         }

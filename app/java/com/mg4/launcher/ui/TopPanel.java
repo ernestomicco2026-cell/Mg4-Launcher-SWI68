@@ -66,7 +66,6 @@ public final class TopPanel {
     private static boolean closing, dragging;
     private static ValueAnimator anim;
     /** Riquadri che non hanno risposto al comando: nascosti fino al prossimo avvio. */
-    private static final java.util.Set<String> DEAD = new java.util.HashSet<>();
     private static volatile boolean brightDead;
     private static String lastVoci = "";
     private static TextView clockTv, dateTv, wxTempTv, brightTv, netTypeTv;
@@ -104,16 +103,19 @@ public final class TopPanel {
         setOffset(Math.min(0, -h + dy));
     }
 
-    /** Dito sollevato: si apre se è scesa almeno di un terzo o il dito andava giù in fretta, altrimenti si richiude. */
+    /** Dito sollevato: si apre se è scesa almeno di un quinto (1.4.1; prima un terzo) o il dito andava giù in fretta, altrimenti si richiude. */
     public static void endDrag(float velocityY) {
         if (root == null || !dragging) return;
         dragging = false;
         float h = Math.max(1, panel.getHeight());
         float shown = 1 + panel.getTranslationY() / h;
-        if (shown > 0.33f || velocityY > 800) {
+        // 1.4.1 (punto 5): basta un quinto della tendina o un dito che scende un po' veloce (prima un terzo / 800)
+        if (shown > 0.2f || velocityY > 500) {
             Diag.put("tendina.stato", "aperta (trascinata)");
             animateTo(0, null);
         } else {
+            Diag.put("tendina.gesto", "non aperta: trascinata poco (" + Math.round(Math.max(0, shown) * 100) + "% della tendina, "
+                    + Math.round(velocityY) + " px/s)");
             close("trascinata poco");
         }
     }
@@ -378,6 +380,8 @@ public final class TopPanel {
         int on = -1;
         String subText = "";
         boolean busy;
+        /** 1.4.1 (punto 2): già mostrato in questa tendina: una lettura o un comando non riuscito non lo toglie più. */
+        boolean shown;
 
         Tile(String id, FrameLayout box, FrameLayout circle, ImageView icon, TextView name, TextView sub) {
             this.id = id;
@@ -464,7 +468,10 @@ public final class TopPanel {
         List<Tile> shown = new ArrayList<>();
         for (Tile t : TILES.values()) {
             if (t.box.getParent() != null) ((ViewGroup) t.box.getParent()).removeView(t.box);
-            if (t.on >= 0 || Prefs.TP_SCREEN.equals(t.id)) shown.add(t);
+            if (t.on >= 0 || t.shown || Prefs.TP_SCREEN.equals(t.id)) {
+                t.shown = true;
+                shown.add(t);
+            }
         }
         LinearLayout row = null;
         for (int i = 0; i < shown.size(); i++) {
@@ -588,25 +595,24 @@ public final class TopPanel {
 
     /** {on (1/0/-1), testo sotto il nome}. -1 = non disponibile su questa auto (riquadro nascosto). */
     private static Object[] read(Context c, String id) {
-        if (DEAD.contains(id)) return new Object[]{-1, ""};
         switch (id) {
             case Prefs.TP_WIFI: {
-                int s = NetToggles.dead(NetToggles.WIFI) ? -1 : NetToggles.state(c, NetToggles.WIFI);
+                int s = NetToggles.state(c, NetToggles.WIFI);
                 String ssid = s == 1 ? ssid(c) : null;
                 return new Object[]{s, s == 1 ? (ssid != null ? ssid : L.s(R.string.tile_on_m)) : L.s(R.string.tile_off_m)};
             }
             case Prefs.TP_BT: {
-                int s = NetToggles.dead(NetToggles.BT) ? -1 : NetToggles.state(c, NetToggles.BT);
+                int s = NetToggles.state(c, NetToggles.BT);
                 String dev = s == 1 ? btDevice() : null;
                 return new Object[]{s, s == 1 ? (dev != null ? dev : L.s(R.string.tile_on_m)) : L.s(R.string.tile_off_m)};
             }
             case Prefs.TP_DATA: {
-                int s = NetToggles.dead(NetToggles.DATA) ? -1 : NetToggles.state(c, NetToggles.DATA);
+                int s = NetToggles.state(c, NetToggles.DATA);
                 String type = s == 1 ? netType(c) : null;
                 return new Object[]{s, s == 1 ? (type != null ? type : L.s(R.string.tile_on_m)) : L.s(R.string.tile_off_m)};
             }
             case Prefs.TP_HOTSPOT: {
-                int s = NetToggles.dead(NetToggles.HOTSPOT) ? -1 : NetToggles.state(c, NetToggles.HOTSPOT);
+                int s = NetToggles.state(c, NetToggles.HOTSPOT);
                 return new Object[]{s, s == 1 ? L.s(R.string.tile_on_m) : L.s(R.string.tile_off_m)};
             }
             case Prefs.TP_NIGHT: {
@@ -760,20 +766,29 @@ public final class TopPanel {
                         break;
                     }
                 }
-                res = dead ? "NON cambiato: riquadro nascosto" : "ok";
+                res = dead ? "NON cambiato" : "ok";
             } catch (Exception e) {
                 res = "errore " + e.getClass().getSimpleName();
                 dead = true;
             }
-            if (dead) DEAD.add(tile.id);
+            // 1.4.1 (punto 2, SWI68 #66): un errore non toglie mai un riquadro (prima finiva tra i «non disponibili» e la
+            // tendina lo nascondeva fino al riavvio). Per Wi-Fi, Bluetooth, dati e hotspot si aprono le impostazioni di
+            // sistema; il riquadro resta al suo posto con lo stato riletto
             Object[] after = read(c, tile.id);
-            Diag.put("tendina.riquadro", tile.id + " · prima " + before + " → dopo " + after[0] + " · " + res);
+            boolean net = Prefs.TP_WIFI.equals(tile.id) || Prefs.TP_BT.equals(tile.id) || Prefs.TP_DATA.equals(tile.id) || Prefs.TP_HOTSPOT.equals(tile.id);
+            Diag.put("tendina.riquadro", tile.id + " · prima " + before + " → dopo " + after[0] + " · " + (dead ? res.replace("NON cambiato: riquadro nascosto", "NON cambiato")
+                    + (net ? " · apro le impostazioni di sistema" : "") + " · il riquadro resta" : res));
+            if (Prefs.TP_WIFI.equals(tile.id)) Diag.put("tendina.wifi", "tocco · prima " + (before == 1 ? "acceso" : "spento")
+                    + " · " + (dead ? "WifiManager non ha cambiato (" + res + "): impostazioni Wi-Fi di sistema" : "WifiManager ok")
+                    + " · dopo " + ((Integer) after[0] == 1 ? "acceso" : (Integer) after[0] == 0 ? "spento" : "non leggibile") + " · riquadro al suo posto");
+            final boolean failed = dead;
             MAIN.post(() -> {
                 tile.busy = false;
-                tile.on = (Integer) after[0];
-                tile.subText = (String) after[1];
+                int a = (Integer) after[0];
+                tile.on = a >= 0 ? a : Math.max(0, before);   // non leggibile adesso: resta com'era
+                tile.subText = a >= 0 ? (String) after[1] : tile.subText;
                 style(tile);
-                if (tile.on < 0) layoutTiles(c);
+                if (failed && net) openSettings(c, tile, "comando non riuscito");
             });
         }, "mg4-tendina-comando").start();
     }
@@ -791,6 +806,10 @@ public final class TopPanel {
 
     /** Pressione lunga: impostazioni di quella funzione (del sistema o del launcher). */
     private static void longPress(Context c, Tile tile) {
+        openSettings(c, tile, "pressione lunga");
+    }
+
+    private static void openSettings(Context c, Tile tile, String why) {
         String action;
         switch (tile.id) {
             case Prefs.TP_WIFI: action = android.provider.Settings.ACTION_WIFI_SETTINGS; break;
@@ -817,9 +836,9 @@ public final class TopPanel {
             i = c.getPackageManager().getLaunchIntentForPackage("com.saicmotor.hmi.systemsettings");
             if (i != null) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         }
-        Diag.put("tendina.riquadro", "pressione lunga " + tile.id + " → " + (ok ? action : i != null ? "impostazioni di sistema SAIC" : "nessuna schermata"));
+        Diag.put("tendina.riquadro", why + " " + tile.id + " → " + (ok ? action : i != null ? "impostazioni di sistema SAIC" : "nessuna schermata"));
         if (i == null) return;
-        close("pressione lunga");
+        close(why);
         if (!com.mg4.launcher.svc.Front.canTakeFront(c, "tendina: " + tile.id, true)) return;   // 1.4.0
         try {
             c.startActivity(i);

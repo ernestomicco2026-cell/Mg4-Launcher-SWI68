@@ -165,6 +165,7 @@ public final class FirmwareExport {
 
     /** File con un nome diverso nel repository. */
     private static final class Named extends File {
+        private static final long serialVersionUID = 1L;
         private final String alias;
 
         Named(File f, String alias) {
