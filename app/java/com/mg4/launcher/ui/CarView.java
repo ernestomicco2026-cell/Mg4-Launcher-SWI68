@@ -88,6 +88,16 @@ public final class CarView extends View {
     private final Paint snowPaint = new Paint(Paint.ANTI_ALIAS_FLAG), veilPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Path snowPath = new android.graphics.Path();
 
+    /** 1.4.2 (punto 4): Pasqua, erba bassa sotto l'auto. */
+    private boolean grass;
+    private final Paint grassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    public void setGrass(boolean on) {
+        if (on == grass) return;
+        grass = on;
+        invalidate();
+    }
+
     public void setFestive(boolean on) {
         if (on == festive) return;
         festive = on;
@@ -290,6 +300,7 @@ public final class CarView extends View {
         if (blackRoof && roof != null) c.drawBitmap(roof, null, dst, roofLayer);
         if (festive) drawRoofSnow(c, s, left, top);
         drawWheels(c, s, left, top);
+        if (grass) drawGrass(c, w, cy, dw, dh);
         if (beamLevel >= 0) {
             // 1.3.5: posizione = solo fari e fanali, anabbaglianti = più il fascio, abbaglianti = fascio più lungo
             if (beamLevel >= 1 && lightsBmp != null) c.drawBitmap(lightsBmp, null, dst, plain);
@@ -298,6 +309,22 @@ public final class CarView extends View {
             drawLights(c, s, left, top);
         }
         if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+    }
+
+    /** 1.4.2 (punto 4): fili d'erba corti lungo il pavimento, davanti alla base delle ruote. */
+    private void drawGrass(Canvas c, float w, float cy, float dw, float dh) {
+        grassPaint.setColor(com.mg4.launcher.ui.Festive.GRASS);
+        grassPaint.setStyle(Paint.Style.STROKE);
+        grassPaint.setStrokeCap(Paint.Cap.ROUND);
+        grassPaint.setStrokeWidth(Math.max(1f, dh * 0.006f));
+        float x0 = w / 2f - dw * 0.48f, x1 = w / 2f + dw * 0.48f, step = Math.max(2f, dw * 0.007f), hMax = dh * 0.045f;
+        int k = 0;
+        for (float x = x0; x <= x1; x += step, k++) {
+            float hh = hMax * (0.55f + 0.45f * (float) Math.abs(Math.sin(k * 1.7)));
+            float lean = (k % 3 - 1) * step * 0.8f;
+            c.drawLine(x, cy + dh * 0.01f, x + lean, cy + dh * 0.01f - hh, grassPaint);
+        }
+        grassPaint.setStyle(Paint.Style.FILL);
     }
 
     /** 1.3.5: fascio davanti al faro; abbaglianti più lungo e più chiaro. */

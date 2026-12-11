@@ -562,6 +562,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             surface = new Surface(st);
             vd.setSurface(surface);
             if (old != null) old.release();
+            surfaceAt = SystemClock.uptimeMillis();   // 1.4.2: i pixel della superficie nuova non valgono subito
             if (projection != null && firstFrame && useful == null) {
                 // 1.3.9: la parte utile è nello schermo virtuale, che non cambia: con il nuovo formato del riquadro
                 // l'impaginazione la rifà da sola (layoutProjection); senza misura si rilegge (1.4.1: subito, 1, 3, 10 s)
@@ -601,15 +602,24 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         scheduleMeasures("primo fotogramma");
     }
 
-    // ---- 1.3.8 (punto 5) / 1.4.1 (punto 1): misura della parte utile -------------------------------------------------
-    /** 1.4.1: quando si misura dopo il primo fotogramma (o un cambio di stato): subito, dopo 1, 3 e 10 s. */
-    static final long[] MEASURE_AT_MS = {0, 1000, 3000, 10_000};
-    /** 1.4.1: parte utile ancora da misurare dopo 10 s: si riprova ogni 10 s, al massimo 30 volte (5 minuti). */
+    // ---- 1.3.8 (punto 5) / 1.4.1 / 1.4.2 (punto 3): misura della parte utile ----------------------------------------
+    /**
+     * 1.4.2: quando si misura dopo il primo fotogramma (o un cambio di stato): subito, dopo 1 s, poi ogni 3 s fino a 30 s.
+     * Le regole della misura stanno in {@link TileMeasure} (si provano in tests/).
+     */
+    static final long[] MEASURE_AT_MS = {0, 1000, 3000, 6000, 9000, 12_000, 15_000, 18_000, 21_000, 24_000, 27_000, 30_000};
+    /** Parte utile ancora da misurare dopo 30 s: si riprova ogni 10 s, al massimo 27 volte (in tutto 5 minuti). */
     static final long WAIT_RETRY_MS = 10_000;
-    static final int WAIT_RETRIES = 30;
+    static final int WAIT_RETRIES = 27;
+    /** 1.4.2: dopo una superficie nuova i pixel restano neri o a metà finché l'app non ridisegna: si aspetta 1,5 s. */
+    static final long SURFACE_SETTLE_MS = 1500;
     private int measureGen, waitRetries;
     private boolean measuring;
     private String measureWhy = "";
+    private long surfaceAt;
+    private final TileMeasure.Confirm confirm = new TileMeasure.Confirm();
+    /** Colori delle fasce della misura in uso (per riconoscerle alla lettura dopo). */
+    private int[] bandColors;
     private static volatile String lastSurface;
     private String lastLayers = "", lastSurfaceKey = "";
     private static volatile boolean lastSurfaceOk = true;
@@ -618,7 +628,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         return lastSurface;
     }
 
-    /** Programma le misure (subito, 1, 3, 10 s); quelle programmate prima si annullano. */
+    /** Programma le misure (subito, 1 s, poi ogni 3 s fino a 30 s); quelle programmate prima si annullano. */
     void scheduleMeasures(String why) {
         if (projection == null || vd == null) return;
         final int gen = ++measureGen;
@@ -634,8 +644,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     /**
      * Una misura: lettura del rettangolo del video da SurfaceFlinger (dumpsys, solo lettura, in un thread a parte), poi
-     * sul thread principale, se serve, la misura dai pixel (piccola copia della TextureView). Dopo l'ultima misura
-     * programmata, se la parte utile non è ancora misurata si riprova ogni 10 s.
+     * sul thread principale la copia ridotta dei pixel. Dopo l'ultima misura programmata, se la parte utile non è ancora
+     * misurata si riprova ogni 10 s.
      */
     private void measure(final int gen, final boolean last) {
         android.content.ComponentName pj = projection;
@@ -663,8 +673,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                 if (gen != measureGen || vd == null) return;
                 lastLayers = layers;
                 StringBuilder why = new StringBuilder();
-                int[] pix = pixelUseful(dw, dh, why);
-                applyMeasure(p, dw, dh, r, err, ms, pix, why.toString());
+                int[] size = new int[2];
+                int[] pix = pixels(dw, dh, why, size);
+                applyMeasure(p, dw, dh, r, err, ms, pix, size[0], size[1], why.toString());
                 if (last && useful == null && waitRetries < WAIT_RETRIES) {
                     waitRetries++;
                     postDelayed(() -> measure(gen, true), WAIT_RETRY_MS);
@@ -674,82 +685,38 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     }
 
     /**
-     * 1.4.1 (punto 1): misura dai pixel. Copia ridotta della TextureView (480 px di larghezza, altezza intera dello schermo
-     * virtuale: le righe restano esatte), poi pixelBands. null con il motivo in why se l'immagine non c'è o è vuota.
+     * 1.4.2 (punto 3): copia ridotta dei pixel della TextureView (480 px di larghezza, altezza intera dello schermo
+     * virtuale: le righe restano esatte). null con il motivo in why se l'immagine non c'è o la superficie è appena cambiata.
      */
-    private int[] pixelUseful(int dw, int dh, StringBuilder why) {
+    private int[] pixels(int dw, int dh, StringBuilder why, int[] size) {
         if (dw <= 0 || dh <= 0) {
             why.append("schermo virtuale senza misura");
             return null;
         }
+        long since = SystemClock.uptimeMillis() - surfaceAt;
+        if (surfaceAt > 0 && since < SURFACE_SETTLE_MS) {
+            why.append("superficie nuova da ").append(since).append(" ms");
+            return null;
+        }
         android.graphics.Bitmap bm = null;
         try {
-            int bw = 480, bh = dh;
-            bm = tv.getBitmap(bw, bh);
+            bm = tv.getBitmap(480, dh);
             if (bm == null) {
                 why.append("immagine non disponibile");
                 return null;
             }
-            bw = bm.getWidth();
-            bh = bm.getHeight();
+            int bw = bm.getWidth(), bh = bm.getHeight();
             int[] px = new int[bw * bh];
             bm.getPixels(px, 0, bw, 0, 0, bw, bh);
-            int[] b = pixelBands(px, bw, bh);
-            if (b == null) {
-                why.append("immagine vuota (tutta di un colore)");
-                return null;
-            }
-            int l = b[0] == 0 ? 0 : Math.min(dw, Math.round((b[0] + 1) * dw / (float) bw));
-            int r = b[2] == 0 ? 0 : Math.min(dw, Math.round((b[2] + 1) * dw / (float) bw));
-            int t = Math.round(b[1] * dh / (float) bh), bo = Math.round(b[3] * dh / (float) bh);
-            if (b[4] != 0) why.append("fascia oltre 1/3 ignorata");
-            return new int[]{l, t, dw - r, dh - bo};
+            size[0] = bw;
+            size[1] = bh;
+            return px;
         } catch (Throwable e) {
             why.append("lettura dei pixel non riuscita (").append(e.getClass().getSimpleName()).append(')');
             return null;
         } finally {
             if (bm != null) bm.recycle();
         }
-    }
-
-    /** Colori uguali a meno di 6 per canale (la fascia vuota è di un colore solo; una mappa uniforme no). */
-    private static boolean near(int a, int b) {
-        return Math.abs(((a >> 16) & 255) - ((b >> 16) & 255)) <= 6 && Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) <= 6
-                && Math.abs((a & 255) - (b & 255)) <= 6;
-    }
-
-    private static boolean rowSame(int[] px, int w, int y, int ref) {
-        for (int x = 0, i = y * w; x < w; x++, i++) if (!near(px[i], ref)) return false;
-        return true;
-    }
-
-    private static boolean colSame(int[] px, int w, int h, int x, int ref) {
-        for (int y = 0, i = x; y < h; y++, i += w) if (!near(px[i], ref)) return false;
-        return true;
-    }
-
-    /**
-     * Fasce vuote ai bordi dell'immagine (w×h): righe e colonne di bordo tutte di un colore (lo stesso della riga o colonna
-     * più esterna) = fascia vuota. Restituisce {sinistra, sopra, destra, sotto, ignorate} in px dell'immagine; una fascia
-     * oltre 1/3 del lato non si toglie (ignorate = 1). null se l'immagine è tutta di un colore (niente da misurare).
-     */
-    static int[] pixelBands(int[] px, int w, int h) {
-        if (px == null || w < 3 || h < 3 || px.length < w * h) return null;
-        int top = 0, bottom = 0, left = 0, right = 0, ign = 0;
-        int ref = px[0];
-        while (top < h && rowSame(px, w, top, ref)) top++;
-        if (top >= h) return null;
-        ref = px[(h - 1) * w];
-        while (bottom < h && rowSame(px, w, h - 1 - bottom, ref)) bottom++;
-        ref = px[0];
-        while (left < w && colSame(px, w, h, left, ref)) left++;
-        ref = px[w - 1];
-        while (right < w && colSame(px, w, h, w - 1 - right, ref)) right++;
-        if (top > h / 3) { top = 0; ign = 1; }
-        if (bottom > h / 3) { bottom = 0; ign = 1; }
-        if (left > w / 3) { left = 0; ign = 1; }
-        if (right > w / 3) { right = 0; ign = 1; }
-        return new int[]{left, top, right, bottom, ign};
     }
 
     /**
@@ -832,8 +799,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     }
 
     // ---- 1.3.9 (punto 1): parte utile e barra delle scorciatoie di CarPlay ------------------------------------------
-    /** Massimo margine in alto: 1/3 dell'altezza. Barra a sinistra: al massimo 1/4 della larghezza. */
-    static final float MAX_TOP_PART = 1f / 3f, MAX_BAR_PART = 0.25f;
+    /** Barra a sinistra: al massimo 1/4 della larghezza (TileMeasure). */
+    static final float MAX_BAR_PART = TileMeasure.MAX_BAR_PART;
     static final long BAR_CHECK_MS = 1200;
     /** Parte utile del video nello schermo virtuale [l,t,r,b] (null = tutto); barra tolta a sinistra in px. */
     private int[] useful;
@@ -999,8 +966,29 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
      * e dopo 1, 3 e 10 s. Senza riquadro aperto non fa niente.
      */
     public static void remeasureActive(String why) {
+        remeasureActive(why, false);
+    }
+
+    /**
+     * 1.4.2 (punto 3): con reset = true (cambio CarPlay ↔ Android Auto o di telefono) la parte utile torna in attesa
+     * («Collegamento…») e si rimisura da capo: mai la misura del collegamento di prima.
+     */
+    public static void remeasureActive(String why, boolean reset) {
         NavWindow n = current == null ? null : current.get();
-        if (n != null && n.projection != null && n.vd != null && n.firstFrame) n.post(() -> n.scheduleMeasures(why));
+        if (n == null || n.projection == null || n.vd == null) return;
+        n.post(() -> {
+            if (reset) {
+                n.useful = null;
+                n.barCut = 0;
+                n.bandColors = null;
+                n.confirm.reset();
+                n.removeCallbacks(n.measureBar);
+                n.measuredHow = "in attesa";
+                n.lastPlace = null;
+                n.requestLayout();
+            }
+            if (n.firstFrame) n.scheduleMeasures(why);
+        });
     }
 
     // ---- 1.4.1 (punto 1): fonte della proiezione -------------------------------------------------------------------
@@ -1048,166 +1036,111 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
     }
 
-    static void saveBar(Context c, String pkg, int w) {
+    /** 1.4.2: parte utile con cui è stata salvata la barra («l,t,r,b»), null se non c'è. */
+    static int[] savedBarUseful(Context c, String pkg) {
         try {
-            c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit().putInt("riquadroBarra_" + pkg, w).apply();
+            String v = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getString("riquadroBarraParte_" + pkg, "");
+            String[] a = v.split(",");
+            if (a.length != 4) return null;
+            return new int[]{Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3])};
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    static void saveBar(Context c, String pkg, int w, int[] u) {
+        try {
+            c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit().putInt("riquadroBarra_" + pkg, w)
+                    .putString("riquadroBarraParte_" + pkg, u[0] + "," + u[1] + "," + u[2] + "," + u[3]).apply();
         } catch (Throwable ignored) {
         }
     }
 
-    /**
-     * Bordo destro della colonna di sinistra, dai colori dell'immagine (una riga di pixel per colonna, niente salvato):
-     * media dei colori di ogni colonna nella parte utile; la barra è la zona a sinistra con il salto di colore più forte
-     * tra il 3% e il 25% della larghezza, e quel salto deve essere netto (almeno 3 volte la media dei salti). Restituisce
-     * la larghezza in colonne dell'immagine, 0 se non c'è una barra chiara.
-     */
-    static int barEdge(int[] px, int w, int h) {
-        if (w < 40 || h < 10) return 0;
-        float[][] mean = new float[w][3];
-        for (int x = 0; x < w; x++) {
-            float r = 0, g = 0, b = 0;
-            for (int y = 0; y < h; y++) {
-                int c = px[y * w + x];
-                r += (c >> 16) & 255;
-                g += (c >> 8) & 255;
-                b += c & 255;
-            }
-            mean[x][0] = r / h;
-            mean[x][1] = g / h;
-            mean[x][2] = b / h;
-        }
-        int from = Math.max(2, Math.round(w * 0.03f)), to = Math.round(w * MAX_BAR_PART);
-        float best = 0, sum = 0;
-        int bestX = 0, n = 0;
-        for (int x = 1; x < w; x++) {
-            float d = Math.abs(mean[x][0] - mean[x - 1][0]) + Math.abs(mean[x][1] - mean[x - 1][1]) + Math.abs(mean[x][2] - mean[x - 1][2]);
-            sum += d;
-            n++;
-            if (x >= from && x <= to && d > best) {
-                best = d;
-                bestX = x;
-            }
-        }
-        float avg = n == 0 ? 0 : sum / n;
-        // il bordo della barra deve essere unico: il secondo salto più forte (lontano almeno 3 colonne) vale meno della
-        // metà; così una mappa a strisce o con molte strade non sembra una barra
-        float second = 0;
-        for (int x = Math.max(1, from); x <= to && x < w; x++) {
-            if (Math.abs(x - bestX) <= 3) continue;
-            float d = Math.abs(mean[x][0] - mean[x - 1][0]) + Math.abs(mean[x][1] - mean[x - 1][1]) + Math.abs(mean[x][2] - mean[x - 1][2]);
-            if (d > second) second = d;
-        }
-        return best >= 12 && best >= 3 * avg && second < best / 2 ? bestX : 0;
-    }
+    static final String[] BAR_WHY = {"misurata dai colori", "uso quella salvata con la stessa parte utile", "nessuna barra chiara nei colori: niente ritaglio",
+            "Android Auto senza una barra chiara nei colori: niente ritaglio", "troppo larga (oltre 1/4): niente ritaglio",
+            "parte utile non ancora misurata: niente ritaglio"};
 
-    /** Misura della barra (sul thread principale, una volta per collegamento) e ritaglio nel riquadro. */
+    /**
+     * Misura della barra (opzione «Nel riquadro solo la mappa», sul thread principale) e ritaglio nel riquadro. 1.4.2
+     * (punto 3c): si fa SOLO dopo che la parte utile è misurata e non la cambia MAI (nella 1.4.1 la fissava allo schermo
+     * virtuale intero e la fascia tornava). La larghezza salvata vale solo con la stessa parte utile dello stesso
+     * pacchetto; su Android Auto si taglia solo con una misura chiara dai colori.
+     */
     private final Runnable measureBar = () -> {
         android.content.ComponentName pj = NavWindow.this.projection;
         if (pj == null || vd == null || !new Prefs(getContext()).projBarCrop()) return;
         String p = pj.getPackageName();
-        int[] u = useful != null ? useful : new int[]{0, 0, vdW, vdH};
+        int[] u = useful;
         int measured = 0;
-        String how;
-        try {
-            android.graphics.Bitmap bm = NavWindow.this.tv.getBitmap(480, Math.max(1, Math.round(480f * vdH / vdW)));
-            if (bm == null) throw new IllegalStateException("immagine non disponibile");
-            int bw = bm.getWidth(), bh = bm.getHeight();
-            int x0 = u[0] * bw / vdW, x1 = u[2] * bw / vdW, y0 = u[1] * bh / vdH, y1 = u[3] * bh / vdH;
-            int cw = Math.max(1, x1 - x0), ch = Math.max(1, y1 - y0);
-            int[] px = new int[cw * ch];
-            bm.getPixels(px, 0, cw, x0, y0, cw, ch);
-            bm.recycle();
-            int e = barEdge(px, cw, ch);
-            measured = Math.round(e * (u[2] - u[0]) / (float) cw);
-            how = measured > 0 ? "misurata dai colori: " + measured + " px" : "nessuna barra chiara nei colori";
-        } catch (Throwable ex) {
-            how = "misura non riuscita (" + ex.getClass().getSimpleName() + ")";
+        String how = "";
+        if (u != null) {
+            try {
+                android.graphics.Bitmap bm = NavWindow.this.tv.getBitmap(480, Math.max(1, Math.round(480f * vdH / vdW)));
+                if (bm == null) throw new IllegalStateException("immagine non disponibile");
+                int bw = bm.getWidth(), bh = bm.getHeight();
+                int x0 = u[0] * bw / vdW, x1 = u[2] * bw / vdW, y0 = u[1] * bh / vdH, y1 = u[3] * bh / vdH;
+                int cw = Math.max(1, x1 - x0), ch = Math.max(1, y1 - y0);
+                int[] px = new int[cw * ch];
+                bm.getPixels(px, 0, cw, x0, y0, cw, ch);
+                bm.recycle();
+                int e = TileMeasure.barEdge(px, cw, ch);
+                measured = Math.round(e * (u[2] - u[0]) / (float) cw);
+            } catch (Throwable ex) {
+                how = "misura non riuscita (" + ex.getClass().getSimpleName() + ") · ";
+            }
         }
+        boolean carplay = TileConfig.appKey(p).equals("carplay");
         int saved = savedBar(getContext(), p);
-        int use = measured > 0 ? measured : saved;
-        if (measured > 0 && measured != saved) saveBar(getContext(), p, measured);
-        if (use <= 0 || use > (u[2] - u[0]) * MAX_BAR_PART) {
-            barCut = 0;
-            Diag.put("riquadro.barra", p + " · " + how + " · nessun ritaglio");
-            return;
-        }
-        barCut = use;
-        useful = u;   // così ai cambi di formato del riquadro il ritaglio si rifà subito
-        requestLayout();
-        Diag.put("riquadro.barra", p + " · " + how + (measured <= 0 ? " · uso quella salvata: " + saved + " px" : "")
-                + " · tolti " + use + " px a sinistra solo nel riquadro (a tutto schermo la barra resta)");
+        int[] cut = TileMeasure.barCut(u, measured, saved, savedBarUseful(getContext(), p), carplay);
+        if (cut[1] == 0 && u != null && carplay) saveBar(getContext(), p, measured, u);
+        int before = barCut;
+        barCut = cut[0];
+        if (barCut != before) requestLayout();
+        Diag.putSettled("riquadro.barra", p + " · " + how + BAR_WHY[cut[1]] + (cut[0] > 0 ? " · tolti " + cut[0] + " px a sinistra solo nel riquadro (a tutto schermo la barra resta)" : "")
+                + (measured > 0 ? " · misura " + measured + " px" : "") + (saved > 0 ? " · salvata " + saved + " px" : ""));
     };
 
     /**
-     * 1.4.1 (punto 1): applica la misura (sul thread principale) e scrive riquadro.superficie quando cambia.
-     * <ul>
-     * <li>SurfaceFlinger con un rettangolo del video più piccolo dello schermo virtuale (CarPlay [0,80][1920,720]): vale
-     * quello (per Android Auto, che disegna più grande dello schermo virtuale, la parte utile è l'intersezione);</li>
-     * <li>rettangolo assente o uguale allo schermo virtuale intero (non torna: in circa 4 casi su 10 c'era la fascia vuota
-     * in alto lo stesso): si guardano i pixel e la parte utile è l'intersezione dei due;</li>
-     * <li>niente di misurabile: si resta in attesa («Collegamento…»), mai lo schermo virtuale intero per ripiego.</li>
-     * </ul>
+     * 1.4.2 (punto 3): applica una lettura (sul thread principale). La parte utile la sceglie {@link TileMeasure#choose}
+     * (SurfaceFlinger MENO le fasce trovate nei pixel dentro il suo rettangolo; mai lo schermo virtuale intero per
+     * ripiego) e cambia solo se due letture di fila sono uguali. riquadro.superficie solo quando cambia.
      */
-    void applyMeasure(String p, int dw, int dh, int[][] r, String err, long ms, int[] pix, String pixWhy) {
+    void applyMeasure(String p, int dw, int dh, int[][] r, String err, long ms, int[] pix, int pw, int ph, String pixWhy) {
         if (vd == null || projection == null || !p.equals(projection.getPackageName())) return;
         String head = "proiezione " + p + " · fonte " + sourceName() + " · schermo virtuale " + dw + "×" + dh;
-        int[] sf = null;
-        String ignored = "", video;
-        boolean outside = false;
-        if (r != null) {
-            // si preferisce il rettangolo pieno (posizione e misura dello strato); la regione visibile può essere spezzata
-            int[] full = r[1] != null ? r[1] : r[0];
-            video = "[" + full[0] + "," + full[1] + "][" + full[2] + "," + full[3] + "]";
-            int l = Math.max(0, full[0]), t = Math.max(0, full[1]), rr = Math.min(dw, full[2]), b = Math.min(dh, full[3]);
-            outside = full[0] < -4 || full[1] < -4 || full[2] > dw + 4 || full[3] > dh + 4;
-            // 1.3.9: oltre 1/3 dell'altezza la misura non è credibile: si ignora quel margine
-            if (t > dh * MAX_TOP_PART) {
-                ignored = " · margine in alto di " + t + " px oltre 1/3 dell'altezza: ignorato";
-                t = 0;
-            }
-            if (rr - l >= 100 && b - t >= 100) sf = new int[]{l, t, rr, b};
-        } else {
-            video = "non letto (" + (err == null ? "?" : err) + ")";
-        }
-        boolean sfWhole = sf != null && Math.abs(sf[0]) <= 4 && Math.abs(sf[1]) <= 4 && Math.abs(sf[2] - dw) <= 4 && Math.abs(sf[3] - dh) <= 4;
-        int[] u;
-        String how;
-        if (sf != null && !sfWhole) {
-            u = sf;
-            how = "SurfaceFlinger";
-        } else if (pix != null && pix[2] - pix[0] >= 100 && pix[3] - pix[1] >= 100) {
-            u = sf == null ? pix.clone() : new int[]{Math.max(sf[0], pix[0]), Math.max(sf[1], pix[1]), Math.min(sf[2], pix[2]), Math.min(sf[3], pix[3])};
-            if (u[2] - u[0] < 100 || u[3] - u[1] < 100) u = pix.clone();
-            how = sf == null ? "pixel" : "SurfaceFlinger + pixel";
-        } else if (sf != null) {
-            u = sf;
-            how = "SurfaceFlinger (pixel non letti: " + pixWhy + ")";
-        } else {
-            u = null;
-            how = "in attesa (" + (err == null ? "?" : err) + " · pixel: " + pixWhy + ")";
-        }
-        lastVideo = video;
-        lastSurfaceOk = ignored.isEmpty();
-        boolean changed = u == null ? false : useful == null || !java.util.Arrays.equals(u, useful);
-        if (u != null) {
-            measuredHow = how;
-            if (changed) {
-                useful = u;
-                lastPlace = null;   // la riga riquadro.misura si riscrive con la parte utile nuova
-                requestLayout();
-            }
+        int[] full = r == null ? null : r[1] != null ? r[1] : r[0];
+        String video = full != null ? "[" + full[0] + "," + full[1] + "][" + full[2] + "," + full[3] + "]" : "non letto (" + (err == null ? "?" : err) + ")";
+        boolean outside = full != null && (full[0] < -4 || full[1] < -4 || full[2] > dw + 4 || full[3] > dh + 4);
+        TileMeasure.Result res = TileMeasure.choose(dw, dh, full, pix, pw, ph, bandColors, pixWhy.isEmpty() ? null : pixWhy);
+        int[] use = confirm.offer(res.useful, useful);
+        boolean changed = use != null;
+        if (changed) {
+            useful = use;
+            bandColors = res.bands == null ? null : res.bands.color.clone();
+            measuredHow = res.how;
+            lastPlace = null;   // la riga riquadro.misura si riscrive con la parte utile nuova
+            requestLayout();
         } else if (useful == null) {
             measuredHow = "in attesa";
         }
-        String key = head + " · video " + video + (u == null ? "" : " · parte utile [" + u[0] + "," + u[1] + "][" + u[2] + "," + u[3] + "]")
-                + " · misura " + how + (outside ? " · video più grande dello schermo virtuale (lo taglia l'app): parte utile = intersezione" : "")
-                + ignored + (u == null && useful != null ? " · resta la misura di prima" : "");
+        lastVideo = video;
+        // 1.4.2: controllo.riquadroMappe ✓ solo se l'ultima lettura non trova fasce rimaste nella parte mostrata
+        lastSurfaceOk = (full == null || res.sf != null) && useful != null && TileMeasure.same(res.useful, useful);
+        String bandsTxt = res.bands == null ? "pixel non letti" : res.bands.uniform ? "immagine tutta di un colore"
+                : res.bands.text(pw > 0 ? dw / (float) pw : 1f, ph > 0 ? dh / (float) ph : 1f);
+        int[] u = res.useful;
+        String key = head + " · SurfaceFlinger " + video + (full != null && res.sf == null ? " (non credibile: ignorato)" : "")
+                + " · fasce nei pixel: " + bandsTxt
+                + (u == null ? "" : " · lettura [" + u[0] + "," + u[1] + "][" + u[2] + "," + u[3] + "]")
+                + " · come " + res.how + (outside ? " · video più grande dello schermo virtuale (lo taglia l'app)" : "")
+                + (useful == null ? " · parte utile: in attesa («Collegamento…»)"
+                : " · parte utile [" + useful[0] + "," + useful[1] + "][" + useful[2] + "," + useful[3] + "]" + (changed ? " (nuova)" : confirm.pending() ? " (lettura diversa: si aspetta la conferma)" : ""));
         lastSurface = key + " · lettura " + ms + " ms · perché: " + measureWhy + (lastLayers.isEmpty() ? "" : " · strati: " + lastLayers);
         if (!key.equals(lastSurfaceKey)) {
             lastSurfaceKey = key;
             Diag.put("riquadro.superficie", lastSurface);
         }
-        // 1.3.9 (punto 1): barra delle scorciatoie (opzione spenta di serie): si misura dopo che la parte utile è cambiata
+        // barra delle scorciatoie («solo la mappa», spenta di serie): solo dopo che la parte utile è misurata
         if (changed) {
             removeCallbacks(measureBar);
             if (new Prefs(getContext()).projBarCrop()) postDelayed(measureBar, BAR_CHECK_MS);
@@ -1317,6 +1250,10 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         if (projection != null && (useful != null || barCut != 0)) requestLayout();
         useful = null;
         barCut = 0;
+        bandColors = null;
+        confirm.reset();
+        surfaceAt = 0;
+        lastSurfaceOk = true;
         lastPlace = null;
         removeCallbacks(watch);
         forwarder = null;

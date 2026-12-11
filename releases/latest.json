@@ -1,7 +1,7 @@
 {
-  "version": "1.4.1",
-  "apk": "releases/MG4Launcher-1.4.1.apk",
-  "size": 1772818,
-  "notes": "Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un'altra app; aggiornamenti controllati con sha256. CarPlay e Android Auto nel riquadro mappe con la forma giusta: mappa intera in alto, musica sotto. Tema delle feste fino al 6 gennaio. Clima scorrendo dall'alto al centro (Gesti). Tema giorno/notte più rapido e senza cambi avanti e indietro. Riquadro Wi-Fi della tendina che non sparisce più, tendina che scende meglio, barra SAIC che resta nel launcher originale. Diagnostica corretta.",
-  "sha256": "74c659a90c69810a4008d043df60aca747db438fda5cc6d4da30f1fae98b6ceb"
+  "version": "1.4.2",
+  "apk": "releases/MG4Launcher-1.4.2.apk",
+  "size": 1821970,
+  "notes": "Retromarcia: la telecamera è gestita solo dall'auto o dall'app esterna scelta. Telecamera: scelta unica, controllo e riparazione a veicolo fermo (Impostazioni › Auto). CarPlay e Android Auto: riquadro mappe senza bande vuote. Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale. Correzioni: stabilità delle impostazioni e affidabilità migliorate.",
+  "sha256": "ed699b97c6bb8739e695b9e7857f2205c033b9ae00467eed6b82d0dc170f6fdd"
 }

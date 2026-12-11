@@ -6,34 +6,42 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 /**
- * 1.4.0 (punto 1b): regola unica «MAI SOPRA UNA TELECAMERA». Nessuna parte del launcher porta il launcher davanti (o
- * apre un'altra app) mentre:
+ * Regola unica «MAI SOPRA UNA TELECAMERA» (1.4.0, riscritta nella 1.4.2). Nessuna parte del launcher porta il launcher
+ * davanti (o apre un'altra app) mentre:
  * <ul>
  * <li>la leva è in R;</li>
  * <li>sono passati meno di 3 s dall'uscita dalla R;</li>
- * <li>davanti c'è una telecamera dell'elenco ({@link Cameras}) e l'apertura non l'ha chiesta l'utente con un tocco o un
- * gesto (decisione di Ernesto del 10/12: fuori dalla R i comandi toccati dall'utente funzionano).</li>
+ * <li>davanti c'è una telecamera (aperta dall'auto, dal tasto fisico o dal nostro tasto 360: il launcher non ne apre
+ * più, quindi ogni telecamera davanti è voluta), e l'apertura non l'ha chiesta l'utente con un tocco o un gesto.</li>
  * </ul>
- * Se la regola dice no: non si fa niente, si scrive front.bloccato (chi e perché) e, se il chiamante lo chiede, si
- * riprova UNA volta quando la R è finita da 3 s (al massimo dopo 2 min, poi si lascia perdere).
+ * Fuori dalla R (e dai 3 s dopo) il tasto Home porta sempre al launcher. Le regole stanno in {@link RetroLogic} (si
+ * provano in tests/), qui c'è solo Android.
  * <p>
- * Le eccezioni sono solo due e sono la sicurezza stessa: la rete di sicurezza (RetroNet) che apre la telecamera
- * originale, e la sua correzione che toglie il launcher da davanti.
+ * Se la regola dice no: non si fa niente, si scrive front.bloccato (chi e perché) e, se il chiamante lo chiede, si
+ * riprova UNA volta quando la regola lo permette (al massimo dopo 2 min, poi si lascia perdere).
+ * <p>
+ * Nessuna eccezione: il launcher non apre MAI telecamere (decisione di Ernesto, 1.4.2).
  */
 public final class Front {
-    static final long AFTER_R_MS = 3000, RETRY_POLL_MS = 500, RETRY_MAX_MS = 120_000;
-    static final int REVERSE = 2;
+    static final long RETRY_POLL_MS = 500, RETRY_MAX_MS = 120_000;
+    static final int REVERSE = RetroLogic.REVERSE;
 
     private static final Handler H = new Handler(Looper.getMainLooper());
-    private static volatile long reverseEndAt = -1;
-    private static volatile boolean wasReverse;
+    /** 1.4.2: le regole della retromarcia, condivise con RetroNet (accesso sempre sincronizzato su LOGIC). */
+    static final RetroLogic LOGIC = new RetroLogic();
     private static volatile boolean started;
     private static volatile String lastBlocked = "";
-    /** Per le prove: marcia e app davanti finte (null = vere). */
+    /** Per le prove: marcia, app davanti e orologio finti (null = veri). */
     static volatile java.util.function.IntSupplier testGear;
     static volatile java.util.function.Supplier<String> testTop;
+    static volatile java.util.function.LongSupplier testUptime;
 
     private Front() {}
+
+    static long uptime() {
+        java.util.function.LongSupplier t = testUptime;
+        return t != null ? t.getAsLong() : SystemClock.uptimeMillis();
+    }
 
     /** Ascolta la marcia anche con il launcher in secondo piano (avvisi del servizio dell'auto). */
     public static synchronized void start() {
@@ -47,36 +55,50 @@ public final class Front {
         });
     }
 
-    /** Ogni lettura della marcia (avvisi dell'auto o lettura della home) passa da qui. */
+    /**
+     * Ogni lettura della marcia (avvisi dell'auto o lettura della home) passa da qui. I tempi della retromarcia si
+     * contano dalla prima lettura che ha visto la R (punto f). Integer.MIN_VALUE = marcia non letta (non cambia niente).
+     */
     public static void noteGear(int gear) {
-        if (gear == REVERSE) {
-            wasReverse = true;
-            reverseEndAt = -1;
-        } else if (wasReverse && gear != Integer.MIN_VALUE) {
-            wasReverse = false;
-            reverseEndAt = SystemClock.uptimeMillis();
+        boolean was, now, ended;
+        synchronized (LOGIC) {
+            was = LOGIC.reverse();
+            ended = LOGIC.gear(gear, uptime());
+            now = LOGIC.reverse();
+        }
+        if (was != now) RetroNet.gearChanged(now);
+        if (ended) CameraGuard.reverseEnded();
+        // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
+        if (RetroLogic.validGear(gear)) {
+            int before = lastValidGear;
+            lastValidGear = gear;
+            if (gear == RetroLogic.PARK && before != RetroLogic.PARK) CameraGuard.parked("P");
         }
     }
 
-    static boolean reverse() {
+    private static volatile int lastValidGear = Integer.MIN_VALUE;
+
+    /** Marcia letta adesso (avvisi del servizio, poi l'ultima lettura della home), Integer.MIN_VALUE se non si sa. */
+    static int gearNow() {
         java.util.function.IntSupplier t = testGear;
-        if (t != null) {
-            int g = t.getAsInt();
-            noteGear(g);
-            return g == REVERSE;
-        }
-        boolean r;
+        if (t != null) return t.getAsInt();
+        int g = VehicleEvents.gear();
+        if (RetroLogic.validGear(g)) return g;   // 0 e negativi = lettura non valida
         try {
-            r = SafetyPause.reverse();
-        } catch (Throwable e) {
-            r = false;
-        }
-        if (!r) {
             VehicleClient v = SelfCheck.vehicle();
-            r = v != null && v.last().gearRaw == REVERSE;
+            if (v != null && v.last().gearRaw > 0) return v.last().gearRaw;
+        } catch (Throwable ignored) {
         }
-        noteGear(r ? REVERSE : wasReverse ? 0 : Integer.MIN_VALUE);
-        return r;
+        return Integer.MIN_VALUE;
+    }
+
+    /** Leva in R: l'ultima marcia valida dice R (una lettura non valida non fa finire la R). */
+    static boolean reverse() {
+        int g = gearNow();
+        noteGear(g);
+        synchronized (LOGIC) {
+            return g == REVERSE || LOGIC.reverse();
+        }
     }
 
     static String top(Context c) {
@@ -90,17 +112,39 @@ public final class Front {
      * @param user true se l'ha chiesto l'utente con un tocco o un gesto
      */
     public static String blockReason(Context c, boolean user) {
-        if (reverse()) return "leva in R";
-        long end = reverseEndAt;
-        if (end > 0) {
-            long ms = SystemClock.uptimeMillis() - end;
-            if (ms < AFTER_R_MS) return "uscita dalla R da " + ms + " ms";
+        boolean r = reverse();
+        String top = null;
+        boolean cam = false;
+        if (!user && !r) {
+            top = top(c);
+            cam = Cameras.isCamera(c, top);
         }
-        if (!user) {
-            String top = top(c);
-            if (Cameras.isCamera(c, top)) return "telecamera davanti (" + top + ")";
+        synchronized (LOGIC) {
+            return LOGIC.blockReason(uptime(), r, top, cam, user);
         }
-        return null;
+    }
+
+    /** d) il tasto Home porta al launcher adesso? (fuori dalla R e dai 3 s dopo: sempre) */
+    public static boolean homeAllowed() {
+        boolean r = reverse();
+        synchronized (LOGIC) {
+            return LOGIC.homeAllowed(uptime(), r);
+        }
+    }
+
+    /** Tasto 360: l'utente ha aperto una telecamera (protetta anche prima che compaia, al massimo 5 s). */
+    public static void noteUser360(String pkg) {
+        synchronized (LOGIC) {
+            LOGIC.user360(pkg, uptime());
+        }
+    }
+
+    /** d) tasto Home (intent HOME del sistema) fuori dalla R: la protezione del tasto 360 finisce. */
+    public static void noteHome() {
+        boolean r = reverse();
+        synchronized (LOGIC) {
+            if (LOGIC.homeAllowed(uptime(), r)) LOGIC.homePressed();
+        }
     }
 
     /** true se si può; altrimenti scrive front.bloccato e non fa niente. */
@@ -115,7 +159,7 @@ public final class Front {
     public static boolean canTakeFront(Context c, String who, boolean user, Runnable retry) {
         String why = blockReason(c, user);
         if (why == null) return true;
-        String line = who + " · fermato: " + why + (retry != null ? " · riprovo una volta quando la R è finita da 3 s" : "");
+        String line = who + " · fermato: " + why + (retry != null ? " · riprovo una volta quando si può" : "");
         if (!line.equals(lastBlocked)) {
             lastBlocked = line;
             Diag.put("front.bloccato", line);
@@ -145,7 +189,8 @@ public final class Front {
     }
 
     // --- 1.4.0 (punto 1e): aperture del launcher sopra una telecamera, per controllo.retroAvvio -------------------
-    private static final String K_OVER = "frontSopraTelecamera";
+    // 1.4.2: chiave nuova, la storia della 1.4.1 (vecchio sistema) non conta più
+    private static final String K_OVER = "frontSopraTelecamera142";
     static final long WEEK_MS = 7L * 24 * 3600 * 1000;
     /** Per le prove: ora finta (null = vera). */
     static volatile java.util.function.LongSupplier testNow;
@@ -213,8 +258,11 @@ public final class Front {
     /** Per le prove. */
     static void resetForTest() {
         testNow = null;
-        reverseEndAt = -1;
-        wasReverse = false;
+        testUptime = null;
+        synchronized (LOGIC) {
+            LOGIC.reset();
+        }
+        lastValidGear = Integer.MIN_VALUE;
         lastBlocked = "";
         testGear = null;
         testTop = null;

@@ -59,6 +59,9 @@ public final class SettingsView extends FrameLayout {
 
         /** 1.0.5: servizio veicolo (Spegni la vettura). */
         com.mg4.launcher.svc.VehicleClient vehicle();
+
+        /** 1.4.2 (punto 4): «Prova» di un tema delle feste, 10 s sulla home. */
+        void previewFestive(int theme);
     }
 
     // 1.0.8 (punto 4): 8 sezioni nello stesso ordine su tutte le versioni - Auto, Home, Barra in basso, Ricarica,
@@ -83,7 +86,7 @@ public final class SettingsView extends FrameLayout {
             R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_gear};
     private static final int[] SEC_NAME = {R.string.sec_car2, R.string.sec_drive, R.string.sec_home, R.string.sec_bar2, R.string.sec_charge,
             R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_system};
-    private static final int[] SEC_SUB = {R.string.sec_car_sub2, R.string.sec_drive_sub, R.string.sec_home_sub2, R.string.sec_bar_sub2, R.string.sec_charge_sub,
+    private static final int[] SEC_SUB = {R.string.sec_car_sub3, R.string.sec_drive_sub, R.string.sec_home_sub2, R.string.sec_bar_sub3, R.string.sec_charge_sub,
             R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_system_sub2};
     /** Spazio in alto a sinistra per la spia luci del sistema (come nella home). */
     private static final int SYSTEM_LIGHT_INSET = 64;
@@ -507,6 +510,7 @@ public final class SettingsView extends FrameLayout {
         }
         col.addView(fd, topFull(14));
         col.addView(Ui.text(c, L.s(R.string.drive_hint), 17, t.sub, Ui.REGULAR), top(14));
+        buildCamera(c, col);   // 1.4.2 (punto 1b, 1g)
         col.addView(label(c, L.s(R.string.power_off)), top(30));
         // 1.0.5: Spegni la vettura (solo in P, conferma in basso)
         LinearLayout pc = card(c);
@@ -519,6 +523,243 @@ public final class SettingsView extends FrameLayout {
         pb.setLayoutParams(new LinearLayout.LayoutParams(-2, tp(60)));
         pc.addView(row(c, L.s(R.string.power_off), L.s(R.string.power_off_sub), pb, true));
         col.addView(pc, topFull(14));
+    }
+
+    /**
+     * 1.4.2 (punto 1b): scelta «Telecamera», una sola per la retromarcia e per il tasto 360 (decisione di Ernesto):
+     * Automatica (di serie), Originale, ogni app 360 esterna installata; «Altra app…» e «Nascosto» in fondo valgono solo
+     * per il tasto 360. Sotto, la sicurezza della telecamera (punto 1g): interruttore, stato e ultime riparazioni.
+     */
+    private void buildCamera(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.set_camera)), top(30));
+        LinearLayout card = card(c);
+        String cam = prefs.cam360();
+        java.util.List<String[]> known = Cam360.knownInstalled(c);
+        String camPkg = cam.startsWith(Prefs.CAM_APP) ? cam.substring(Prefs.CAM_APP.length())
+                : Prefs.CAM_MG4.equals(cam) ? Cam360.mg4Package(c) : null;
+        int knownSel = -1;
+        for (int i = 0; i < known.size(); i++) if (known.get(i)[0].equals(camPkg)) knownSel = i;
+        boolean camOther = knownSel < 0 && (cam.startsWith(Prefs.CAM_APP) || Prefs.CAM_MG4.equals(cam));
+        // prima riga: Automatica, Originale e le app 360 note installate
+        LinearLayout camRow = Ui.row(c);
+        java.util.List<String[]> first = new java.util.ArrayList<>();
+        first.add(new String[]{Prefs.CAM_AUTO, L.s(R.string.cam360_auto)});
+        if (Cam360.hasOriginal(c)) first.add(new String[]{Prefs.CAM_ORIGINAL, L.s(R.string.cam_original)});
+        for (String[] k : known) first.add(new String[]{Prefs.CAM_APP + k[0], k[1]});
+        for (int i = 0; i < first.size(); i++) {
+            final String val = first.get(i)[0];
+            boolean on = val.equals(cam) || (Prefs.CAM_AUTO.equals(val) && cam.isEmpty())
+                    || (knownSel >= 0 && val.equals(Prefs.CAM_APP + camPkg));
+            TextView ch = choice(c, first.get(i)[1], on, v -> {
+                if (on) return;
+                setCamera(c, val);
+            });
+            ch.setPadding(tp(20), 0, tp(20), 0);
+            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+            camRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
+        }
+        LinearLayout camBox = Ui.column(c);
+        camBox.addView(camRow);
+        // in fondo, solo per il tasto 360: Altra app… e Nascosto
+        LinearLayout only = Ui.row(c);
+        only.setGravity(Gravity.CENTER_VERTICAL);
+        only.addView(Ui.text(c, L.s(R.string.set_camera_only360), 17, t.sub, Ui.REGULAR), Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, 0, dp(12), 0));
+        String appLabel = camOther && camPkg != null ? Cam360.label(c, camPkg) : L.s(R.string.cam360_app);
+        TextView other = choice(c, appLabel, camOther, v -> pickCam360App(c));   // sempre apre l'elenco
+        other.setPadding(tp(20), 0, tp(20), 0);
+        other.setMaxWidth(tp(340));
+        other.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if (!camOther) other.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+        only.addView(other, new LinearLayout.LayoutParams(-2, tp(60)));
+        boolean hidden = Prefs.CAM_HIDDEN.equals(cam);
+        TextView hid = choice(c, L.s(R.string.cam360_hidden), hidden, v -> {
+            if (!Prefs.CAM_HIDDEN.equals(prefs.cam360())) setCamera(c, Prefs.CAM_HIDDEN);
+        });
+        hid.setPadding(tp(20), 0, tp(20), 0);
+        if (!hidden) hid.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+        only.addView(hid, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(8), 0, 0, 0));
+        camBox.addView(only, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(10), 0, 0));
+        // riga di aiuto e, se l'ha scelta il controllo, quando
+        String help = L.s(R.string.set_camera_help);
+        long at = prefs.camGuardChosenAt();
+        if (at > 0 && Prefs.CAM_ORIGINAL.equals(cam))
+            help += "  " + String.format(L.s(R.string.set_camera_chosen), new java.text.SimpleDateFormat("d MMM yyyy", L.locale()).format(new java.util.Date(at)));
+        camBox.addView(Ui.text(c, help, 17, t.sub, Ui.REGULAR), Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(10), 0, 0));
+        card.addView(rowBelow(c, L.s(R.string.set_camera_pick), L.s(R.string.set_camera_pick_sub), camBox, false));
+        // 1.4.2 (punto 1g): sicurezza della telecamera
+        card.addView(row(c, L.s(R.string.camguard_title), L.s(R.string.camguard_sub),
+                toggle(c, prefs.camGuard(), on -> {
+                    prefs.setCamGuard(on);
+                    com.mg4.launcher.svc.Diag.put("retro.sicurezza", "«Ripara la telecamera da sola» " + (on ? "acceso" : "spento") + " dall'utente");
+                    reshow();
+                }), false));
+        card.addView(row(c, L.s(R.string.camguard_state), camGuardStateText(), spacer0(c), false));
+        card.addView(row(c, L.s(R.string.camguard_recent), camRepairsText(c), spacer0(c), true));
+        col.addView(card, topFull(14));
+    }
+
+    /**
+     * 1.4.2 (punto 4): «Temi delle feste» Automatico / Spento; con Automatico «Adesso:/Prossimo:», una riga per tema
+     * (periodo di quest'anno come sottotitolo, «Prova» e interruttore) e «Animazione che scende».
+     */
+    private void buildHolidays(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.set_holidays)), top(28));
+        String hm = prefs.holidayTheme();
+        String[][] hms = {{FestiveCalendar.AUTO, L.s(R.string.holiday_auto)}, {FestiveCalendar.OFF, L.s(R.string.holiday_off)}};
+        Flow fh = new Flow(c);
+        for (String[] m : hms) {
+            fh.addView(choice(c, m[1], m[0].equals(hm), v -> {
+                if (m[0].equals(prefs.holidayTheme())) return;
+                prefs.setHolidayTheme(m[0]);
+                Festive.current(c, prefs);   // riga tema.feste
+                host.settingsChanged(true);
+            }));
+        }
+        col.addView(fh, topFull(14));
+        if (!FestiveCalendar.AUTO.equals(hm)) return;
+        java.time.LocalDate today = Festive.today();
+        String cc = Festive.countryCode();
+        FestiveCalendar.Enabled en = prefs::holidayOn;
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("d MMM", L.locale());
+        LinearLayout hc = card(c);
+        String state;
+        if (today.getYear() < FestiveCalendar.MIN_YEAR) state = L.s(R.string.holiday_clock);
+        else {
+            int now = FestiveCalendar.pick(hm, today, cc, en);
+            Object[] nx = FestiveCalendar.next(hm, today, cc, en);
+            state = now != FestiveCalendar.NONE ? String.format(L.s(R.string.fest_now), Festive.name(now))
+                    : nx != null ? String.format(L.s(R.string.fest_next), Festive.name((Integer) nx[0]), fmt(df, (java.time.LocalDate) nx[1]))
+                    : L.s(R.string.fest_none);
+        }
+        hc.addView(row(c, state, "", spacer0(c), false));
+        for (int i = 0; i < FestiveCalendar.ALL.length; i++) {
+            final int th = FestiveCalendar.ALL[i];
+            String sub;
+            if (th == FestiveCalendar.COUNTRY && FestiveCalendar.country(cc) == null) sub = L.s(R.string.fest_country_none);
+            else {
+                java.time.LocalDate[] per = today.getYear() < FestiveCalendar.MIN_YEAR ? null
+                        : FestiveCalendar.periodFrom(th, periodYearStart(th, today), cc);
+                sub = per == null ? "" : per[0].equals(per[1]) ? String.format(L.s(R.string.fest_day), fmt(df, per[0]))
+                        : String.format(L.s(R.string.fest_period), fmt(df, per[0]), fmt(df, per[1]));
+                if (th == FestiveCalendar.COUNTRY) {   // Polonia e Portogallo: due giorni
+                    FestiveCalendar.Country k = FestiveCalendar.country(cc);
+                    if (k != null && k.days.length > 1) {
+                        StringBuilder sb = new StringBuilder();
+                        for (int[] dd : k.days) {
+                            if (sb.length() > 0) sb.append(", ");
+                            sb.append(fmt(df, java.time.LocalDate.of(Math.max(today.getYear(), FestiveCalendar.MIN_YEAR), dd[0], dd[1])));
+                        }
+                        sub = String.format(L.s(R.string.fest_day), sb.toString());
+                    }
+                }
+            }
+            LinearLayout right = Ui.row(c);
+            right.setGravity(Gravity.CENTER_VERTICAL);
+            boolean canTry = th != FestiveCalendar.COUNTRY || FestiveCalendar.country(cc) != null;
+            if (canTry) {
+                TextView tryB = choice(c, L.s(R.string.fest_try), false, v -> tryHoliday(c, th));
+                tryB.setPadding(tp(18), 0, tp(18), 0);
+                tryB.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+                right.addView(tryB, Ui.margins(new LinearLayout.LayoutParams(-2, tp(52)), 0, 0, dp(16), 0));
+            }
+            right.addView(toggle(c, prefs.holidayOn(th), on -> {
+                prefs.setHolidayOn(th, on);
+                Festive.current(c, prefs);   // riga tema.feste
+                host.settingsChanged(true);
+            }));
+            hc.addView(row(c, Festive.name(th), sub, right, i == FestiveCalendar.ALL.length - 1));
+        }
+        col.addView(hc, topFull(14));
+        LinearLayout sc = card(c);
+        sc.addView(row(c, L.s(R.string.fest_anim), L.s(R.string.fest_anim_sub), toggle(c, prefs.holidaySnow(), on -> {
+            prefs.setHolidaySnow(on);
+            Festive.current(c, prefs);
+            host.settingsChanged(true);
+        }), true));
+        col.addView(sc, topFull(14));
+    }
+
+    /** Inizio della ricerca del periodo «di quest'anno»: Natale e Capodanno guardano da dicembre, gli altri da gennaio. */
+    private static java.time.LocalDate periodYearStart(int th, java.time.LocalDate today) {
+        if (FestiveCalendar.inPeriod(th, today, Festive.countryCode())) return today;   // periodo in corso (es. 2 gennaio)
+        if (th == FestiveCalendar.CHRISTMAS || th == FestiveCalendar.NEW_YEAR) return java.time.LocalDate.of(today.getYear(), 12, 1);
+        return java.time.LocalDate.of(today.getYear(), 1, 1);
+    }
+
+    private static String fmt(java.text.SimpleDateFormat df, java.time.LocalDate d) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.clear();
+        cal.set(d.getYear(), d.getMonthValue() - 1, d.getDayOfMonth());
+        return df.format(cal.getTime()).replace(".", "");
+    }
+
+    /** «Prova»: solo da fermi (velocità sotto 1 km/h, o non letta con la leva in P). */
+    private void tryHoliday(Context c, int theme) {
+        com.mg4.launcher.svc.VehicleClient v = host.vehicle();
+        boolean stopped = true;
+        if (v != null) {
+            com.mg4.launcher.svc.VehicleClient.State st = v.last();
+            stopped = !Float.isNaN(st.speedKmh) ? st.speedKmh < 1f : st.gearRaw == 1;   // velocità non letta: solo in P
+        }
+        if (!stopped) {
+            android.widget.Toast.makeText(c, L.s(R.string.fest_try_moving), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        host.previewFestive(theme);
+    }
+
+    /** Nuova scelta «Telecamera» fatta dall'utente: l'etichetta «scelta dal controllo» non vale più. */
+    private void setCamera(Context c, String v) {
+        prefs.setCam360(v);
+        prefs.setCamGuardChosenAt(0);
+        Cam360.resolve(c, prefs);   // riga barra.tasto360 con la scelta nuova
+        if (Prefs.CAM_ORIGINAL.equals(v)) com.mg4.launcher.svc.OrigCamera.ensureAsync(c, "scelta Telecamera = Originale");
+        host.settingsChanged(false);
+        reshow();
+    }
+
+    static String camProblemText(int p) {
+        switch (p) {
+            case 1: return L.s(R.string.camguard_p1);
+            case 2: return L.s(R.string.camguard_p2);
+            case 3: return L.s(R.string.camguard_p3);
+            case 4: return L.s(R.string.camguard_p4);
+            case 5: return L.s(R.string.camguard_p5);
+            case 6: return L.s(R.string.camguard_p6);
+            case 7: return L.s(R.string.camguard_p7);
+            default: return "";
+        }
+    }
+
+    private String camGuardStateText() {
+        int p = prefs.camGuardProblem();
+        if (p == 0) return L.s(prefs.camRepairs().isEmpty() && "—".equals(com.mg4.launcher.svc.Diag.value("retro.sicurezza"))
+                ? R.string.camguard_none : R.string.camguard_ok);
+        return prefs.camGuardFixed() ? String.format(L.s(R.string.camguard_fixed), camProblemText(p)) : camProblemText(p);
+    }
+
+    private String camRepairsText(Context c) {
+        java.util.List<String[]> l = prefs.camRepairs();
+        if (l.isEmpty()) return L.s(R.string.camguard_recent_none);
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("d MMM", L.locale()),
+                tf = new java.text.SimpleDateFormat(android.text.format.DateFormat.is24HourFormat(c) ? "HH:mm" : "h:mm a", L.locale());
+        StringBuilder sb = new StringBuilder();
+        for (String[] r : l) {
+            long ms;
+            int code;
+            try {
+                ms = Long.parseLong(r[0]);
+                code = Integer.parseInt(r[1]);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            String what = code == 1 ? L.s(R.string.camguard_r1) : code == 2 ? L.s(R.string.camguard_r2)
+                    : String.format(L.s(R.string.camguard_r3), Cam360.nameOf(r[2]));
+            java.util.Date d = new java.util.Date(ms);
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(df.format(d)).append(' ').append(tf.format(d)).append(" · ").append(what);
+        }
+        return sb.toString();
     }
 
     // =========================================================================================
@@ -1210,60 +1451,8 @@ public final class SettingsView extends FrameLayout {
             tileRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         // 1.2.3: tre pulsanti sotto il testo (in tedesco la riga diventava troppo alta)
-        card.addView(rowBelow(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, false));
-        // 1.0.0 (punto 8): cosa apre il tasto 360. 1.3.7 (issue #62): Automatica / 360 originale / le app 360 note
-        // installate (seconda riga) / Altra app… / Nascosto (le ultime due come prima, in fondo)
-        String cam = prefs.cam360();
-        java.util.List<String[]> known = Cam360.knownInstalled(c);
-        String camPkg = cam.startsWith(Prefs.CAM_APP) ? cam.substring(Prefs.CAM_APP.length())
-                : Prefs.CAM_MG4.equals(cam) ? Cam360.mg4Package(c) : null;
-        int knownSel = -1;
-        for (int i = 0; i < known.size(); i++) if (known.get(i)[0].equals(camPkg)) knownSel = i;
-        boolean camOther = knownSel < 0 && (cam.startsWith(Prefs.CAM_APP) || Prefs.CAM_MG4.equals(cam));
-        String appLabel = camOther && camPkg != null ? com.mg4.launcher.ui.Cam360.label(c, camPkg) : L.s(R.string.cam360_app);
-        String[] camNames = {L.s(R.string.cam360_auto), L.s(R.string.cam360_original), appLabel, L.s(R.string.cam360_hidden)};
-        int camSel = Prefs.CAM_AUTO.equals(cam) ? 0 : knownSel >= 0 ? -1 : camOther ? 2 : Prefs.CAM_HIDDEN.equals(cam) ? 3 : 1;
-        LinearLayout camBox = Ui.column(c);
-        LinearLayout camRow = Ui.row(c);
-        for (int i = 0; i < camNames.length; i++) {
-            final int idx = i;
-            boolean on = i == camSel;
-            TextView ch = choice(c, camNames[i], on, v -> {
-                if (idx == 2) { pickCam360App(c); return; }   // sempre apre l'elenco, anche se già selezionato
-                if (idx == camSel) return;
-                prefs.setCam360(idx == 0 ? Prefs.CAM_AUTO : idx == 1 ? Prefs.CAM_ORIGINAL : Prefs.CAM_HIDDEN);
-                Cam360.resolve(c, prefs);   // riga barra.tasto360 con la scelta nuova
-                host.settingsChanged(false);
-                reshow();
-            });
-            ch.setPadding(tp(20), 0, tp(20), 0);
-            if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-            if (i == 2) {   // 1.2.3: nome dell'app lungo accorciato con i puntini
-                ch.setMaxWidth(tp(340));
-                ch.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            }
-            camRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
-        }
-        camBox.addView(camRow);
-        if (!known.isEmpty()) {
-            LinearLayout knownRow = Ui.row(c);
-            for (int i = 0; i < known.size(); i++) {
-                final String pkg = known.get(i)[0];
-                boolean on = i == knownSel;
-                TextView ch = choice(c, known.get(i)[1], on, v -> {
-                    if (on) return;
-                    prefs.setCam360(Prefs.CAM_APP + pkg);
-                    Cam360.resolve(c, prefs);
-                    host.settingsChanged(false);
-                    reshow();
-                });
-                ch.setPadding(tp(20), 0, tp(20), 0);
-                if (!on) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-                knownRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
-            }
-            camBox.addView(knownRow, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, dp(8), 0, 0));
-        }
-        card.addView(rowBelow(c, L.s(R.string.set_cam360), L.s(R.string.set_cam360_sub), camBox, true));   // 1.2.3
+        card.addView(rowBelow(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, true));
+        // 1.4.2 (punto 1b): la scelta del tasto 360 è diventata «Telecamera» in Impostazioni → Auto (buildCamera)
         col.addView(card, topFull(14));
     }
 
@@ -1424,6 +1613,7 @@ public final class SettingsView extends FrameLayout {
         }
         Confirm.pick(this, t, L.s(R.string.cam360_pick_app), "", names, sel, L.s(R.string.btn_cancel), i -> {
             prefs.setCam360(Prefs.CAM_APP + apps.get(i).packageName);
+            prefs.setCamGuardChosenAt(0);
             host.settingsChanged(false);
             reshow();
         });
@@ -2006,35 +2196,8 @@ public final class SettingsView extends FrameLayout {
             col.addView(srcCard, topFull(14));
         }
 
-        // 1.4.1 (punto 8): tema delle feste (Automatico di serie: 8 dicembre – 6 gennaio) e neve che scende
-        col.addView(label(c, L.s(R.string.set_holiday)), top(28));
-        String hm = prefs.holidayTheme();
-        String[][] hms = {{Festive.AUTO, L.s(R.string.holiday_auto)}, {Festive.ON, L.s(R.string.holiday_on)}, {Festive.OFF, L.s(R.string.holiday_off)}};
-        Flow fh = new Flow(c);
-        for (String[] m : hms) {
-            fh.addView(choice(c, m[1], m[0].equals(hm), v -> {
-                if (m[0].equals(prefs.holidayTheme())) return;
-                prefs.setHolidayTheme(m[0]);
-                Festive.active(c, prefs);   // riga tema.feste
-                host.settingsChanged(true);
-            }));
-        }
-        col.addView(fh, topFull(14));
-        Boolean hAct = Festive.activeAt(hm, java.util.Calendar.getInstance());
-        if (Festive.AUTO.equals(hm)) {
-            LinearLayout hc = card(c);
-            hc.addView(row(c, L.s(hAct == null ? R.string.holiday_clock : hAct ? R.string.holiday_until : R.string.holiday_from), null, null, true));
-            col.addView(hc, topFull(14));
-        }
-        if (Boolean.TRUE.equals(hAct)) {
-            LinearLayout sc = card(c);
-            sc.addView(row(c, L.s(R.string.holiday_snow), L.s(R.string.holiday_snow_sub), toggle(c, prefs.holidaySnow(), on -> {
-                prefs.setHolidaySnow(on);
-                Festive.active(c, prefs);
-                host.settingsChanged(true);
-            }), true));
-            col.addView(sc, topFull(14));
-        }
+        // 1.4.1 (punto 8), 1.4.2 (punto 4): temi delle feste (Automatico di serie), uno per festa con il suo interruttore
+        buildHolidays(c, col);
 
         col.addView(label(c, L.s(R.string.set_apps_size)), top(28));
         int[] appNames = {R.string.ui_size_normal, R.string.ui_size_large, R.string.ui_size_xlarge};
@@ -2618,6 +2781,10 @@ public final class SettingsView extends FrameLayout {
     }
 
     private LinearLayout row(Context c, String title, String sub, View right, boolean last) {
+        // 1.4.2 (punto 2): titolo o spiegazione null (la riga del tema delle feste passava null) facevano chiudere il
+        // launcher aprendo «Aspetto e lingua»
+        if (title == null) title = "";
+        if (sub == null) sub = "";
         LinearLayout r = Ui.row(c);
         r.setMinimumHeight(tp(96));
         r.setPadding(dp(28), dp(14), dp(28), dp(14));

@@ -998,4 +998,63 @@
     <string name="news_v141_4" formatted="false">Thème jour/nuit plus rapide à l’aube et au crépuscule, sans allers-retours</string>
     <string name="news_v141_5" formatted="false">La tuile Wi-Fi du volet ne disparaît plus ; la barre latérale SAIC reste dans le launcher d’origine</string>
     <string name="news_v141_6" formatted="false">Sécurité : en marche arrière la caméra revient toujours devant, même si Android remet le launcher ou une autre app</string>
+    <string name="set_camera" formatted="false">CAMÉRA</string>
+    <string name="cam_original" formatted="false">Originale</string>
+    <string name="set_camera_pick" formatted="false">Caméra</string>
+    <string name="set_camera_pick_sub" formatted="false">Quelle caméra utiliser en marche arrière et avec le bouton 360</string>
+    <string name="set_camera_help" formatted="false">Si la caméra externe ne fonctionne pas en marche arrière, choisis Originale.</string>
+    <string name="set_camera_only360" formatted="false">Uniquement pour le bouton 360 :</string>
+    <string name="set_camera_chosen">(choisie par le contrôle le %s)</string>
+    <string name="camguard_title" formatted="false">Réparer la caméra automatiquement</string>
+    <string name="camguard_sub" formatted="false">Au démarrage et en P, vérifie que la caméra est prête et la réactive si besoin. Désactivé : contrôle seulement.</string>
+    <string name="camguard_state" formatted="false">État</string>
+    <string name="camguard_none" formatted="false">Aucun contrôle pour le moment</string>
+    <string name="camguard_ok" formatted="false">Tout va bien</string>
+    <string name="camguard_fixed">Réparé : %s</string>
+    <string name="camguard_p1" formatted="false">caméra d’origine absente</string>
+    <string name="camguard_p2" formatted="false">caméra d’origine désactivée</string>
+    <string name="camguard_p3" formatted="false">service de la caméra arrêté</string>
+    <string name="camguard_p4" formatted="false">appli de la caméra non installée</string>
+    <string name="camguard_p5" formatted="false">appli de la caméra désactivée</string>
+    <string name="camguard_p6" formatted="false">la caméra d’origine s’est fermée toute seule</string>
+    <string name="camguard_p7" formatted="false">l\'appli externe ne répond pas en marche arrière</string>
+    <string name="camguard_r1" formatted="false">caméra d’origine réactivée</string>
+    <string name="camguard_r2" formatted="false">service de la caméra relancé</string>
+    <string name="camguard_r3">passée sur Originale (%s ne répondait pas)</string>
+    <string name="camguard_recent" formatted="false">Dernières réparations</string>
+    <string name="camguard_recent_none" formatted="false">Aucune réparation</string>
+    <string name="camguard_switched">%s n\'a pas ouvert la caméra en marche arrière : la caméra d’origine est utilisée maintenant</string>
+    <string name="chk_camguard" formatted="false">Sécurité de la caméra</string>
+    <string name="sec_car_sub3" formatted="false">Couleur, jantes, conduite, caméra, extinction</string>
+    <string name="sec_bar_sub3" formatted="false">Boutons, LKA et OPD, panneau</string>
+    <string name="set_holidays" formatted="false">THÈMES DES FÊTES</string>
+    <string name="fest_christmas" formatted="false">Noël</string>
+    <string name="fest_newyear" formatted="false">Nouvel An</string>
+    <string name="fest_valentine" formatted="false">Saint-Valentin</string>
+    <string name="fest_carnival" formatted="false">Carnaval</string>
+    <string name="fest_easter" formatted="false">Pâques</string>
+    <string name="fest_halloween" formatted="false">Halloween</string>
+    <string name="fest_country" formatted="false">Fête nationale</string>
+    <string name="fest_now">Maintenant : %s</string>
+    <string name="fest_next">Prochain : %1$s à partir du %2$s</string>
+    <string name="fest_none" formatted="false">Aucune fête à venir</string>
+    <string name="fest_period">du %1$s au %2$s</string>
+    <string name="fest_day">le %s</string>
+    <string name="fest_country_none" formatted="false">aucune fête pour ce pays</string>
+    <string name="fest_try" formatted="false">Essayer</string>
+    <string name="fest_try_moving" formatted="false">L\'aperçu ne fonctionne qu\'à l\'arrêt</string>
+    <string name="fest_anim" formatted="false">Animation qui tombe</string>
+    <string name="fest_anim_sub" formatted="false">Neige, cœurs, confettis, pétales ou étincelles sur l\'accueil ; s\'arrête en roulant, pendant les appels et en marche arrière</string>
+    <string name="fest_greet_newyear" formatted="false">Bonne année !</string>
+    <string name="fest_greet_valentine" formatted="false">Joyeuse Saint-Valentin</string>
+    <string name="fest_greet_carnival" formatted="false">Joyeux Carnaval</string>
+    <string name="fest_greet_easter" formatted="false">Joyeuses Pâques</string>
+    <string name="fest_greet_halloween" formatted="false">Joyeux Halloween</string>
+    <string name="fest_greet_country" formatted="false">Bonne fête nationale</string>
+    <string name="news_sub2" formatted="false">Les réglages s’ouvrent par un appui long sur le panneau de la voiture.</string>
+    <string name="news_v142_1" formatted="false">Marche arrière : la caméra est gérée uniquement par la voiture ou l’appli externe choisie.</string>
+    <string name="news_v142_2" formatted="false">Caméra : choix unique, contrôle et réparation à l’arrêt (Réglages › Voiture).</string>
+    <string name="news_v142_3" formatted="false">CarPlay et Android Auto : panneau de carte sans bandes vides.</string>
+    <string name="news_v142_4" formatted="false">Thèmes saisonniers : Saint-Valentin, Carnaval, Pâques, Halloween, Nouvel An, fête nationale.</string>
+    <string name="news_v142_5" formatted="false">Corrections : stabilité des réglages et fiabilité améliorées.</string>
 </resources>

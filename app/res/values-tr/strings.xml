@@ -998,4 +998,63 @@
     <string name="news_v141_4" formatted="false">Gün doğumu ve batımında daha hızlı gündüz/gece teması, ileri geri geçiş yok</string>
     <string name="news_v141_5" formatted="false">Paneldeki Wi-Fi kutusu artık kaybolmuyor; SAIC yan çubuğu orijinal başlatıcıda kalıyor</string>
     <string name="news_v141_6" formatted="false">Güvenlik: geri viteste kamera her zaman öne gelir, Android başlatıcıyı ya da başka bir uygulamayı geri getirse bile</string>
+    <string name="set_camera" formatted="false">KAMERA</string>
+    <string name="cam_original" formatted="false">Orijinal</string>
+    <string name="set_camera_pick" formatted="false">Kamera</string>
+    <string name="set_camera_pick_sub" formatted="false">Geri viteste ve 360 düğmesiyle hangi kameranın kullanılacağı</string>
+    <string name="set_camera_help" formatted="false">Harici kamera geri viteste çalışmıyorsa Orijinal seçeneğini seç.</string>
+    <string name="set_camera_only360" formatted="false">Yalnızca 360 düğmesi için:</string>
+    <string name="set_camera_chosen">(%s tarihinde kontrol tarafından seçildi)</string>
+    <string name="camguard_title" formatted="false">Kamerayı otomatik onar</string>
+    <string name="camguard_sub" formatted="false">Açılışta ve P konumunda kameranın hazır olduğunu kontrol eder, gerekirse yeniden açar. Kapalı: yalnızca kontrol.</string>
+    <string name="camguard_state" formatted="false">Durum</string>
+    <string name="camguard_none" formatted="false">Henüz kontrol yok</string>
+    <string name="camguard_ok" formatted="false">Her şey yolunda</string>
+    <string name="camguard_fixed">Onarıldı: %s</string>
+    <string name="camguard_p1" formatted="false">orijinal kamera yok</string>
+    <string name="camguard_p2" formatted="false">orijinal kamera kapalı</string>
+    <string name="camguard_p3" formatted="false">kamera hizmeti durdu</string>
+    <string name="camguard_p4" formatted="false">kamera uygulaması yüklü değil</string>
+    <string name="camguard_p5" formatted="false">kamera uygulaması kapalı</string>
+    <string name="camguard_p6" formatted="false">orijinal kamera kendiliğinden kapandı</string>
+    <string name="camguard_p7" formatted="false">harici uygulama geri viteste yanıt vermiyor</string>
+    <string name="camguard_r1" formatted="false">orijinal kamera yeniden açıldı</string>
+    <string name="camguard_r2" formatted="false">kamera hizmeti yeniden başlatıldı</string>
+    <string name="camguard_r3">Orijinal seçildi (%s yanıt vermiyordu)</string>
+    <string name="camguard_recent" formatted="false">Son onarımlar</string>
+    <string name="camguard_recent_none" formatted="false">Onarım yok</string>
+    <string name="camguard_switched">%s geri viteste kamerayı açmadı: artık orijinal kamera kullanılıyor</string>
+    <string name="chk_camguard" formatted="false">Kamera güvenliği</string>
+    <string name="sec_car_sub3" formatted="false">Renk, jantlar, sürüş yönü, kamera, kapatma</string>
+    <string name="sec_bar_sub3" formatted="false">Düğmeler, LKA ve OPD, panel</string>
+    <string name="set_holidays" formatted="false">BAYRAM TEMALARI</string>
+    <string name="fest_christmas" formatted="false">Noel</string>
+    <string name="fest_newyear" formatted="false">Yılbaşı</string>
+    <string name="fest_valentine" formatted="false">Sevgililer Günü</string>
+    <string name="fest_carnival" formatted="false">Karnaval</string>
+    <string name="fest_easter" formatted="false">Paskalya</string>
+    <string name="fest_halloween" formatted="false">Cadılar Bayramı</string>
+    <string name="fest_country" formatted="false">Ulusal bayram</string>
+    <string name="fest_now">Şimdi: %s</string>
+    <string name="fest_next">Sıradaki: %2$s tarihinden itibaren %1$s</string>
+    <string name="fest_none" formatted="false">Yaklaşan bayram yok</string>
+    <string name="fest_period">%1$s – %2$s</string>
+    <string name="fest_day">%s tarihinde</string>
+    <string name="fest_country_none" formatted="false">bu ülke için bayram yok</string>
+    <string name="fest_try" formatted="false">Dene</string>
+    <string name="fest_try_moving" formatted="false">Önizleme yalnızca araç dururken çalışır</string>
+    <string name="fest_anim" formatted="false">Düşen animasyon</string>
+    <string name="fest_anim_sub" formatted="false">Ana ekranda kar, kalp, konfeti, yaprak veya kıvılcım; sürüşte, aramada ve geri viteste durur</string>
+    <string name="fest_greet_newyear" formatted="false">Mutlu yıllar!</string>
+    <string name="fest_greet_valentine" formatted="false">Mutlu Sevgililer Günü</string>
+    <string name="fest_greet_carnival" formatted="false">Mutlu Karnavallar</string>
+    <string name="fest_greet_easter" formatted="false">Mutlu Paskalyalar</string>
+    <string name="fest_greet_halloween" formatted="false">Mutlu Cadılar Bayramı</string>
+    <string name="fest_greet_country" formatted="false">Ulusal bayramınız kutlu olsun</string>
+    <string name="news_sub2" formatted="false">Ayarlar, araç paneline uzun basılarak açılır.</string>
+    <string name="news_v142_1" formatted="false">Geri vites: kamerayı yalnızca araç veya seçilen harici uygulama yönetir.</string>
+    <string name="news_v142_2" formatted="false">Kamera: tek seçim, araç dururken kontrol ve onarım (Ayarlar › Araç).</string>
+    <string name="news_v142_3" formatted="false">CarPlay ve Android Auto: boş şeritsiz harita paneli.</string>
+    <string name="news_v142_4" formatted="false">Mevsimsel temalar: Sevgililer Günü, Karnaval, Paskalya, Cadılar Bayramı, Yılbaşı, ulusal bayram.</string>
+    <string name="news_v142_5" formatted="false">Düzeltmeler: ayarların kararlılığı ve güvenilirlik iyileştirildi.</string>
 </resources>

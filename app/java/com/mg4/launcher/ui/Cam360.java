@@ -45,6 +45,12 @@ public final class Cam360 {
 
     private Cam360() {}
 
+    /** 1.4.2: nome di un'app 360 nota ({@link #KNOWN}), altrimenti il pacchetto. */
+    public static String nameOf(String pkg) {
+        for (String[] k : KNOWN) if (k[0].equals(pkg)) return k[1];
+        return pkg == null ? "" : pkg;
+    }
+
     /** 1.3.7: app 360 note installate e apribili (pacchetto, nome), nell'ordine di {@link #KNOWN}. */
     public static java.util.List<String[]> knownInstalled(Context c) {
         java.util.List<String[]> l = new java.util.ArrayList<>();
@@ -121,7 +127,7 @@ public final class Cam360 {
         String note = "";
         if (Prefs.CAM_HIDDEN.equals(v)) {
             t = new Target(HIDDEN, null, null, "");
-        } else if (Prefs.CAM_AUTO.equals(v)) {
+        } else if (Prefs.CAM_AUTO.equals(v) || v.isEmpty()) {   // 1.4.2: Automatica è la scelta di serie
             // 1.3.7: automatica
             String pkg = autoPackage(c);
             if (pkg != null) t = new Target(APP, pkg, null, label(c, pkg));

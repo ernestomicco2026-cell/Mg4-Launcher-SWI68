@@ -1,0 +1,17 @@
+"""1.4.2 (punto 3): misura della parte utile di CarPlay e Android Auto nel riquadro (TileMeasure), senza Android."""
+import unittest
+
+from javarun import run
+
+
+class TileMeasureTest(unittest.TestCase):
+    def test_misura(self):
+        code, out = run(["com/mg4/launcher/ui/TileMeasure.java", "com/mg4/launcher/ui/TileMeasureCheck.java"],
+                        "com.mg4.launcher.ui.TileMeasureCheck")
+        print(out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("TUTTE OK", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

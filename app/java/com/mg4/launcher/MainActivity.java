@@ -528,6 +528,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.4.2":
+                return new int[]{R.string.news_v142_1, R.string.news_v142_2, R.string.news_v142_3, R.string.news_v142_4, R.string.news_v142_5};
             case "1.4.1":
                 return new int[]{R.string.news_v141_6, R.string.news_v141_1, R.string.news_v141_2, R.string.news_v141_3, R.string.news_v141_4, R.string.news_v141_5};
             case "1.4.0":
@@ -603,7 +605,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         int[] ids = newsFor(ver);
         String[] items = new String[ids.length];
         for (int i = 0; i < ids.length; i++) items[i] = L.s(ids[i]);
-        com.mg4.launcher.ui.Confirm.notice(root, theme, L.f(R.string.news_title, ver), L.s(R.string.news_sub), items,
+        com.mg4.launcher.ui.Confirm.notice(root, theme, L.f(R.string.news_title, ver), L.s(R.string.news_sub2), items,
                 L.s(R.string.btn_ok), null);
     }
 
@@ -750,6 +752,18 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         });
     }
 
+    /** 1.4.2 (punto 4): il tema delle feste del giorno è cambiato (o la prova è finita): la home si ricostruisce. */
+    public static void rebuildFestive(String why) {
+        java.lang.ref.WeakReference<MainActivity> f = front;
+        MainActivity a = f == null ? null : f.get();
+        if (a == null || a.isFinishing() || a.isDestroyed()) return;
+        a.runOnUiThread(() -> {
+            if (a.settings != null) return;   // con le impostazioni aperte si ricostruisce alla chiusura
+            com.mg4.launcher.svc.Diag.put("tema.ripreso", why);
+            a.build();
+        });
+    }
+
     /**
      * 1.4.0 (punto 1c): il launcher si toglie da davanti (rete di sicurezza della retromarcia, quando la telecamera aperta
      * è rimasta sotto). Restituisce true se l'ha chiesto ad Android; la telecamera poi si riapre comunque.
@@ -772,6 +786,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onPause() {
         inFront = false;
         if (front != null && front.get() == this) front = null;
+        com.mg4.launcher.svc.RetroNet.launcherHidden();   // 1.4.2: durata del launcher davanti in R
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(null);
         com.mg4.launcher.svc.NetGate.setAsker(null);
         callBars.removeCallbacks(hideBars);
@@ -783,8 +798,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onResume();
         inFront = true;
         front = new java.lang.ref.WeakReference<>(this);
-        // 1.4.1 (punto 10a): con la leva in R il launcher non resta davanti (all'accensione Android lo rimette davanti da
-        // solo, è la home): si toglie subito e si chiede la telecamera
+        // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
+        // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
         if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
             boolean back;
             try {
@@ -926,6 +941,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             else openSettings();
             return;
         }
+        // 1.4.2 (punto 1e): fuori dalla R il tasto Home porta sempre qui, anche sopra una telecamera; la telecamera del
+        // tasto 360 non è più protetta dalla regola
+        com.mg4.launcher.svc.Front.noteHome();
         // tasto Home: torna sempre alla schermata principale
         // 1.0.0 (issue #19): con il launcher già davanti chiude anche ogni popup aperto (Clima, Comfort, Guida,
         // conferme, elenchi, avvisi)
@@ -1217,6 +1235,30 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             root.removeView(settings);
             settings = null;
         }
+    }
+
+    private int previewToken;
+
+    /**
+     * 1.4.2 (punto 4): «Prova» di un tema delle feste: chiude le impostazioni, mostra il tema sulla home per 10 s e poi
+     * torna com'era. Solo da fermi (chi chiama lo controlla).
+     */
+    @Override
+    public void previewFestive(int theme) {
+        final int token = ++previewToken;   // una seconda «Prova» entro 10 s: vale solo l'ultimo timer
+        com.mg4.launcher.ui.Festive.startPreview(theme);
+        closeSettings();
+        IconStyler.clearCache();
+        build();
+        root.postDelayed(() -> {
+            if (token != previewToken) return;
+            com.mg4.launcher.ui.Festive.endPreview();
+            com.mg4.launcher.svc.Diag.put("tema.feste", "prova finita");
+            if (!isFinishing() && !isDestroyed()) {
+                if (settings != null) closeSettings();
+                build();
+            }
+        }, 10_000);
     }
 
     @Override

@@ -41,15 +41,19 @@ public final class Bars {
             invalidate();
         }
 
-        /** 1.4.1 (punto 8e, tema delle feste): parte piena a righe di due colori larghe step px (0 = colore unico). */
-        private int stripeA, stripeB, stripeStep;
+        /** 1.4.1 (punto 8e, tema delle feste): parte piena a righe larghe step px (0 = colore unico); 1.4.2: più colori. */
+        private int[] stripeCols = new int[0];
+        private int stripeStep;
         private final Paint stripe = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path clip = new android.graphics.Path();
 
         public void setStripes(int a, int b, int step) {
-            stripeA = a;
-            stripeB = b;
-            stripeStep = step;
+            setStripes(new int[]{a, b}, step);
+        }
+
+        public void setStripes(int[] cols, int step) {
+            stripeCols = cols == null ? new int[0] : cols.clone();
+            stripeStep = stripeCols.length == 0 ? 0 : step;
             invalidate();
         }
 
@@ -65,7 +69,7 @@ public final class Bars {
                 c.clipPath(clip);
                 int k = 0;
                 for (float x = 0; x < fw; x += stripeStep, k++) {
-                    stripe.setColor(k % 2 == 0 ? stripeA : stripeB);
+                    stripe.setColor(stripeCols[k % stripeCols.length]);
                     c.drawRect(x, 0, Math.min(fw, x + stripeStep), h, stripe);
                 }
                 c.restore();

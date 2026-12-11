@@ -201,7 +201,9 @@ public final class OrigCamera {
             return st;
         }
         String sub = substitute(c);
-        if (sub != null) {   // 1.1.0: c'è un'app 360 sostitutiva: decide lei, non si tocca niente
+        // 1.4.2 (punto 1b): con «Telecamera» = Originale scelta si riaccende anche con un'app esterna installata
+        boolean origChosen = com.mg4.launcher.ui.Prefs.CAM_ORIGINAL.equals(new com.mg4.launcher.ui.Prefs(c).cam360());
+        if (sub != null && !origChosen) {   // 1.1.0: c'è un'app 360 sostitutiva: decide lei, non si tocca niente
             log("telecamera originale " + st.text() + " · non toccata: c'è " + sub, why);
             return st;
         }

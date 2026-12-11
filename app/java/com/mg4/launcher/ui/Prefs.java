@@ -533,17 +533,34 @@ public final class Prefs {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
     }
 
-    /** 1.4.1 (punto 8): «Tema delle feste»: automatico (di serie), acceso, spento. */
+    /**
+     * 1.4.2 (punto 4): «Temi delle feste»: automatico (di serie) o spento. Aggiornamento dalla 1.4.1 («Tema delle feste»
+     * automatico/acceso/spento): spento → spento, acceso e automatico → automatico (FestiveCalendar.migrate).
+     */
     public String holidayTheme() {
-        String v = sp.getString("temaFeste", Festive.AUTO);
-        return Festive.ON.equals(v) || Festive.OFF.equals(v) ? v : Festive.AUTO;
+        String v = sp.getString("temiFeste", null);
+        if (v == null) {
+            String old = sp.getString("temaFeste", null);
+            v = FestiveCalendar.migrate(old);
+            sp.edit().putString("temiFeste", v).apply();
+        }
+        return FestiveCalendar.OFF.equals(v) ? FestiveCalendar.OFF : FestiveCalendar.AUTO;
     }
 
     public void setHolidayTheme(String v) {
-        sp.edit().putString("temaFeste", v).apply();
+        sp.edit().putString("temiFeste", FestiveCalendar.OFF.equals(v) ? FestiveCalendar.OFF : FestiveCalendar.AUTO).apply();
     }
 
-    /** 1.4.1 (punto 8): «Neve che scende», accesa di serie. */
+    /** 1.4.2 (punto 4): interruttore di un tema (FestiveCalendar.*), acceso di serie. */
+    public boolean holidayOn(int theme) {
+        return sp.getBoolean("temaFeste_" + FestiveCalendar.KEY[theme], true);
+    }
+
+    public void setHolidayOn(int theme, boolean on) {
+        sp.edit().putBoolean("temaFeste_" + FestiveCalendar.KEY[theme], on).apply();
+    }
+
+    /** «Animazione che scende» (1.4.1: «Neve che scende», stessa chiave: spenta resta spenta), accesa di serie. */
     public boolean holidaySnow() {
         return sp.getBoolean("temaFesteNeve", true);
     }
@@ -755,6 +772,62 @@ public final class Prefs {
 
     public void setCam360(String v) {
         sp.edit().putString("tasto360", v == null ? "" : v).apply();
+    }
+
+    // --- 1.4.2 (punto 1g): sicurezza della telecamera ---
+
+    /** «Ripara la telecamera da sola»: acceso di serie; spento = solo controllo e log. */
+    public boolean camGuard() {
+        return sp.getBoolean("camSicurezza", true);
+    }
+
+    public void setCamGuard(boolean b) {
+        sp.edit().putBoolean("camSicurezza", b).apply();
+    }
+
+    /** Quando il controllo ha scelto da solo «Originale» (ms, 0 = mai o scelta cambiata a mano dopo). */
+    public long camGuardChosenAt() {
+        return sp.getLong("camSicurezzaScelta", 0);
+    }
+
+    public void setCamGuardChosenAt(long ms) {
+        sp.edit().putLong("camSicurezzaScelta", ms).apply();
+    }
+
+    /** Ultimo esito del controllo: problema (CameraGuardLogic.P_*) e se è stato riparato. */
+    public void setCamGuardState(int problem, boolean fixed) {
+        sp.edit().putInt("camSicurezzaProblema", problem).putBoolean("camSicurezzaRiparato", fixed).apply();
+    }
+
+    public int camGuardProblem() {
+        return sp.getInt("camSicurezzaProblema", 0);
+    }
+
+    public boolean camGuardFixed() {
+        return sp.getBoolean("camSicurezzaRiparato", false);
+    }
+
+    /** Ultime 5 riparazioni, la più recente per prima: righe "ms|codice|pacchetto". */
+    public java.util.List<String[]> camRepairs() {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        String v = sp.getString("camSicurezzaRiparazioni", "");
+        if (v.isEmpty()) return out;
+        for (String line : v.split("\n")) {
+            String[] f = line.split("\\|", -1);
+            if (f.length == 3) out.add(f);
+        }
+        return out;
+    }
+
+    public void addCamRepair(int code, String pkg) {
+        java.util.List<String[]> l = camRepairs();
+        l.add(0, new String[]{String.valueOf(System.currentTimeMillis()), String.valueOf(code), pkg == null ? "" : pkg.replace("|", "").replace("\n", "")});
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < l.size() && i < 5; i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(l.get(i)[0]).append('|').append(l.get(i)[1]).append('|').append(l.get(i)[2]);
+        }
+        sp.edit().putString("camSicurezzaRiparazioni", sb.toString()).apply();
     }
 
     // --- 1.0.2 ---

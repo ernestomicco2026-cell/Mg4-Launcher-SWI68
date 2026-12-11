@@ -264,16 +264,24 @@ public final class HomeView extends LinearLayout {
 
     // ---- 1.4.1 (punto 8): tema delle feste ------------------------------------------------------------------------------
     private final boolean festive;
+    /** 1.4.2 (punto 4): tema delle feste di questa home (FestiveCalendar.*, NONE = nessuno). */
+    private final int festTheme;
     private View carPanelView, bottomBarView, carContentView;
     private Festive.Snow snow;
+    private Festive.Bats bats;
+    private Festive.Fireworks fireworks;
+    private java.util.List<float[]> freeSpots = new java.util.ArrayList<>();
+    private int spotsCheck;
+    private boolean lastCamL, lastAppMap;
     private android.graphics.Bitmap lightsL, lightsR;
     private final android.graphics.Rect fr = new android.graphics.Rect(), fr2 = new android.graphics.Rect();
     private int snowCheck;
     private boolean snowOk, snowRunning;
-    private static volatile boolean festiveShown, homeBuilt;
+    private static volatile int festiveShown;
+    private static volatile boolean homeBuilt;
 
-    /** Per verifica.temaFeste: la home costruita per ultima ha il tema delle feste. */
-    static boolean festiveShown() {
+    /** Per verifica.temaFeste: tema delle feste della home costruita per ultima (NONE = nessuno). */
+    static int festiveShown() {
         return festiveShown;
     }
 
@@ -306,7 +314,7 @@ public final class HomeView extends LinearLayout {
         if (old != null && old.getWidth() == w) return old;
         if (old != null) old.recycle();
         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(Math.max(1, w), h, android.graphics.Bitmap.Config.ARGB_8888);
-        Festive.drawLights(new android.graphics.Canvas(b), new android.graphics.Rect(0, 0, w, h), getResources().getDisplayMetrics().density, t.day);
+        Festive.drawFestoon(new android.graphics.Canvas(b), new android.graphics.Rect(0, 0, w, h), getResources().getDisplayMetrics().density, t.day, festTheme);
         return b;
     }
 
@@ -334,27 +342,96 @@ public final class HomeView extends LinearLayout {
             lightsR = lightsBitmap(lightsR, fr.width());
             cv.drawBitmap(lightsR, fr.left, fr.top, null);
         }
-        if (rectOf(bottomBarView, fr2)) {
+        if (festTheme == FestiveCalendar.CHRISTMAS && rectOf(bottomBarView, fr2)) {
             int col = t.day ? 0xFF8FA3B8 : 0xFFE8EEF5;
             Festive.drawFlake(cv, getWidth() * 0.29f, fr2.top + dp(2), dp(9), col);
             Festive.drawFlake(cv, getWidth() * 0.885f, fr2.top + dp(2), dp(9), col);
         }
+        // 1.4.2 (punto 4): ragnatela di Halloween in basso a sinistra del pannello di destra (non sopra un'app nel riquadro)
+        if (festTheme == FestiveCalendar.HALLOWEEN && !appMap && rectOf(right, fr)) Festive.drawWeb(cv, fr, d, t.day);
         if (!prefs.holidaySnow()) return;
         if (snowCheck-- <= 0) {
             snowCheck = 15;   // le condizioni si rileggono due volte al secondo
             snowOk = snowAllowed();
         }
-        if (snow == null) snow = new Festive.Snow(Festive.MAX_FLAKES, t.day);
+        if (snow == null) snow = new Festive.Snow(Festive.MAX_FLAKES, t.day, festTheme);
         snow.size(getWidth(), getHeight(), d);
+        long now = SystemClock.uptimeMillis();
         if (!snowOk) {
             snow.pause();
+            if (bats != null) bats.pause();
             snowRunning = false;
             return;
         }
-        snow.step(SystemClock.uptimeMillis());
-        snow.draw(cv, new android.graphics.Rect[]{appMap && rectOf(right, fr) ? fr : null, camRect});
+        snow.step(now);
+        android.graphics.Rect mapRect = appMap && rectOf(right, fr) ? new android.graphics.Rect(fr) : null;
+        snow.draw(cv, new android.graphics.Rect[]{mapRect, camRect});
+        // pipistrelli (Halloween) e fuochi (Capodanno) solo nelle zone vuote, ricalcolate una volta al secondo
+        if (festTheme == FestiveCalendar.HALLOWEEN || festTheme == FestiveCalendar.NEW_YEAR) {
+            float rad = festTheme == FestiveCalendar.NEW_YEAR ? dp(34) : dp(26);
+            boolean changed = camL != lastCamL || (mapRect != null) != lastAppMap;
+            lastCamL = camL;
+            lastAppMap = mapRect != null;
+            if (changed || spotsCheck-- <= 0) {   // telecamera o app nel riquadro: zone vuote ricalcolate subito
+                spotsCheck = 30;
+                freeSpots = computeFreeSpots(rad, camL, mapRect != null);
+                com.mg4.launcher.svc.Diag.putQuiet("tema.zoneVuote", freeSpots.size() + " punti liberi");
+                if (festTheme == FestiveCalendar.HALLOWEEN) {
+                    if (bats == null) bats = new Festive.Bats(Festive.MAX_BATS);
+                    bats.place(freeSpots, now, dp(90));
+                }
+            }
+            if (festTheme == FestiveCalendar.HALLOWEEN) {
+                bats.step(now);
+                bats.draw(cv, d, rad, t.day, new android.graphics.Rect[]{mapRect, camRect});
+            } else {
+                if (fireworks == null) fireworks = new Festive.Fireworks(5);
+                fireworks.place(freeSpots, now, dp(100));
+                fireworks.draw(cv, d, rad, now, new android.graphics.Rect[]{mapRect, camRect});
+            }
+        }
         snowRunning = true;
         postInvalidateDelayed(Festive.FRAME_MS);
+    }
+
+    /**
+     * 1.4.2 (punto 4): zone vuote dei due pannelli: fuori da testi, numeri, icone, pulsanti, barre, stazioni e dall'auto
+     * (il cielo sopra il tetto resta libero). Mai nel pannello con la telecamera o con un'app nel riquadro mappe.
+     */
+    private java.util.List<float[]> computeFreeSpots(float rad, boolean camL, boolean appMap) {
+        java.util.List<android.graphics.Rect> busy = new java.util.ArrayList<>();
+        android.graphics.Rect l = new android.graphics.Rect(), r = new android.graphics.Rect();
+        boolean hasL = !camL && rectOf(carPanelView, l), hasR = !appMap && rectOf(right, r);
+        if (hasL) collectBusy(carPanelView, busy, l.width() * l.height() / 4);
+        if (hasR) collectBusy(right, busy, r.width() * r.height() / 4);
+        return Festive.freeSpots(new android.graphics.Rect[]{hasL ? l : null, hasR ? r : null}, busy, rad, dp(24), dp(44));
+    }
+
+    /**
+     * Rettangoli occupati: le viste con un contenuto (testo, icona, auto, barre, pulsanti). Un gruppo toccabile grande
+     * (più di un quarto del pannello, es. il pannello intero che si tiene premuto) non conta da solo: si guarda dentro.
+     */
+    private void collectBusy(View v, java.util.List<android.graphics.Rect> out, int bigArea) {
+        if (v.getVisibility() != VISIBLE || v.getWidth() == 0 || v.getAlpha() < 0.05f) return;
+        boolean group = v instanceof android.view.ViewGroup;
+        boolean big = (long) v.getWidth() * v.getHeight() > bigArea;
+        boolean content = v instanceof TextView && ((TextView) v).length() > 0 || v instanceof ImageView || v instanceof CarView
+                || v instanceof Bars.Progress || v instanceof Bars.Power || v instanceof Bars.Signal || (v.isClickable() && !(group && big))
+                || (!group && v.getBackground() != null && !big);
+        if (content) {
+            android.graphics.Rect rr = new android.graphics.Rect();
+            if (rectOf(v, rr)) {
+                if (v instanceof CarView) rr.top += rr.height() / 12;   // poco cielo sopra il tetto
+                int m = dp(6);
+                rr.inset(-m, -m);
+                out.add(rr);
+            }
+            return;
+        }
+        if (group) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) collectBusy(g.getChildAt(i), out, bigArea);
+        }
     }
 
     /** La neve ferma riparte (fine della chiamata, auto ferma, ritorno alla home). */
@@ -389,8 +466,9 @@ public final class HomeView extends LinearLayout {
         sysIndicator = CarFeatures.hasSystemLightIndicator(c) || carRhd;
         big = prefs.bigBar();
         carShown = prefs.carPanel();
-        festive = Festive.active(c, prefs);   // 1.4.1 (punto 8)
-        festiveShown = festive;
+        festTheme = Festive.current(c, prefs);   // 1.4.1 (punto 8), 1.4.2 (punto 4): tema del giorno
+        festive = festTheme != FestiveCalendar.NONE;
+        festiveShown = festTheme;
         homeBuilt = true;
 
         LinearLayout top = Ui.row(c);
@@ -483,7 +561,7 @@ public final class HomeView extends LinearLayout {
         batRow.setGravity(Gravity.CENTER_VERTICAL);
         battery = new Bars.Progress(c);
         battery.setColors(t.track, t.battery);
-        if (festive) battery.setStripes(Festive.RED, Festive.GREEN, dp(14));   // 1.4.1 (punto 8e)
+        if (festive) battery.setStripes(Festive.stripes(festTheme, t.day), dp(14));   // 1.4.1 (punto 8e), 1.4.2: colori del tema
         batRow.addView(battery, Ui.lpWeight(0, dp(8), 1));
         socTv = Ui.text(c, "—", 32, t.text, Ui.MEDIUM);   // 0.8.6-beta: più grande (era 24)
         batRow.addView(socTv, Ui.margins(Ui.lp(-2, -2), dp(16), 0, 0, 0));
@@ -514,8 +592,11 @@ public final class HomeView extends LinearLayout {
         outRow.setGravity(Gravity.CENTER_VERTICAL);
         outTv = Ui.oneLine(Ui.text(c, "", 26, t.text, Ui.REGULAR));
         outRow.addView(outTv);
-        // 1.4.1 (punto 8d): alberello accanto alla temperatura esterna
-        if (festive) outRow.addView(Festive.tree(c), Ui.margins(new LayoutParams(dp(26), dp(40)), dp(30), 0, 0, 0));
+        // 1.4.1 (punto 8d): alberello accanto alla temperatura esterna; 1.4.2: la figura del tema (anno a Capodanno)
+        if (festive) {
+            int[] fs = Festive.figureSize(festTheme);
+            outRow.addView(Festive.figure(c, festTheme, t.day), Ui.margins(new LayoutParams(fs[0] == 0 ? -2 : dp(fs[0]), fs[1] == 0 ? -2 : dp(fs[1])), dp(30), 0, 0, 0));
+        }
         // 1.3.0 (punto 4): parola del meteo dopo la temperatura, colore secondario come nell'immagine di riferimento
         wxTv = Ui.oneLine(Ui.text(c, "", 20, t.sub, Ui.REGULAR));
         wxTv.setVisibility(GONE);
@@ -534,7 +615,8 @@ public final class HomeView extends LinearLayout {
         p.addView(status, Ui.margins(new LayoutParams(-1, -2), 0, dp(14), 0, 0));
 
         car = new CarView(c);
-        car.setFestive(festive);   // 1.4.1 (punto 8c): neve sul tetto e velo bianco sotto le ruote
+        car.setFestive(festTheme == FestiveCalendar.CHRISTMAS);   // 1.4.1 (punto 8c): neve sul tetto e velo bianco sotto le ruote
+        car.setGrass(festTheme == FestiveCalendar.EASTER);   // 1.4.2 (punto 4): erba bassa sotto l'auto
         if (carShown) {
             // 1.0.4 (punto F): l'animazione di ricarica sta sopra l'auto, nello stesso riquadro
             FrameLayout carFrame = new FrameLayout(c);
@@ -1222,7 +1304,7 @@ public final class HomeView extends LinearLayout {
         }
         if (dateTv != null && dateTv.getVisibility() == VISIBLE) dateTv.setText(shortDate(now));
         // 1.4.1 (punto 8): il tema delle feste comincia o finisce (8 dicembre, 7 gennaio, orologio messo a posto)
-        if (Festive.active(getContext(), prefs) != festive) com.mg4.launcher.MainActivity.rebuildIfFront("tema delle feste");
+        if (Festive.current(getContext(), prefs) != festTheme) com.mg4.launcher.MainActivity.rebuildFestive("tema delle feste");
         else wakeSnow();
     }
 
@@ -1371,12 +1453,13 @@ public final class HomeView extends LinearLayout {
         connBars.setColors(t.text, t.track);
         connRow.addView(connBars, Ui.margins(new LayoutParams(dp(22), dp(18)), dp(5), 0, 0, dp(2)));
         connRow.setVisibility(GONE);
-        // 1.4.1 (punto 8g): «Buone feste» in oro nella fascia in alto a destra
+        // 1.4.1 (punto 8g): «Buone feste» nella fascia in alto a destra; 1.4.2: auguri e simbolo del tema
         if (festive) {
             LinearLayout greet = Ui.row(c);
             greet.setGravity(Gravity.CENTER_VERTICAL);
-            greet.addView(Festive.star(c), new LayoutParams(dp(22), dp(22)));
-            greet.addView(Ui.oneLine(Ui.text(c, L.s(R.string.holiday_greeting), 22, Festive.GOLD, Ui.MEDIUM)),
+            int gc = Festive.accent(festTheme, t.day);
+            greet.addView(Festive.symbol(c, festTheme, gc), new LayoutParams(dp(22), dp(22)));
+            greet.addView(Ui.oneLine(Ui.text(c, Festive.greeting(festTheme), 22, gc, Ui.MEDIUM)),
                     Ui.margins(new LayoutParams(-2, -2), dp(10), 0, 0, 0));
             topRight.addView(greet, Ui.margins(new LayoutParams(-2, tp(SRC_H)), 0, 0, dp(28), 0));
         }
@@ -1934,7 +2017,7 @@ public final class HomeView extends LinearLayout {
         ctr.addView(Ui.iconButton(c, t, R.drawable.ic_prev, t.text, t.chip, prevSz, Math.round(28 * cf), 32 * cf, L.s(R.string.previous), v -> media.skip(false)));
         FrameLayout play = Ui.iconButton(c, t, R.drawable.ic_pause, t.panel, t.text, playSz, Math.round(36 * cf), 42 * cf, L.s(R.string.play_pause), v -> media.playPause());
         playIcon = (ImageView) play.getChildAt(0);
-        if (festive) play.setForeground(Festive.goldRing(c, 999));   // 1.4.1 (punto 8f): cerchio dorato
+        if (festive) play.setForeground(Festive.ring(c, 999, Festive.accent(festTheme, t.day)));   // 1.4.1 (punto 8f), 1.4.2: colore del tema
         int gap = dp(Ui.K > 1 ? 14 : 20);
         ctr.addView(play, Ui.margins(Ui.lp(tp(playSz), tp(playSz)), gap, 0, gap, 0));
         ctr.addView(Ui.iconButton(c, t, R.drawable.ic_next, t.text, t.chip, prevSz, Math.round(28 * cf), 32 * cf, L.s(R.string.next), v -> media.skip(true)));
@@ -2186,7 +2269,7 @@ public final class HomeView extends LinearLayout {
             boolean on = src == selected;
             // 1.0.4: ogni pulsante ha il suo fondo (chip) e un bordo leggero (track); quello scelto resta pieno come prima
             b.setBackground(on ? Ui.round(t.text, dp(14)) : sourceBg());
-            b.setForeground(festive && on ? Festive.goldRing(getContext(), dp(14)) : null);   // 1.4.1 (punto 8f)
+            b.setForeground(festive && on ? Festive.ring(getContext(), dp(14), Festive.accent(festTheme, t.day)) : null);   // 1.4.1 (punto 8f)
             b.setTextColor(on ? t.panel : t.text);
             boolean compact = srcCompact;
             b.setText(compact && !on ? "" : sourceLabel(src));
@@ -2707,8 +2790,10 @@ public final class HomeView extends LinearLayout {
         String pk = m.deviceType + "/" + m.source + "/" + isProjection(m.source);
         if (!pk.equals(lastProjKey)) {
             boolean had = !lastProjKey.isEmpty();
+            // 1.4.2 (punto 3): cambio CarPlay ↔ Android Auto o telefono scollegato/ricollegato: misura da capo
+            boolean device = had && !lastProjKey.startsWith(m.deviceType + "/");
             lastProjKey = pk;
-            if (had) NavWindow.remeasureActive("stato della proiezione cambiato");
+            if (had) NavWindow.remeasureActive(device ? "telefono o tipo di proiezione cambiato" : "stato della proiezione cambiato", device);
         }
         // 1.4.1 (punto 7): studio in sola lettura del quadro, una volta per avvio con il telefono collegato
         if (m.deviceType == MediaClient.DEV_AAUTO || m.deviceType == MediaClient.DEV_CARPLAY) com.mg4.launcher.svc.ClusterStudy.maybeRun(getContext());
@@ -3651,6 +3736,9 @@ public final class HomeView extends LinearLayout {
                 String res;
                 try {
                     boolean can = host.canLaunch(cam.pkg, cam.cls);
+                    // 1.4.2 (punto 1d): la telecamera aperta dall'utente è protetta finché la chiude lui o l'auto
+                    // (segnata prima di aprirla: se compare subito, la protezione «in arrivo» non resta appesa)
+                    if (can) com.mg4.launcher.svc.Front.noteUser360(cam.pkg);
                     host.launch(cam.pkg, cam.cls);
                     res = can ? "aperta" : "NON apribile (attività non trovata o spenta)";
                 } catch (Throwable e) {
@@ -3664,14 +3752,15 @@ public final class HomeView extends LinearLayout {
                     if (cam.pkg.equals(top)) return;
                     // nel frattempo è partita la retrocamera (o c'è già un'altra telecamera davanti): non si apre niente sopra
                     if (com.mg4.launcher.svc.OrigCamera.isAnyCamera(app, top)) return;
-                    VehicleClient.State v = lastVehicle;
-                    if (v != null && v.gearRaw == 2) return;
+                    // 1.4.2 (punto 1, revisione): mai in R né nei 3 s dopo (la marcia vista dalla home può essere vecchia)
+                    if (com.mg4.launcher.svc.Front.blockReason(app, true) != null) return;
                     boolean orig = com.mg4.launcher.svc.OrigCamera.read(app).installed;
                     post(() -> {
                         String r2;
                         if (!orig) r2 = "originale assente";
                         else try {
                             boolean can = host.canLaunch(Cam360.ORIG_PKG, Cam360.ORIG_CLS);
+                            if (can) com.mg4.launcher.svc.Front.noteUser360(Cam360.ORIG_PKG);   // prima di aprirla
                             host.launch(Cam360.ORIG_PKG, Cam360.ORIG_CLS);
                             r2 = can ? "aperta la 360 originale" : "360 originale NON apribile";
                         } catch (Throwable e) {

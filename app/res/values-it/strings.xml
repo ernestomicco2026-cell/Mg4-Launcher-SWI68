@@ -998,4 +998,63 @@
     <string name="news_v141_4" formatted="false">Tema giorno/notte più rapido all\'alba e al tramonto, senza cambi avanti e indietro</string>
     <string name="news_v141_5" formatted="false">Il riquadro Wi-Fi della tendina non sparisce più; la barra laterale SAIC resta nel launcher originale</string>
     <string name="news_v141_6" formatted="false">Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un\'altra app</string>
+    <string name="set_camera" formatted="false">TELECAMERA</string>
+    <string name="cam_original" formatted="false">Originale</string>
+    <string name="set_camera_pick" formatted="false">Telecamera</string>
+    <string name="set_camera_pick_sub" formatted="false">Quale telecamera usare in retromarcia e con il tasto 360</string>
+    <string name="set_camera_help" formatted="false">Se la telecamera esterna non funziona in retromarcia, scegli Originale.</string>
+    <string name="set_camera_only360" formatted="false">Solo per il tasto 360:</string>
+    <string name="set_camera_chosen">(scelta dal controllo il %s)</string>
+    <string name="camguard_title" formatted="false">Ripara la telecamera da sola</string>
+    <string name="camguard_sub" formatted="false">All\'accensione e in P controlla che la telecamera sia pronta e, se serve, la riaccende. Spento: solo controllo.</string>
+    <string name="camguard_state" formatted="false">Stato</string>
+    <string name="camguard_none" formatted="false">Nessun controllo ancora</string>
+    <string name="camguard_ok" formatted="false">Tutto a posto</string>
+    <string name="camguard_fixed">Riparato: %s</string>
+    <string name="camguard_p1" formatted="false">telecamera originale assente</string>
+    <string name="camguard_p2" formatted="false">telecamera originale spenta</string>
+    <string name="camguard_p3" formatted="false">servizio della telecamera fermo</string>
+    <string name="camguard_p4" formatted="false">app della telecamera non installata</string>
+    <string name="camguard_p5" formatted="false">app della telecamera spenta</string>
+    <string name="camguard_p6" formatted="false">la telecamera originale si è chiusa da sola</string>
+    <string name="camguard_p7" formatted="false">l\'app esterna non risponde in retromarcia</string>
+    <string name="camguard_r1" formatted="false">telecamera originale riaccesa</string>
+    <string name="camguard_r2" formatted="false">servizio della telecamera riavviato</string>
+    <string name="camguard_r3">passata a Originale (%s non rispondeva)</string>
+    <string name="camguard_recent" formatted="false">Ultime riparazioni</string>
+    <string name="camguard_recent_none" formatted="false">Nessuna riparazione</string>
+    <string name="camguard_switched">%s non ha aperto la telecamera in retromarcia: ora si usa l\'originale</string>
+    <string name="chk_camguard" formatted="false">Sicurezza della telecamera</string>
+    <string name="sec_car_sub3" formatted="false">Colore, cerchi, guida, telecamera, spegnimento</string>
+    <string name="sec_bar_sub3" formatted="false">Pulsanti, LKA e OPD, riquadro</string>
+    <string name="set_holidays" formatted="false">TEMI DELLE FESTE</string>
+    <string name="fest_christmas" formatted="false">Natale</string>
+    <string name="fest_newyear" formatted="false">Capodanno</string>
+    <string name="fest_valentine" formatted="false">San Valentino</string>
+    <string name="fest_carnival" formatted="false">Carnevale</string>
+    <string name="fest_easter" formatted="false">Pasqua</string>
+    <string name="fest_halloween" formatted="false">Halloween</string>
+    <string name="fest_country" formatted="false">Festa del Paese</string>
+    <string name="fest_now">Adesso: %s</string>
+    <string name="fest_next">Prossimo: %1$s dal %2$s</string>
+    <string name="fest_none" formatted="false">Nessuna festa in arrivo</string>
+    <string name="fest_period">dal %1$s al %2$s</string>
+    <string name="fest_day">il %s</string>
+    <string name="fest_country_none" formatted="false">nessuna festa per questo paese</string>
+    <string name="fest_try" formatted="false">Prova</string>
+    <string name="fest_try_moving" formatted="false">La prova si fa solo da fermi</string>
+    <string name="fest_anim" formatted="false">Animazione che scende</string>
+    <string name="fest_anim_sub" formatted="false">Neve, cuori, coriandoli, petali o scintille sulla home; si ferma in marcia, in chiamata e in retromarcia</string>
+    <string name="fest_greet_newyear" formatted="false">Buon anno!</string>
+    <string name="fest_greet_valentine" formatted="false">Buon San Valentino</string>
+    <string name="fest_greet_carnival" formatted="false">Buon Carnevale</string>
+    <string name="fest_greet_easter" formatted="false">Buona Pasqua</string>
+    <string name="fest_greet_halloween" formatted="false">Buon Halloween</string>
+    <string name="fest_greet_country" formatted="false">Buona festa nazionale</string>
+    <string name="news_sub2" formatted="false">Le impostazioni si aprono tenendo premuto il riquadro dell\'auto.</string>
+    <string name="news_v142_1" formatted="false">Retromarcia: la telecamera è gestita solo dall\'auto o dall\'app esterna scelta.</string>
+    <string name="news_v142_2" formatted="false">Telecamera: scelta unica, controllo e riparazione a veicolo fermo (Impostazioni › Auto).</string>
+    <string name="news_v142_3" formatted="false">CarPlay e Android Auto: riquadro mappe senza bande vuote.</string>
+    <string name="news_v142_4" formatted="false">Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale.</string>
+    <string name="news_v142_5" formatted="false">Correzioni: stabilità delle impostazioni e affidabilità migliorate.</string>
 </resources>

@@ -998,4 +998,63 @@
     <string name="news_v141_4" formatted="false">Day/night theme faster at dawn and dusk, without switching back and forth</string>
     <string name="news_v141_5" formatted="false">The Wi-Fi tile in the quick panel no longer disappears; the SAIC side bar stays in the original launcher</string>
     <string name="news_v141_6" formatted="false">Safety: in reverse the camera always comes back in front, even if Android brings back the launcher or another app</string>
+    <string name="set_camera" formatted="false">CAMERA</string>
+    <string name="cam_original" formatted="false">Original</string>
+    <string name="set_camera_pick" formatted="false">Camera</string>
+    <string name="set_camera_pick_sub" formatted="false">Which camera to use in reverse and with the 360 button</string>
+    <string name="set_camera_help" formatted="false">If the external camera does not work in reverse, choose Original.</string>
+    <string name="set_camera_only360" formatted="false">Only for the 360 button:</string>
+    <string name="set_camera_chosen">(chosen by the check on %s)</string>
+    <string name="camguard_title" formatted="false">Repair the camera automatically</string>
+    <string name="camguard_sub" formatted="false">At start-up and in P it checks that the camera is ready and turns it back on if needed. Off: check only.</string>
+    <string name="camguard_state" formatted="false">Status</string>
+    <string name="camguard_none" formatted="false">No check yet</string>
+    <string name="camguard_ok" formatted="false">All good</string>
+    <string name="camguard_fixed">Repaired: %s</string>
+    <string name="camguard_p1" formatted="false">original camera missing</string>
+    <string name="camguard_p2" formatted="false">original camera turned off</string>
+    <string name="camguard_p3" formatted="false">camera service stopped</string>
+    <string name="camguard_p4" formatted="false">camera app not installed</string>
+    <string name="camguard_p5" formatted="false">camera app turned off</string>
+    <string name="camguard_p6" formatted="false">the original camera closed by itself</string>
+    <string name="camguard_p7" formatted="false">the external app does not respond in reverse</string>
+    <string name="camguard_r1" formatted="false">original camera turned back on</string>
+    <string name="camguard_r2" formatted="false">camera service started again</string>
+    <string name="camguard_r3">switched to Original (%s did not respond)</string>
+    <string name="camguard_recent" formatted="false">Latest repairs</string>
+    <string name="camguard_recent_none" formatted="false">No repairs</string>
+    <string name="camguard_switched">%s did not open the camera in reverse: the original one is used now</string>
+    <string name="chk_camguard" formatted="false">Camera safety</string>
+    <string name="sec_car_sub3" formatted="false">Colour, wheels, driving side, camera, power off</string>
+    <string name="sec_bar_sub3" formatted="false">Buttons, LKA and OPD, panel</string>
+    <string name="set_holidays" formatted="false">HOLIDAY THEMES</string>
+    <string name="fest_christmas" formatted="false">Christmas</string>
+    <string name="fest_newyear" formatted="false">New Year\'s</string>
+    <string name="fest_valentine" formatted="false">Valentine\'s Day</string>
+    <string name="fest_carnival" formatted="false">Carnival</string>
+    <string name="fest_easter" formatted="false">Easter</string>
+    <string name="fest_halloween" formatted="false">Halloween</string>
+    <string name="fest_country" formatted="false">National day</string>
+    <string name="fest_now">Now: %s</string>
+    <string name="fest_next">Next: %1$s from %2$s</string>
+    <string name="fest_none" formatted="false">No holiday coming up</string>
+    <string name="fest_period">from %1$s to %2$s</string>
+    <string name="fest_day">on %s</string>
+    <string name="fest_country_none" formatted="false">no holiday for this country</string>
+    <string name="fest_try" formatted="false">Try</string>
+    <string name="fest_try_moving" formatted="false">The preview only works when stopped</string>
+    <string name="fest_anim" formatted="false">Falling animation</string>
+    <string name="fest_anim_sub" formatted="false">Snow, hearts, confetti, petals or sparks on the home screen; it stops while driving, during calls and in reverse</string>
+    <string name="fest_greet_newyear" formatted="false">Happy New Year!</string>
+    <string name="fest_greet_valentine" formatted="false">Happy Valentine\'s Day</string>
+    <string name="fest_greet_carnival" formatted="false">Happy Carnival</string>
+    <string name="fest_greet_easter" formatted="false">Happy Easter</string>
+    <string name="fest_greet_halloween" formatted="false">Happy Halloween</string>
+    <string name="fest_greet_country" formatted="false">Happy national day</string>
+    <string name="news_sub2" formatted="false">Settings open with a long press on the car panel.</string>
+    <string name="news_v142_1" formatted="false">Reverse: the camera is handled only by the car or by the chosen external app.</string>
+    <string name="news_v142_2" formatted="false">Camera: single choice, check and repair with the car stopped (Settings › Car).</string>
+    <string name="news_v142_3" formatted="false">CarPlay and Android Auto: map panel without empty bands.</string>
+    <string name="news_v142_4" formatted="false">Seasonal themes: Valentine\'s Day, Carnival, Easter, Halloween, New Year, national day.</string>
+    <string name="news_v142_5" formatted="false">Fixes: improved settings stability and reliability.</string>
 </resources>
