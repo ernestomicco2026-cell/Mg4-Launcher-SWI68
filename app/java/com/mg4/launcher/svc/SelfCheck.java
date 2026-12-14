@@ -351,7 +351,7 @@ public final class SelfCheck {
                 else if (r[1] == null) set(it, FAIL, "UiModeManager non leggibile o su automatico · " + DayNight.get(c).systemTxt(), "");
                 else set(it, r[0].equals(r[1]) && DayNight.get(c).systemApplied() ? OK : FAIL, "voluto " + (r[0] ? "giorno" : "notte") + " · sistema " + (r[1] ? "giorno" : "notte")
                         + (DayNight.get(c).systemApplied() ? "" : " · configurazione diversa")
-                        + " · " + DayNight.get(c).systemTxt(), r[1] ? "☀" : "☾");
+                        + " · " + DayNight.get(c).systemTxt() + " · " + DayNight.get(c).lastDelayTxt(), r[1] ? "☀" : "☾");   // 1.4.3 (punto 7)
                 break;
             }
             case "fari": {
@@ -581,14 +581,16 @@ public final class SelfCheck {
             case "riquadroMappe": {
                 // 1.3.4 (issue #59): app o proiezione nel riquadro mappe con la stessa scala nei due versi e niente tagliato
                 String mis = com.mg4.launcher.ui.NavWindow.lastMeasure();
-                if (mis == null) set(it, SKIPPED, "non provato: nessuna app né Android Auto/CarPlay nel riquadro mappe da quando il launcher è partito · "
+                // 1.4.3 (punto 5): AA/CarPlay nel riquadro nascosto in questa versione; per i navigatori come prima
+                String hid = com.mg4.launcher.Features.PROJECTION_TILE ? "" : "Android Auto/CarPlay: — nascosto in questa versione · ";
+                if (mis == null) set(it, SKIPPED, hid + "non provato: nessuna app nel riquadro mappe da quando il launcher è partito · "
                         + Diag.value("riquadro.misura"), "");
                 else {
                     // 1.3.8 (punto 5): ✗ anche se la superficie video non coincide con lo schermo virtuale
                     // 1.4.1 (punto 1): ✓ con parte utile misurata, bande 0 e taglio 0 (riquadro B); ✗ con i numeri
                     String sup = com.mg4.launcher.ui.NavWindow.lastSurface();
                     String fit = com.mg4.launcher.ui.NavWindow.lastFit();
-                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, (fit.isEmpty() ? "" : fit + " · ") + mis
+                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, hid + (fit.isEmpty() ? "" : fit + " · ") + mis
                             + (sup == null ? "" : " · " + sup), "");
                 }
                 break;

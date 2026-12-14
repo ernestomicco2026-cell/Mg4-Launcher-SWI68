@@ -625,6 +625,8 @@ public final class Prefs {
     }
 
     public String aaPanel() {
+        // 1.4.3 (punto 5): AA/CarPlay nel riquadro nascosto per ora: la scelta salvata resta ma non si legge
+        if (!com.mg4.launcher.Features.PROJECTION_TILE) return AA_PANEL_OFF;
         String v = sp.getString("aaRiquadro", null);
         if (AA_PANEL_OFF.equals(v) || AA_PANEL_LAUNCHER.equals(v) || AA_PANEL_MG4LINK.equals(v)) return v;
         if (sp.getBoolean("mappaAa", false)) return AA_PANEL_MG4LINK;
@@ -805,6 +807,40 @@ public final class Prefs {
 
     public boolean camGuardFixed() {
         return sp.getBoolean("camSicurezzaRiparato", false);
+    }
+
+    // --- 1.4.3 (punto 2): vale chi risponde davvero, niente battaglia con le app 360 ---
+
+    /** Telecamera che ha risposto all'ultima R ("" = nessuna vista). */
+    public String camLastResponder() {
+        return sp.getString("camUltimaRisposta", "");
+    }
+
+    public void setCamLastResponder(String pkg) {
+        sp.edit().putString("camUltimaRisposta", pkg == null ? "" : pkg).apply();
+    }
+
+    /** Il launcher ha riacceso l'originale (stato della battaglia). */
+    public boolean camRelit() {
+        return sp.getBoolean("camRiaccesaDaNoi", false);
+    }
+
+    /** App 360 che rispegne l'originale ("" = nessun blocco). */
+    public String camBlockedBy() {
+        return sp.getString("camBloccataDa", "");
+    }
+
+    public void setCamBattle(boolean relit, String blockedBy) {
+        sp.edit().putBoolean("camRiaccesaDaNoi", relit).putString("camBloccataDa", blockedBy == null ? "" : blockedBy).apply();
+    }
+
+    /** Migrazione 1.4.3 della scelta fatta dal controllo per il difetto vecchio: fatta una volta. */
+    public boolean camMigrated143() {
+        return sp.getBoolean("camMigrazione143", false);
+    }
+
+    public void setCamMigrated143() {
+        sp.edit().putBoolean("camMigrazione143", true).apply();
     }
 
     /** Ultime 5 riparazioni, la più recente per prima: righe "ms|codice|pacchetto". */

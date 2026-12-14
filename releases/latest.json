@@ -1,7 +1,7 @@
 {
-  "version": "1.4.2",
-  "apk": "releases/MG4Launcher-1.4.2.apk",
-  "size": 1821970,
-  "notes": "Retromarcia: la telecamera è gestita solo dall'auto o dall'app esterna scelta. Telecamera: scelta unica, controllo e riparazione a veicolo fermo (Impostazioni › Auto). CarPlay e Android Auto: riquadro mappe senza bande vuote. Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale. Correzioni: stabilità delle impostazioni e affidabilità migliorate.",
-  "sha256": "ed699b97c6bb8739e695b9e7857f2205c033b9ae00467eed6b82d0dc170f6fdd"
+  "version": "1.4.3",
+  "apk": "releases/MG4Launcher-1.4.3.apk",
+  "size": 1838354,
+  "notes": "Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica. Assistenza alla guida: ACC e TJA selezionabili anche in marcia. Musica: avanzamento del brano corretto con Android Auto. Telecamera: migliore convivenza con le app 360 installate. Tema giorno/notte: cambio più rapido e più affidabile in galleria. Correzioni: stabilità migliorata.",
+  "sha256": "cf36a8aa0214402cccb6260469600a9bd1f98390616ce95136f154b3ef5dbf6b"
 }

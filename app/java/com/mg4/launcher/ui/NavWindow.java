@@ -1284,6 +1284,14 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     protected void onDetachedFromWindow() {
         removeCallbacks(startSettled);
         release("riquadro tolto dalla home");
+        // 1.4.3 (punto 1): se la TextureView è stata staccata senza ascoltatore (TextureSafe), la superficie si chiude qui
+        if (surface != null) {
+            try {
+                surface.release();
+            } catch (Throwable ignored) {
+            }
+            surface = null;
+        }
         super.onDetachedFromWindow();
     }
 }

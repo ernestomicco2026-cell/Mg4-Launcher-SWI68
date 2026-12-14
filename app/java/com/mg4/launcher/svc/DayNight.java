@@ -49,18 +49,16 @@ public final class DayNight {
         void onThemeChange(boolean day);
     }
 
-    /** 1.4.1: conferma 5 s (prima 60), giro del sole 20 s. */
-    static final long CONFIRM_MS = 5_000, TICK_MS = 20_000, CANDIDATES_EVERY_MS = 10 * 60_000L;
+    /** 1.4.1: conferma 5 s (prima 60). 1.4.3 (punto 7): giro del sole 10 s (prima 20: costa poco, letture già in memoria). */
+    static final long CONFIRM_MS = DayNightLogic.CONFIRM_MS, TICK_MS = 10_000, CANDIDATES_EVERY_MS = 10 * 60_000L;
     private static final String K_LAST_DAY = "temaUltimoViaggio";
     private static final String K_LAT = "temaUltimaLat", K_LON = "temaUltimaLon";
     /** 1.4.1: fasce del sole (gradi): sopra SUN_HIGH giorno, sotto SUN_NIGHT notte; in mezzo decidono i fari. */
-    public static final double SUN_HIGH = 6, SUN_NIGHT = -2;
-    /** 1.4.1: al massimo un cambio ogni 2 minuti (tranne la galleria); galleria: 10 s di buio o di luce. */
-    static final long MIN_GAP_MS = 120_000, TUNNEL_MS = 10_000;
+    public static final double SUN_HIGH = DayNightLogic.SUN_HIGH, SUN_NIGHT = DayNightLogic.SUN_NIGHT;
     /** 1.4.1: avvio: attesa massima dei fari leggibili. */
     static final long START_WAIT_MS = 3_000;
-    /** 1.1.0: sensore di luce. Buio sotto LUX_DARK, luce sopra LUX_LIGHT; affidabile dopo averne visto almeno LUX_DAY col sole alto. */
-    static final float LUX_DARK = 30, LUX_LIGHT = 100, LUX_DAY = 300;
+    /** 1.1.0: sensore affidabile dopo averne visto almeno LUX_DAY col sole alto. Le soglie stanno in DayNightLogic. */
+    static final float LUX_DAY = DayNightLogic.LUX_DAY;
     private static final String K_LUX_OK = "temaSensoreLuceAffidabile";
     /** Italia, centro: riferimento se non c'è nessuna posizione. */
     private static final double ITALY_LAT = 42.5, ITALY_LON = 12.5;
@@ -75,7 +73,7 @@ public final class DayNight {
     private Listener listener;
     private Boolean applied;            // tema automatico applicato (true = giorno)
     /** 1.4.1: regola con il suo stato (conferma, passaggio unico, seguito dell'auto, storia per il controllo). */
-    private final Brain brain = new Brain();
+    private final DayNightLogic.Brain brain = new DayNightLogic.Brain();
     /** 1.4.1: avvio con il tema dell'ultimo viaggio, in attesa dei fari leggibili. */
     private boolean startWaiting;
     /** 1.1.0: la decisione di adesso viene dalla galleria (si applica dopo 10 s, non 60). */
@@ -236,7 +234,7 @@ public final class DayNight {
             applyNow(target, applied == null ? "avvio" : "subito");
             return;
         }
-        Brain.Out o = brain.step(now, lastSunElevation, sunRising, VehicleClient.lights(), luxState(lastSunElevation), target, clock());
+        DayNightLogic.Brain.Out o = brain.step(now, lastSunElevation, sunRising, VehicleClient.lights(), luxState(lastSunElevation), target, clock());
         logDecision(o.why);
         if (o.changed) {
             boolean v = brain.applied;
@@ -285,119 +283,14 @@ public final class DayNight {
         return brain.history();
     }
 
-    public boolean historyOk() {
-        return brain.reversal == null && brain.late == null;
+    /** 1.4.3 (punto 7): «tempo dell'ultimo cambio: N s dalla causa». */
+    public String lastDelayTxt() {
+        long d = brain.lastDelayMs;
+        return d < 0 ? "tempo dell'ultimo cambio: nessun cambio in questo avvio" : "tempo dell'ultimo cambio: " + d / 1000 + " s dalla causa";
     }
 
-    /**
-     * 1.4.1 (punto 9): la regola, pura (per le prove). Prende ogni volta sole, verso del sole, fari, sensore di luce e la
-     * decisione delle fasce; tiene la conferma di 5 s, il massimo di un cambio ogni 2 minuti, il passaggio unico all'alba
-     * e al tramonto, il seguito dell'auto e la storia per il Controllo funzioni.
-     */
-    static final class Brain {
-        Boolean applied, pending;
-        long appliedAt = Long.MIN_VALUE / 4, pendingSince;
-        /** Seguito del cambio fatto dall'auto: fino al prossimo cambio di fari o di fascia. */
-        boolean follow;
-        int followLights, followBand;
-        int lastLights = -2;
-        long lightsChangedAt;
-        /** Storia: ultimo cambio nostro (ora di sistema), ritorno indietro entro 2 minuti, fari seguiti in ritardo. */
-        long lastOurAt;
-        String reversal, late;
-        int changes, lightsSeen;
-
-        static final class Out {
-            boolean changed;
-            String why;
-        }
-
-        static int band(double el) {
-            return el > SUN_HIGH ? 2 : el < SUN_NIGHT ? 0 : 1;
-        }
-
-        /** Il sistema è passato a day da solo: si segue (niente ribaltamento). */
-        void carSays(boolean day, double el, int lights) {
-            applied = day;
-            pending = null;
-            follow = true;
-            followLights = lights;
-            followBand = band(el);
-        }
-
-        Out step(long now, double el, boolean rising, int lights, int lux, boolean target, String clock) {
-            Out o = new Out();
-            if (lights != lastLights) {
-                if (lastLights >= 0 && lights >= 0) {
-                    lightsChangedAt = now;
-                    lightsSeen++;
-                }
-                lastLights = lights;
-            }
-            Decision d = decide(el, lights, lux);
-            String why = d.reason;
-            int b = band(el);
-            if (follow) {
-                if (lights != followLights || b != followBand) {
-                    follow = false;
-                    why += " · fine del seguito dell'auto (" + (lights != followLights ? "fari cambiati" : "fascia del sole cambiata") + ")";
-                } else {
-                    target = applied;
-                    why = "seguo il cambio fatto dall'auto";
-                }
-            }
-            if (applied == null) {
-                applied = target;
-                appliedAt = now;
-                o.changed = true;
-                o.why = why;
-                return o;
-            }
-            long sinceLights = lightsChangedAt == 0 ? -1 : (now - lightsChangedAt) / 1000;
-            String lt = sinceLights >= 0 && sinceLights < 600 ? " · fari cambiati " + sinceLights + " s fa" : "";
-            if (target == applied) {
-                pending = null;
-                o.why = (applied ? "giorno" : "notte") + " · " + why + lt;
-                return o;
-            }
-            // passaggio unico nella fascia dei fari: all'alba solo verso il giorno, al tramonto solo verso la notte
-            if (!d.tunnel && b == 1 && !follow) {
-                if (rising && !target || !rising && target) {
-                    pending = null;
-                    o.why = (applied ? "giorno" : "notte") + " · " + (rising ? "alba" : "tramonto") + ": " + why
-                            + " ma il passaggio di " + (rising ? "questa alba" : "questo tramonto") + " è già fatto (un solo passaggio)" + lt;
-                    return o;
-                }
-            }
-            boolean go;
-            if (d.tunnel) go = true;
-            else if (pending == null || pending != target) {
-                pending = target;
-                pendingSince = now;
-                go = false;
-            } else go = now - pendingSince >= CONFIRM_MS && now - appliedAt >= MIN_GAP_MS;
-            if (!go) {
-                o.why = (applied ? "giorno" : "notte") + " · in conferma " + (target ? "giorno" : "notte") + " · " + why
-                        + (now - appliedAt < MIN_GAP_MS ? " · al massimo un cambio ogni 2 minuti" : "") + lt;
-                return o;
-            }
-            pending = null;
-            if (lastOurAt != 0 && now - lastOurAt < MIN_GAP_MS && !d.tunnel) reversal = clock;
-            if (!d.tunnel && lightsChangedAt != 0 && now - lightsChangedAt > 10_000 && now - lightsChangedAt < 600_000 && lights >= 0
-                    && b == 1) late = clock + " (" + (now - lightsChangedAt) / 1000 + " s)";
-            lastOurAt = now;
-            applied = target;
-            appliedAt = now;
-            changes++;
-            o.changed = true;
-            o.why = (d.tunnel ? "galleria: " : "") + why + lt;
-            return o;
-        }
-
-        String history() {
-            return "cambi " + changes + " · cambi dei fari " + lightsSeen + (reversal != null ? " · RITORNO INDIETRO entro 2 minuti alle " + reversal : "")
-                    + (late != null ? " · fari seguiti in RITARDO alle " + late : "") + (follow ? " · segue il cambio fatto dall'auto" : "");
-        }
+    public boolean historyOk() {
+        return brain.reversal == null && brain.late == null;
     }
 
     // ---- 1.0.3: letture per il Controllo funzioni ------------------------------------------------
@@ -615,7 +508,7 @@ public final class DayNight {
         // 1.0.4 (punto A): uiMode del sistema NON è più una fonte: lo decidiamo noi e lo SCRIVIAMO nel sistema
         // (syncSystem). uiMode, UiModeManager e NIGHT_MODE restano solo nel log.
         uiStuckTxt = "";
-        Decision d = decide(sun.elevation, lights, luxState(sun.elevation));
+        DayNightLogic.Decision d = DayNightLogic.decide(sun.elevation, lights, luxState(sun.elevation));
         tunnel = d.tunnel;
         reason = d.reason;
         source = "sole " + Math.round(sun.elevation) + "° · fari " + lightsTxt + " · sensore di luce " + luxTxt();
@@ -631,44 +524,11 @@ public final class DayNight {
         return d.day;
     }
 
-    /** 1.1.0: esito della regola del sole. */
-    static final class Decision {
-        final boolean day, tunnel;
-        final String reason;
-
-        Decision(boolean day, boolean tunnel, String reason) {
-            this.day = day;
-            this.tunnel = tunnel;
-            this.reason = reason;
-        }
-    }
-
-    /** Stato del sensore di luce per la galleria: 1 buio da almeno 10 s, 0 luce da almeno 10 s, -1 non usabile / in mezzo. */
-    static final int LUX_NONE = -1, LUX_BRIGHT = 0, LUX_TUNNEL = 1;
-
-    /**
-     * 1.1.0: la regola (pura, per i test). elevation: gradi del sole; lights: 1 accesi, 0 spenti, -1 non leggibili;
-     * lux: LUX_TUNNEL / LUX_BRIGHT / LUX_NONE.
-     */
-    static Decision decide(double elevation, int lights, int lux) {
-        if (elevation > SUN_HIGH) {
-            if (lux == LUX_TUNNEL) return new Decision(false, true, "galleria: sensore di luce al buio da 10 s col sole alto");
-            // con 10 s di luce misurata (uscita dalla galleria) il giorno torna subito, senza i 60 s
-            if (lux == LUX_BRIGHT) return new Decision(true, true, "sole alto, sensore di luce in luce da 10 s");
-            return new Decision(true, false, lights == 1 ? "sole alto: giorno anche con i fari accesi" : "sole alto");
-        }
-        if (elevation < SUN_NIGHT) return new Decision(false, false, "sole sotto −2°");
-        if (lights == 1) return new Decision(false, false, "sole tra −2° e 6°, fari accesi");
-        return new Decision(true, false, "sole tra −2° e 6°, fari " + (lights == 0 ? "spenti" : "non leggibili"));
-    }
-
     // ---- 1.1.0: sensore di luce per la galleria -------------------------------------------------------------------
 
     private android.hardware.SensorManager luxSm;
     private android.hardware.SensorEventListener luxListener;
     private volatile float lux = Float.NaN;
-    /** Inizio del buio / della luce attuali (elapsedRealtime), 0 = non in quello stato. Solo sul thread "work". */
-    private volatile long darkSince, brightSince;
     private boolean luxPosted;
 
     private void startLightSensor() {
@@ -713,31 +573,23 @@ public final class DayNight {
             Diag.put("tema.decisione", "sensore di luce affidabile: " + Math.round(v) + " lux col sole a " + Math.round(lastSunElevation)
                     + "° (da ora vale per la galleria)");
         }
-        if (v < LUX_DARK) {
-            brightSince = 0;
-            if (darkSince == 0) darkSince = now;
-        } else if (v >= LUX_LIGHT) {
-            darkSince = 0;
-            if (brightSince == 0) brightSince = now;
-        } else {
-            darkSince = 0;
-            brightSince = 0;
-        }
-        // rivalutazione quando uno dei due stati compie 10 s (una volta, non a ogni evento)
-        long since = darkSince != 0 ? darkSince : brightSince;
-        if (since != 0 && now - since >= TUNNEL_MS && !luxPosted && sp.getBoolean(K_LUX_OK, false) && lastSunElevation > SUN_HIGH) {
+        luxTimer.sample(v, now);
+        // rivalutazione quando il buio (20 s) o la luce (5 s) compie la sua durata (una volta, non a ogni evento)
+        boolean ripe = luxTimer.ripe(now);
+        if (ripe && !luxPosted && sp.getBoolean(K_LUX_OK, false) && lastSunElevation > SUN_HIGH) {
             luxPosted = true;
             evaluate(false);
         }
-        if (since == 0 || now - since < TUNNEL_MS) luxPosted = false;
+        if (!ripe) luxPosted = false;
     }
 
+    /** 1.4.3 (punto 7): tempi del sensore di luce (regola pura in DayNightLogic). Solo sul thread "work". */
+    private final DayNightLogic.LuxTimer luxTimer = new DayNightLogic.LuxTimer();
+
     private int luxState(double elevation) {
-        if (!sp.getBoolean(K_LUX_OK, false) || elevation <= SUN_HIGH) return LUX_NONE;
         long now = SystemClock.elapsedRealtime();
-        if (darkSince != 0 && now - darkSince >= TUNNEL_MS) return LUX_TUNNEL;
-        if (brightSince != 0 && now - brightSince >= TUNNEL_MS) return LUX_BRIGHT;
-        return LUX_NONE;
+        brain.luxAgeMs = luxTimer.age(now);
+        return luxTimer.state(now, elevation, sp.getBoolean(K_LUX_OK, false));
     }
 
     private String luxTxt() {

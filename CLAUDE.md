@@ -49,6 +49,13 @@
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
 - L'APK esce in `build/MG4Launcher-<VERSION_NAME>.apk` (la cartella `build/` è esclusa da git), con accanto il suo `.sha256`.
   Va copiato in `releases/` solo per una nuova versione, e solo con l'ok di Ernesto.
+- Prove automatiche (dalla 1.4.2):
+  - `python3 -m unittest discover tests`: compila con javac le classi senza Android (RetroLogic, CameraGuardLogic,
+    FestiveCalendar, TileMeasure) e le prova; ogni prova deve stampare «TUTTE OK»;
+  - banco Robolectric (fuori dal repository, nell'Occorrente `strumenti/banco-<versione>.zip`): prove delle parti Android
+    e schermate simulate della home e delle impostazioni.
+- Testi: le voci nuove vanno in `tools/i18n_new.py` (8 lingue), poi `python3 tools/i18n.py` e `python3 tools/check_i18n.py`
+  (0 problemi).
 - Dalla 1.4.1 il launcher rifiuta un aggiornamento se `releases/latest.json` non ha lo `sha256` giusto: `build.sh` lo
   scrive da solo in `latest.json` quando l'APK indicato è già in `releases/` (alla pubblicazione: copiare l'APK, scrivere
   latest.json, rilanciare `./build.sh`).

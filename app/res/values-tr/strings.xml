@@ -1057,4 +1057,13 @@
     <string name="news_v142_3" formatted="false">CarPlay ve Android Auto: boş şeritsiz harita paneli.</string>
     <string name="news_v142_4" formatted="false">Mevsimsel temalar: Sevgililer Günü, Karnaval, Paskalya, Cadılar Bayramı, Yılbaşı, ulusal bayram.</string>
     <string name="news_v142_5" formatted="false">Düzeltmeler: ayarların kararlılığı ve güvenilirlik iyileştirildi.</string>
+    <string name="camguard_p8">orijinal kamera %s tarafından kapatıldı</string>
+    <string name="camguard_blocked">%1$s orijinal kamerayı kapatıyor. Orijinali kullanmak için %1$s uygulamasını devre dışı bırakın veya kaldırın.</string>
+    <string name="acc_reverse" formatted="false">ACC/TJA: geri viteste değiştirilemez.</string>
+    <string name="news_v143_1" formatted="false">Android Auto ve CarPlay: telefon bağlıyken sağ panel müziği gösterir.</string>
+    <string name="news_v143_2" formatted="false">Sürüş desteği: ACC ve TJA sürüş sırasında da seçilebilir.</string>
+    <string name="news_v143_3" formatted="false">Müzik: Android Auto ile parça ilerlemesi düzeltildi.</string>
+    <string name="news_v143_4" formatted="false">Kamera: yüklü 360 uygulamalarıyla daha iyi uyum.</string>
+    <string name="news_v143_5" formatted="false">Gündüz/gece teması: daha hızlı geçiş, tünelde daha güvenilir.</string>
+    <string name="news_v143_6" formatted="false">Düzeltmeler: kararlılık iyileştirildi.</string>
 </resources>

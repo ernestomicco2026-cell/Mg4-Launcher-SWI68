@@ -215,8 +215,17 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         surfaceW = surfaceH = 0;
         if (old == null) return;
         old.setSurfaceTextureListener(null);
-        if (old.getParent() == this) removeView(old);
+        if (old.getParent() != this) return;
+        // 1.4.3 (punto 1): dentro onSurfaceTextureDestroyed la TextureView si sta già staccando; toglierla adesso la
+        // staccherebbe due volte (NullPointerException di Android 9 su SurfaceTexture.release): si toglie dopo
+        if (inSurfaceDestroy) post(() -> {
+            if (old.getParent() == this) removeView(old);
+        });
+        else removeView(old);
     }
+
+    /** 1.4.3 (punto 1): true mentre si è dentro onSurfaceTextureDestroyed. */
+    private boolean inSurfaceDestroy;
 
     /** Per il cambio lato: il fotogramma vecchio resta congelato sopra/sotto mentre la nuova vista parte. */
     private void freezeView() {
@@ -235,7 +244,12 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         frozenSurface = null;
         if (old != null) {
             old.setSurfaceTextureListener(null);
-            if (old.getParent() == this) removeView(old);
+            if (old.getParent() == this) {
+                if (inSurfaceDestroy) post(() -> {   // 1.4.3 (punto 1): mai due distacchi della stessa vista
+                    if (old.getParent() == this) removeView(old);
+                });
+                else removeView(old);
+            }
         }
         if (oldSurface != null) oldSurface.release();
     }
@@ -886,7 +900,12 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
         // il servizio non deve più disegnare su una superficie che sparisce: si stacca e solo dopo si rilascia
         boolean waitDetach = attachIssued || detachPending || state == S_ATTACHING;
-        releaseIndication(true);
+        inSurfaceDestroy = true;
+        try {
+            releaseIndication(true);
+        } finally {
+            inSurfaceDestroy = false;
+        }
         Surface s = surface;
         surface = null;
         surfaceW = surfaceH = 0;

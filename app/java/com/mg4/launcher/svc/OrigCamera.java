@@ -207,6 +207,14 @@ public final class OrigCamera {
             log("telecamera originale " + st.text() + " · non toccata: c'è " + sub, why);
             return st;
         }
+        // 1.4.3 (punto 2c): niente battaglia. Se un'app 360 la rispegne dopo una nostra riaccensione non si riaccende più,
+        // finché l'utente non cambia la scelta «Telecamera» o l'app non viene tolta (lo decide CameraGuard)
+        com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+        String blocked = pr.camBlockedBy();
+        if (!blocked.isEmpty() && com.mg4.launcher.ui.Cam360.installed(c, blocked)) {
+            log("telecamera originale " + st.text() + " · rispenta da " + blocked + ": non la riaccendo", why);
+            return st;
+        }
         String before = st.text();
         PackageManager pm = c.getPackageManager();
         String err = null;
@@ -219,6 +227,8 @@ public final class OrigCamera {
             err = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
         }
         State after = read(c);
+        // 1.4.3 (punto 2c): riaccesa da noi con un'app 360 installata: se la si ritrova spenta, è la battaglia
+        if (err == null && after.active() && sub != null) CameraGuard.markRelit(c);
         if (err == null && after.active()) log("telecamera originale " + before + " · riattivata dal launcher", why);
         else log("telecamera originale " + before + " · non riattivabile: " + (err != null ? err : "ancora " + after.text()), why);
         return after;

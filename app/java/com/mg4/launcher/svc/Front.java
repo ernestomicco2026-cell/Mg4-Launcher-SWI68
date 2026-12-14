@@ -67,7 +67,7 @@ public final class Front {
             now = LOGIC.reverse();
         }
         if (was != now) RetroNet.gearChanged(now);
-        if (ended) CameraGuard.reverseEnded();
+        if (ended) RetroNet.reverseEnded();   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (RetroLogic.validGear(gear)) {
             int before = lastValidGear;

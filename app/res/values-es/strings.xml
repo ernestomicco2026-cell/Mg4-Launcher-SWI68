@@ -1057,4 +1057,13 @@
     <string name="news_v142_3" formatted="false">CarPlay y Android Auto: panel de mapas sin franjas vacías.</string>
     <string name="news_v142_4" formatted="false">Temas de temporada: San Valentín, Carnaval, Pascua, Halloween, Año Nuevo, fiesta nacional.</string>
     <string name="news_v142_5" formatted="false">Correcciones: mayor estabilidad de los ajustes y fiabilidad.</string>
+    <string name="camguard_p8">cámara original desactivada por %s</string>
+    <string name="camguard_blocked">%1$s desactiva la cámara original. Para usar la original, desactiva o desinstala %1$s.</string>
+    <string name="acc_reverse" formatted="false">ACC/TJA: no se puede cambiar en marcha atrás.</string>
+    <string name="news_v143_1" formatted="false">Android Auto y CarPlay: con el teléfono conectado el panel derecho muestra la música.</string>
+    <string name="news_v143_2" formatted="false">Asistencia a la conducción: ACC y TJA seleccionables también en marcha.</string>
+    <string name="news_v143_3" formatted="false">Música: progreso de la canción corregido con Android Auto.</string>
+    <string name="news_v143_4" formatted="false">Cámara: mejor convivencia con las apps 360 instaladas.</string>
+    <string name="news_v143_5" formatted="false">Tema día/noche: cambio más rápido y más fiable en túneles.</string>
+    <string name="news_v143_6" formatted="false">Correcciones: estabilidad mejorada.</string>
 </resources>

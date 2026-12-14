@@ -377,10 +377,14 @@ public final class DriveProfiles {
                 float sp = speedOf(v);
                 int gear = why == WHY_MANUAL ? VehicleClient.GEAR_P : gearOf(v);
                 boolean stopped = !Float.isNaN(sp) && sp < 1f && gear == VehicleClient.GEAR_P;
-                if (!stopped && !inMotion(it[0])) {
+                // 1.4.3 (punto 6): ACC/TJA anche in marcia, ma mai in R (si rimanda alla prima sosta in P)
+                // marcia non leggibile in movimento: nel dubbio si rimanda anche lei
+                int ga = it[0] == VehicleClient.PRF_ACC && (v != null || testCar != null) ? gearOf(v) : VehicleClient.GEAR_P;
+                boolean accInR = it[0] == VehicleClient.PRF_ACC && (ga == VehicleClient.GEAR_R || (ga <= 0 && !stopped));
+                if (accInR || !stopped && !inMotion(it[0])) {
                     later.add(it);
                     sb.append(" · ").append(itemName(it[0])).append(" alla prima sosta (")
-                            .append(Float.isNaN(sp) ? "velocità non leggibile" : sp >= 1f ? String.format(java.util.Locale.US, "%.0f km/h", sp)
+                            .append(accInR ? (ga == VehicleClient.GEAR_R ? "leva in R" : "marcia non leggibile") : Float.isNaN(sp) ? "velocità non leggibile" : sp >= 1f ? String.format(java.util.Locale.US, "%.0f km/h", sp)
                                     : "marcia " + gear).append(')');
                     continue;
                 }
@@ -414,10 +418,11 @@ public final class DriveProfiles {
     /**
      * 1.4.0 (punto 3): voci che l'app originale lascia cambiare in marcia (resoconto 1.4.0, tabella voce per voce):
      * modalità di guida e recupero (1.2.0), One Pedal e LKA (1.0.8), riscaldamento della batteria (1.2.2), temperatura del
-     * clima. Solo da fermo: le voci Custom (potenza, sterzo, pedale) e l'assistente ACC/TJA.
+     * clima. Solo da fermo: le voci Custom (potenza, sterzo, pedale). 1.4.3 (punto 6): anche ACC/TJA in marcia (mai in R).
      */
     static boolean inMotion(int item) {
         switch (item) {
+            case VehicleClient.PRF_ACC:
             case VehicleClient.DRV_MODE:
             case VehicleClient.DRV_REGEN:
             case VehicleClient.PRF_OPD:

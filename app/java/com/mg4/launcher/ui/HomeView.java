@@ -222,6 +222,8 @@ public final class HomeView extends LinearLayout {
 
     // telefono
     private TextView phoneTitle, phoneSub, phoneNavDist, phoneNavRoad;
+    /** 1.4.3 (punto 5): telefono collegato all'ultimo stato (per passare alla scheda Media al collegamento). */
+    private boolean lastPhone;
     private LinearLayout phoneNav;
 
     // barra
@@ -1290,6 +1292,11 @@ public final class HomeView extends LinearLayout {
         mProgress.setValue(positionMs >= 0 ? pos / (float) progDur : 0);
         mPos.setText(positionMs >= 0 ? time(pos) : "");
         mDur.setText(time(progDur));
+    }
+
+    /** 1.4.3 (punto 1): tema delle feste mostrato da questa home. */
+    public int festTheme() {
+        return festTheme;
     }
 
     /** Aggiorna l'orologio (chiamato ogni minuto dall'activity). */
@@ -2917,6 +2924,10 @@ public final class HomeView extends LinearLayout {
         }
         if (topMode == 0) tabPhone.setText(m.deviceType == MediaClient.DEV_AAUTO ? "Android Auto" : "CarPlay");
         if ((!phone || topMode != 0) && tab == TAB_PHONE) selectTab(TAB_MEDIA, false);
+        // 1.4.3 (punto 5): AA/CarPlay nel riquadro nascosto: al collegamento del telefono il riquadro passa alla musica
+        // (per aprirlo a tutto schermo restano l'icona nella barra e la scheda in alto: niente pulsante in più, Ernesto)
+        if (phone && !lastPhone && !com.mg4.launcher.Features.PROJECTION_TILE && tab == TAB_MAP && !userPickedTab) selectTab(TAB_MEDIA, false);
+        lastPhone = phone;
         if (phone) {
             phoneTitle.setText(m.deviceName.isEmpty() ? L.s(R.string.phone_connected) : m.deviceName);
             phoneSub.setText(L.f(R.string.projection_ready, m.deviceType == MediaClient.DEV_AAUTO ? "Android Auto" : "CarPlay"));
@@ -3699,6 +3710,8 @@ public final class HomeView extends LinearLayout {
             String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
             // 1.1.0: contano anche MG4 360, le app 360 sostitutive (MG4 Camera Mod) e l'app scelta nel tasto 360
             if (com.mg4.launcher.svc.OrigCamera.isAnyCamera(app, top)) return;
+            // 1.4.3 (punto 3b): la telecamera c'è già stata in questa R (anche come finestra sopra le altre)
+            if (com.mg4.launcher.svc.RetroNet.cameraSeenInReverse()) return;
             String sub = com.mg4.launcher.svc.OrigCamera.substitute(app);
             com.mg4.launcher.svc.Diag.put("retro.nessunaTelecamera", "marcia R (" + v.gearRaw + ") da 6 s · davanti " + top
                     + " · telecamera originale " + com.mg4.launcher.svc.OrigCamera.read(app).text()
@@ -3750,6 +3763,9 @@ public final class HomeView extends LinearLayout {
                 postDelayed(() -> new Thread(() -> {
                     String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
                     if (cam.pkg.equals(top)) return;
+                    // 1.4.3 (punto 2a): l'app scelta può mostrarsi come finestra sopra le altre (MG4 Camera Mod, MG4 Vista)
+                    String wins = com.mg4.launcher.svc.SysWindows.dumpWindows(1500);
+                    if (wins != null && com.mg4.launcher.svc.SysWindows.visiblePackages(wins).contains(cam.pkg)) return;
                     // nel frattempo è partita la retrocamera (o c'è già un'altra telecamera davanti): non si apre niente sopra
                     if (com.mg4.launcher.svc.OrigCamera.isAnyCamera(app, top)) return;
                     // 1.4.2 (punto 1, revisione): mai in R né nei 3 s dopo (la marcia vista dalla home può essere vecchia)
@@ -3928,12 +3944,11 @@ public final class HomeView extends LinearLayout {
         return v == 1 ? "ACC" : v == 2 ? "TJA" : v == 4 ? "OFF" : "—";
     }
 
+    /** 1.4.3 (punto 6): ACC/TJA anche in marcia (mai in R): niente più «solo da fermo». */
     private void guidaTap(boolean pedal) {
-        if (!VehicleClient.stopped()) {
-            android.widget.Toast.makeText(getContext(), L.s(R.string.guida_stopped), android.widget.Toast.LENGTH_LONG).show();
-            return;
-        }
-        vehicle.cycleAccTja();
+        int r = vehicle.cycleAccTja();
+        if (r == VehicleClient.ACC_REVERSE)
+            android.widget.Toast.makeText(getContext(), L.s(R.string.acc_reverse), android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** 1.2.0 (punto 10): nome di un valore di modalità, recupero o voce Custom (come l'app Impostazioni veicolo). */

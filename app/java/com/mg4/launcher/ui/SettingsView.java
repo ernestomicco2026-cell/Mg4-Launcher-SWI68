@@ -712,6 +712,7 @@ public final class SettingsView extends FrameLayout {
     private void setCamera(Context c, String v) {
         prefs.setCam360(v);
         prefs.setCamGuardChosenAt(0);
+        com.mg4.launcher.svc.CameraGuard.userChoiceChanged(c);   // 1.4.3 (punto 2c): si riprova da capo
         Cam360.resolve(c, prefs);   // riga barra.tasto360 con la scelta nuova
         if (Prefs.CAM_ORIGINAL.equals(v)) com.mg4.launcher.svc.OrigCamera.ensureAsync(c, "scelta Telecamera = Originale");
         host.settingsChanged(false);
@@ -719,6 +720,10 @@ public final class SettingsView extends FrameLayout {
     }
 
     static String camProblemText(int p) {
+        return camProblemText(p, "");
+    }
+
+    static String camProblemText(int p, String blocked) {
         switch (p) {
             case 1: return L.s(R.string.camguard_p1);
             case 2: return L.s(R.string.camguard_p2);
@@ -727,6 +732,7 @@ public final class SettingsView extends FrameLayout {
             case 5: return L.s(R.string.camguard_p5);
             case 6: return L.s(R.string.camguard_p6);
             case 7: return L.s(R.string.camguard_p7);
+            case 8: return blocked == null || blocked.isEmpty() ? L.s(R.string.camguard_p2) : String.format(L.s(R.string.camguard_p8), Cam360.nameOf(blocked));
             default: return "";
         }
     }
@@ -735,7 +741,8 @@ public final class SettingsView extends FrameLayout {
         int p = prefs.camGuardProblem();
         if (p == 0) return L.s(prefs.camRepairs().isEmpty() && "—".equals(com.mg4.launcher.svc.Diag.value("retro.sicurezza"))
                 ? R.string.camguard_none : R.string.camguard_ok);
-        return prefs.camGuardFixed() ? String.format(L.s(R.string.camguard_fixed), camProblemText(p)) : camProblemText(p);
+        String b = prefs.camBlockedBy();
+        return prefs.camGuardFixed() ? String.format(L.s(R.string.camguard_fixed), camProblemText(p, b)) : camProblemText(p, b);
     }
 
     private String camRepairsText(Context c) {
@@ -1614,9 +1621,50 @@ public final class SettingsView extends FrameLayout {
         Confirm.pick(this, t, L.s(R.string.cam360_pick_app), "", names, sel, L.s(R.string.btn_cancel), i -> {
             prefs.setCam360(Prefs.CAM_APP + apps.get(i).packageName);
             prefs.setCamGuardChosenAt(0);
+            com.mg4.launcher.svc.CameraGuard.userChoiceChanged(getContext());   // 1.4.3 (punto 2c)
             host.settingsChanged(false);
             reshow();
         });
+    }
+
+    /** 1.1.0 (punto 6) … 1.4.1: Android Auto / CarPlay nel riquadro mappe. 1.4.3: mostrata solo con Features.PROJECTION_TILE. */
+    private void buildAaPanel(Context c, LinearLayout card) {
+        boolean tile = AaTile.available(c);
+        String cur = prefs.aaPanel();
+        if (Prefs.AA_PANEL_MG4LINK.equals(cur) && !tile) cur = Prefs.AA_PANEL_OFF;   // MG4Link tolto: si vede Spento
+        java.util.List<String> aaVals = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.AA_PANEL_OFF, Prefs.AA_PANEL_LAUNCHER));
+        java.util.List<String> aaNames = new java.util.ArrayList<>(java.util.Arrays.asList(L.s(R.string.off), L.s(R.string.aa_panel_launcher)));
+        if (tile) {
+            aaVals.add(Prefs.AA_PANEL_MG4LINK);
+            aaNames.add("MG4Link");
+        }
+        card.addView(row(c, L.s(R.string.aa_panel), L.s(tile ? R.string.aa_panel_sub_tile : R.string.aa_panel_sub),
+                choices(c, aaNames.toArray(new String[0]), Math.max(0, aaVals.indexOf(cur)), i -> {
+                    String v = aaVals.get(i);
+                    if (v.equals(prefs.aaPanel())) return;
+                    prefs.setAaPanel(v);
+                    com.mg4.launcher.svc.Diag.put(Prefs.AA_PANEL_MG4LINK.equals(v) ? "mappa.aa" : "aa.finestra", "riquadro mappe: scelta " + v);
+                    host.settingsChanged(true);
+                    reshow();
+                }), true));
+        // 1.3.7 (punto 8C): dove si apre AA/CarPlay quando il telefono si collega; solo con il riquadro del launcher.
+        // Di serie «tutto schermo», come prima.
+        if (prefs.aaWindow()) {
+            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_connect_sub),
+                    choices(c, new String[]{L.s(R.string.aa_connect_full), L.s(R.string.aa_connect_tile)}, prefs.aaConnectTile() ? 1 : 0, i -> {
+                        boolean on = i == 1;
+                        if (on == prefs.aaConnectTile()) return;
+                        prefs.setAaConnectTile(on);
+                        com.mg4.launcher.svc.Diag.put("aa.avvio", "opzione al collegamento del telefono: " + (on ? "nel riquadro mappe" : "tutto schermo"));
+                        reshow();
+                    }), true));
+            // 1.4.1 (punto 1): tolta la scelta Riempi / Intera / Allarga della 1.4.0: il riquadro prende la forma dell'immagine
+            // 1.3.9 (punto 1, danlotfy): nel riquadro solo la mappa, senza la barra delle scorciatoie di CarPlay. Spenta di serie
+            card.addView(row(c, L.s(R.string.set_proj_bar), L.s(R.string.set_proj_bar_sub), toggle(c, prefs.projBarCrop(), on -> {
+                prefs.setProjBarCrop(on);
+                com.mg4.launcher.svc.Diag.put("riquadro.barra", "opzione " + (on ? "accesa" : "spenta") + " dalle impostazioni (vale dal prossimo collegamento)");
+            }), true));
+        }
     }
 
     // ---- loghi radio -----------------------------------------------------------------------
@@ -1951,45 +1999,11 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);
             com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
-        }), false));
+        }), !com.mg4.launcher.Features.PROJECTION_TILE));   // 1.4.3: ultima riga se la voce del riquadro è nascosta
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
-        boolean tile = AaTile.available(c);
-        String cur = prefs.aaPanel();
-        if (Prefs.AA_PANEL_MG4LINK.equals(cur) && !tile) cur = Prefs.AA_PANEL_OFF;   // MG4Link tolto: si vede Spento
-        java.util.List<String> aaVals = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.AA_PANEL_OFF, Prefs.AA_PANEL_LAUNCHER));
-        java.util.List<String> aaNames = new java.util.ArrayList<>(java.util.Arrays.asList(L.s(R.string.off), L.s(R.string.aa_panel_launcher)));
-        if (tile) {
-            aaVals.add(Prefs.AA_PANEL_MG4LINK);
-            aaNames.add("MG4Link");
-        }
-        card.addView(row(c, L.s(R.string.aa_panel), L.s(tile ? R.string.aa_panel_sub_tile : R.string.aa_panel_sub),
-                choices(c, aaNames.toArray(new String[0]), Math.max(0, aaVals.indexOf(cur)), i -> {
-                    String v = aaVals.get(i);
-                    if (v.equals(prefs.aaPanel())) return;
-                    prefs.setAaPanel(v);
-                    com.mg4.launcher.svc.Diag.put(Prefs.AA_PANEL_MG4LINK.equals(v) ? "mappa.aa" : "aa.finestra", "riquadro mappe: scelta " + v);
-                    host.settingsChanged(true);
-                    reshow();
-                }), true));
-        // 1.3.7 (punto 8C): dove si apre AA/CarPlay quando il telefono si collega; solo con il riquadro del launcher.
-        // Di serie «tutto schermo», come prima.
-        if (prefs.aaWindow()) {
-            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_connect_sub),
-                    choices(c, new String[]{L.s(R.string.aa_connect_full), L.s(R.string.aa_connect_tile)}, prefs.aaConnectTile() ? 1 : 0, i -> {
-                        boolean on = i == 1;
-                        if (on == prefs.aaConnectTile()) return;
-                        prefs.setAaConnectTile(on);
-                        com.mg4.launcher.svc.Diag.put("aa.avvio", "opzione al collegamento del telefono: " + (on ? "nel riquadro mappe" : "tutto schermo"));
-                        reshow();
-                    }), true));
-            // 1.4.1 (punto 1): tolta la scelta Riempi / Intera / Allarga della 1.4.0: il riquadro prende la forma dell'immagine
-            // 1.3.9 (punto 1, danlotfy): nel riquadro solo la mappa, senza la barra delle scorciatoie di CarPlay. Spenta di serie
-            card.addView(row(c, L.s(R.string.set_proj_bar), L.s(R.string.set_proj_bar_sub), toggle(c, prefs.projBarCrop(), on -> {
-                prefs.setProjBarCrop(on);
-                com.mg4.launcher.svc.Diag.put("riquadro.barra", "opzione " + (on ? "accesa" : "spenta") + " dalle impostazioni (vale dal prossimo collegamento)");
-            }), true));
-        }
+        // 1.4.3 (punto 5): nascosta per ora (Features.PROJECTION_TILE), il codice resta
+        if (com.mg4.launcher.Features.PROJECTION_TILE) buildAaPanel(c, card);
         col.addView(card, topFull(14));
         logosCards(c, col);
         // CarPlay / Android Auto: riavvio del dongle wireless che non si collega

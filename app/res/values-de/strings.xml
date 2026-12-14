@@ -1057,4 +1057,13 @@
     <string name="news_v142_3" formatted="false">CarPlay und Android Auto: Kartenfeld ohne leere Streifen.</string>
     <string name="news_v142_4" formatted="false">Saisonale Designs: Valentinstag, Karneval, Ostern, Halloween, Neujahr, Nationalfeiertag.</string>
     <string name="news_v142_5" formatted="false">Korrekturen: verbesserte Stabilität der Einstellungen und Zuverlässigkeit.</string>
+    <string name="camguard_p8">Originalkamera von %s deaktiviert</string>
+    <string name="camguard_blocked">%1$s schaltet die Originalkamera aus. Um sie zu nutzen, %1$s deaktivieren oder deinstallieren.</string>
+    <string name="acc_reverse" formatted="false">ACC/TJA: im Rückwärtsgang nicht änderbar.</string>
+    <string name="news_v143_1" formatted="false">Android Auto und CarPlay: bei verbundenem Telefon zeigt das rechte Feld die Musik.</string>
+    <string name="news_v143_2" formatted="false">Fahrassistenz: ACC und TJA auch während der Fahrt wählbar.</string>
+    <string name="news_v143_3" formatted="false">Musik: Titelfortschritt mit Android Auto korrigiert.</string>
+    <string name="news_v143_4" formatted="false">Kamera: besseres Zusammenspiel mit installierten 360-Apps.</string>
+    <string name="news_v143_5" formatted="false">Tag-/Nacht-Design: schnellerer Wechsel, zuverlässiger im Tunnel.</string>
+    <string name="news_v143_6" formatted="false">Korrekturen: verbesserte Stabilität.</string>
 </resources>

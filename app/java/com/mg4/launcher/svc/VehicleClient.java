@@ -1165,25 +1165,108 @@ public final class VehicleClient {
         return Float.isNaN(v) || v < 3f;
     }
 
-    /** Assistente di guida: Spento → ACC → TJA → Spento, come le impostazioni dell'auto. */
-    public boolean cycleAccTja() {
-        if (bg == null || !stopped()) return false;
+    /** 1.4.3 (punto 6): esiti del cambio ACC/TJA. */
+    public static final int ACC_OK = 0, ACC_REVERSE = 1, ACC_UNAVAILABLE = 2, ACC_BUSY = 3;
+    public static final int GEAR_R = 2;
+    private volatile boolean accBusy;
+    /** Per le prove: marcia finta (null = vera). */
+    static volatile java.util.function.IntSupplier testGear;
+
+    static String accText(int v) {
+        return v == 1 ? "ACC" : v == 2 ? "TJA" : v == 4 ? "spento" : "non disponibile (" + v + ")";
+    }
+
+    /** 1.4.3: la leva è in R (avviso della marcia o lettura); nel dubbio no. */
+    boolean inReverse() {
+        java.util.function.IntSupplier t = testGear;
+        if (t != null) return t.getAsInt() == GEAR_R;
+        return Front.reverse() || last.gearRaw == GEAR_R;
+    }
+
+    /**
+     * Assistente di guida: Spento → ACC → TJA → Spento, come le impostazioni dell'auto.
+     * 1.4.3 (punto 6, issue #70, decisione di Ernesto): anche in marcia, come LKA, One Pedal, modalità e recupero. Si
+     * cambia solo la modalità (niente velocità né distanza del cruise). Mai in R: la marcia si ricontrolla subito prima
+     * del comando. Valore riletto dopo: se l'auto non lo accetta il pulsante mostra il valore vero e si scrive una riga.
+     */
+    public int cycleAccTja() {
+        if (inReverse()) {
+            Diag.put("assistenza.accTja", "rifiutato: leva in R · " + speedTxt());
+            return ACC_REVERSE;
+        }
+        if (bg == null || accBusy) return ACC_BUSY;
         int cur = predicted(SET_GET_ACC_TJA, last.accTja);
-        if (cur < 0) return false;
-        int next = cur == 4 ? 1 : cur == 1 ? 2 : 4;
-        hold(SET_GET_ACC_TJA, next);
-        bg.post(() -> {
+        if (cur < 0) return ACC_UNAVAILABLE;
+        int guess = cur == 4 ? 1 : cur == 1 ? 2 : 4;
+        accBusy = true;
+        hold(SET_GET_ACC_TJA, guess);
+        boolean posted = bg.post(() -> {
             try {
                 IBinder b = sub("vehiclesetting");
-                if (b == null) return;
+                if (b == null) throw new RemoteException("servizio vehiclesetting assente");
+                int before = Rpc.callInt(b, SET, SET_GET_ACC_TJA);
+                if (before != 1 && before != 2 && before != 4) {
+                    unhold(SET_GET_ACC_TJA);
+                    Diag.put("assistenza.accTja", accText(before) + " · nessun comando · " + speedTxt());
+                    accBusy = false;
+                    poll();
+                    return;
+                }
+                // condizioni ricontrollate subito prima del comando, con la marcia letta adesso: nel dubbio no
+                String no = accBlocked();
+                if (no != null) {
+                    unhold(SET_GET_ACC_TJA);
+                    Diag.put("assistenza.accTja", "rifiutato: " + no + " · " + speedTxt());
+                    accBusy = false;
+                    poll();
+                    return;
+                }
+                int next = before == 4 ? 1 : before == 1 ? 2 : 4;
+                hold(SET_GET_ACC_TJA, next);
+                String where = stopped() ? "da fermo" : "in marcia " + speedTxt();
                 Rpc.call(b, SET, SET_SET_ACC_TJA, p -> p.writeInt(next));
-                Diag.put("comando.ultimo", "assistenza.accTja · " + cur + " → " + next);
+                bg.postDelayed(() -> {
+                    String after;
+                    try {
+                        int a = Rpc.callInt(b, SET, SET_GET_ACC_TJA);
+                        boolean ok = a == next;
+                        if (!ok) unhold(SET_GET_ACC_TJA);   // il pulsante mostra il valore vero
+                        after = accText(a) + (ok ? "" : " (NON accettato dall'auto: pulsante rimesso al valore vero)");
+                    } catch (Exception e) {
+                        unhold(SET_GET_ACC_TJA);
+                        after = "rilettura non riuscita: " + e.getClass().getSimpleName();
+                    }
+                    Diag.put("assistenza.accTja", accText(before) + " → " + after + " · " + where);
+                    accBusy = false;
+                    poll();
+                }, ASSIST_REREAD_MS);
             } catch (Exception e) {
+                unhold(SET_GET_ACC_TJA);
+                accBusy = false;
                 Diag.error("assistenza.accTja", e.toString());
+                poll();
             }
-            poll();
         });
-        return true;
+        if (!posted) {   // thread di lavoro chiuso: il pulsante non resta bloccato
+            accBusy = false;
+            unhold(SET_GET_ACC_TJA);
+            return ACC_BUSY;
+        }
+        return ACC_OK;
+    }
+
+    /**
+     * 1.4.3 (punto 6): motivo per cui ACC/TJA non si cambia adesso (null = si può). Marcia letta dal servizio adesso:
+     * in R mai; marcia non leggibile solo da fermi (nel dubbio no).
+     */
+    String accBlocked() {
+        java.util.function.IntSupplier t = testGear;
+        int g = t != null ? t.getAsInt() : gearNow();
+        if (g == GEAR_R || Front.reverse()) return "leva in R";
+        float v = speedKmh();
+        boolean still = !Float.isNaN(v) && v < 3f;   // velocità non letta: non si sa se è ferma (nel dubbio no)
+        if (g <= 0 && !still) return "marcia non leggibile e auto non ferma";
+        return null;
     }
 
     // ---- 1.2.0 (punto 10): modalità di guida, recupero, voci Custom -------------------------------
@@ -1365,6 +1448,7 @@ public final class VehicleClient {
                 case PRF_ACC: {
                     IBinder st = sub("vehiclesetting");
                     if (st == null) break;
+                    if (accBlocked() != null) break;   // 1.4.3: mai in R, ricontrollato subito prima del comando
                     before = Rpc.callInt(st, SET, SET_GET_ACC_TJA);
                     if ((before != 1 && before != 2 && before != 4) || (want != 1 && want != 2 && want != 4)) break;
                     if (before == want) { after = before; res = DRV_SAME; break; }

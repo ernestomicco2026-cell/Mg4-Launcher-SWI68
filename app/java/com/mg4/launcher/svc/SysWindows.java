@@ -114,6 +114,44 @@ public final class SysWindows {
         return m;
     }
 
+    /**
+     * 1.4.3 (punto 2a): pacchetti con almeno una finestra VISIBILE in «dumpsys window windows» (righe «package=…» di
+     * WindowState.dump di Android 9, con superficie e visibilità). Serve per le telecamere che si mostrano come finestra
+     * sopra le altre (MG4 Camera Mod, MG4 Vista) e non come app davanti.
+     */
+    public static java.util.Set<String> visiblePackages(String out) {
+        java.util.Set<String> res = new java.util.LinkedHashSet<>();
+        if (out == null) return res;
+        String pkg = null;
+        boolean surface = false, vis = false, viewVis = true, inWin = false;
+        for (String raw : (out + "\nWindow #end Window{0 u0 _}:").split("\n")) {
+            String l = raw.trim();
+            if (l.startsWith("Window #") && l.contains("Window{") && l.endsWith("}:")) {
+                if (inWin && pkg != null && surface && vis && viewVis) res.add(pkg);
+                inWin = true;
+                pkg = null;
+                surface = false;
+                vis = false;
+                viewVis = true;
+                continue;
+            }
+            if (!inWin) continue;
+            int pi = l.indexOf("package=");
+            if (pi >= 0 && pkg == null) {
+                String x = l.substring(pi + 8).split("[ ]")[0].trim();
+                if (!x.isEmpty()) pkg = x;
+            }
+            if (l.contains("mHasSurface=true")) surface = true;
+            if (l.contains("isVisible=true") || l.contains("isOnScreen=true")) vis = true;
+            int vv = l.indexOf("mViewVisibility=");
+            if (vv >= 0) {
+                String x = l.substring(vv + 16).split("[ ]")[0];
+                viewVis = x.equals("0x0") || x.equals("0");
+            }
+        }
+        return res;
+    }
+
     /** "[0,0][1920,620] …" → {0,0,1920,620}; null se non si legge. */
     static int[] rect(String s) {
         try {
@@ -123,6 +161,11 @@ public final class SysWindows {
         } catch (Throwable e) {
             return null;
         }
+    }
+
+    /** 1.4.3: «dumpsys window windows» con tempo massimo; null se fallisce o è lento. */
+    public static String dumpWindows(long maxMs) {
+        return dump("window", new String[]{"windows"}, maxMs);
     }
 
     /** 1.3.8: dump completo di un servizio (es. SurfaceFlinger), una volta, con tempo massimo; null se fallisce. */

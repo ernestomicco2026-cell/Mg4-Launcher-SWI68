@@ -727,12 +727,8 @@ public final class MediaClient {
      * posizione che torna indietro (sorgente, posizione, durata, velocità, età dell'aggiornamento, stato; nessun titolo).
      */
     static final class PosGuard {
-        static final long BACK_MS = 3000;
-        private String track;
-        private long accPos = -1, accAt, accUpd;
-        private float speed = 1f;
-        private boolean playing;
-        private int ignored;
+        /** 1.4.3 (punto 4): le regole stanno in {@link TrackClock} (senza Android, provate in tests/). */
+        private final TrackClock clock = new TrackClock();
         /** Per le prove: ora finta (elapsedRealtime). */
         java.util.function.LongSupplier testNow;
 
@@ -742,53 +738,11 @@ public final class MediaClient {
         }
 
         synchronized long next(String src, String title, long dur, PlaybackState ps, long raw) {
-            long now = now();
-            String key = src + "|" + title + "|" + dur;
-            long upd = ps.getLastPositionUpdateTime();
             float sp = ps.getPlaybackSpeed() > 0 ? ps.getPlaybackSpeed() : 1f;
             boolean play = ps.getState() == PlaybackState.STATE_PLAYING;
-            String info = src + " · posizione " + (raw < 0 ? "?" : raw / 1000 + " s") + " (inviata " + Math.max(-1, ps.getPosition() / 1000)
-                    + " s) · durata " + (dur > 0 ? dur / 1000 + " s" : "?") + " · velocità " + sp + " · aggiornata "
-                    + (upd > 0 ? (now - upd) + " ms fa" : "mai") + " · stato " + ps.getState();
-            if (!key.equals(track) || accPos < 0 || raw < 0) {
-                boolean newTrack = !key.equals(track);
-                track = key;
-                accept(raw, now, upd, sp, play);
-                if (newTrack) {
-                    ignored = 0;
-                    Diag.put("media.posizione", "brano nuovo · " + info);
-                }
-                return raw;
-            }
-            long predicted = playing ? accPos + (long) ((now - accAt) * speed) : accPos;
-            if (dur > 0) predicted = Math.min(predicted, dur);
-            if (raw >= predicted - 1000) {   // avanti, o quasi uguale: va bene
-                accept(raw, now, upd, sp, play);
-                return raw;
-            }
-            boolean fresher = upd > accUpd;
-            boolean bigJump = predicted - raw > BACK_MS;
-            boolean toZero = ps.getPosition() == 0 && play && predicted > BACK_MS;
-            if (fresher && bigJump && !toZero) {
-                accept(raw, now, upd, sp, play);
-                Diag.put("media.posizione", "indietro (aggiornata davvero, spostata dall'utente?) da " + predicted / 1000 + " s · " + info);
-                return raw;
-            }
-            ignored++;
-            if (ignored == 1 || ignored == 10 || ignored % 100 == 0)   // una riga, non a ogni lettura
-                Diag.put("media.posizione", "indietro IGNORATA ×" + ignored + " (resta " + predicted / 1000 + " s"
-                    + (toZero ? ": rimandata a 0 con lo stesso brano" : !fresher ? ": aggiornamento non più recente" : ": meno di 3 s") + ") · " + info);
-            // si resta sulla posizione prevista; stato e velocità nuovi valgono da adesso
-            accept(predicted, now, accUpd, sp, play);
-            return predicted;
-        }
-
-        private void accept(long pos, long now, long upd, float sp, boolean play) {
-            accPos = pos;
-            accAt = now;
-            accUpd = upd;
-            speed = sp;
-            playing = play;
+            long r = clock.next(src, title, dur, ps.getPosition(), raw, ps.getLastPositionUpdateTime(), sp, play, now(), ps.getState());
+            if (clock.log != null) Diag.put("media.posizione", clock.log);
+            return r;
         }
     }
 
