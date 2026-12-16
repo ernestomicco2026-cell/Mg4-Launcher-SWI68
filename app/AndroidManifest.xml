@@ -91,6 +91,9 @@
         android:directBootAware="true"
         android:defaultToDeviceProtectedStorage="true">
 
+        <!-- 1.4.4 (punto 9, dalla SWI132 0.6.4): icona chiara per il tema giorno (regola di tutte le app MG4) -->
+        <meta-data android:name="mg4.icona_giorno" android:resource="@drawable/ic_launcher_giorno" />
+
         <!-- libreria del CarService (presente sull'auto; facoltativa altrove) -->
         <uses-library android:name="android.car" android:required="false" />
 

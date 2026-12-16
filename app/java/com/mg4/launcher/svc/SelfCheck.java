@@ -87,6 +87,16 @@ public final class SelfCheck {
         return vehicle;
     }
 
+    /** 1.4.4 (revisione, suoni): chiamata in corso su CarPlay/Android Auto (stato di Allgo), false se non si sa. */
+    public static boolean remoteCall() {
+        try {
+            MediaClient m = media;
+            return m != null && m.remoteCallActive();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     static MediaClient media() {
         return media;
     }
@@ -158,6 +168,15 @@ public final class SelfCheck {
         l.add(new Item("retromarcia", R.string.chk_reverse));
         l.add(new Item("retroAvvio", R.string.chk_reverse_start));   // 1.4.0 (punto 1e)
         l.add(new Item("camSicurezza", R.string.chk_camguard));   // 1.4.2 (punto 1g)
+        // 1.4.4: un controllo per ogni punto nuovo
+        l.add(new Item("profiliAcc", R.string.chk_profiles_acc));
+        l.add(new Item("retroCorrezioni", R.string.chk_reverse_fixes));
+        l.add(new Item("tasto360", R.string.chk_cam360_button));
+        l.add(new Item("riquadroAa", R.string.chk_aa_mg4link));
+        l.add(new Item("storeIncluso", R.string.chk_store_inc));
+        l.add(new Item("suoni", R.string.chk_sounds));
+        l.add(new Item("immagineAuto", R.string.chk_car_image));
+        l.add(new Item("icona", R.string.chk_icon));
         return l;
     }
 
@@ -661,12 +680,17 @@ public final class SelfCheck {
                 break;
             }
             case "animazione": {
+                String wheel = com.mg4.launcher.ui.CarView.WHEEL_KEYS[new com.mg4.launcher.ui.Prefs(c).wheelIndex()];
                 String color = com.mg4.launcher.ui.Prefs.CAR_COLORS[Math.max(0, Math.min(7,
                         c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getInt("carColor", 5)))];
                 boolean on = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("animazioneRicarica", true);
                 if (com.mg4.launcher.ui.ChargeAnimView.errors > 0) set(it, FAIL, "errori di riproduzione: " + com.mg4.launcher.ui.ChargeAnimView.errors
                         + " · " + ChargePack.state(), "");
-                else if (ChargePack.complete(c, color)) set(it, OK, "pacchetto " + color + " presente" + (on ? "" : " (animazione spenta)"), "");
+                // 1.4.4 (punto 8E): il pacchetto deve corrispondere anche al cerchio scelto
+                else if (ChargePack.complete(c, color, wheel)) set(it, OK, "pacchetto " + color + " " + wheel + " presente, uguale al cerchio scelto"
+                        + (on ? "" : " (animazione spenta)"), "");
+                else if (ChargePack.complete(c, color, ChargePackLogic.AERO)) set(it, ChargePack.failed() ? FAIL : ABSENT, "pacchetto del cerchio "
+                        + wheel + " non ancora presente: in uso il ripiego aero17 · " + ChargePack.state(), "");
                 else if (ChargePack.failed()) set(it, FAIL, ChargePack.state(), "");
                 else set(it, ABSENT, "non ancora disponibile · " + ChargePack.state(), "");
                 break;
@@ -745,6 +769,76 @@ public final class SelfCheck {
             case "retroAvvio": {
                 // 1.4.0 (punto 1e): ✓ se nell'ultima settimana il launcher non è mai venuto davanti sopra una telecamera
                 Object[] r = Front.checkOverCamera(c);
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "profiliAcc": {
+                // 1.4.4 (punto 1): ACC/TJA dai profili: automatici in marcia rimandati alla P, scelti a mano subito, mai in R
+                String last = Diag.value("profilo.accTja");
+                boolean rule = !DriveProfiles.accStopped(Float.NaN, VehicleClient.GEAR_P) && DriveProfiles.accStopped(0f, VehicleClient.GEAR_P)
+                        && !DriveProfiles.accStopped(0f, VehicleClient.GEAR_R) && !DriveProfiles.accStopped(20f, VehicleClient.GEAR_P);
+                if (!rule) set(it, FAIL, "regola «ferma in P» non rispettata", "");
+                else if (last == null || last.isEmpty()) set(it, SKIPPED, "regola ✓ · nessun profilo con ACC/TJA applicato da questo avvio", "");
+                else set(it, OK, "regola ✓ · ultimo: " + last, "");
+                break;
+            }
+            case "retroCorrezioni": {
+                // 1.4.4 (punto 2): correzioni portate dalle varianti (marce 1–4, R→D→R, ricontrollo, accensione vera)
+                Object[] r = fixesCheck();
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "tasto360": {
+                // 1.4.4 (punto 3): il tasto 360 apre solo la scelta «Telecamera», senza ripiego
+                String last = Diag.value("barra.tasto360");
+                if (last == null || last.isEmpty()) set(it, SKIPPED, "non provato: premi il tasto 360 e rifai il controllo · ripiego sull'originale tolto", "");
+                else if (last.contains("nessun ripiego")) set(it, FAIL, "l'app scelta non si è aperta (scegli Originale in Impostazioni › Auto › Telecamera) · " + last, "");
+                else set(it, OK, "ultimo: " + last + " · nessun ripiego sull'originale", "");
+                break;
+            }
+            case "riquadroAa": {
+                // 1.4.4 (punto 4): Android Auto nel riquadro mappe solo tramite MG4 Link
+                boolean inst = com.mg4.launcher.ui.AaTile.available(c);
+                boolean on = new com.mg4.launcher.ui.Prefs(c).aaMg4Link();
+                String last = Diag.value("riquadro.aa");
+                String tail = last == null || last.isEmpty() ? "" : " · ultimo: " + last;
+                if (!inst) set(it, ABSENT, "MG4 Link (com.allgo.app.androidauto, servizio del riquadro) non installata: scheda della musica" + tail, "");
+                else if (!on) set(it, OK, "MG4 Link installata · voce spenta: scheda della musica" + tail, "");
+                else if (com.mg4.launcher.ui.AaTile.gaveUpNow()) set(it, FAIL, "MG4 Link non ha risposto dopo il nuovo tentativo: scheda della musica fino al prossimo collegamento" + tail, "");
+                else set(it, OK, "MG4 Link installata · voce accesa · con Android Auto collegato si usa il riquadro" + tail, "");
+                break;
+            }
+            case "storeIncluso": {
+                // 1.4.4 (punto 5): MG4 Store dentro l'APK (ultima versione al momento della compilazione)
+                Object[] b = StoreSetup.bundled(c);
+                if (b == null) set(it, FAIL, "nessuno Store dentro il launcher", "");
+                else set(it, OK, "MG4 Store " + b[1] + " incluso (" + b[2] + " byte)", String.valueOf(b[1]));
+                break;
+            }
+            case "suoni": {
+                // 1.4.4 (punto 7, PR #73): click e jingle; il blocco si LEGGE soltanto (0x11403800), nessun comando all'auto
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                String lock = Diag.value("auto.blocco");
+                set(it, OK, "click dei comandi " + (com.mg4.launcher.ui.Prefs.CLICK_OFF.equals(pr.clickStyle()) ? "spenti" : "moderni")
+                        + " · blocco e sblocco " + pr.jingleStyle() + " · stato blocco " + DoorLock.state()
+                        + (lock == null || lock.isEmpty() ? "" : " · " + lock) + " · in chiamata e in marcia silenzio", "");
+                break;
+            }
+            case "immagineAuto": {
+                // 1.4.4 (punto 8): immagine car_<colore>_<cerchio> caricata e cerchio scritto per le altre app
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                String want = com.mg4.launcher.ui.CarView.imageName(pr.carColorIndex(), pr.wheelIndex());
+                String got = com.mg4.launcher.ui.CarView.loadedImage();
+                String wheel = com.mg4.launcher.ui.CarView.WHEEL_KEYS[pr.wheelIndex()];
+                String sys = CarColorShare.wheelInSystem(c);
+                boolean ok = want.equals(got) && wheel.equals(sys);
+                set(it, ok ? OK : got.isEmpty() ? SKIPPED : FAIL, "scelta " + want + " · caricata " + (got.isEmpty() ? "nessuna (home non ancora disegnata)" : got)
+                        + " · mg4_car_wheel " + (sys == null ? "non leggibile" : sys), "");
+                break;
+            }
+            case "icona": {
+                // 1.4.4 (punto 9): le due icone (scura = android:icon, chiara = meta-data mg4.icona_giorno) e quella del tema in uso
+                Object[] r = iconCheck(c);
                 set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
                 break;
             }
@@ -968,5 +1062,75 @@ public final class SelfCheck {
             sp.edit().putString(K_DONE_FOR, version).apply();
             run(c, false, null);
         }, 60_000);
+    }
+
+    /** 1.4.4 (punto 2): prova delle regole portate dalle varianti, con le stesse classi dell'app (nessun comando all'auto). */
+    static Object[] fixesCheck() {
+        StringBuilder sb = new StringBuilder();
+        boolean ok = true;
+        boolean gears = !RetroLogic.validGear(0) && !RetroLogic.validGear(5) && !RetroLogic.validGear(-1) && RetroLogic.validGear(RetroLogic.REVERSE);
+        ok &= gears;
+        sb.append("marce valide solo 1–4 ").append(gears ? "✓" : "✗");
+        RetroLogic L = new RetroLogic();
+        L.gear(RetroLogic.REVERSE, 0);
+        L.top("cam", true, false, false, 100);
+        L.gear(4, 1000);
+        RetroLogic.Ended first = L.ended();
+        L.gear(RetroLogic.REVERSE, 1100);
+        boolean fast = L.newReverseSince(first) && L.endedNow(first) == first && first.seen.contains("cam") && L.reverse();
+        ok &= fast;
+        sb.append(" · R→D→R veloce ").append(fast ? "✓" : "✗");
+        RetroLogic M = new RetroLogic();
+        M.gear(RetroLogic.REVERSE, 0);
+        M.top("cam", true, false, false, 100);
+        M.gear(4, 1000);
+        M.launcherResumedOutsideReverse(false);
+        M.gear(RetroLogic.REVERSE, 5000);
+        boolean clean = M.responder.isEmpty();
+        ok &= clean;
+        sb.append(" · stato pulito a fine R ").append(clean ? "✓" : "✗");
+        boolean re = RetroLogic.recheckAction(false, 500, 0) == RetroLogic.RECHECK_AGAIN
+                && RetroLogic.recheckAction(false, 500, RetroLogic.RECHECK_MAX) == RetroLogic.RECHECK_LEAVE;
+        ok &= re;
+        sb.append(" · ricontrollo ").append(re ? "✓" : "✗");
+        int cyc;
+        synchronized (CameraGuard.IGN) {
+            cyc = CameraGuard.IGN.cycle();
+        }
+        sb.append(" · accensioni dell'auto da questo avvio ").append(cyc);
+        for (String k : new String[]{"retro.marciaScartata", "retro.rVeloce", "retro.ricontrollo"}) {
+            String v = Diag.value(k);
+            if (v != null && !v.isEmpty()) sb.append(" · ").append(k).append(": ").append(v);
+        }
+        return new Object[]{ok, sb.toString()};
+    }
+
+    /** 1.4.4 (punto 9, dalla SWI133 0.6.3): {ok, «scura ✓ · chiara ✓ · tema in uso giorno|notte · mostrata chiara|scura»}. */
+    static Object[] iconCheck(Context c) {
+        boolean dark = false, light = false, meta = false;
+        try {
+            dark = c.getDrawable(R.drawable.ic_launcher) != null;
+        } catch (Throwable ignored) {
+        }
+        try {
+            light = c.getDrawable(R.drawable.ic_launcher_giorno) != null;
+        } catch (Throwable ignored) {
+        }
+        try {
+            android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(c.getPackageName(),
+                    android.content.pm.PackageManager.GET_META_DATA);
+            meta = ai.metaData != null && ai.metaData.getInt("mg4.icona_giorno") == R.drawable.ic_launcher_giorno;
+        } catch (Throwable ignored) {
+        }
+        boolean day;
+        try {
+            day = com.mg4.launcher.ui.Theme.wouldBeDay(c, new com.mg4.launcher.ui.Prefs(c));
+        } catch (Throwable e) {
+            day = false;
+        }
+        boolean shownLight = com.mg4.launcher.ui.Theme.appIcon(day) == R.drawable.ic_launcher_giorno;
+        String d = "scura " + (dark ? "✓" : "✗") + " · chiara " + (light && meta ? "✓" : light ? "✗ (meta-data mg4.icona_giorno mancante)" : "✗")
+                + " · tema in uso " + (day ? "giorno" : "notte") + " · mostrata " + (shownLight ? "chiara" : "scura");
+        return new Object[]{dark && light && meta, d};
     }
 }

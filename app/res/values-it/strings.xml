@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Tocco</string>
     <string name="snd_test_lock" formatted="false">Blocco</string>
     <string name="snd_test_unlock" formatted="false">Sblocco</string>
-    <string name="snd_note" formatted="false">Suoni brevi sul canale di sistema: non fermano la musica, seguono il volume dell\'auto e tacciono in chiamata o in movimento.</string>
+    <string name="snd_note" formatted="false">Suoni brevi sul canale di sistema: non fermano la musica e seguono il volume dell\'auto. In chiamata nessun suono; blocco e sblocco suonano solo ad auto ferma.</string>
+    <string name="cam360_not_open" formatted="false">L\'app scelta non si apre: scegli Originale in Impostazioni › Auto › Telecamera</string>
+    <string name="aa_mg4link" formatted="false">Android Auto nel riquadro mappe (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Con un telefono Android Auto collegato la mappa compare nel riquadro. Con CarPlay, o se MG4 Link non risponde, il riquadro mostra la musica.</string>
+    <string name="chk_profiles_acc" formatted="false">Profili e assistenza alla guida</string>
+    <string name="chk_reverse_fixes" formatted="false">Retromarcia: regole delle varianti</string>
+    <string name="chk_cam360_button" formatted="false">Tasto 360</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto nel riquadro (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store incluso</string>
+    <string name="chk_sounds" formatted="false">Suoni</string>
+    <string name="chk_car_image" formatted="false">Immagine dell\'auto e cerchi</string>
+    <string name="chk_icon" formatted="false">Icona chiara e scura</string>
+    <string name="news_v144_1" formatted="false">Auto della home rifatta dal modello 3D, con i quattro cerchi e l\'animazione di ricarica per ciascuno.</string>
+    <string name="news_v144_2" formatted="false">Android Auto nel riquadro mappe tramite MG4 Link, attivabile in Impostazioni › Media e navigazione.</string>
+    <string name="news_v144_3" formatted="false">Nuova sezione Suoni: click dei comandi e suono di blocco e sblocco, entrambi spenti di serie.</string>
+    <string name="news_v144_4" formatted="false">Gesti più fluidi: pagine e tendina dall\'alto seguono il dito.</string>
+    <string name="news_v144_5" formatted="false">Profili automatici: ACC e TJA si applicano alla prima sosta in P; dai profili scelti a mano subito.</string>
+    <string name="news_v144_6" formatted="false">Correzioni: retromarcia, tasto 360 e stabilità della home.</string>
 </resources>

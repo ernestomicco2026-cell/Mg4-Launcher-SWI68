@@ -49,6 +49,7 @@ public final class CameraGuard {
         app = c.getApplicationContext();
         h = hh;
         LOGIC.newBoot();
+        restoreIgnition(app);   // 1.4.4: «una volta per accensione» sulla vera accensione dell'auto
         migrate143(app);
         // i crash di prima di questo avvio non contano
         crashSeenAt = System.currentTimeMillis();
@@ -89,19 +90,36 @@ public final class CameraGuard {
 
     private static final Runnable PARK_CHECK = () -> check("P");
 
-    /** Da Front.noteGear: fine di una R. Conta se l'app esterna attesa non è comparsa. */
+    /** Per le prove e i vecchi chiamanti: fine della R con i dati di adesso. */
     static void reverseEnded() {
+        RetroLogic.Ended snap;
+        synchronized (Front.LOGIC) {
+            snap = Front.LOGIC.ended();
+        }
+        reverseEnded(snap);
+    }
+
+    /**
+     * Da Front.noteGear: fine di una R. Conta se l'app esterna attesa non è comparsa. 1.4.4: snap = dati presi quando la R
+     * è finita; se nel frattempo è iniziata un'altra R (R→D→R veloce) valgono quelli, altrimenti quelli di adesso.
+     */
+    static void reverseEnded(RetroLogic.Ended snap) {
         Context c = app;
-        if (c == null) return;
+        if (c == null || snap == null) return;
         String expected = expectedExternal(c);
         long dur;
         java.util.Set<String> seen;
         String responder;
+        boolean newer;
         synchronized (Front.LOGIC) {
-            dur = Front.LOGIC.lastReverseMs();
-            seen = new java.util.HashSet<>(Front.LOGIC.seenInReverse);
-            responder = Front.LOGIC.responder;
+            RetroLogic.Ended e = Front.LOGIC.endedNow(snap);
+            newer = Front.LOGIC.newReverseSince(snap);
+            dur = e.durationMs;
+            seen = e.seen;
+            responder = e.responder;
         }
+        if (newer) Diag.put("retro.rVeloce", "R→D→R veloce: la R " + snap.gen + " si conta con i suoi dati (" + dur + " ms, telecamere "
+                + (seen.isEmpty() ? "nessuna" : String.join(", ", seen)) + "); quella dopo è una R nuova con le stesse regole");
         // 1.4.3 (punto 2b): in Automatica deve rispondere chi ha risposto all'ultima R
         if (responder != null && !responder.isEmpty()) {
             try {
@@ -268,8 +286,97 @@ public final class CameraGuard {
             if (plan.blockedNow) blockedNotice(c, plan.offender);
         } else if (!plan.any() && plan.problem != CameraGuardLogic.P_NONE)
             sb.append(repairOn ? " · già riparato in questa accensione: solo log" : " · riparazione spenta: solo log");
+        if (plan.reenable || plan.startService) saveIgnitionDone(c);   // 1.4.4
         p.setCamGuardState(plan.problem, plan.any() && ok);   // riparato solo se la riparazione è riuscita davvero
         put(sb.toString());
+    }
+
+    // ---- 1.4.4 (dalla SWI132 0.6.4, rivisto): «una volta per accensione» sulla vera accensione dell'auto ----------------
+    static final IgnitionCycle IGN = new IgnitionCycle();
+    private static final String K_CYCLE = "camGuardCiclo", K_DONE = "camGuardAccensione";
+
+    /**
+     * Avvio di Android: cambia solo con un riavvio dell'infotainment. 1.4.4 (revisione): Settings.Global.BOOT_COUNT (non
+     * cambia se l'orologio viene corretto dopo l'avvio), moltiplicato per 10 perché la tolleranza ±1 di
+     * IgnitionCycle.sameIgnition non unisca due avvii; senza BOOT_COUNT, il minuto di avvio come prima.
+     */
+    static long bootMinute() {
+        Context c = app;
+        if (c != null) {
+            try {
+                int n = android.provider.Settings.Global.getInt(c.getContentResolver(), android.provider.Settings.Global.BOOT_COUNT, -1);
+                if (n >= 0) return n * 10L;
+            } catch (Throwable ignored) {
+            }
+        }
+        return Math.round((System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 60000.0);
+    }
+
+    /** All'avvio del launcher: ritrova il numero di accensione e le riparazioni già fatte (crash o aggiornamento a metà). */
+    static void restoreIgnition(Context c) {
+        try {
+            android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+            long boot = bootMinute();
+            String cyc = sp.getString(K_CYCLE, "");
+            int cycle = 0;
+            int i = cyc.indexOf('/');
+            if (i > 0 && IgnitionCycle.sameIgnition(cyc, boot, Integer.parseInt(cyc.substring(i + 1))))
+                cycle = Integer.parseInt(cyc.substring(i + 1));
+            synchronized (IGN) {
+                IGN.cycle = cycle;
+            }
+            String[] v = sp.getString(K_DONE, "").split("\\|");
+            if (v.length == 3 && IgnitionCycle.sameIgnition(v[0], boot, cycle)) {
+                boolean a = "1".equals(v[1]), b = "1".equals(v[2]);
+                synchronized (LOGIC) {
+                    LOGIC.reenabledThisBoot = a;
+                    LOGIC.restartedThisBoot = b;
+                }
+                if (a || b) put("launcher ripartito nella stessa accensione: riparazioni già fatte (riaccesa " + (a ? "sì" : "no")
+                        + ", servizio avviato " + (b ? "sì" : "no") + "), non si ripetono");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Dal ciclo veicolo: una accensione nuova dell'auto rende di nuovo possibili le riparazioni. */
+    static void ignition(int ignition, int ready) {
+        boolean fresh;
+        int cycle;
+        synchronized (IGN) {
+            fresh = IGN.update(ignition, ready, android.os.SystemClock.elapsedRealtime());
+            cycle = IGN.cycle();
+        }
+        if (!fresh) return;
+        synchronized (LOGIC) {
+            LOGIC.newBoot();
+        }
+        Context c = app;
+        if (c != null) {
+            try {
+                c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit()
+                        .putString(K_CYCLE, IgnitionCycle.key(bootMinute(), cycle)).apply();
+            } catch (Throwable ignored) {
+            }
+        }
+        put("nuova accensione dell'auto (" + cycle + " da questo avvio): le riparazioni «una volta per accensione» tornano possibili");
+    }
+
+    static void saveIgnitionDone(Context c) {
+        boolean a, b;
+        synchronized (LOGIC) {
+            a = LOGIC.reenabledThisBoot;
+            b = LOGIC.restartedThisBoot;
+        }
+        int cycle;
+        synchronized (IGN) {
+            cycle = IGN.cycle();
+        }
+        try {
+            c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit()
+                    .putString(K_DONE, IgnitionCycle.key(bootMinute(), cycle) + "|" + (a ? 1 : 0) + "|" + (b ? 1 : 0)).apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     static boolean stillParked() {

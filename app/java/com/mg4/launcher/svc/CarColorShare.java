@@ -14,6 +14,35 @@ public final class CarColorShare {
 
     private CarColorShare() {}
 
+    /** 1.4.4 (punto 8C): cerchio per le altre app MG4 (MG4 Energia): nero16 / aero17 / luxury18 / xpower18. */
+    public static final String KEY_WHEEL = "mg4_car_wheel";
+
+    public static void publishWheel(Context ctx, String wheel) {
+        Context c = ctx.getApplicationContext();
+        new Thread(() -> {
+            try {
+                String cur = Settings.Global.getString(c.getContentResolver(), KEY_WHEEL);
+                if (wheel.equals(cur)) {
+                    Diag.putSettled("auto.cerchio", wheel + " (già nel sistema)");
+                    return;
+                }
+                boolean ok = Settings.Global.putString(c.getContentResolver(), KEY_WHEEL, wheel);
+                Diag.put("auto.cerchio", ok ? wheel + " scritto nel sistema" : "scrittura di " + wheel + " non riuscita");
+            } catch (Throwable e) {
+                Diag.put("auto.cerchio", "errore: " + e.getClass().getSimpleName());
+            }
+        }, "mg4-cerchio").start();
+    }
+
+    /** Valore di {@link #KEY_WHEEL} nel sistema adesso (null se non leggibile). */
+    public static String wheelInSystem(Context c) {
+        try {
+            return Settings.Global.getString(c.getContentResolver(), KEY_WHEEL);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     public static void publish(Context ctx, String name) {
         Context c = ctx.getApplicationContext();
         new Thread(() -> {

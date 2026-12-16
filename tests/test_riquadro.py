@@ -13,5 +13,14 @@ class TileMeasureTest(unittest.TestCase):
         self.assertIn("TUTTE OK", out)
 
 
+class AaTileLogicTest(unittest.TestCase):
+    def test_regola(self):
+        """1.4.4 (punto 4): Android Auto nel riquadro tramite MG4 Link."""
+        code, out = run(['com/mg4/launcher/ui/AaTileLogic.java', 'com/mg4/launcher/ui/AaTileLogicCheck.java'], "com.mg4.launcher.ui.AaTileLogicCheck")
+        print(out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("TUTTE OK", out)
+
+
 if __name__ == "__main__":
     unittest.main()

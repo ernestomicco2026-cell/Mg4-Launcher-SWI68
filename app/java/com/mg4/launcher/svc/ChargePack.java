@@ -30,6 +30,7 @@ import java.util.zip.ZipInputStream;
  *   <li>se animazioni.json o il pacchetto non ci sono: niente animazione, nessun errore a schermo.</li>
  * </ul>
  * Le 8 clip si estraggono in files/animazione/&lt;colore&gt;/ (carica-&lt;colore&gt;-&lt;giorno|notte&gt;-&lt;fase&gt;.mp4).
+ * 1.4.4 (punto 8B): un pacchetto per colore E cerchio (regole in {@link ChargePackLogic}); Aero 17" come prima.
  */
 public final class ChargePack {
     public static final String[] PHASES = {"aggancio", "loop", "finita", "sgancio"};
@@ -51,23 +52,56 @@ public final class ChargePack {
         return new File(c.getFilesDir(), "animazione");
     }
 
+    /** Cartella del pacchetto Aero 17" del colore (come prima della 1.4.4). */
     public static File dir(Context c, String color) {
-        return new File(root(c), slug(color));
+        return dir(c, color, ChargePackLogic.AERO);
     }
 
-    /** Clip di una fase, null se il pacchetto del colore non è completo. */
-    public static File clip(Context c, String color, boolean day, String phase) {
-        File f = new File(dir(c, color), "carica-" + slug(color) + "-" + (day ? "giorno" : "notte") + "-" + phase + ".mp4");
+    /** 1.4.4: cartella del pacchetto di quel colore e cerchio. */
+    public static File dir(Context c, String color, String wheel) {
+        return new File(root(c), ChargePackLogic.packKey(slug(color), wheel));
+    }
+
+    /** Clip di una fase (pacchetto di quel colore e cerchio), null se manca. */
+    public static File clip(Context c, String color, String wheel, boolean day, String phase) {
+        File f = new File(dir(c, color, wheel), ChargePackLogic.clipName(slug(color), wheel, day, phase));
         return f.isFile() && f.length() > 0 ? f : null;
     }
 
-    /** True se ci sono tutte le 8 clip del colore. */
-    public static boolean complete(Context c, String color) {
+    /** Clip Aero 17" (come prima della 1.4.4). */
+    public static File clip(Context c, String color, boolean day, String phase) {
+        return clip(c, color, ChargePackLogic.AERO, day, phase);
+    }
+
+    /** True se ci sono tutte le 8 clip del pacchetto di quel colore e cerchio. */
+    public static boolean complete(Context c, String color, String wheel) {
         for (String ph : PHASES) {
-            if (clip(c, color, true, ph) == null || clip(c, color, false, ph) == null) return false;
+            if (clip(c, color, wheel, true, ph) == null || clip(c, color, wheel, false, ph) == null) return false;
         }
         return true;
     }
+
+    public static boolean complete(Context c, String color) {
+        return complete(c, color, ChargePackLogic.AERO);
+    }
+
+    /**
+     * 1.4.4: pacchetto da usare adesso per colore e cerchio scelti: il cerchio se completo, altrimenti Aero 17" se già
+     * scaricato, altrimenti null (niente animazione). Una riga animazione.pacchetto quando cambia.
+     */
+    public static String use(Context c, String color, String wheel) {
+        String w = ChargePackLogic.norm(wheel);
+        boolean wc = complete(c, color, w);
+        String used = ChargePackLogic.choose(w, wc, !wc && !ChargePackLogic.AERO.equals(w) && complete(c, color, ChargePackLogic.AERO));
+        String log = ChargePackLogic.logText(slug(color), w, used, busy);
+        if (!log.equals(lastUseLog)) {
+            lastUseLog = log;
+            Diag.put("animazione.pacchetto", log);
+        }
+        return used;
+    }
+
+    private static volatile String lastUseLog = "";
 
     public static String state() {
         return state;
@@ -81,34 +115,45 @@ public final class ChargePack {
         return busy;
     }
 
+    /** Pacchetto Aero 17" (come prima della 1.4.4). */
+    public static void ensure(Context ctx, String color, boolean force) {
+        ensure(ctx, color, ChargePackLogic.AERO, force);
+    }
+
     /**
-     * Controlla il pacchetto del colore scelto e, se serve, lo scarica (thread a parte). force = true salta l'attesa
-     * tra un controllo e l'altro (cambio di colore).
+     * Controlla il pacchetto del colore e del cerchio scelti e, se serve, lo scarica (thread a parte). force = true salta
+     * l'attesa tra un controllo e l'altro (cambio di colore o di cerchio).
      */
-    public static synchronized void ensure(Context ctx, String color, boolean force) {
+    public static synchronized void ensure(Context ctx, String color, String wheelIn, boolean force) {
         Context c = ctx.getApplicationContext();
         SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
         if (busy) return;
         busy = true;
+        final String wheel = ChargePackLogic.norm(wheelIn);
+        final String key = ChargePackLogic.packKey(slug(color), wheel);
+        final String name = color + (ChargePackLogic.AERO.equals(wheel) ? "" : " " + wheel);
         // tutto (cartelle, controllo, download) fuori dal thread principale
         new Thread(() -> {
             try {
-                removeOthers(c, color);
-                boolean have = complete(c, color);
-                long last = sp.getLong("animControllo." + slug(color), 0);
+                boolean have = complete(c, color, wheel);
+                removeOthers(c, color, wheel, have);
+                long last = sp.getLong("animControllo." + key, 0);
                 boolean due = force || last <= 0 || System.currentTimeMillis() - last >= CHECK_EVERY_MS;
-                if (have && (!due || !changed(c, color))) {
-                    state = "pacchetto " + color + " presente";
+                if (have && (!due || !changed(c, color, wheel))) {
+                    state = "pacchetto " + name + " presente";
                     failed = false;
-                    if (due) sp.edit().putLong("animControllo." + slug(color), System.currentTimeMillis()).apply();
-                    buildFrames(c, color);
+                    if (due) sp.edit().putLong("animControllo." + key, System.currentTimeMillis()).apply();
+                    buildFrames(c, color, wheel);
                     generation++;
                     return;
                 }
                 if (!due) return;
-                sp.edit().putLong("animControllo." + slug(color), System.currentTimeMillis()).apply();
-                download(c, color, force);
-                if (complete(c, color)) buildFrames(c, color);
+                sp.edit().putLong("animControllo." + key, System.currentTimeMillis()).apply();
+                download(c, color, wheel, force);
+                if (complete(c, color, wheel)) {
+                    removeOthers(c, color, wheel, true);   // il ripiego Aero 17" non serve più
+                    buildFrames(c, color, wheel);
+                }
                 generation++;
             } finally {
                 busy = false;
@@ -116,12 +161,12 @@ public final class ChargePack {
         }, "mg4-animazione").start();
     }
 
-    /** Fotogrammi di tutte le clip del colore (una volta sola: poi ChargeFrames li trova già pronti). */
-    private static void buildFrames(Context c, String color) {
+    /** Fotogrammi di tutte le clip del pacchetto (una volta sola: poi ChargeFrames li trova già pronti). */
+    private static void buildFrames(Context c, String color, String wheel) {
         java.util.List<File> all = new java.util.ArrayList<>();
         for (String ph : PHASES) {
-            all.add(clip(c, color, true, ph));
-            all.add(clip(c, color, false, ph));
+            all.add(clip(c, color, wheel, true, ph));
+            all.add(clip(c, color, wheel, false, ph));
         }
         ChargeFrames.build(all.toArray(new File[0]));
     }
@@ -139,14 +184,16 @@ public final class ChargePack {
     /** Cresce quando il pacchetto cambia (scaricato, cancellato): chi tiene in memoria complete() lo ricalcola. */
     public static volatile int generation;
 
-    /** Si tiene solo il colore scelto: le cartelle e gli zip parziali degli altri colori si cancellano. */
-    private static void removeOthers(Context c, String color) {
+    /**
+     * Si tiene solo il pacchetto in uso: le cartelle e gli zip parziali degli altri colori e cerchi si cancellano.
+     * 1.4.4: l'Aero 17" dello stesso colore resta finché il pacchetto del cerchio scelto non è completo (ripiego).
+     */
+    private static void removeOthers(Context c, String color, String wheel, boolean wantedComplete) {
         File[] list = root(c).listFiles();
         if (list == null) return;
-        String keep = slug(color);
+        java.util.Set<String> keep = ChargePackLogic.keep(slug(color), wheel, wantedComplete);
         for (File f : list) {
-            String n = f.getName();
-            if (n.equals(keep) || n.equals(keep + ".zip.part") || n.equals("prova")) continue;
+            if (keep.contains(f.getName())) continue;
             deleteTree(f);
         }
     }
@@ -159,28 +206,35 @@ public final class ChargePack {
     }
 
     /** Impronta (sha256) del pacchetto scaricato, salvata accanto alle clip. */
-    private static File shaFile(Context c, String color) {
-        return new File(dir(c, color), "sha256");
+    private static File shaFile(Context c, String color, String wheel) {
+        return new File(dir(c, color, wheel), "sha256");
     }
 
-    private static String readSha(Context c, String color) {
+    private static String readSha(Context c, String color, String wheel) {
         try {
-            return new String(java.nio.file.Files.readAllBytes(shaFile(c, color).toPath()), "UTF-8").trim();
+            return new String(java.nio.file.Files.readAllBytes(shaFile(c, color, wheel).toPath()), "UTF-8").trim();
         } catch (Exception e) {
             return null;
         }
     }
 
-    private static void writeSha(Context c, String color, String sha) {
-        try (OutputStream out = new FileOutputStream(shaFile(c, color))) {
+    private static void writeSha(Context c, String color, String wheel, String sha) {
+        try (OutputStream out = new FileOutputStream(shaFile(c, color, wheel))) {
             out.write(sha.getBytes("UTF-8"));
         } catch (Exception ignored) {
         }
     }
 
-    private static JSONObject entry(String color) throws Exception {
-        JSONObject colors = new JSONObject(Updater.getText(JSON_URL)).optJSONObject("colori");
-        return colors == null ? null : colors.optJSONObject(color);
+    /** Per le prove: testo di animazioni.json (null = da GitHub). */
+    static volatile String testJson;
+
+    /** Voce di animazioni.json per colore e cerchio ("colori" per Aero 17", "cerchi"/cerchio per gli altri). */
+    static JSONObject entry(String color, String wheel) throws Exception {
+        String txt = testJson != null ? testJson : Updater.getText(JSON_URL);
+        JSONObject o = new JSONObject(txt);
+        String[] path = ChargePackLogic.jsonPath(wheel, color);
+        for (int i = 0; i < path.length - 1 && o != null; i++) o = o.optJSONObject(path[i]);
+        return o == null ? null : o.optJSONObject(path[path.length - 1]);
     }
 
     /**
@@ -188,36 +242,41 @@ public final class ChargePack {
      * si tiene quello che c'è. Pacchetti scaricati con la 1.0.4 (senza impronta): si prende quella attuale, senza
      * riscaricare.
      */
-    private static boolean changed(Context c, String color) {
+    private static boolean changed(Context c, String color, String wheel) {
         String want;
         try {
-            JSONObject e = entry(color);
+            JSONObject e = entry(color, wheel);
             want = e == null ? "" : e.optString("sha256", "").toLowerCase(Locale.ROOT);
         } catch (Exception e) {
             return false;
         }
         if (want.isEmpty()) return false;
-        String got = readSha(c, color);
+        String got = readSha(c, color, wheel);
         if (got == null) {
-            writeSha(c, color, want);
+            writeSha(c, color, wheel, want);
             return false;
         }
         if (got.equals(want)) return false;
-        Diag.put("ricarica.pacchetto", "pacchetto " + color + " cambiato su GitHub: si riscarica");
+        Diag.put("ricarica.pacchetto", "pacchetto " + color + " " + wheel + " cambiato su GitHub: si riscarica");
         return true;
     }
 
-    private static void download(Context c, String color, boolean byUser) {
+    /** Per le prove: download finto (url, file) al posto della rete; null = vero. */
+    static volatile java.util.function.BiConsumer<String, File> testFetch;
+
+    private static void download(Context c, String color, String wheel, boolean byUser) {
+        String name = color + (ChargePackLogic.AERO.equals(wheel) ? "" : " " + wheel);
+        String pk = ChargePackLogic.packKey(slug(color), wheel);
         JSONObject entry;
         try {
-            entry = entry(color);
+            entry = entry(color, wheel);
         } catch (Exception e) {
-            state = "pacchetto " + color + " assente (animazioni.json non disponibile)";
+            state = "pacchetto " + name + " assente (animazioni.json non disponibile)";
             Diag.put("ricarica.pacchetto", state);
             return;
         }
         if (entry == null) {
-            state = "pacchetto " + color + " assente (non c'è in animazioni.json)";
+            state = "pacchetto " + name + " assente (non c'è in animazioni.json" + (ChargePackLogic.AERO.equals(wheel) ? "" : ", voce «cerchi»") + ")";
             Diag.put("ricarica.pacchetto", state);
             return;
         }
@@ -225,45 +284,47 @@ public final class ChargePack {
         long size = entry.optLong("size", -1);
         // 1.3.2: in Wi-Fi subito; con i dati dell'auto si chiede prima (col peso del pacchetto); la parte già
         // scaricata resta e si riprende da lì
-        String key = "ricarica " + color;
-        File partNow = new File(root(c), slug(color) + ".zip.part");
+        String key = "ricarica " + name;
+        File partNow = new File(root(c), pk + ".zip.part");
         long left = size > 0 && partNow.isFile() ? Math.max(0, size - partNow.length()) : size;
-        if (!NetGate.allowed(c, key, L.f(R.string.net_what_charge, color), left, false, byUser, () -> ensure(c, color, true))) {
-            state = "pacchetto " + color + " in attesa: " + Diag.value("aggiornamenti.rete");
+        if (testFetch == null && !NetGate.allowed(c, key, L.f(R.string.net_what_charge, name), left, false, byUser,
+                () -> ensure(c, color, wheel, true))) {
+            state = "pacchetto " + name + " in attesa: " + Diag.value("aggiornamenti.rete");
             Diag.put("ricarica.pacchetto", state);
             return;
         }
         File root = root(c);
         //noinspection ResultOfMethodCallIgnored
         root.mkdirs();
-        File part = new File(root, slug(color) + ".zip.part");
-        state = "pacchetto " + color + " in download";
+        File part = new File(root, pk + ".zip.part");
+        state = "pacchetto " + name + " in download";
         Diag.put("ricarica.pacchetto", state);
         try {
-            fetch(url, part, size);
+            if (testFetch != null) testFetch.accept(url, part);
+            else fetch(url, part, size);
             String got = sha256(part);
             if (!got.equals(sha) || size > 0 && part.length() != size) {
                 //noinspection ResultOfMethodCallIgnored
                 part.delete();   // la prossima volta si riscarica da zero
-                throw new java.io.IOException("sha256 o dimensione diversi");
+                throw new java.io.IOException("sha256 o dimensione diversi: file scartato");
             }
-            File tmp = new File(root, slug(color) + ".tmp");
+            File tmp = new File(root, pk + ".tmp");
             deleteTree(tmp);
-            extract(part, tmp, "carica-" + slug(color) + "-");
-            File dst = dir(c, color);
+            extract(part, tmp, slug(color), wheel);
+            File dst = dir(c, color, wheel);
             deleteTree(dst);
             if (!tmp.renameTo(dst)) throw new java.io.IOException("cartella non rinominata");
-            writeSha(c, color, got);
+            writeSha(c, color, wheel, got);
             //noinspection ResultOfMethodCallIgnored
             part.delete();
-            failed = !complete(c, color);
-            state = failed ? "pacchetto " + color + " incompleto" : "pacchetto " + color + " presente (scaricato ora)";
+            failed = !complete(c, color, wheel);
+            state = failed ? "pacchetto " + name + " incompleto" : "pacchetto " + name + " presente (scaricato ora)";
         } catch (Exception e) {
             failed = true;
-            state = "pacchetto " + color + " · errore di download: " + e.getClass().getSimpleName()
+            state = "pacchetto " + name + " · errore di download: " + e.getClass().getSimpleName()
                     + (e.getMessage() == null ? "" : " " + e.getMessage()) + " (riprende la prossima volta)";
         }
-        NetGate.done(key);
+        if (testFetch == null) NetGate.done(key);
         Diag.put("ricarica.pacchetto", state);
     }
 
@@ -323,6 +384,27 @@ public final class ChargePack {
         StringBuilder sb = new StringBuilder();
         for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b));
         return sb.toString();
+    }
+
+    /** 1.4.4: estrae solo le clip di quel colore e cerchio (prefisso carica-&lt;colore&gt;-, suffisso -&lt;cerchio&gt;.mp4). */
+    static int extract(File zip, File to, String colorSlug, String wheel) throws Exception {
+        //noinspection ResultOfMethodCallIgnored
+        to.mkdirs();
+        int n = 0;
+        try (ZipInputStream zin = new ZipInputStream(new FileInputStream(zip))) {
+            ZipEntry e;
+            byte[] buf = new byte[64 * 1024];
+            while ((e = zin.getNextEntry()) != null) {
+                String name = new File(e.getName()).getName();
+                if (e.isDirectory() || !ChargePackLogic.accept(name, colorSlug, wheel)) continue;
+                try (OutputStream out = new FileOutputStream(new File(to, name))) {
+                    int r;
+                    while ((r = zin.read(buf)) > 0) out.write(buf, 0, r);
+                }
+                n++;
+            }
+        }
+        return n;
     }
 
     /** Estrae solo le clip .mp4 con il prefisso atteso, senza cartelle (niente percorsi strani dentro lo zip). */

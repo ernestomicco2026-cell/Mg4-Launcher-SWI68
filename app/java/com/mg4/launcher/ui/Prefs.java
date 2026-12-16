@@ -14,20 +14,21 @@ public final class Prefs {
     public static final int[] CAR_COLOR_VALUES = {
             0xFFE8E9E6, 0xFF202227, 0xFF5D6166, 0xFFA9ADB2,
             0xFF4C6A5A, 0xFF2E5597, 0xFFA5161E, 0xFFE1621F};
-    /** Cerchi: nomi, immagini e grandezza rispetto ai 17" della foto. */
+    /** Cerchi: nomi e immagini per le anteprime delle impostazioni (1.4.4: sulla home il cerchio è già nel render). */
     public static final int[] WHEEL_NAMES = {com.mg4.launcher.R.string.wheel_16, com.mg4.launcher.R.string.wheel_17,
             com.mg4.launcher.R.string.wheel_18_lux, com.mg4.launcher.R.string.wheel_18_xpower};
     public static final int[] WHEEL_RES = {com.mg4.launcher.R.drawable.rim_nero16, com.mg4.launcher.R.drawable.rim_aero17,
             com.mg4.launcher.R.drawable.rim_luxury18, com.mg4.launcher.R.drawable.rim_xpower18};
-    public static final float[] WHEEL_SCALE = {0.95f, 1f, 1.06f, 1.06f};
-    /** I cerchi della foto dell'auto (di serie): non si ridisegnano. */
+    /** Cerchio di serie (Aero 17"). */
     public static final int WHEEL_PHOTO = 1;
     public static final String THEME_AUTO = "auto", THEME_NIGHT = "notte", THEME_DAY = "giorno";
 
     private final SharedPreferences sp;
+    private final Context ctx;
 
     public Prefs(Context c) {
         sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+        ctx = c.getApplicationContext() != null ? c.getApplicationContext() : c;
     }
 
     public int carColorIndex() {
@@ -534,12 +535,12 @@ public final class Prefs {
     }
 
     // ---- suoni del launcher (1.4.4) ----------------------------------------------------------------------------
-    /** Stile del click dei comandi: "off" oppure "modern" (di serie, sostituisce il click di sistema). */
+    /** Stile del click dei comandi: "off" (di serie, decisione di Ernesto per la 1.4.4) oppure "modern". */
     public static final String CLICK_OFF = "off", CLICK_MODERN = "modern";
 
     public String clickStyle() {
-        String v = sp.getString("suonoClick", CLICK_MODERN);
-        return CLICK_OFF.equals(v) ? CLICK_OFF : CLICK_MODERN;
+        String v = sp.getString("suonoClick", CLICK_OFF);
+        return CLICK_MODERN.equals(v) ? CLICK_MODERN : CLICK_OFF;
     }
 
     public void setClickStyle(String v) {
@@ -650,13 +651,37 @@ public final class Prefs {
     }
 
     public String aaPanel() {
-        // 1.4.3 (punto 5): AA/CarPlay nel riquadro nascosto per ora: la scelta salvata resta ma non si legge
-        if (!com.mg4.launcher.Features.PROJECTION_TILE) return AA_PANEL_OFF;
+        // 1.4.4 (punto 4): con il riquadro del launcher nascosto (Features.PROJECTION_TILE) resta solo MG4 Link
+        if (!com.mg4.launcher.Features.PROJECTION_TILE) return aaMg4Link() ? AA_PANEL_MG4LINK : AA_PANEL_OFF;
         String v = sp.getString("aaRiquadro", null);
         if (AA_PANEL_OFF.equals(v) || AA_PANEL_LAUNCHER.equals(v) || AA_PANEL_MG4LINK.equals(v)) return v;
         if (sp.getBoolean("mappaAa", false)) return AA_PANEL_MG4LINK;
         if (sp.getBoolean("provaAaFinestra", false)) return AA_PANEL_LAUNCHER;
         return AA_PANEL_OFF;
+    }
+
+    /**
+     * 1.4.4 (punto 4): «Android Auto nel riquadro mappe (MG4 Link)» acceso/spento. Acceso di serie; uno spento scelto a
+     * mano resta agli aggiornamenti. Le scelte vecchie si migrano una volta (AaTileLogic.migrate).
+     */
+    public boolean aaMg4Link() {
+        String saved = sp.getString("aaMg4Link", null);
+        if (saved != null) return AaTileLogic.ON.equals(saved);
+        String old = sp.getString("aaRiquadro", null);
+        boolean oldMap = sp.getBoolean("mappaAa", false), oldWin = sp.getBoolean("provaAaFinestra", false);
+        if (old == null && !oldMap && !oldWin) return true;   // mai scelto: acceso di serie (senza chiedere al sistema)
+        boolean installed = AaTile.available(ctx);
+        String[] r = AaTileLogic.migrate(null, old, oldMap, oldWin, installed);
+        if (!r[1].isEmpty()) {
+            sp.edit().putString("aaMg4Link", r[1]).apply();
+            com.mg4.launcher.svc.Diag.put("riquadro.aa", "aggiornamento 1.4.4: scelta vecchia «" + (old != null ? old : oldMap ? "mappaAa" : "provaAaFinestra")
+                    + "» → MG4 Link " + r[1] + (installed ? "" : " (MG4 Link non installata)"));
+        }
+        return AaTileLogic.ON.equals(r[0]);
+    }
+
+    public void setAaMg4Link(boolean on) {
+        sp.edit().putString("aaMg4Link", on ? AaTileLogic.ON : AaTileLogic.OFF).apply();
     }
 
     public void setAaPanel(String v) {

@@ -18,23 +18,47 @@ import com.mg4.launcher.R;
  * La MG4 disegnata dal render 3D (1.0.4): la stessa auto, nella stessa posa e con gli stessi colori del primo
  * fotogramma dell'animazione di ricarica, così il passaggio immagine ferma → animazione non si vede.
  * <ul>
- *   <li>Un'immagine per colore (car_&lt;colore&gt;.webp, 958×368: riquadro 958×360 + 8 righe sotto per l'ombra), con
- *       vetri trasparenti e ombra a terra già nel render; si carica solo quella del colore scelto.</li>
+ *   <li>1.4.4: un'immagine per colore e cerchio (car_&lt;colore&gt;_&lt;cerchio&gt;.webp, 958×368: riquadro 958×360 + 8
+ *       righe sotto per l'ombra), con il cerchio già nel render, vetri trasparenti e ombra a terra; si carica solo
+ *       quella in uso. Nessun cerchio disegnato sopra.</li>
  *   <li>Tetto nero opzionale: car_roof.webp (ombreggiatura del tetto in grigio + maschera), moltiplicato per 1A1B1E.</li>
- *   <li>Cerchi a scelta disegnati sopra (il render ha l'Aero 17", che non si ridisegna): 16" un po' più piccoli,
- *       18" un po' più grandi.</li>
  *   <li>Fari accesi: car_lights.webp (fari e fanali accesi presi dal render di notte) più il fascio morbido davanti.</li>
  * </ul>
  * Geometria: il riquadro 958×360 corrisponde ai pixel (177, 12)–(1135, 372) dei fotogrammi delle clip (1312×400),
  * quindi i centri ruota sono quelli delle clip (358 e 973, y 288) meno lo scostamento.
  */
 public final class CarView extends View {
-    /** Nomi dei file per colore, nello stesso ordine di {@link Prefs#CAR_COLORS}. */
-    private static final int[] BODY_RES = {R.drawable.car_arctic_white, R.drawable.car_black_pearl, R.drawable.car_camden_grey,
-            R.drawable.car_cosmic_silver, R.drawable.car_ealing_green, R.drawable.car_piccadilly_blue,
-            R.drawable.car_dynamic_red, R.drawable.car_volcano_orange};
+    /**
+     * 1.4.4: immagini per colore (righe, ordine di {@link Prefs#CAR_COLORS}) e cerchio (colonne, ordine di
+     * {@link Prefs#WHEEL_RES}: nero16, aero17, luxury18, xpower18).
+     */
+    private static final int[][] BODY_RES = {
+            {R.drawable.car_arctic_white_nero16, R.drawable.car_arctic_white_aero17, R.drawable.car_arctic_white_luxury18, R.drawable.car_arctic_white_xpower18},
+            {R.drawable.car_black_pearl_nero16, R.drawable.car_black_pearl_aero17, R.drawable.car_black_pearl_luxury18, R.drawable.car_black_pearl_xpower18},
+            {R.drawable.car_camden_grey_nero16, R.drawable.car_camden_grey_aero17, R.drawable.car_camden_grey_luxury18, R.drawable.car_camden_grey_xpower18},
+            {R.drawable.car_cosmic_silver_nero16, R.drawable.car_cosmic_silver_aero17, R.drawable.car_cosmic_silver_luxury18, R.drawable.car_cosmic_silver_xpower18},
+            {R.drawable.car_ealing_green_nero16, R.drawable.car_ealing_green_aero17, R.drawable.car_ealing_green_luxury18, R.drawable.car_ealing_green_xpower18},
+            {R.drawable.car_piccadilly_blue_nero16, R.drawable.car_piccadilly_blue_aero17, R.drawable.car_piccadilly_blue_luxury18, R.drawable.car_piccadilly_blue_xpower18},
+            {R.drawable.car_dynamic_red_nero16, R.drawable.car_dynamic_red_aero17, R.drawable.car_dynamic_red_luxury18, R.drawable.car_dynamic_red_xpower18},
+            {R.drawable.car_volcano_orange_nero16, R.drawable.car_volcano_orange_aero17, R.drawable.car_volcano_orange_luxury18, R.drawable.car_volcano_orange_xpower18}};
+    /** Nomi dei cerchi nei file (ordine di {@link Prefs#WHEEL_RES}). */
+    public static final String[] WHEEL_KEYS = {"nero16", "aero17", "luxury18", "xpower18"};
     private static Bitmap body, roof, lightsBmp;
+    /** Immagine in memoria: colore * 4 + cerchio (-1 nessuna). */
     private static int bodyIdx = -1;
+    private static String lastImageLog = "";
+
+    /** Nome dell'immagine (per log e controllo): car_&lt;colore&gt;_&lt;cerchio&gt;. */
+    public static String imageName(int color, int wheel) {
+        int c = Math.max(0, Math.min(Prefs.CAR_COLORS.length - 1, color));
+        int w = Math.max(0, Math.min(WHEEL_KEYS.length - 1, wheel));
+        return "car_" + Prefs.CAR_COLORS[c].toLowerCase(java.util.Locale.ROOT).replace(' ', '_') + "_" + WHEEL_KEYS[w];
+    }
+
+    /** Ultima immagine caricata ("" nessuna), per il Controllo funzioni. */
+    public static synchronized String loadedImage() {
+        return bodyIdx < 0 ? "" : imageName(bodyIdx / 4, bodyIdx % 4);
+    }
 
     private final Paint roofLayer = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint plain = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
@@ -43,16 +67,11 @@ public final class CarView extends View {
     private boolean blackRoof;
     private int glow;
     private int color = 5;
-    /** Cerchi (indice di {@link Prefs#WHEEL_RES}); quello del render non si ridisegna. */
+    /** Cerchi (indice di {@link Prefs#WHEEL_RES}): sceglie l'immagine, il cerchio è già nel render. */
     private int wheel = Prefs.WHEEL_PHOTO;
-    private static final android.util.SparseArray<Bitmap> RIMS = new android.util.SparseArray<>();
-    /** Riquadro di riferimento (px dell'immagine) e centri/raggio dei cerchi. */
+    /** Riquadro di riferimento (px dell'immagine) e centri dei cerchi (servono all'animazione di ricarica). */
     private static final float PHOTO_W = 958, PHOTO_H = 360;
     private static final float[][] WHEEL_CENTERS = {{181f, 276f}, {796f, 276f}};
-    private static final float RIM_R = 54.7f;
-    private final Paint rimPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-    private final Paint rimShade = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF rimDst = new RectF();
     /** Fari accesi (anabbaglianti o posizione) disegnati sull'auto. */
     private boolean lights;
     private final Paint beamPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -167,29 +186,32 @@ public final class CarView extends View {
         return BitmapFactory.decodeResource(c.getResources(), res, o);
     }
 
-    /** Immagine del colore scelto (una sola in memoria, condivisa tra le CarView). */
-    private static synchronized void load(Context c, int idx) {
+    /** Immagine del colore e del cerchio scelti (una sola in memoria, condivisa tra le CarView). */
+    private static synchronized void load(Context c, int color, int wheel) {
         if (roof == null) roof = decode(c, R.drawable.car_roof);
         if (lightsBmp == null) lightsBmp = decode(c, R.drawable.car_lights);
+        int w = Math.max(0, Math.min(WHEEL_KEYS.length - 1, wheel));
+        int idx = color * 4 + w;
         if (body != null && bodyIdx == idx) return;
-        body = decode(c, BODY_RES[idx]);
+        Bitmap b = decode(c, BODY_RES[color][w]);
+        String name = imageName(color, w);
+        String log = name + (b != null ? " · caricata " + b.getWidth() + "×" + b.getHeight() : " · mancante");
+        if (!log.equals(lastImageLog)) {
+            lastImageLog = log;
+            com.mg4.launcher.svc.Diag.put("auto.immagine", log);
+        }
+        if (b == null) return;   // si tiene quella di prima
+        body = b;
         bodyIdx = idx;
+        roofTop = null;   // profilo del tetto (neve) da ricalcolare
     }
 
     public void setLook(int bodyColor, boolean blackRoof, int wheel, Theme t) {
-        this.wheel = wheel;
-        setLook(bodyColor, blackRoof, t);
-    }
-
-    private Bitmap rim(int idx) {
-        synchronized (RIMS) {
-            Bitmap b = RIMS.get(idx);
-            if (b == null) {
-                b = decode(getContext(), Prefs.WHEEL_RES[idx]);
-                if (b != null) RIMS.put(idx, b);
-            }
-            return b;
+        if (wheel != this.wheel) {
+            this.wheel = wheel;
+            invalidate();   // 1.4.4: cerchio cambiato = immagine nuova subito
         }
+        setLook(bodyColor, blackRoof, t);
     }
 
     /** bodyColor = uno dei {@link Prefs#CAR_COLOR_VALUES}: sceglie l'immagine di quel colore. */
@@ -270,7 +292,7 @@ public final class CarView extends View {
     protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) return;
-        load(getContext(), color);
+        load(getContext(), color, wheel);
         if (body == null) return;
         float s = photoScale(w, h);
         float dw = PHOTO_W * s, dh = PHOTO_H * s;
@@ -299,7 +321,6 @@ public final class CarView extends View {
         c.drawBitmap(body, null, dst, plain);
         if (blackRoof && roof != null) c.drawBitmap(roof, null, dst, roofLayer);
         if (festive) drawRoofSnow(c, s, left, top);
-        drawWheels(c, s, left, top);
         if (grass) drawGrass(c, w, cy, dw, dh);
         if (beamLevel >= 0) {
             // 1.3.5: posizione = solo fari e fanali, anabbaglianti = più il fascio, abbaglianti = fascio più lungo
@@ -378,20 +399,5 @@ public final class CarView extends View {
         c.drawCircle(fx - 50 * s, fy + 8 * s, 188 * s, beamPaint);
         c.restore();
         if (lightsBmp != null) c.drawBitmap(lightsBmp, null, dst, plain);
-    }
-
-    private void drawWheels(Canvas c, float s, float left, float top) {
-        if (wheel == Prefs.WHEEL_PHOTO || wheel < 0 || wheel >= Prefs.WHEEL_RES.length) return;
-        Bitmap b = rim(wheel);
-        if (b == null) return;
-        float r = RIM_R * Prefs.WHEEL_SCALE[wheel] * s;
-        for (float[] wc : WHEEL_CENTERS) {
-            float cx = left + wc[0] * s, cy = top + wc[1] * s;
-            rimDst.set(cx - r, cy - r, cx + r, cy + r);
-            c.drawBitmap(b, null, rimDst, rimPaint);
-            // ombra in basso come nel render (luce dall'alto)
-            rimShade.setShader(new android.graphics.LinearGradient(0, cy - r, 0, cy + r, 0x00000000, 0x55000000, Shader.TileMode.CLAMP));
-            c.drawCircle(cx, cy, r, rimShade);
-        }
     }
 }

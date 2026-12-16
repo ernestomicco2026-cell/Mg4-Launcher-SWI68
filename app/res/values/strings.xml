@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Click</string>
     <string name="snd_test_lock" formatted="false">Lock</string>
     <string name="snd_test_unlock" formatted="false">Unlock</string>
-    <string name="snd_note" formatted="false">Short sounds on the system channel: they don\'t pause music, follow the car\'s volume and stay quiet during calls or while moving.</string>
+    <string name="snd_note" formatted="false">Short sounds on the system channel: they don\'t pause the music and follow the car\'s volume. No sounds during calls; lock and unlock play only with the car stationary.</string>
+    <string name="cam360_not_open" formatted="false">The selected app won\'t open: choose Original in Settings › Car › Camera</string>
+    <string name="aa_mg4link" formatted="false">Android Auto in the map panel (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">With an Android Auto phone connected the map appears in the panel. With CarPlay, or if MG4 Link does not respond, the panel shows the music.</string>
+    <string name="chk_profiles_acc" formatted="false">Profiles and driver assistance</string>
+    <string name="chk_reverse_fixes" formatted="false">Reverse gear: variant rules</string>
+    <string name="chk_cam360_button" formatted="false">360 button</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto in the panel (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store included</string>
+    <string name="chk_sounds" formatted="false">Sounds</string>
+    <string name="chk_car_image" formatted="false">Car image and wheels</string>
+    <string name="chk_icon" formatted="false">Light and dark icon</string>
+    <string name="news_v144_1" formatted="false">Home screen car redrawn from the 3D model, with all four wheel designs and a charging animation for each.</string>
+    <string name="news_v144_2" formatted="false">Android Auto in the map panel via MG4 Link, available in Settings › Media and navigation.</string>
+    <string name="news_v144_3" formatted="false">New Sounds section: control clicks and lock/unlock sound, both off by default.</string>
+    <string name="news_v144_4" formatted="false">Smoother gestures: pages and the top panel follow your finger.</string>
+    <string name="news_v144_5" formatted="false">Automatic profiles: ACC and TJA are applied at the first stop in P; manually selected profiles apply them at once.</string>
+    <string name="news_v144_6" formatted="false">Fixes: reverse gear, 360 button and home screen stability.</string>
 </resources>

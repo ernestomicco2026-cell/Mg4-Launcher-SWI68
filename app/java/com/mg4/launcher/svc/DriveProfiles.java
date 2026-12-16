@@ -339,6 +339,17 @@ public final class DriveProfiles {
         }
         busy = true;
         try {
+            // 1.4.4 (punto 1): un profilo nuovo prende il posto del precedente; le voci rimandate di quello non valgono più
+            List<int[]> old = deferred;
+            if (old != null) {   // 1.4.4 (revisione): anche se è lo stesso profilo (può essere cambiato): le ricrea «later»
+                deferred = null;
+                Diag.put("profilo.applica", "profilo " + (deferredIdx + 1) + " · " + old.size() + " voci rimandate lasciate: ora vale il profilo " + (idx + 1)
+                        + (deferredIdx == idx ? " (applicato di nuovo)" : ""));
+                for (int[] it : old)
+                    if (it[0] == VehicleClient.PRF_ACC)
+                        Diag.put("profilo.accTja", "profilo " + (deferredIdx + 1) + " · ACC/TJA rimandato lasciato: profilo " + (idx + 1) + " applicato adesso");
+            }
+            active = idx;
             Profile p = list.get(idx);
             List<int[]> items = new ArrayList<>();   // {voce, valore}
             if (p.drive) {
@@ -379,13 +390,19 @@ public final class DriveProfiles {
                 boolean stopped = !Float.isNaN(sp) && sp < 1f && gear == VehicleClient.GEAR_P;
                 // 1.4.3 (punto 6): ACC/TJA anche in marcia, ma mai in R (si rimanda alla prima sosta in P)
                 // marcia non leggibile in movimento: nel dubbio si rimanda anche lei
-                int ga = it[0] == VehicleClient.PRF_ACC && (v != null || testCar != null) ? gearOf(v) : VehicleClient.GEAR_P;
-                boolean accInR = it[0] == VehicleClient.PRF_ACC && (ga == VehicleClient.GEAR_R || (ga <= 0 && !stopped));
-                if (accInR || !stopped && !inMotion(it[0])) {
+                // 1.4.4 (dalla SWI132 0.6.4): marcia di ACC/TJA letta davvero; senza auto «non leggibile» (nel dubbio no)
+                // 1.4.4 (punto 1): ACC/TJA in marcia solo dal pulsante e dai profili scelti a mano; un profilo automatico
+                // (accensione, telefono) lo rimanda alla prima sosta in P, se il profilo è ancora quello attivo. Mai in R
+                boolean acc = it[0] == VehicleClient.PRF_ACC;
+                int ga = acc && (v != null || testCar != null) ? gearOf(v) : Integer.MIN_VALUE;
+                int accD = acc ? ProfileAccLogic.decide(why == WHY_MANUAL, sp, ga) : ProfileAccLogic.NOW;
+                if (accD != ProfileAccLogic.NOW || !acc && !stopped && !inMotion(it[0])) {
                     later.add(it);
                     sb.append(" · ").append(itemName(it[0])).append(" alla prima sosta (")
-                            .append(accInR ? (ga == VehicleClient.GEAR_R ? "leva in R" : "marcia non leggibile") : Float.isNaN(sp) ? "velocità non leggibile" : sp >= 1f ? String.format(java.util.Locale.US, "%.0f km/h", sp)
+                            .append(acc ? ProfileAccLogic.why(accD)
+                                    : Float.isNaN(sp) ? "velocità non leggibile" : sp >= 1f ? String.format(java.util.Locale.US, "%.0f km/h", sp)
                                     : "marcia " + gear).append(')');
+                    if (acc) Diag.put("profilo.accTja", "profilo " + (idx + 1) + " · " + whyText(why) + " · rimandato alla P (" + ProfileAccLogic.why(accD) + ")");
                     continue;
                 }
                 int[] r = setItem(v, it, idx);
@@ -393,6 +410,8 @@ public final class DriveProfiles {
                 if (r[2] == VehicleClient.DRV_OK) changed = true;
                 if (!ok) allOk = false;
                 sb.append(" · ").append(itemText(it, r)).append(stopped ? "" : " (in marcia)");
+                if (acc) Diag.put("profilo.accTja", "profilo " + (idx + 1) + " · " + (why == WHY_MANUAL && !ProfileAccLogic.stoppedInP(sp, ga)
+                        ? "applicato subito (scelto a mano)" : "applicato in P") + " · " + itemText(it, r));
             }
             if (!later.isEmpty()) {
                 deferred = later;
@@ -420,6 +439,18 @@ public final class DriveProfiles {
      * modalità di guida e recupero (1.2.0), One Pedal e LKA (1.0.8), riscaldamento della batteria (1.2.2), temperatura del
      * clima. Solo da fermo: le voci Custom (potenza, sterzo, pedale). 1.4.3 (punto 6): anche ACC/TJA in marcia (mai in R).
      */
+    /** 1.4.4: auto ferma in P per ACC/TJA (velocità letta sotto 1 km/h, marcia letta P). */
+    static boolean accStopped(float speed, int gear) {
+        return ProfileAccLogic.stoppedInP(speed, gear);
+    }
+
+    /** 1.4.4 (punto 1): profilo applicato per ultimo (quello attivo), -1 nessuno. */
+    private static volatile int active = -1;
+
+    static int active() {
+        return active;
+    }
+
     static boolean inMotion(int item) {
         switch (item) {
             case VehicleClient.PRF_ACC:
@@ -504,6 +535,11 @@ public final class DriveProfiles {
             watchStop();
             return;
         }
+        if (deferredIdx != active) {   // 1.4.4 (punto 1): il profilo non è più quello attivo
+            Diag.put("profilo.accTja", "profilo " + (deferredIdx + 1) + " · voci rimandate lasciate: ora vale il profilo " + (active + 1));
+            deferred = null;
+            return;
+        }
         deferred = null;
         busy = true;
         try {
@@ -520,6 +556,7 @@ public final class DriveProfiles {
                     return;
                 }
                 int[] r = setItem(v, it, deferredIdx);
+                if (it[0] == VehicleClient.PRF_ACC) Diag.put("profilo.accTja", "profilo " + (deferredIdx + 1) + " · applicato in P · " + itemText(it, r));
                 if (r[2] == VehicleClient.DRV_OK) changed = true;
                 if (r[2] != VehicleClient.DRV_OK && r[2] != VehicleClient.DRV_SAME) allOk = false;
                 sb.append(" · ").append(itemText(it, r));

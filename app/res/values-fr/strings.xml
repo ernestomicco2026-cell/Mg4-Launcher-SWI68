@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Clic</string>
     <string name="snd_test_lock" formatted="false">Verrouiller</string>
     <string name="snd_test_unlock" formatted="false">Déverrouiller</string>
-    <string name="snd_note" formatted="false">Sons courts sur le canal système : ils ne mettent pas la musique en pause, suivent le volume de la voiture et se taisent en appel ou en mouvement.</string>
+    <string name="snd_note" formatted="false">Sons courts sur le canal système : ils ne mettent pas la musique en pause et suivent le volume de la voiture. Aucun son pendant les appels ; verrouillage et déverrouillage uniquement à l\'arrêt.</string>
+    <string name="cam360_not_open" formatted="false">L\'appli choisie ne s\'ouvre pas : choisissez Originale dans Réglages › Voiture › Caméra</string>
+    <string name="aa_mg4link" formatted="false">Android Auto dans le panneau carte (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Avec un téléphone Android Auto connecté, la carte s\'affiche dans le panneau. Avec CarPlay, ou si MG4 Link ne répond pas, le panneau affiche la musique.</string>
+    <string name="chk_profiles_acc" formatted="false">Profils et aide à la conduite</string>
+    <string name="chk_reverse_fixes" formatted="false">Marche arrière : règles des variantes</string>
+    <string name="chk_cam360_button" formatted="false">Bouton 360</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto dans le panneau (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store inclus</string>
+    <string name="chk_sounds" formatted="false">Sons</string>
+    <string name="chk_car_image" formatted="false">Image de la voiture et jantes</string>
+    <string name="chk_icon" formatted="false">Icône claire et sombre</string>
+    <string name="news_v144_1" formatted="false">Voiture de l\'accueil refaite à partir du modèle 3D, avec les quatre jantes et l\'animation de recharge de chacune.</string>
+    <string name="news_v144_2" formatted="false">Android Auto dans le panneau carte via MG4 Link, dans Réglages › Médias et navigation.</string>
+    <string name="news_v144_3" formatted="false">Nouvelle section Sons : clics des commandes et son de verrouillage et déverrouillage, désactivés par défaut.</string>
+    <string name="news_v144_4" formatted="false">Gestes plus fluides : les pages et le panneau du haut suivent le doigt.</string>
+    <string name="news_v144_5" formatted="false">Profils automatiques : ACC et TJA s\'appliquent au premier arrêt en P ; les profils choisis à la main, immédiatement.</string>
+    <string name="news_v144_6" formatted="false">Corrections : marche arrière, bouton 360 et stabilité de l\'accueil.</string>
 </resources>

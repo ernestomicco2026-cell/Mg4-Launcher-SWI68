@@ -30,6 +30,8 @@
 
 ## Varianti
 - La grafica deve restare identica tra le versioni SWI68, SWI69, SWI132 e SWI133.
+- Auto della home (dalla 1.4.4): `car_<colore>_<cerchio>.webp` (8 colori × 4 cerchi) in `app/res/drawable-nodpi/`. Il modello
+  3D e i file Blender non vanno mai nel repository.
 - Le correzioni vanno fatte uguali in tutte le varianti, dove possibile.
 
 ## Come compilare
@@ -37,8 +39,12 @@
 ./build.sh
 ```
 - Serve Java (JDK 17 o più recente), `python3`, `zip`, `unzip`, `curl`.
-- Serve anche `tools/MG4Store.apk` (escluso da git): l'ultimo `MG4Store-<versione>.apk` del repository Store
-  (`apk/store/`), con la firma platform del launcher. Senza, `build.sh` si ferma e dice da dove prenderlo.
+- MG4 Store dentro l'APK, sempre l'ultimo (dalla 1.4.4): `build.sh` legge `apps.json` del repository Store
+  (`https://raw.githubusercontent.com/ernestomicco2026-cell/Store/main/apps.json`, voce `"store"`: versione, file,
+  dimensione, sha256) e scarica in `tools/MG4Store.apk` (escluso da git) solo se manca o è diverso; poi controlla
+  dimensione, sha256 e firma platform del launcher. Senza rete o con un controllo fallito usa la copia in `tools/` e avvisa
+  con la sua versione; senza copia si ferma. Stampa «MG4 Store incluso: <versione>». `STORE_NO_UPDATE=1` salta il controllo;
+  `STORE_APK=<percorso>` usa un altro APK. Nel launcher la riga `store.incluso` dice la versione dentro l'APK.
 - La versione viene letta da `version.properties`.
 - Se mancano `tools/android.jar` o `tools/d8.jar`, `build.sh` li scarica da dl.google.com
   (piattaforma Android API 28 `platform-28_r06` e R8/D8 8.5.35 da Google Maven) e controlla l'hash SHA-256.
@@ -51,7 +57,8 @@
   Va copiato in `releases/` solo per una nuova versione, e solo con l'ok di Ernesto.
 - Prove automatiche (dalla 1.4.2):
   - `python3 -m unittest discover tests`: compila con javac le classi senza Android (RetroLogic, CameraGuardLogic,
-    FestiveCalendar, TileMeasure) e le prova; ogni prova deve stampare «TUTTE OK»;
+    FestiveCalendar, TileMeasure; dalla 1.4.4 anche IgnitionCycle, ProfileAccLogic, AaTileLogic, ChargePackLogic,
+    TextureRule, SwipeLogic, SoundSynth, DoorLockLogic) e le prova; ogni prova deve stampare «TUTTE OK»;
   - banco Robolectric (fuori dal repository, nell'Occorrente `strumenti/banco-<versione>.zip`): prove delle parti Android
     e schermate simulate della home e delle impostazioni.
 - Testi: le voci nuove vanno in `tools/i18n_new.py` (8 lingue), poi `python3 tools/i18n.py` e `python3 tools/check_i18n.py`

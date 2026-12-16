@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Klick</string>
     <string name="snd_test_lock" formatted="false">Verriegeln</string>
     <string name="snd_test_unlock" formatted="false">Entriegeln</string>
-    <string name="snd_note" formatted="false">Kurze Töne auf dem Systemkanal: Sie halten die Musik nicht an, folgen der Fahrzeuglautstärke und schweigen bei Anrufen oder während der Fahrt.</string>
+    <string name="snd_note" formatted="false">Kurze Töne auf dem Systemkanal: Sie halten die Musik nicht an und folgen der Fahrzeuglautstärke. Bei Anrufen keine Töne; Ver- und Entriegeln ertönen nur bei stehendem Fahrzeug.</string>
+    <string name="cam360_not_open" formatted="false">Die gewählte App öffnet sich nicht: wähle Original unter Einstellungen › Fahrzeug › Kamera</string>
+    <string name="aa_mg4link" formatted="false">Android Auto im Kartenfeld (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Mit verbundenem Android-Auto-Telefon erscheint die Karte im Feld. Mit CarPlay oder wenn MG4 Link nicht antwortet, zeigt das Feld die Musik.</string>
+    <string name="chk_profiles_acc" formatted="false">Profile und Fahrassistenz</string>
+    <string name="chk_reverse_fixes" formatted="false">Rückwärtsgang: Regeln der Varianten</string>
+    <string name="chk_cam360_button" formatted="false">360-Taste</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto im Feld (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store enthalten</string>
+    <string name="chk_sounds" formatted="false">Töne</string>
+    <string name="chk_car_image" formatted="false">Fahrzeugbild und Felgen</string>
+    <string name="chk_icon" formatted="false">Helles und dunkles Symbol</string>
+    <string name="news_v144_1" formatted="false">Fahrzeug auf dem Startbildschirm aus dem 3D-Modell neu erstellt, mit allen vier Felgen und eigener Ladeanimation.</string>
+    <string name="news_v144_2" formatted="false">Android Auto im Kartenfeld über MG4 Link, in Einstellungen › Medien und Navigation.</string>
+    <string name="news_v144_3" formatted="false">Neuer Bereich Töne: Bedienklicks und Ton beim Ver- und Entriegeln, beide standardmäßig aus.</string>
+    <string name="news_v144_4" formatted="false">Flüssigere Gesten: Seiten und das obere Feld folgen dem Finger.</string>
+    <string name="news_v144_5" formatted="false">Automatische Profile: ACC und TJA werden beim ersten Halt in P gesetzt; manuell gewählte Profile sofort.</string>
+    <string name="news_v144_6" formatted="false">Korrekturen: Rückwärtsgang, 360-Taste und Stabilität des Startbildschirms.</string>
 </resources>

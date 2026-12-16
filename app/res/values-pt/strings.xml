@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Clique</string>
     <string name="snd_test_lock" formatted="false">Fechar</string>
     <string name="snd_test_unlock" formatted="false">Abrir</string>
-    <string name="snd_note" formatted="false">Sons curtos no canal do sistema: não pausam a música, seguem o volume do carro e calam-se em chamadas ou em andamento.</string>
+    <string name="snd_note" formatted="false">Sons curtos no canal do sistema: não pausam a música e seguem o volume do carro. Sem sons durante chamadas; fecho e abertura tocam apenas com o carro parado.</string>
+    <string name="cam360_not_open" formatted="false">A app escolhida não abre: escolha Original em Definições › Carro › Câmara</string>
+    <string name="aa_mg4link" formatted="false">Android Auto no painel de mapas (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Com um telemóvel Android Auto ligado o mapa aparece no painel. Com CarPlay, ou se o MG4 Link não responder, o painel mostra a música.</string>
+    <string name="chk_profiles_acc" formatted="false">Perfis e assistência à condução</string>
+    <string name="chk_reverse_fixes" formatted="false">Marcha-atrás: regras das variantes</string>
+    <string name="chk_cam360_button" formatted="false">Botão 360</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto no painel (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store incluído</string>
+    <string name="chk_sounds" formatted="false">Sons</string>
+    <string name="chk_car_image" formatted="false">Imagem do carro e jantes</string>
+    <string name="chk_icon" formatted="false">Ícone claro e escuro</string>
+    <string name="news_v144_1" formatted="false">Carro do ecrã inicial refeito a partir do modelo 3D, com as quatro jantes e a animação de carregamento de cada uma.</string>
+    <string name="news_v144_2" formatted="false">Android Auto no painel de mapas através do MG4 Link, em Definições › Multimédia e navegação.</string>
+    <string name="news_v144_3" formatted="false">Nova secção Sons: cliques dos comandos e som de fecho e abertura, ambos desligados de origem.</string>
+    <string name="news_v144_4" formatted="false">Gestos mais fluidos: as páginas e o painel superior seguem o dedo.</string>
+    <string name="news_v144_5" formatted="false">Perfis automáticos: ACC e TJA aplicam-se na primeira paragem em P; os perfis escolhidos à mão, de imediato.</string>
+    <string name="news_v144_6" formatted="false">Correções: marcha-atrás, botão 360 e estabilidade do ecrã inicial.</string>
 </resources>

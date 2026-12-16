@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Tık</string>
     <string name="snd_test_lock" formatted="false">Kilitle</string>
     <string name="snd_test_unlock" formatted="false">Aç</string>
-    <string name="snd_note" formatted="false">Sistem kanalında kısa sesler: müziği duraklatmaz, aracın ses seviyesini izler ve aramada veya hareket halinde susar.</string>
+    <string name="snd_note" formatted="false">Sistem kanalında kısa sesler: müziği duraklatmaz ve aracın ses seviyesini izler. Aramalarda ses yok; kilitleme ve açma yalnızca araç dururken çalar.</string>
+    <string name="cam360_not_open" formatted="false">Seçilen uygulama açılmıyor: Ayarlar › Araç › Kamera bölümünden Orijinal seçin</string>
+    <string name="aa_mg4link" formatted="false">Harita panelinde Android Auto (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Android Auto telefonu bağlıyken harita panelde görünür. CarPlay ile veya MG4 Link yanıt vermezse panel müziği gösterir.</string>
+    <string name="chk_profiles_acc" formatted="false">Profiller ve sürüş desteği</string>
+    <string name="chk_reverse_fixes" formatted="false">Geri vites: varyant kuralları</string>
+    <string name="chk_cam360_button" formatted="false">360 düğmesi</string>
+    <string name="chk_aa_mg4link" formatted="false">Panelde Android Auto (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store dahil</string>
+    <string name="chk_sounds" formatted="false">Sesler</string>
+    <string name="chk_car_image" formatted="false">Araç görseli ve jantlar</string>
+    <string name="chk_icon" formatted="false">Açık ve koyu simge</string>
+    <string name="news_v144_1" formatted="false">Ana ekrandaki araç 3D modelden yeniden çizildi; dört jant seçeneği ve her biri için şarj animasyonu.</string>
+    <string name="news_v144_2" formatted="false">MG4 Link üzerinden harita panelinde Android Auto: Ayarlar › Medya ve navigasyon.</string>
+    <string name="news_v144_3" formatted="false">Yeni Sesler bölümü: kontrol tıklamaları ile kilitleme ve açma sesi, ikisi de varsayılan olarak kapalı.</string>
+    <string name="news_v144_4" formatted="false">Daha akıcı hareketler: sayfalar ve üst panel parmağı izler.</string>
+    <string name="news_v144_5" formatted="false">Otomatik profiller: ACC ve TJA P\'deki ilk duruşta uygulanır; elle seçilen profillerde hemen.</string>
+    <string name="news_v144_6" formatted="false">Düzeltmeler: geri vites, 360 düğmesi ve ana ekran kararlılığı.</string>
 </resources>

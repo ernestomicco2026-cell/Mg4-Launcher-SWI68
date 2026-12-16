@@ -1,5 +1,5 @@
 {
-  "versione": 1,
+  "versione": 2,
   "colori": {
     "Arctic White": {
       "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-arctic-white.zip",
@@ -40,6 +40,134 @@
       "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-volcano-orange.zip",
       "size": 1021341,
       "sha256": "3fd7881dc0c97efebc4f2aaa504f56bad143cee4bbf7eff4dbf17d661f917f00"
+    }
+  },
+  "cerchi": {
+    "nero16": {
+      "Arctic White": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-arctic-white-nero16.zip",
+        "size": 890109,
+        "sha256": "6214cd2f0f946e21c22303270154b72848042569a4f310cd21e2fce4e7c6a48c"
+      },
+      "Black Pearl": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-black-pearl-nero16.zip",
+        "size": 843035,
+        "sha256": "623f87e842bd46f7c15e57c3717d3ae1882f57565fa3ea4bb1a8b1fe67f4b005"
+      },
+      "Camden Grey": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-camden-grey-nero16.zip",
+        "size": 850923,
+        "sha256": "6bb6365b23a261a3551ca497dc0a2de4611d082721fd76b2ed25fbfd104ff201"
+      },
+      "Cosmic Silver": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-cosmic-silver-nero16.zip",
+        "size": 873997,
+        "sha256": "86c57104f24f56d6523d2abf30be43b793de0a283748ccd7c090d18c6b19cdfd"
+      },
+      "Ealing Green": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-ealing-green-nero16.zip",
+        "size": 879484,
+        "sha256": "f502cc1e474e5064df525b1a3e5eeed347e7fe40cb56178744ba9ea9faf74d89"
+      },
+      "Piccadilly Blue": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-piccadilly-blue-nero16.zip",
+        "size": 916132,
+        "sha256": "1b3ab34f5b4b899586f2e4b79ddbfef0aa1711a905e1774ea2e1d0c6c43dacdb"
+      },
+      "Dynamic Red": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-dynamic-red-nero16.zip",
+        "size": 938278,
+        "sha256": "17b6053ce5115360ec25baa8a4194355905f93d306e6f6af92c70368e3e99239"
+      },
+      "Volcano Orange": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-volcano-orange-nero16.zip",
+        "size": 971309,
+        "sha256": "a5ce0f7e954bacb75d8aeea02cb8248f8970453363dde15eda331986439c870a"
+      }
+    },
+    "luxury18": {
+      "Arctic White": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-arctic-white-luxury18.zip",
+        "size": 914900,
+        "sha256": "9c258ce4af5a0cb0c65ba8c6ac1d28e9265a29d9e5b2075a6cbd397fbddb4f03"
+      },
+      "Black Pearl": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-black-pearl-luxury18.zip",
+        "size": 867203,
+        "sha256": "50e6964064b02b93f047b7323c2a72492901096554848d4df2ef210a716fb882"
+      },
+      "Camden Grey": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-camden-grey-luxury18.zip",
+        "size": 875550,
+        "sha256": "9c5706c0971c56a4548d20f17d36047103b12c4561b74aebadf0852180bef5ad"
+      },
+      "Cosmic Silver": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-cosmic-silver-luxury18.zip",
+        "size": 898831,
+        "sha256": "d2cd9b035d904c12c9eacfaf14ec3cce34ce173f35b28286e7ae167466f6c9ee"
+      },
+      "Ealing Green": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-ealing-green-luxury18.zip",
+        "size": 902094,
+        "sha256": "4385344b3806a095dafe00e36330ed953faff708cb66248255ee8f5baba5d872"
+      },
+      "Piccadilly Blue": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-piccadilly-blue-luxury18.zip",
+        "size": 939226,
+        "sha256": "6eaa6bc7276af86ac554db63f67e42e1d88410a6765c6765eb6ade14c737faec"
+      },
+      "Dynamic Red": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-dynamic-red-luxury18.zip",
+        "size": 963783,
+        "sha256": "6fea01bfa3e91e1560f520e8ae8f22ebc9cd3d4a9b2147ae37d0855c0e8235eb"
+      },
+      "Volcano Orange": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-volcano-orange-luxury18.zip",
+        "size": 998473,
+        "sha256": "b7cc14fea78d27807455beadb803d0b67b994f29335385f2cd37c9d45813304d"
+      }
+    },
+    "xpower18": {
+      "Arctic White": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-arctic-white-xpower18.zip",
+        "size": 917292,
+        "sha256": "2395d4d5e0f6eda9a35024e84318f619e6154cc933ba4fe3c182637f9d6e372f"
+      },
+      "Black Pearl": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-black-pearl-xpower18.zip",
+        "size": 868558,
+        "sha256": "6d1d0aace5bfa14fe79ddec3bac83f1f85982eae3b9de7a0d92227f2dd68ed5a"
+      },
+      "Camden Grey": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-camden-grey-xpower18.zip",
+        "size": 876874,
+        "sha256": "0b4d616dadbd62c8190c9fdd28f3d1efde56fdf07372ce6e6c724aeb100e5bb0"
+      },
+      "Cosmic Silver": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-cosmic-silver-xpower18.zip",
+        "size": 899241,
+        "sha256": "c5c5a6bab31962a33f25cfba864b46794241fbc3e79757de1b65496666c3dee8"
+      },
+      "Ealing Green": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-ealing-green-xpower18.zip",
+        "size": 906122,
+        "sha256": "6a18c28ceed2f710e57cde4b6931363b077473a53b6a0af25a9592dae8439313"
+      },
+      "Piccadilly Blue": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-piccadilly-blue-xpower18.zip",
+        "size": 943050,
+        "sha256": "e331013a3fada2dd2a6c5c2109d23774f2e6d4732480e08c5b30b90cef29152e"
+      },
+      "Dynamic Red": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-dynamic-red-xpower18.zip",
+        "size": 964852,
+        "sha256": "e633816c0dfdbadbed3d0ecd9d4ae731622d15ed4a82bc908b25fcee27a4a4e3"
+      },
+      "Volcano Orange": {
+        "url": "https://raw.githubusercontent.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/main/animazioni/animazione-volcano-orange-xpower18.zip",
+        "size": 997355,
+        "sha256": "8ce866d8caf67ee401801c308d760f2d7464d0525e78cc4c8ce1a372afb29208"
+      }
     }
   }
 }

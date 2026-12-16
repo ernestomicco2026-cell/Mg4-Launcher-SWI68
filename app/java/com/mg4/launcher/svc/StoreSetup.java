@@ -58,12 +58,17 @@ public final class StoreSetup {
     }
 
     /** {versionCode, versionName} dello Store contenuto nel launcher, null se manca. */
-    static Object[] bundled(Context c) {
+    private static Object[] bundledCache;
+
+    public static synchronized Object[] bundled(Context c) {
+        // 1.4.4 (revisione): lo Store dentro l'APK non cambia finché il launcher gira: si legge una volta sola
+        if (bundledCache != null) return bundledCache;
         java.io.File tmp = new java.io.File(c.getCacheDir(), "store-check.apk");
         try {
             copyAsset(c, tmp);
             PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(tmp.getAbsolutePath(), 0);
-            return pi == null ? null : new Object[]{(long) pi.versionCode, pi.versionName, tmp.length()};
+            if (pi != null) bundledCache = new Object[]{(long) pi.versionCode, pi.versionName, tmp.length()};
+            return bundledCache;
         } catch (Exception e) {
             return null;
         } finally {
@@ -77,11 +82,13 @@ public final class StoreSetup {
         Context c = ctx.getApplicationContext();
         SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
         long have = installedCode(c);
+        Object[] inc = bundled(c);   // 1.4.4 (punto 5): versione dello Store dentro questo APK
+        Diag.put("store.incluso", inc == null ? "nessuno Store dentro il launcher" : "MG4 Store " + inc[1] + " (codice " + inc[0] + ", " + inc[2] + " byte)");
         if (sp.getBoolean(K_DONE, false)) {
             Diag.put("store", have >= 0 ? "installato v" + installedName(c) + " (si aggiorna da solo)" : "tolto dall'utente (si rimette da Impostazioni → Installa MG4 Store)");
             return;
         }
-        Object[] b = bundled(c);
+        Object[] b = inc;
         if (b == null) {
             Diag.put("store", "nessuno Store dentro il launcher");
             return;

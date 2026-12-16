@@ -107,7 +107,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         android.os.Handler later = new android.os.Handler(android.os.Looper.getMainLooper());
         later.postDelayed(() -> {
             if (!isDestroyed() && prefs.chargeAnim())
-                new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()], false), "mg4-anim-avvio").start();
+                new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()],
+                        com.mg4.launcher.ui.CarView.WHEEL_KEYS[prefs.wheelIndex()], false), "mg4-anim-avvio").start();
         }, 45_000);
         // 1.3.1: radio dei firmware vecchi riparata più di 3 volte in 10 minuti: avviso una volta sola
         com.mg4.launcher.svc.RadioRepair.setCycleListener(() -> runOnUiThread(() -> {
@@ -194,6 +195,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.OrigCamera.ensureAsync(this, "avvio del launcher");
         // 1.0.8 (punto 14): colore dell'auto per le altre app MG4 (Settings.Global mg4_car_color), solo se diverso
         com.mg4.launcher.svc.CarColorShare.publish(this, com.mg4.launcher.ui.Prefs.CAR_COLORS[prefs.carColorIndex()]);
+        com.mg4.launcher.svc.CarColorShare.publishWheel(this, com.mg4.launcher.ui.CarView.WHEEL_KEYS[prefs.wheelIndex()]);   // 1.4.4
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
         root.postDelayed(() -> com.mg4.launcher.svc.CrashGuard.reset(getApplicationContext()), 10 * 60_000L);
 
@@ -531,6 +533,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.4.4":
+                return new int[]{R.string.news_v144_1, R.string.news_v144_2, R.string.news_v144_3, R.string.news_v144_4, R.string.news_v144_5, R.string.news_v144_6};
             case "1.4.3":
                 return new int[]{R.string.news_v143_1, R.string.news_v143_2, R.string.news_v143_3, R.string.news_v143_4, R.string.news_v143_5, R.string.news_v143_6};
             case "1.4.2":
@@ -830,6 +834,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             } else {
                 com.mg4.launcher.svc.RetroNet.launcherResumedInReverse(this, false, true);
             }
+        } else if (!wrongFirmware) {
+            com.mg4.launcher.svc.RetroNet.launcherResumedOutsideReverse();   // 1.4.4 (revisione)
         }
         // 1.3.2 (issue #57): se dopo la tendina restano dock o barra di stato, si rimette lo schermo intero
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(() -> runOnUiThread(this::forceFullscreen));

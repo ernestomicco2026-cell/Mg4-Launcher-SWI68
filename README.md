@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-1.4.3.apk"><img alt="Scarica / Download 1.4.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.4.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-1.4.4.apk"><img alt="Scarica / Download 1.4.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.4.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -38,6 +38,9 @@
 
 <p align="center"><img src="docs/home-1.0.4-ricarica.gif" alt="Home di MG4 Launcher SWI68 SAIC 1.0+ con l'animazione di ricarica (simulazione) · MG4 Launcher SWI68 SAIC 1.0+ home with the charging animation (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza e tempo restante accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power and time left next to the temperature</i></sub></p>
+
+<p align="center"><img src="docs/home-1.4.4-cerchi.png" alt="Auto della home rifatta dal modello 3D con i quattro cerchi: 16 nero, Aero 17, Luxury 18, XPower 18 (notte e giorno, simulazione) · Home screen car redrawn from the 3D model with the four wheel designs: black 16, Aero 17, Luxury 18, XPower 18 (night and day, mock-up)" width="100%"></p>
+<p align="center"><sub><b>Auto della home</b> (1.4.4): rifatta dal modello 3D con i quattro cerchi, ognuno con la sua animazione di ricarica · <i><b>Home screen car</b> (1.4.4): redrawn from the 3D model with all four wheel designs, each with its own charging animation</i></sub></p>
 
 <p align="center"><img src="docs/home-1.4.3-telefono.png" alt="Home con Android Auto (notte) e CarPlay (giorno) collegati: la musica nel riquadro di destra (simulazione) · Home with Android Auto (night) and CarPlay (day) connected: the music in the right panel (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Android Auto e CarPlay</b> (1.4.3): con il telefono collegato il riquadro di destra mostra la musica; a tutto schermo dall'icona nella barra · <i><b>Android Auto and CarPlay</b> (1.4.3): with the phone connected the right panel shows the music; full screen from the bar icon</i></sub></p>
@@ -419,6 +422,23 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.4.4
+Novità
+- Auto della home rifatta dal modello 3D, con i quattro cerchi (16" nero, Aero 17", Luxury 18", XPower 18") già nell'immagine. Il cerchio scelto cambia subito l'immagine e viene comunicato alle altre app MG4
+- Animazione di ricarica per ogni cerchio: si scarica il pacchetto del colore e del cerchio scelti (in Wi-Fi da solo, con i dati dell'auto dopo una conferma). Finché non c'è, si usa quello con il cerchio Aero 17" se è già presente
+- Android Auto nel riquadro mappe tramite MG4 Link: con MG4 Link installata e un telefono Android Auto collegato la mappa compare nel riquadro. Voce in Impostazioni › Media e navigazione, accesa di serie. Con CarPlay, senza MG4 Link o se MG4 Link non risponde, il riquadro mostra la musica
+- Nuova sezione Suoni: click dei comandi e suono di blocco e sblocco, entrambi spenti di serie. Il blocco delle porte viene solo letto; nessun suono in chiamata, il blocco e lo sblocco suonano solo ad auto ferma (contributo di lukeet332, PR #73)
+- Gesti più fluidi: le pagine e la tendina dall'alto seguono il dito (contributo di lukeet332, PR #72)
+- Icona del launcher in due versioni, scura per il tema notte e chiara per il tema giorno
+- MG4 Store dentro il launcher sempre aggiornato all'ultima versione disponibile
+
+Correzioni
+- Profili di guida: un profilo automatico (accensione o telefono) non cambia ACC e TJA in marcia; il cambio arriva alla prima sosta in P, se il profilo è ancora quello attivo. Dai profili scelti a mano e dal pulsante del gruppo Guida resta immediato, mai in retromarcia
+- Tasto 360: apre solo la telecamera scelta in Impostazioni › Auto › Telecamera. Se l'app scelta non si apre compare un avviso, senza aprire la telecamera originale al suo posto
+- Retromarcia: i codici di marcia fuori da P, R, N e D non vengono più presi per una marcia; una retromarcia inserita subito dopo un'altra viene gestita come nuova; la telecamera chiusa dall'auto dopo la retromarcia non viene più contata alla retromarcia successiva; ricontrollo più affidabile quando l'auto chiude e riapre la telecamera
+- Sicurezza della telecamera: la riparazione «una volta per accensione» segue la vera accensione dell'auto e non si ripete se il launcher si riavvia
+- Stabilità: ricostruzione della home più sicura con la telecamera delle frecce attiva
 
 #### 1.4.3
 Novità
@@ -1374,6 +1394,23 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.4.4
+New
+- Home screen car redrawn from the 3D model, with the four wheel designs (black 16", Aero 17", Luxury 18", XPower 18") built into the image. The chosen wheel changes the image at once and is shared with the other MG4 apps
+- Charging animation for each wheel design: the package for the chosen colour and wheel is downloaded (automatically on Wi-Fi, after confirmation on the car's mobile data). Until it is available, the Aero 17" package is used if already present
+- Android Auto in the map panel via MG4 Link: with MG4 Link installed and an Android Auto phone connected the map appears in the panel. Option in Settings › Media and navigation, on by default. With CarPlay, without MG4 Link or if MG4 Link does not respond, the panel shows the music
+- New Sounds section: control clicks and lock/unlock sound, both off by default. The door lock is only read; no sounds during calls, lock and unlock play only with the car stationary (contribution by lukeet332, PR #73)
+- Smoother gestures: pages and the top panel follow your finger (contribution by lukeet332, PR #72)
+- Launcher icon in two versions, dark for the night theme and light for the day theme
+- MG4 Store built into the launcher always at the latest available version
+
+Fixes
+- Driving profiles: an automatic profile (ignition or phone) does not change ACC and TJA while driving; the change is applied at the first stop in P, if that profile is still active. From manually selected profiles and the Drive group button it stays immediate, never in reverse
+- 360 button: opens only the camera chosen in Settings › Car › Camera. If the chosen app does not open a notice appears, without opening the original camera instead
+- Reverse: gear codes other than P, R, N and D are no longer taken as a gear; a reverse engaged right after another is handled as a new one; a camera closed by the car after reversing is no longer counted for the next reverse; more reliable re-check when the car closes and reopens the camera
+- Camera safety: the "once per ignition" repair follows the car's real ignition and is not repeated if the launcher restarts
+- Stability: safer home screen rebuild with the indicator camera active
 
 #### 1.4.3
 New

@@ -57,7 +57,71 @@ public final class AaTile extends FrameLayout {
     public interface Listener {
         /** Tocco sul riquadro: aprire Android Auto a tutto schermo. */
         void openFull();
+
+        /** 1.4.4 (punto 4): MG4 Link non risponde dopo il nuovo tentativo: tornare alla scheda della musica. */
+        default void gaveUp() {
+        }
     }
+
+    /** 1.4.4 (punto 4): tentativi per collegamento del telefono (uno solo in più), condiviso tra le ricostruzioni della home. */
+    static final AaTileLogic LOGIC = new AaTileLogic();
+
+    /** 1.4.4 (revisione): stato del telefono per tutto il processo (una home ricostruita non è un ricollegamento). */
+    private static boolean phoneLast;
+
+    /** Dalla home a ogni stato media: al vero ricollegamento del telefono MG4 Link si riprova da capo. */
+    public static void notePhone(boolean phone) {
+        boolean rising;
+        synchronized (LOGIC) {
+            rising = phone && !phoneLast;
+            phoneLast = phone;
+        }
+        if (rising) phoneConnected();
+    }
+
+    /** Telefono Android Auto collegato di nuovo: MG4 Link si riprova da capo. */
+    public static void phoneConnected() {
+        synchronized (LOGIC) {
+            if (LOGIC.gaveUp() || LOGIC.fails() > 0) com.mg4.launcher.svc.Diag.put("riquadro.aa", "telefono ricollegato: MG4 Link si riprova da capo");
+            LOGIC.phoneConnected();
+        }
+    }
+
+    public static boolean gaveUpNow() {
+        synchronized (LOGIC) {
+            return LOGIC.gaveUp();
+        }
+    }
+
+    /** Un tentativo è fallito: un solo nuovo tentativo, poi la scheda della musica fino al prossimo telefono. */
+    /** 1.4.4 (revisione): un solo fallimento contato per tentativo (più errori dello stesso collegamento = uno). */
+    private int attempt, failedAttempt = -1;
+
+    private void fail(String why) {
+        if (!wanted || failedAttempt == attempt) return;
+        failedAttempt = attempt;
+        int r;
+        synchronized (LOGIC) {
+            r = LOGIC.failed();
+        }
+        ui.removeCallbacks(pictureTimeout);
+        if (r == AaTileLogic.RETRY) {
+            com.mg4.launcher.svc.Diag.put("riquadro.aa", "MG4 Link non risponde (" + why + "): nuovo tentativo");
+            link.retryLater();
+            return;
+        }
+        com.mg4.launcher.svc.Diag.put("riquadro.aa", "MG4 Link non risponde (" + why + ") dopo il nuovo tentativo: torna la scheda della musica, si riprova al prossimo collegamento del telefono");
+        shown(false);
+        if (listener != null) listener.gaveUp();
+    }
+
+    /** Superficie prestata ma nessuna immagine entro PICTURE_WAIT_MS: tentativo fallito. */
+    private final Runnable pictureTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (wanted && !picture) fail("nessuna immagine in " + AaTileLogic.PICTURE_WAIT_MS / 1000 + " s");
+        }
+    };
 
     /**
      * 1.1.0: MG4Link ha davvero il servizio del riquadro? Si guarda che il pacchetto dichiari un servizio per l'azione
@@ -134,9 +198,14 @@ public final class AaTile extends FrameLayout {
         if (on) {
             setVisibility(VISIBLE);
             canvas.setVisibility(VISIBLE);
+            com.mg4.launcher.svc.Diag.put("riquadro.aa", "Android Auto nel riquadro mappe tramite MG4 Link: collegamento");
+            attempt++;
+            ui.removeCallbacks(pictureTimeout);
+            ui.postDelayed(pictureTimeout, AaTileLogic.PICTURE_WAIT_MS);
             link.connect();
             link.lendIfPossible();
         } else {
+            ui.removeCallbacks(pictureTimeout);
             ui.removeCallbacks(relend);
             link.reclaim();
             canvas.setVisibility(INVISIBLE);
@@ -150,6 +219,13 @@ public final class AaTile extends FrameLayout {
         if (present != this.picture) com.mg4.launcher.svc.Diag.put("mappa.aa",
                 present ? "immagine Android Auto presente" : "immagine Android Auto assente");
         this.picture = present;
+        if (present) {   // 1.4.4: immagine arrivata, il tentativo è riuscito
+            ui.removeCallbacks(pictureTimeout);
+            synchronized (LOGIC) {
+                LOGIC.pictureOk();
+            }
+            com.mg4.launcher.svc.Diag.putSettled("riquadro.aa", "immagine di Android Auto nel riquadro (MG4 Link)");
+        }
         veil.setVisibility(present ? GONE : VISIBLE);
         // il velo è un figlio in più: la sua etichetta è il TextView sopra, entrambi vanno spenti
         for (int i = 0; i < getChildCount(); i++) {
@@ -218,12 +294,7 @@ public final class AaTile extends FrameLayout {
             if (!connecting) {
                 quietUntil = now + QUIET_MS;
                 com.mg4.launcher.svc.Diag.put("mappa.aa", "servizio del riquadro non disponibile");
-                // niente servizio: il pannello torna la vista di serie
-                wanted = false;
-                ui.removeCallbacks(relend);
-                canvas.setVisibility(INVISIBLE);
-                setVisibility(INVISIBLE);
-                picture(false);
+                fail("servizio del riquadro non disponibile");   // 1.4.4: un nuovo tentativo, poi la scheda della musica
             }
         }
 
@@ -290,10 +361,21 @@ public final class AaTile extends FrameLayout {
                 picture(present == 1);
             } catch (Throwable e) {
                 lent = false;
+                ui.post(() -> fail("prestito della superficie non riuscito: " + e.getClass().getSimpleName()));
             } finally {
                 call.recycle();
                 answer.recycle();
             }
+        }
+
+        /** 1.4.4: nuovo tentativo fra RECONNECT_MS (scollega, ricollega, riprova il prestito). */
+        void retryLater() {
+            attempt++;
+            quietUntil = 0;
+            ui.removeCallbacks(retry);
+            ui.postDelayed(retry, RECONNECT_MS);
+            ui.removeCallbacks(pictureTimeout);
+            ui.postDelayed(pictureTimeout, RECONNECT_MS + AaTileLogic.PICTURE_WAIT_MS);
         }
 
         /** Sincrono: quando torna, MG4Link non disegna più su questa superficie. */
@@ -340,14 +422,12 @@ public final class AaTile extends FrameLayout {
 
         @Override
         public void onBindingDied(ComponentName name) {
-            ui.removeCallbacks(retry);
-            ui.postDelayed(retry, RECONNECT_MS);
+            fail("collegamento caduto");   // 1.4.4: un nuovo tentativo, poi la scheda della musica
         }
 
         @Override
         public void onNullBinding(ComponentName name) {
-            ui.removeCallbacks(retry);
-            ui.postDelayed(retry, RECONNECT_MS);
+            fail("servizio senza interfaccia");
         }
     }
 }

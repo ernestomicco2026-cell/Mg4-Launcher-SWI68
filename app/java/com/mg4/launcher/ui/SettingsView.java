@@ -456,7 +456,7 @@ public final class SettingsView extends FrameLayout {
                 prefs.setCarColorIndex(idx);
                 com.mg4.launcher.svc.CarColorShare.publish(c, Prefs.CAR_COLORS[idx]);   // 1.0.8: per le altre app MG4
                 // 1.0.4: col nuovo colore si scarica il suo pacchetto e si cancella il vecchio
-                if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[idx], true);
+                if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[idx], CarView.WHEEL_KEYS[prefs.wheelIndex()], true);
                 host.settingsChanged(false);
                 reshow();
             }), Ui.margins(Ui.lp(tp(72), tp(72)), 0, 0, dp(16), 0));
@@ -471,6 +471,9 @@ public final class SettingsView extends FrameLayout {
             final int idx = i;
             wr.addView(wheelThumb(c, i, i == wsel, v -> {
                 prefs.setWheelIndex(idx);
+                com.mg4.launcher.svc.CarColorShare.publishWheel(c, CarView.WHEEL_KEYS[idx]);   // 1.4.4: per le altre app MG4
+                // 1.4.4 (punto 8B): animazione di ricarica del nuovo cerchio
+                if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], CarView.WHEEL_KEYS[idx], true);
                 host.settingsChanged(false);
                 reshow();
             }), Ui.margins(Ui.lp(tp(92), tp(92)), 0, 0, dp(18), 0));
@@ -1874,7 +1877,7 @@ public final class SettingsView extends FrameLayout {
         animCard.addView(row(c, L.s(R.string.set_charge_anim), L.s(R.string.set_charge_anim_sub),
                 toggle(c, prefs.chargeAnim(), on -> {
                     prefs.setChargeAnim(on);
-                    if (on) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], true);
+                    if (on) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], CarView.WHEEL_KEYS[prefs.wheelIndex()], true);
                     host.settingsChanged(false);
                 }), true));
         col.addView(animCard, topFull(14));
@@ -1938,6 +1941,7 @@ public final class SettingsView extends FrameLayout {
 
     /** 1.0.8 (punto 4): Media e navigazione - sorgenti, navigatore predefinito, loghi radio, CarPlay/AA con dongle. */
     private void buildMedia(Context c, LinearLayout col) {
+        final boolean mg4Link = !com.mg4.launcher.Features.PROJECTION_TILE && AaTile.available(c);   // 1.4.4 (punto 4)
         // 1.2.3: titolo generale della scheda (prima ripeteva "Navigatore predefinito", che è la prima riga)
         col.addView(label(c, L.s(R.string.set_nav_audio_title)));
         LinearLayout card = card(c);
@@ -2001,11 +2005,19 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);
             com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
-        }), !com.mg4.launcher.Features.PROJECTION_TILE));   // 1.4.3: ultima riga se la voce del riquadro è nascosta
+        }), !com.mg4.launcher.Features.PROJECTION_TILE && !mg4Link));   // 1.4.3: ultima riga se la voce del riquadro è nascosta
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
         // 1.4.3 (punto 5): nascosta per ora (Features.PROJECTION_TILE), il codice resta
         if (com.mg4.launcher.Features.PROJECTION_TILE) buildAaPanel(c, card);
+        else if (mg4Link) {
+            // 1.4.4 (punto 4): Android Auto nel riquadro mappe solo tramite MG4 Link (visibile solo se MG4 Link c'è)
+            card.addView(row(c, L.s(R.string.aa_mg4link), L.s(R.string.aa_mg4link_sub), toggle(c, prefs.aaMg4Link(), on -> {
+                prefs.setAaMg4Link(on);
+                com.mg4.launcher.svc.Diag.put("riquadro.aa", "voce «Android Auto nel riquadro mappe (MG4 Link)» " + (on ? "accesa" : "spenta"));
+                host.settingsChanged(true);
+            }), true));
+        }
         col.addView(card, topFull(14));
         logosCards(c, col);
         // CarPlay / Android Auto: riavvio del dongle wireless che non si collega

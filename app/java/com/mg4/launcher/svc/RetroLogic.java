@@ -43,21 +43,32 @@ public final class RetroLogic {
     boolean lastTopCamera;
 
     // --- contatori per il controllo ---
+    /** 1.4.4: volte in cui lo stato «telecamera davanti» è stato pulito dopo la fine della R (per il log). */
+    int cleanedAfterEnd;
     int reverses;
     int overTimes;
     long overMaxMs, overSince = -1;
 
-    /** Una marcia vera? (valori validi del servizio: &gt; 0) */
+    /**
+     * Una marcia vera? 1.4.4 (dalla SWI133 0.6.3): solo 1 P, 2 R, 3 N, 4 D. Un codice fuori da questi (0 «tra due marce»,
+     * negativi, valori strani) non è una marcia: non fa iniziare né finire una R.
+     */
     public static boolean validGear(int g) {
-        return g != Integer.MIN_VALUE && g > 0;
+        return g >= PARK && g <= 4;
     }
+
+    /** 1.4.4: ultimo codice di marcia scartato perché fuori da 1–4 (Integer.MIN_VALUE = nessuno), per il log. */
+    int lastBadGear = Integer.MIN_VALUE;
 
     /**
      * Lettura della marcia (avviso del servizio o lettura periodica) arrivata adesso. Restituisce true se la R è appena
      * finita (per la sicurezza della telecamera: durata e telecamere viste).
      */
     public boolean gear(int g, long now) {
-        if (!validGear(g)) return false;   // non letta o non valida: non cambia niente
+        if (!validGear(g)) {   // non letta o non valida: non cambia niente
+            if (g != Integer.MIN_VALUE) lastBadGear = g;
+            return false;
+        }
         if (g == REVERSE) {
             if (reverse) return false;
             reverse = true;
@@ -81,6 +92,45 @@ public final class RetroLogic {
         reverseEndAt = now;
         endOver(now);
         return true;
+    }
+
+    /**
+     * 1.4.4 (dalla SWI69 0.7.3 e SWI133 0.6.3): dati di una R finita, presi appena finisce. Con R→D→R molto veloce la R
+     * nuova azzera durata, telecamere viste e chi ha risposto prima che la sicurezza della telecamera li legga: così la
+     * prima R si conta con i suoi dati e la seconda è una R nuova, con le stesse regole.
+     */
+    public static final class Ended {
+        public final long durationMs;
+        public final java.util.Set<String> seen;
+        public final String responder;
+        public final int gen;
+
+        Ended(long durationMs, java.util.Set<String> seen, String responder, int gen) {
+            this.durationMs = durationMs;
+            this.seen = seen;
+            this.responder = responder == null ? "" : responder;
+            this.gen = gen;
+        }
+    }
+
+    /** Fotografia della R appena finita (chiamare con la R già finita). */
+    public Ended ended() {
+        return new Ended(lastReverseMs(), new java.util.HashSet<>(seenInReverse), responder, reverses);
+    }
+
+    /**
+     * Al momento del conteggio: se nel frattempo non è iniziata un'altra R, i dati di adesso (comprendono le finestre
+     * lette dopo la fine della R); se è iniziata, la fotografia presa alla fine.
+     */
+    public Ended endedNow(Ended snap) {
+        if (snap == null) return null;
+        if (!reverse && reverses == snap.gen) return ended();
+        return snap;
+    }
+
+    /** true se dalla fotografia è già iniziata un'altra R (per il log). */
+    public boolean newReverseSince(Ended snap) {
+        return snap != null && reverses != snap.gen;
     }
 
     /** Durata dell'ultima R (ms), -1 se non è finita. */
@@ -170,13 +220,44 @@ public final class RetroLogic {
      * ancora, il launcher le è passato sopra: va tolto.
      */
     public boolean launcherResumedInReverse(long now, boolean cameraInStack) {
-        if (reverse && lastTopCamera && !cameraInStack) {
-            cameraGoneAt = now;
+        if (lastTopCamera && !cameraInStack) {
+            // 1.4.4 (dalla SWI133 0.6.3): la telecamera non c'è più anche se la R è già finita; altrimenti alla R dopo
+            // verrebbe presa per una che ha già risposto. La chiusura (tolleranza) vale solo dentro la R
             lastTopCamera = false;
+            if (reverse) cameraGoneAt = now;
+            else cleanedAfterEnd++;
         }
         if (cameraJustClosed(now)) return false;
         startOver(now);
         return true;
+    }
+
+    /**
+     * 1.4.4 (revisione): launcher tornato davanti FUORI dalla R. Se l'ultima app vista era una telecamera ma la sua
+     * attività non è più nella pila, l'ha chiusa l'auto: lo stato «telecamera davanti» si pulisce, così la R dopo non la
+     * prende per una risposta. Niente conteggi (non è una R). Restituisce true se ha pulito.
+     */
+    public boolean launcherResumedOutsideReverse(boolean cameraInStack) {
+        if (reverse || !lastTopCamera || cameraInStack) return false;
+        lastTopCamera = false;
+        cleanedAfterEnd++;
+        return true;
+    }
+
+    /** 1.4.4 (dalla SWI132 0.6.4): giri massimi del ricontrollo dopo la tolleranza in una R. */
+    public static final int RECHECK_MAX = 3;
+    public static final int RECHECK_LEAVE = 0, RECHECK_AGAIN = 1, RECHECK_STOP = 2;
+
+    /**
+     * 1.4.4 (dalla SWI132 0.6.4): cosa fa il ricontrollo dopo i 2 s di tolleranza con la leva ancora in R e il launcher
+     * davanti. leave = la regola dice di togliersi; left = ms che restano alla tolleranza (ripartita da un nuovo
+     * «chiuse»); rounds = giri già fatti in questa R. Con la tolleranza che riparte si ricontrolla al massimo 3 volte,
+     * poi il launcher si toglie comunque (telecamera che va e viene).
+     */
+    public static int recheckAction(boolean leave, long left, int rounds) {
+        if (leave) return RECHECK_LEAVE;
+        if (left <= 0) return RECHECK_STOP;
+        return rounds < RECHECK_MAX ? RECHECK_AGAIN : RECHECK_LEAVE;
     }
 
     /** Tasto 360: l'utente ha aperto una telecamera. */
@@ -253,7 +334,8 @@ public final class RetroLogic {
         user360Shown = lastTopCamera = false;
         seenInReverse.clear();
         cameraGoneAt = closedNoticeAt = -1;
-        reverses = overTimes = 0;
+        reverses = overTimes = cleanedAfterEnd = 0;
+        lastBadGear = Integer.MIN_VALUE;
         overMaxMs = 0;
         overSince = -1;
     }

@@ -204,6 +204,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         v.setVisibility(VISIBLE);
         v.setSurfaceTextureListener(this);
         v.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        v.setTag(TextureSafe.KEEP);   // 1.4.4 (dalla SWI132 0.6.4): si stacca con il suo ascoltatore (onSurfaceTextureDestroyed)
         return v;
     }
 

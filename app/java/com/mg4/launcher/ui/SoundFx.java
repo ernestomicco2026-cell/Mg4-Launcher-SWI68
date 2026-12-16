@@ -66,7 +66,14 @@ public final class SoundFx {
             if (layoutListener != null) {
                 decor.getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
             }
-            layoutListener = () -> suppress(decor);
+            // 1.4.4 (revisione): non a ogni passata di layout (animazioni): una sola volta 300 ms dopo l'ultima. Il comando
+            // toccato si zittisce comunque subito in touchBefore
+            final View d = decor;
+            final Runnable once = () -> suppress(d);
+            layoutListener = () -> {
+                d.removeCallbacks(once);
+                d.postDelayed(once, 300);
+            };
             decor.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
             suppress(decor);
             if (!installed) {
@@ -158,10 +165,9 @@ public final class SoundFx {
         } else if (action == MotionEvent.ACTION_UP) {
             upOk = false;
             if (down != null && !moved && !multi) {
-                ViewConfiguration vc = ViewConfiguration.get(a);
                 long dt = ev.getEventTime() - downAt;
                 Rect r = new Rect();
-                upOk = dt >= 0 && dt <= vc.getLongPressTimeout()
+                upOk = dt >= 0 && dt <= ViewConfiguration.getLongPressTimeout()
                         && down.isAttachedToWindow() && down.isEnabled() && down.isClickable()
                         && down.hasOnClickListeners() && !isNoClick(down)
                         && down.getGlobalVisibleRect(r) && r.contains((int) ev.getRawX(), (int) ev.getRawY());
@@ -255,24 +261,29 @@ public final class SoundFx {
                 if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
                         || mode == AudioManager.MODE_RINGTONE) return false;
             }
+            // 1.4.4 (revisione): chiamata di CarPlay/Android Auto che passa dal modulo dell'auto (modo audio normale)
+            if (com.mg4.launcher.svc.SelfCheck.remoteCall()) return false;
             return true;
         } catch (Throwable e) {
-            return true;
+            return false;   // 1.4.4 (revisione): nel dubbio silenzio
         }
     }
 
     /** Niente jingle in movimento o fuori dalla P: il blocco automatico in marcia non deve suonare. */
     private static boolean parkedForJingle() {
+        // 1.4.4 (revisione): nel dubbio no. Servizio veicolo non collegato o stato non letto = silenzio
         try {
             VehicleClient v = SelfCheck.vehicle();
-            if (v == null) return true;
+            if (v == null) return false;
             VehicleClient.State s = v.last();
-            if (s == null || !s.connected) return true;
+            if (s == null || !s.connected) return false;
             if (!Float.isNaN(s.speedKmh) && Math.abs(s.speedKmh) >= 1.5f) return false;
-            if (s.gearRaw >= 1 && s.gearRaw <= 4 && s.gearRaw != VehicleClient.GEAR_P) return false;
-            return true;
+            if (s.gearRaw == VehicleClient.GEAR_P) return true;
+            if (s.gearRaw >= 1 && s.gearRaw <= 4) return false;
+            // marcia non leggibile: suona solo con la velocità letta e ferma
+            return !Float.isNaN(s.speedKmh);
         } catch (Throwable e) {
-            return true;
+            return false;
         }
     }
 

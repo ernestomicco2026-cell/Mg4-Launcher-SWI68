@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Clic</string>
     <string name="snd_test_lock" formatted="false">Bloqueo</string>
     <string name="snd_test_unlock" formatted="false">Desbloqueo</string>
-    <string name="snd_note" formatted="false">Sonidos breves en el canal del sistema: no pausan la música, siguen el volumen del coche y callan en llamadas o en movimiento.</string>
+    <string name="snd_note" formatted="false">Sonidos breves en el canal del sistema: no pausan la música y siguen el volumen del coche. Sin sonidos durante las llamadas; bloqueo y desbloqueo suenan solo con el coche parado.</string>
+    <string name="cam360_not_open" formatted="false">La app elegida no se abre: elige Original en Ajustes › Coche › Cámara</string>
+    <string name="aa_mg4link" formatted="false">Android Auto en el panel de mapas (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Con un teléfono Android Auto conectado el mapa aparece en el panel. Con CarPlay, o si MG4 Link no responde, el panel muestra la música.</string>
+    <string name="chk_profiles_acc" formatted="false">Perfiles y asistencia a la conducción</string>
+    <string name="chk_reverse_fixes" formatted="false">Marcha atrás: reglas de las variantes</string>
+    <string name="chk_cam360_button" formatted="false">Botón 360</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto en el panel (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store incluido</string>
+    <string name="chk_sounds" formatted="false">Sonidos</string>
+    <string name="chk_car_image" formatted="false">Imagen del coche y llantas</string>
+    <string name="chk_icon" formatted="false">Icono claro y oscuro</string>
+    <string name="news_v144_1" formatted="false">Coche de la pantalla de inicio rehecho a partir del modelo 3D, con las cuatro llantas y la animación de carga de cada una.</string>
+    <string name="news_v144_2" formatted="false">Android Auto en el panel de mapas mediante MG4 Link, en Ajustes › Multimedia y navegación.</string>
+    <string name="news_v144_3" formatted="false">Nueva sección Sonidos: clics de los controles y sonido de bloqueo y desbloqueo, ambos apagados de serie.</string>
+    <string name="news_v144_4" formatted="false">Gestos más fluidos: las páginas y el panel superior siguen el dedo.</string>
+    <string name="news_v144_5" formatted="false">Perfiles automáticos: ACC y TJA se aplican en la primera parada en P; los perfiles elegidos a mano, al instante.</string>
+    <string name="news_v144_6" formatted="false">Correcciones: marcha atrás, botón 360 y estabilidad de la pantalla de inicio.</string>
 </resources>

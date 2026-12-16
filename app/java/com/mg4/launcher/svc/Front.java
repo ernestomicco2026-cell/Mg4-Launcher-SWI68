@@ -61,13 +61,20 @@ public final class Front {
      */
     public static void noteGear(int gear) {
         boolean was, now, ended;
+        RetroLogic.Ended snap = null;
+        int bad;
         synchronized (LOGIC) {
+            int badBefore = LOGIC.lastBadGear;
             was = LOGIC.reverse();
             ended = LOGIC.gear(gear, uptime());
             now = LOGIC.reverse();
+            if (ended) snap = LOGIC.ended();   // 1.4.4: dati della R presi qui, prima che una R nuova li azzeri
+            bad = LOGIC.lastBadGear != badBefore ? LOGIC.lastBadGear : Integer.MIN_VALUE;
         }
+        if (bad != Integer.MIN_VALUE && bad != 0 && bad != -1)
+            Diag.put("retro.marciaScartata", "codice di marcia " + bad + " fuori da 1–4: non conta né per iniziare né per finire una R");
         if (was != now) RetroNet.gearChanged(now);
-        if (ended) RetroNet.reverseEnded();   // 1.4.3: dopo le letture delle finestre in corso
+        if (ended) RetroNet.reverseEnded(snap);   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (RetroLogic.validGear(gear)) {
             int before = lastValidGear;
@@ -83,10 +90,13 @@ public final class Front {
         java.util.function.IntSupplier t = testGear;
         if (t != null) return t.getAsInt();
         int g = VehicleEvents.gear();
-        if (RetroLogic.validGear(g)) return g;   // 0 e negativi = lettura non valida
+        if (RetroLogic.validGear(g)) return g;   // fuori da 1–4 = lettura non valida
+        // 1.4.4 (dalla SWI133 0.6.2 e SWI132 0.6.3): se il servizio ha già risposto (anche con un codice non valido) vale solo
+        // lui: la lettura della home può essere vecchia (ferma a R mentre la home era dietro) e farebbe ripartire una R
+        if (g != Integer.MIN_VALUE) return Integer.MIN_VALUE;
         try {
             VehicleClient v = SelfCheck.vehicle();
-            if (v != null && v.last().gearRaw > 0) return v.last().gearRaw;
+            if (v != null && RetroLogic.validGear(v.last().gearRaw)) return v.last().gearRaw;
         } catch (Throwable ignored) {
         }
         return Integer.MIN_VALUE;

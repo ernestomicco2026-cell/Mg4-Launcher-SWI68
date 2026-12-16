@@ -16,6 +16,13 @@ import android.view.ViewGroup;
 public final class TextureSafe {
     private TextureSafe() {}
 
+    /**
+     * 1.4.4 (dalla SWI132 0.6.4): segno delle TextureView da lasciare a removeAllViews (telecamera delle frecce). Quella
+     * vista si stacca con il suo ascoltatore, che prima stacca il ponte 360 e solo dopo rilascia la superficie: tolto
+     * l'ascoltatore qui, il servizio potrebbe disegnare su una superficie già rilasciata.
+     */
+    public static final String KEEP = TextureRule.KEEP;
+
     /** Chiude i riquadri e stacca tutte le TextureView sotto root. Restituisce quante ne ha staccate. */
     public static int detachAll(View root, String why) {
         try {
@@ -28,8 +35,12 @@ public final class TextureSafe {
         }
         java.util.List<TextureView> found = new java.util.ArrayList<>();
         collect(root, found);
-        int n = 0;
+        int n = 0, kept = 0;
         for (TextureView tv : found) {
+            if (!TextureRule.detachHere(tv.getTag())) {
+                kept++;
+                continue;
+            }
             try {
                 tv.setSurfaceTextureListener(null);
                 ViewGroup parent = tv.getParent() instanceof ViewGroup ? (ViewGroup) tv.getParent() : null;
@@ -42,6 +53,8 @@ public final class TextureSafe {
                         + e.getClass().getSimpleName() + " · si continua");
             }
         }
+        if (kept > 0) com.mg4.launcher.svc.Diag.put("home.ricostruzione", why + " · " + n + " TextureView staccate · " + kept
+                + " della telecamera delle frecce lasciate al loro ascoltatore");
         return n;
     }
 

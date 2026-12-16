@@ -93,9 +93,62 @@ if [ -d "$APP/assets" ]; then ASSETS=(-A "$APP/assets"); fi
 
 # 1.0.4: MG4 Store dentro il launcher (assets/MG4Store.apk). L'APK dello Store sta in tools/ (escluso da git, come gli
 # altri file di tools/); si può indicare un altro percorso con STORE_APK=... Senza Store la compilazione si ferma.
+# 1.4.4 (punto 5): sempre l'ultima versione. Si legge apps.json del repository Store (voce "store": versione, file,
+# dimensione, sha256) e si scarica in tools/MG4Store.apk solo se manca o è diverso; poi si controllano dimensione,
+# sha256 e firma platform. Senza rete o con un controllo fallito si usa la copia in tools/ (con un avviso e la sua
+# versione); senza copia ci si ferma.
+STORE_RAW="https://raw.githubusercontent.com/ernestomicco2026-cell/Store/main"
 STORE_APK="${STORE_APK:-$T/MG4Store.apk}"
+STORE_FROM="copia in tools/"
+if [ -z "${STORE_NO_UPDATE:-}" ] && [ "$STORE_APK" = "$T/MG4Store.apk" ]; then
+  STORE_JSON="$TMP_DL/store-apps.json"
+  if curl -fsSL --retry 2 --max-time 30 -o "$STORE_JSON" "$STORE_RAW/apps.json" 2>/dev/null; then
+    STORE_META="$(python3 - "$STORE_JSON" <<'PY' || true
+import json, re, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+apps = d.get("apps", d) if isinstance(d, dict) else d
+e = next((a for a in apps if isinstance(a, dict) and a.get("id") == "store"), None)
+if not e:
+    sys.exit(1)
+v, f, n, h = str(e.get("versione", "")), str(e.get("file", "")), int(e.get("dimensione", 0)), str(e.get("sha256", "")).lower()
+if not re.fullmatch(r"[0-9][0-9.]*", v) or not re.fullmatch(r"apk/store/MG4Store-[0-9.]+\.apk", f) \
+        or n <= 0 or not re.fullmatch(r"[0-9a-f]{64}", h):
+    sys.exit(1)
+print(v, f, n, h)
+PY
+)"
+    if [ -n "$STORE_META" ]; then
+      read -r ST_VER ST_FILE ST_SIZE ST_SHA <<< "$STORE_META"
+      HAVE_SHA=""
+      [ -f "$STORE_APK" ] && HAVE_SHA="$(sha256sum "$STORE_APK" | cut -d' ' -f1)"
+      if [ "$HAVE_SHA" = "$ST_SHA" ]; then
+        STORE_FROM="ultima versione ($ST_VER), già in tools/"
+      else
+        echo "==> MG4 Store: nel repository c'è la $ST_VER, la copia in tools/ è diversa: la scarico"
+        if curl -fsSL --retry 2 --max-time 120 -o "$TMP_DL/MG4Store.apk" "$STORE_RAW/$ST_FILE" \
+           && [ "$(stat -c %s "$TMP_DL/MG4Store.apk")" = "$ST_SIZE" ] \
+           && [ "$(sha256sum "$TMP_DL/MG4Store.apk" | cut -d' ' -f1)" = "$ST_SHA" ]; then
+          NEW_CERT="$(keytool -printcert -jarfile "$TMP_DL/MG4Store.apk" 2>/dev/null | awk '/SHA256:/ && !f {print $2; f=1}' || true)"
+          OWN_CERT0="$(keytool -list -v -keystore "$KEYSTORE" -storepass "$KEY_PASS" -alias "$KEY_ALIAS" 2>/dev/null | awk '/SHA256:/ && !f {print $2; f=1}' || true)"
+          if [ -n "$NEW_CERT" ] && [ "$NEW_CERT" = "$OWN_CERT0" ]; then
+            mv "$TMP_DL/MG4Store.apk" "$STORE_APK"
+            STORE_FROM="ultima versione ($ST_VER), scaricata adesso"
+          else
+            echo "ATTENZIONE: MG4 Store $ST_VER scaricato ma senza la firma platform del launcher: uso la copia in tools/."
+          fi
+        else
+          echo "ATTENZIONE: MG4 Store $ST_VER non scaricato o dimensione/sha256 diversi da apps.json: uso la copia in tools/."
+        fi
+      fi
+    else
+      echo "ATTENZIONE: voce \"store\" di apps.json non leggibile: uso la copia di MG4 Store in tools/."
+    fi
+  else
+    echo "ATTENZIONE: apps.json dello Store non raggiungibile (niente rete?): uso la copia di MG4 Store in tools/."
+  fi
+fi
 if [ ! -f "$STORE_APK" ]; then
-  echo "ERRORE: manca l'APK di MG4 Store ($STORE_APK)."
+  echo "ERRORE: manca l'APK di MG4 Store ($STORE_APK) e non è stato possibile scaricarlo."
   echo "        Copia l'ultimo MG4Store-<versione>.apk dal repository Store (github.com/ernestomicco2026-cell/Store,"
   echo "        cartella apk/store/) in tools/MG4Store.apk e rilancia. Deve avere la firma platform del launcher (si controlla qui sotto)."
   exit 1
@@ -111,8 +164,11 @@ fi
 mkdir -p "$OUT/assets"
 rm -f "$OUT/assets/"*.apk
 cp "$STORE_APK" "$OUT/assets/MG4Store.apk"
-STORE_INFO="$("$T/aapt2" dump badging "$STORE_APK" 2>/dev/null | sed -n 1p || true)"
-echo "==> MG4 Store incluso: ${STORE_INFO} · $(stat -c %s "$STORE_APK") byte"
+STORE_VNAME="$("$T/aapt2" dump badging "$STORE_APK" 2>/dev/null | sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" || true)"
+case "$STORE_FROM" in
+  copia*) echo "ATTENZIONE: MG4 Store dalla copia in tools/ (versione ${STORE_VNAME:-?}): potrebbe non essere l'ultima." ;;
+esac
+echo "==> MG4 Store incluso: ${STORE_VNAME:-?} · $STORE_FROM · $(stat -c %s "$STORE_APK") byte"
 ASSETS+=(-A "$OUT/assets")
 
 echo "==> risorse (aapt2)"

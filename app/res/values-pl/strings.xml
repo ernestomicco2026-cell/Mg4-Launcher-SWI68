@@ -1079,5 +1079,22 @@
     <string name="snd_test_click" formatted="false">Klik</string>
     <string name="snd_test_lock" formatted="false">Zamknij</string>
     <string name="snd_test_unlock" formatted="false">Otwórz</string>
-    <string name="snd_note" formatted="false">Krótkie dźwięki na kanale systemowym: nie wstrzymują muzyki, podlegają głośności samochodu i milczą podczas rozmowy lub w ruchu.</string>
+    <string name="snd_note" formatted="false">Krótkie dźwięki na kanale systemowym: nie wstrzymują muzyki i podlegają głośności samochodu. Podczas rozmów brak dźwięków; blokada i otwarcie tylko przy zatrzymanym samochodzie.</string>
+    <string name="cam360_not_open" formatted="false">Wybrana aplikacja się nie otwiera: wybierz Oryginalna w Ustawienia › Samochód › Kamera</string>
+    <string name="aa_mg4link" formatted="false">Android Auto w panelu mapy (MG4 Link)</string>
+    <string name="aa_mg4link_sub" formatted="false">Po podłączeniu telefonu z Android Auto mapa pojawia się w panelu. Z CarPlay lub gdy MG4 Link nie odpowiada, panel pokazuje muzykę.</string>
+    <string name="chk_profiles_acc" formatted="false">Profile i wspomaganie jazdy</string>
+    <string name="chk_reverse_fixes" formatted="false">Bieg wsteczny: reguły wariantów</string>
+    <string name="chk_cam360_button" formatted="false">Przycisk 360</string>
+    <string name="chk_aa_mg4link" formatted="false">Android Auto w panelu (MG4 Link)</string>
+    <string name="chk_store_inc" formatted="false">MG4 Store w zestawie</string>
+    <string name="chk_sounds" formatted="false">Dźwięki</string>
+    <string name="chk_car_image" formatted="false">Obraz samochodu i felgi</string>
+    <string name="chk_icon" formatted="false">Jasna i ciemna ikona</string>
+    <string name="news_v144_1" formatted="false">Samochód na ekranie głównym odtworzony z modelu 3D, z czterema wzorami felg i animacją ładowania dla każdego.</string>
+    <string name="news_v144_2" formatted="false">Android Auto w panelu mapy przez MG4 Link, w Ustawienia › Multimedia i nawigacja.</string>
+    <string name="news_v144_3" formatted="false">Nowa sekcja Dźwięki: kliknięcia sterowania i dźwięk blokady i otwarcia, domyślnie wyłączone.</string>
+    <string name="news_v144_4" formatted="false">Płynniejsze gesty: strony i górny panel podążają za palcem.</string>
+    <string name="news_v144_5" formatted="false">Profile automatyczne: ACC i TJA są ustawiane przy pierwszym postoju w P; profile wybrane ręcznie od razu.</string>
+    <string name="news_v144_6" formatted="false">Poprawki: bieg wsteczny, przycisk 360 i stabilność ekranu głównego.</string>
 </resources>
