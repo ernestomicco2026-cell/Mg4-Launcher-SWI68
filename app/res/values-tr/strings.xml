@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Kamera: yüklü 360 uygulamalarıyla daha iyi uyum.</string>
     <string name="news_v143_5" formatted="false">Gündüz/gece teması: daha hızlı geçiş, tünelde daha güvenilir.</string>
     <string name="news_v143_6" formatted="false">Düzeltmeler: kararlılık iyileştirildi.</string>
+    <string name="sec_sounds" formatted="false">Sesler</string>
+    <string name="sec_sounds_sub" formatted="false">Tık, kilitleme, açma</string>
+    <string name="snd_click_label" formatted="false">KONTROL TIKLARI</string>
+    <string name="snd_click_off" formatted="false">Kapalı</string>
+    <string name="snd_click_modern" formatted="false">Çağdaş</string>
+    <string name="snd_jingle_label" formatted="false">KİLİTLEME VE AÇMA</string>
+    <string name="snd_jingle_off" formatted="false">Kapalı</string>
+    <string name="snd_jingle_christmas" formatted="false">Noel</string>
+    <string name="snd_jingle_modern" formatted="false">Çağdaş</string>
+    <string name="snd_test_label" formatted="false">DENEME</string>
+    <string name="snd_test_click" formatted="false">Tık</string>
+    <string name="snd_test_lock" formatted="false">Kilitle</string>
+    <string name="snd_test_unlock" formatted="false">Aç</string>
+    <string name="snd_note" formatted="false">Sistem kanalında kısa sesler: müziği duraklatmaz, aracın ses seviyesini izler ve aramada veya hareket halinde susar.</string>
 </resources>

@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Kamera: lepsza współpraca z zainstalowanymi aplikacjami 360.</string>
     <string name="news_v143_5" formatted="false">Motyw dzień/noc: szybsza zmiana, pewniejsza w tunelu.</string>
     <string name="news_v143_6" formatted="false">Poprawki: większa stabilność.</string>
+    <string name="sec_sounds" formatted="false">Dźwięki</string>
+    <string name="sec_sounds_sub" formatted="false">Kliki, blokada, otwarcie</string>
+    <string name="snd_click_label" formatted="false">KLIKNIĘCIA STEROWANIA</string>
+    <string name="snd_click_off" formatted="false">Wyłączone</string>
+    <string name="snd_click_modern" formatted="false">Nowoczesne</string>
+    <string name="snd_jingle_label" formatted="false">BLOKADA I OTWIERANIE</string>
+    <string name="snd_jingle_off" formatted="false">Wyłączony</string>
+    <string name="snd_jingle_christmas" formatted="false">Święta</string>
+    <string name="snd_jingle_modern" formatted="false">Nowoczesny</string>
+    <string name="snd_test_label" formatted="false">PRÓBA</string>
+    <string name="snd_test_click" formatted="false">Klik</string>
+    <string name="snd_test_lock" formatted="false">Zamknij</string>
+    <string name="snd_test_unlock" formatted="false">Otwórz</string>
+    <string name="snd_note" formatted="false">Krótkie dźwięki na kanale systemowym: nie wstrzymują muzyki, podlegają głośności samochodu i milczą podczas rozmowy lub w ruchu.</string>
 </resources>

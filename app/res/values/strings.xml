@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Camera: better coexistence with installed 360 apps.</string>
     <string name="news_v143_5" formatted="false">Day/night theme: faster switching, more reliable in tunnels.</string>
     <string name="news_v143_6" formatted="false">Fixes: improved stability.</string>
+    <string name="sec_sounds" formatted="false">Sounds</string>
+    <string name="sec_sounds_sub" formatted="false">Clicks, lock, unlock</string>
+    <string name="snd_click_label" formatted="false">CONTROL CLICKS</string>
+    <string name="snd_click_off" formatted="false">Off</string>
+    <string name="snd_click_modern" formatted="false">Modern</string>
+    <string name="snd_jingle_label" formatted="false">LOCK AND UNLOCK</string>
+    <string name="snd_jingle_off" formatted="false">Off</string>
+    <string name="snd_jingle_christmas" formatted="false">Christmas</string>
+    <string name="snd_jingle_modern" formatted="false">Modern</string>
+    <string name="snd_test_label" formatted="false">TEST</string>
+    <string name="snd_test_click" formatted="false">Click</string>
+    <string name="snd_test_lock" formatted="false">Lock</string>
+    <string name="snd_test_unlock" formatted="false">Unlock</string>
+    <string name="snd_note" formatted="false">Short sounds on the system channel: they don\'t pause music, follow the car\'s volume and stay quiet during calls or while moving.</string>
 </resources>

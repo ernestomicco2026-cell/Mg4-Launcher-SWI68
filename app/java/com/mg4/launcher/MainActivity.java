@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.WindowInsets;
 import android.view.Gravity;
 import android.widget.FrameLayout;
@@ -128,6 +129,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (r - l != or - ol || b - t != ob - ot) v.requestApplyInsets();
         });
         setContentView(root);
+        com.mg4.launcher.ui.SoundFx.install(this, prefs);
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(vis -> {
             // se il sistema rimostra le barre (es. dopo un popup) le rinasconde
             // 1.0.6 (issue #42): con la tendina dall'alto accesa si lascia più tempo (barra e tendina si chiudono da sole)
@@ -864,6 +866,14 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         if (hasFocus) hideBarsSoon(0);
     }
 
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        com.mg4.launcher.ui.SoundFx.touchBefore(this, ev);
+        boolean handled = super.dispatchTouchEvent(ev);
+        com.mg4.launcher.ui.SoundFx.touchAfter(this, ev, handled);
+        return handled;
+    }
+
     private void build() {
         theme = Theme.resolve(this, prefs);
         Ui.K = prefs.uiScaleFactor();
@@ -923,6 +933,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onDestroy() {
         callBars.removeCallbacks(hideBars);
         super.onDestroy();
+        com.mg4.launcher.ui.SoundFx.release();
         root.removeCallbacks(saveDiag);
         logs.stop();
         if (wrongFirmware) return;
