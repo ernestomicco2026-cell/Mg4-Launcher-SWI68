@@ -533,6 +533,31 @@ public final class Prefs {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
     }
 
+    // ---- suoni del launcher (1.4.4) ----------------------------------------------------------------------------
+    /** Stile del click dei comandi: "off" oppure "modern" (di serie, sostituisce il click di sistema). */
+    public static final String CLICK_OFF = "off", CLICK_MODERN = "modern";
+
+    public String clickStyle() {
+        String v = sp.getString("suonoClick", CLICK_MODERN);
+        return CLICK_OFF.equals(v) ? CLICK_OFF : CLICK_MODERN;
+    }
+
+    public void setClickStyle(String v) {
+        sp.edit().putString("suonoClick", CLICK_OFF.equals(v) ? CLICK_OFF : CLICK_MODERN).apply();
+    }
+
+    /** Jingle di blocco/sblocco: "off" (di serie), "christmas" oppure "modern". */
+    public static final String JINGLE_OFF = "off", JINGLE_CHRISTMAS = "christmas", JINGLE_MODERN = "modern";
+
+    public String jingleStyle() {
+        String v = sp.getString("suonoJingle", JINGLE_OFF);
+        return JINGLE_CHRISTMAS.equals(v) || JINGLE_MODERN.equals(v) ? v : JINGLE_OFF;
+    }
+
+    public void setJingleStyle(String v) {
+        sp.edit().putString("suonoJingle", JINGLE_CHRISTMAS.equals(v) || JINGLE_MODERN.equals(v) ? v : JINGLE_OFF).apply();
+    }
+
     /**
      * 1.4.2 (punto 4): «Temi delle feste»: automatico (di serie) o spento. Aggiornamento dalla 1.4.1 («Tema delle feste»
      * automatico/acceso/spento): spento → spento, acceso e automatico → automatico (FestiveCalendar.migrate).

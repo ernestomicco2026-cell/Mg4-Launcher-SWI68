@@ -91,6 +91,8 @@ public final class CarProps {
                 public void onServiceDisconnected(ComponentName n) {
                     connected = false;
                     propertyManager = null;
+                    lockEventListener = null;
+                    lockListenerTried = false;
                 }
             };
             car = carCls.getMethod("createCar", Context.class, ServiceConnection.class).invoke(null, ctx, conn);
@@ -346,6 +348,82 @@ public final class CarProps {
     public static final int HEADLIGHTS_SWITCH = 289410576;
     /** DISPLAY_BRIGHTNESS (INT32). */
     public static final int DISPLAY_BRIGHTNESS = 289409539;
+
+    /** 1.4.4: blocco centralizzato, proprietà YFVehicleProperty.VEHICLE_LOCK (area globale 0x01000000). */
+    public static final int VEHICLE_LOCK = 289421312;
+    public static final int AREA_VEHICLE_LOCK = 0x01000000;
+
+    private volatile Object lockEventListener;
+    private volatile boolean lockListenerTried;
+
+    /**
+     * Ascolta i cambi della proprietà 0x11403800 (eventi CarPropertyManager, stessa API usata da
+     * CarLampManager). Restituisce true se la sottoscrizione è attiva; false se l'auto non espone
+     * la proprietà o l'ascolto non è possibile (allora si usa la lettura nel ciclo veicolo).
+     */
+    public synchronized boolean listenVehicleLock(final java.util.function.IntConsumer sink) {
+        if (lockEventListener != null) return true;
+        if (lockListenerTried || !connected) return false;
+        if (!has(VEHICLE_LOCK)) {
+            lockListenerTried = true;
+            return false;
+        }
+        try {
+            Object p = pm();
+            if (p == null) return false;
+            Class<?> iface = Class.forName("android.car.hardware.property.CarPropertyManager$CarPropertyEventListener");
+            java.lang.reflect.InvocationHandler h = (proxy, method, args) -> {
+                if (method.getDeclaringClass() == Object.class) {
+                    if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
+                    if ("equals".equals(method.getName())) return args != null && args.length > 0 && proxy == args[0];
+                    return "DoorLockListener";
+                }
+                if ("onChangeEvent".equals(method.getName()) && args != null && args.length > 0 && args[0] != null) {
+                    Object value = args[0];
+                    try {
+                        Class<?> vc = value.getClass();
+                        int id = (Integer) vc.getMethod("getPropertyId").invoke(value);
+                        int areaId = (Integer) vc.getMethod("getAreaId").invoke(value);
+                        Object raw = vc.getMethod("getValue").invoke(value);
+                        if (id == VEHICLE_LOCK && areaId == AREA_VEHICLE_LOCK && raw instanceof Integer) {
+                            sink.accept((Integer) raw);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+                return null;
+            };
+            Object proxy = java.lang.reflect.Proxy.newProxyInstance(iface.getClassLoader(), new Class<?>[]{iface}, h);
+            java.lang.reflect.Method register = p.getClass().getMethod("registerListener", iface, int.class, float.class);
+            Object ok = register.invoke(p, proxy, VEHICLE_LOCK, 0f);
+            lockListenerTried = true;
+            if (Boolean.TRUE.equals(ok)) {
+                lockEventListener = proxy;
+                return true;
+            }
+        } catch (Throwable e) {
+            lockListenerTried = true;
+            Throwable c = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            Diag.put("auto.blocco", "ascolto non disponibile (" + c.getClass().getSimpleName() + ")");
+        }
+        return false;
+    }
+
+    /** Intero su un'area esatta, senza rumore nei log (Integer.MIN_VALUE se non leggibile). */
+    public int getIntAreaQuiet(int prop, int area) {
+        if (unsupported.contains(prop) || denied.contains(prop)) return Integer.MIN_VALUE;
+        try {
+            Object p = pm();
+            if (p == null) return Integer.MIN_VALUE;
+            Method m = p.getClass().getMethod("getIntProperty", int.class, int.class);
+            return (Integer) m.invoke(p, prop, area);
+        } catch (Throwable e) {
+            Throwable c = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            if (c instanceof SecurityException) denied.add(prop);
+            else if (c instanceof IllegalArgumentException) unsupported.add(prop);
+            return Integer.MIN_VALUE;
+        }
+    }
 
     /** True se la proprietà è nell'elenco dell'auto (letto una volta). */
     public synchronized boolean has(int prop) {

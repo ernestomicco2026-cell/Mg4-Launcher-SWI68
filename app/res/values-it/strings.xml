@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Telecamera: migliore convivenza con le app 360 installate.</string>
     <string name="news_v143_5" formatted="false">Tema giorno/notte: cambio più rapido e più affidabile in galleria.</string>
     <string name="news_v143_6" formatted="false">Correzioni: stabilità migliorata.</string>
+    <string name="sec_sounds" formatted="false">Suoni</string>
+    <string name="sec_sounds_sub" formatted="false">Click, blocco, sblocco</string>
+    <string name="snd_click_label" formatted="false">CLIC DEI COMANDI</string>
+    <string name="snd_click_off" formatted="false">Spenti</string>
+    <string name="snd_click_modern" formatted="false">Moderni</string>
+    <string name="snd_jingle_label" formatted="false">BLOCCO E SBLOCCO</string>
+    <string name="snd_jingle_off" formatted="false">Spento</string>
+    <string name="snd_jingle_christmas" formatted="false">Natale</string>
+    <string name="snd_jingle_modern" formatted="false">Moderno</string>
+    <string name="snd_test_label" formatted="false">PROVA</string>
+    <string name="snd_test_click" formatted="false">Tocco</string>
+    <string name="snd_test_lock" formatted="false">Blocco</string>
+    <string name="snd_test_unlock" formatted="false">Sblocco</string>
+    <string name="snd_note" formatted="false">Suoni brevi sul canale di sistema: non fermano la musica, seguono il volume dell\'auto e tacciono in chiamata o in movimento.</string>
 </resources>

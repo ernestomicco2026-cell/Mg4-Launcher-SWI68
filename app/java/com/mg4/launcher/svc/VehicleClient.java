@@ -725,6 +725,7 @@ public final class VehicleClient {
         s.sideLight = sideLightNow;
         s.lightSwitch = lightSwitchNow;
         readFigure(s);   // 1.3.5
+        DoorLock.vehicle(props, props.ready());
     }
 
     // ---- 1.3.5 (issue SWI69 #10, come la SWI69 0.6.5): luci e gomme sulla figura dell'auto ----------------------------

@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Cámara: mejor convivencia con las apps 360 instaladas.</string>
     <string name="news_v143_5" formatted="false">Tema día/noche: cambio más rápido y más fiable en túneles.</string>
     <string name="news_v143_6" formatted="false">Correcciones: estabilidad mejorada.</string>
+    <string name="sec_sounds" formatted="false">Sonidos</string>
+    <string name="sec_sounds_sub" formatted="false">Clics, bloqueo, desbloqueo</string>
+    <string name="snd_click_label" formatted="false">CLICS DE CONTROLES</string>
+    <string name="snd_click_off" formatted="false">Apagados</string>
+    <string name="snd_click_modern" formatted="false">Modernos</string>
+    <string name="snd_jingle_label" formatted="false">BLOQUEO Y DESBLOQUEO</string>
+    <string name="snd_jingle_off" formatted="false">Apagado</string>
+    <string name="snd_jingle_christmas" formatted="false">Navidad</string>
+    <string name="snd_jingle_modern" formatted="false">Moderno</string>
+    <string name="snd_test_label" formatted="false">PRUEBA</string>
+    <string name="snd_test_click" formatted="false">Clic</string>
+    <string name="snd_test_lock" formatted="false">Bloqueo</string>
+    <string name="snd_test_unlock" formatted="false">Desbloqueo</string>
+    <string name="snd_note" formatted="false">Sonidos breves en el canal del sistema: no pausan la música, siguen el volumen del coche y callan en llamadas o en movimiento.</string>
 </resources>

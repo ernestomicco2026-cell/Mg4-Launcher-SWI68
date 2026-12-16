@@ -68,8 +68,9 @@ public final class SettingsView extends FrameLayout {
     // Media e navigazione, Gesti, Aspetto e lingua, Sistema. Le chiavi delle preferenze non cambiano: cambia solo dove
     // stanno a schermo. In Sistema due sottomenu: "Altre opzioni di avvio ›" e "Prove e diagnostica ›".
     // 1.2.0 (punto 10): 9 sezioni, "Guida" subito dopo "Auto".
+    // 1.4.4: 10 sezioni, "Suoni" tra "Aspetto e lingua" e "Sistema".
     public static final int SEC_CAR = 0, SEC_DRIVE = 1, SEC_HOME = 2, SEC_BAR = 3, SEC_CHARGE = 4, SEC_MEDIA = 5, SEC_GESTURES = 6,
-            SEC_LOOK = 7, SEC_SYSTEM = 8;
+            SEC_LOOK = 7, SEC_SOUNDS = 8, SEC_SYSTEM = 9;
     /**
      * Sottomenu di Sistema (0 = nessuno). SUB_DIAG = "Diagnostica servizi auto", dentro Prove e diagnostica.
      * 1.2.0: SUB_PROFILE = un profilo di guida aperto, dentro Guida.
@@ -83,11 +84,11 @@ public final class SettingsView extends FrameLayout {
         section = s;
     }
     private static final int[] SEC_ICON = {R.drawable.ic_car, R.drawable.ic_steering, R.drawable.ic_home, R.drawable.ic_buttons, R.drawable.ic_bolt,
-            R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_gear};
+            R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_volume, R.drawable.ic_gear};
     private static final int[] SEC_NAME = {R.string.sec_car2, R.string.sec_drive, R.string.sec_home, R.string.sec_bar2, R.string.sec_charge,
-            R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_system};
+            R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_sounds, R.string.sec_system};
     private static final int[] SEC_SUB = {R.string.sec_car_sub3, R.string.sec_drive_sub, R.string.sec_home_sub2, R.string.sec_bar_sub3, R.string.sec_charge_sub,
-            R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_system_sub2};
+            R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_sounds_sub, R.string.sec_system_sub2};
     /** Spazio in alto a sinistra per la spia luci del sistema (come nella home). */
     private static final int SYSTEM_LIGHT_INSET = 64;
     private static final long QUIET_CHECK_MS = 30 * 60_000L;
@@ -435,6 +436,7 @@ public final class SettingsView extends FrameLayout {
             case SEC_MEDIA: buildMedia(c, col); break;
             case SEC_GESTURES: buildGestures(c, col); break;
             case SEC_LOOK: buildLook(c, col); break;
+            case SEC_SOUNDS: buildSounds(c, col); break;
             default:
                 if (sub == SUB_LAUNCH_MORE) buildLaunchMore(c, col);
                 else if (sub == SUB_TESTS) buildTests(c, col);
@@ -2283,6 +2285,68 @@ public final class SettingsView extends FrameLayout {
         col.addView(ac, topFull(14));
     }
 
+    /** 1.4.4: click dei comandi e jingle di blocco/sblocco, con prova. Preferenze in Prefs. */
+    private void buildSounds(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.snd_click_label)));
+        String click = prefs.clickStyle();
+        Flow f = new Flow(c);
+        f.addView(choice(c, L.s(R.string.snd_click_off), Prefs.CLICK_OFF.equals(click), v -> {
+            if (Prefs.CLICK_OFF.equals(prefs.clickStyle())) return;
+            prefs.setClickStyle(Prefs.CLICK_OFF);
+            com.mg4.launcher.svc.Diag.put("suoni.click", "click dei comandi spento");
+        }));
+        f.addView(choice(c, L.s(R.string.snd_click_modern), Prefs.CLICK_MODERN.equals(click), v -> {
+            if (Prefs.CLICK_MODERN.equals(prefs.clickStyle())) return;
+            prefs.setClickStyle(Prefs.CLICK_MODERN);
+            com.mg4.launcher.svc.Diag.put("suoni.click", "click dei comandi moderno");
+        }));
+        col.addView(f, topFull(14));
+
+        col.addView(label(c, L.s(R.string.snd_jingle_label)), top(28));
+        String jingle = prefs.jingleStyle();
+        f = new Flow(c);
+        String[][] styles = {
+                {Prefs.JINGLE_OFF, L.s(R.string.snd_jingle_off)},
+                {Prefs.JINGLE_CHRISTMAS, L.s(R.string.snd_jingle_christmas)},
+                {Prefs.JINGLE_MODERN, L.s(R.string.snd_jingle_modern)}
+        };
+        for (String[] st : styles) {
+            final String value = st[0];
+            f.addView(choice(c, st[1], value.equals(jingle), v -> {
+                if (value.equals(prefs.jingleStyle())) return;
+                prefs.setJingleStyle(value);
+                com.mg4.launcher.svc.Diag.put("suoni.jingle", "stile " + value);
+                reshow();   // abilita o spegne i pulsanti di prova
+            }));
+        }
+        col.addView(f, topFull(14));
+
+        LinearLayout note = card(c);
+        TextView nt = Ui.text(c, L.s(R.string.snd_note), 17, t.sub, Ui.REGULAR);
+        nt.setLineSpacing(0, 1.15f);
+        nt.setPadding(dp(26), dp(20), dp(26), dp(20));
+        note.addView(nt);
+        col.addView(note, topFull(14));
+
+        col.addView(label(c, L.s(R.string.snd_test_label)), top(28));
+        boolean jingleOff = Prefs.JINGLE_OFF.equals(jingle);
+        f = new Flow(c);
+        TextView tc = choice(c, L.s(R.string.snd_test_click), false, v -> SoundFx.previewClick());
+        SoundFx.noClick(tc);
+        f.addView(tc);
+        TextView tl = choice(c, L.s(R.string.snd_test_lock), false, v -> SoundFx.previewJingle(true));
+        SoundFx.noClick(tl);
+        tl.setEnabled(!jingleOff);
+        tl.setAlpha(jingleOff ? 0.4f : 1f);
+        f.addView(tl);
+        TextView tu = choice(c, L.s(R.string.snd_test_unlock), false, v -> SoundFx.previewJingle(false));
+        SoundFx.noClick(tu);
+        tu.setEnabled(!jingleOff);
+        tu.setAlpha(jingleOff ? 0.4f : 1f);
+        f.addView(tu);
+        col.addView(f, topFull(14));
+    }
+
     private void setLang(String code) {
         if (code.equals(prefs.language())) return;
         prefs.setLanguage(code);
@@ -2648,7 +2712,7 @@ public final class SettingsView extends FrameLayout {
     /** Log impostazioni.apri: solo quando si apre una sezione o un sottomenu, mai a ogni disegno. */
     private void logOpen(int sec, int which) {
         heatReread = false;
-        String[] secs = {"Auto", "Guida", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Sistema"};
+        String[] secs = {"Auto", "Guida", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Suoni", "Sistema"};
         String[] subs = {"", " › Altre opzioni di avvio", " › Prove e diagnostica", " › Diagnostica servizi auto", " › profilo"};
         com.mg4.launcher.svc.Diag.put("impostazioni.apri", secs[Math.max(0, Math.min(secs.length - 1, sec))]
                 + subs[Math.max(0, Math.min(subs.length - 1, which))]);

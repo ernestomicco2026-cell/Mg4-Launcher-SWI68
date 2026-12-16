@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Kamera: besseres Zusammenspiel mit installierten 360-Apps.</string>
     <string name="news_v143_5" formatted="false">Tag-/Nacht-Design: schnellerer Wechsel, zuverlässiger im Tunnel.</string>
     <string name="news_v143_6" formatted="false">Korrekturen: verbesserte Stabilität.</string>
+    <string name="sec_sounds" formatted="false">Töne</string>
+    <string name="sec_sounds_sub" formatted="false">Klicks, Ver- und Entriegeln</string>
+    <string name="snd_click_label" formatted="false">BEDIENKLICKS</string>
+    <string name="snd_click_off" formatted="false">Aus</string>
+    <string name="snd_click_modern" formatted="false">Klar</string>
+    <string name="snd_jingle_label" formatted="false">VER- UND ENTRIEGELN</string>
+    <string name="snd_jingle_off" formatted="false">Aus</string>
+    <string name="snd_jingle_christmas" formatted="false">Weihnachten</string>
+    <string name="snd_jingle_modern" formatted="false">Frisch</string>
+    <string name="snd_test_label" formatted="false">PROBE</string>
+    <string name="snd_test_click" formatted="false">Klick</string>
+    <string name="snd_test_lock" formatted="false">Verriegeln</string>
+    <string name="snd_test_unlock" formatted="false">Entriegeln</string>
+    <string name="snd_note" formatted="false">Kurze Töne auf dem Systemkanal: Sie halten die Musik nicht an, folgen der Fahrzeuglautstärke und schweigen bei Anrufen oder während der Fahrt.</string>
 </resources>

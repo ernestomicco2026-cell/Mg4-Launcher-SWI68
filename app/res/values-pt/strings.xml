@@ -1066,4 +1066,18 @@
     <string name="news_v143_4" formatted="false">Câmara: melhor convivência com as apps 360 instaladas.</string>
     <string name="news_v143_5" formatted="false">Tema dia/noite: mudança mais rápida e mais fiável em túneis.</string>
     <string name="news_v143_6" formatted="false">Correções: estabilidade melhorada.</string>
+    <string name="sec_sounds" formatted="false">Sons</string>
+    <string name="sec_sounds_sub" formatted="false">Cliques, fecho, abertura</string>
+    <string name="snd_click_label" formatted="false">CLIQUES DOS COMANDOS</string>
+    <string name="snd_click_off" formatted="false">Desligados</string>
+    <string name="snd_click_modern" formatted="false">Modernos</string>
+    <string name="snd_jingle_label" formatted="false">FECHO E ABERTURA</string>
+    <string name="snd_jingle_off" formatted="false">Desligado</string>
+    <string name="snd_jingle_christmas" formatted="false">Natal</string>
+    <string name="snd_jingle_modern" formatted="false">Moderno</string>
+    <string name="snd_test_label" formatted="false">TESTE</string>
+    <string name="snd_test_click" formatted="false">Clique</string>
+    <string name="snd_test_lock" formatted="false">Fechar</string>
+    <string name="snd_test_unlock" formatted="false">Abrir</string>
+    <string name="snd_note" formatted="false">Sons curtos no canal do sistema: não pausam a música, seguem o volume do carro e calam-se em chamadas ou em andamento.</string>
 </resources>
