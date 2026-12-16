@@ -2314,8 +2314,10 @@ public final class SettingsView extends FrameLayout {
         }));
         col.addView(f, topFull(14));
 
-        col.addView(label(c, L.s(R.string.snd_jingle_label)), top(28));
+        // 1.4.5 (dalla SWI133 0.6.4): se l'auto non espone lo stato delle porte (0x11403800) la voce «Blocco e sblocco» non compare
+        boolean lockOk = com.mg4.launcher.svc.DoorLock.availability() != -1;
         String jingle = prefs.jingleStyle();
+        if (lockOk) col.addView(label(c, L.s(R.string.snd_jingle_label)), top(28));
         f = new Flow(c);
         String[][] styles = {
                 {Prefs.JINGLE_OFF, L.s(R.string.snd_jingle_off)},
@@ -2331,7 +2333,7 @@ public final class SettingsView extends FrameLayout {
                 reshow();   // abilita o spegne i pulsanti di prova
             }));
         }
-        col.addView(f, topFull(14));
+        if (lockOk) col.addView(f, topFull(14));
 
         LinearLayout note = card(c);
         TextView nt = Ui.text(c, L.s(R.string.snd_note), 17, t.sub, Ui.REGULAR);
@@ -2350,12 +2352,12 @@ public final class SettingsView extends FrameLayout {
         SoundFx.noClick(tl);
         tl.setEnabled(!jingleOff);
         tl.setAlpha(jingleOff ? 0.4f : 1f);
-        f.addView(tl);
+        if (lockOk) f.addView(tl);
         TextView tu = choice(c, L.s(R.string.snd_test_unlock), false, v -> SoundFx.previewJingle(false));
         SoundFx.noClick(tu);
         tu.setEnabled(!jingleOff);
         tu.setAlpha(jingleOff ? 0.4f : 1f);
-        f.addView(tu);
+        if (lockOk) f.addView(tu);
         col.addView(f, topFull(14));
     }
 

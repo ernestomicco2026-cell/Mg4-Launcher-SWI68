@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Gesti più fluidi: pagine e tendina dall\'alto seguono il dito.</string>
     <string name="news_v144_5" formatted="false">Profili automatici: ACC e TJA si applicano alla prima sosta in P; dai profili scelti a mano subito.</string>
     <string name="news_v144_6" formatted="false">Correzioni: retromarcia, tasto 360 e stabilità della home.</string>
+    <string name="news_v145_1" formatted="false">Animazione di ricarica: il pacchetto in uso non viene più sostituito o cancellato durante la carica.</string>
+    <string name="news_v145_2" formatted="false">Suoni: la voce Blocco e sblocco compare solo se l\'auto legge lo stato delle porte.</string>
 </resources>

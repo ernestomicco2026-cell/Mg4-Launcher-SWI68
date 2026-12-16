@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Flüssigere Gesten: Seiten und das obere Feld folgen dem Finger.</string>
     <string name="news_v144_5" formatted="false">Automatische Profile: ACC und TJA werden beim ersten Halt in P gesetzt; manuell gewählte Profile sofort.</string>
     <string name="news_v144_6" formatted="false">Korrekturen: Rückwärtsgang, 360-Taste und Stabilität des Startbildschirms.</string>
+    <string name="news_v145_1" formatted="false">Ladeanimation: Das verwendete Paket wird während des Ladens nicht mehr ersetzt oder gelöscht.</string>
+    <string name="news_v145_2" formatted="false">Töne: Die Option Ver- und Entriegeln erscheint nur, wenn das Auto den Türstatus meldet.</string>
 </resources>

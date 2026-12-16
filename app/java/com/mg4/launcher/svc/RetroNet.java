@@ -168,11 +168,6 @@ public final class RetroNet {
         }
     }
 
-    /**
-     * 1.4.3 (punto 3): MainActivity.onResume con la leva in R. Restituisce true se il launcher deve togliersi subito da
-     * davanti; false se l'auto ha appena chiuso la telecamera (la marcia letta è solo in ritardo): in quel caso si
-     * ricontrolla dopo 2 s e, se la leva è ancora in R, il launcher si toglie allora.
-     */
     /** 1.4.4 (revisione): MainActivity.onResume con la leva NON in R: pulisce la telecamera chiusa dall'auto. */
     public static void launcherResumedOutsideReverse() {
         boolean cleaned;
@@ -186,6 +181,11 @@ public final class RetroNet {
         if (cleaned) Diag.put("retro.statoPulito", "launcher davanti dopo la R: telecamera chiusa dall'auto, stato «telecamera davanti» pulito");
     }
 
+    /**
+     * 1.4.3 (punto 3): MainActivity.onResume con la leva in R. Restituisce true se il launcher deve togliersi subito da
+     * davanti; false se l'auto ha appena chiuso la telecamera (la marcia letta è solo in ritardo): in quel caso si
+     * ricontrolla dopo 2 s e, se la leva è ancora in R, il launcher si toglie allora.
+     */
     public static boolean shouldLeaveFront() {
         boolean inStack = cameraInStack();
         boolean leave;

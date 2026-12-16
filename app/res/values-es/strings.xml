@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Gestos más fluidos: las páginas y el panel superior siguen el dedo.</string>
     <string name="news_v144_5" formatted="false">Perfiles automáticos: ACC y TJA se aplican en la primera parada en P; los perfiles elegidos a mano, al instante.</string>
     <string name="news_v144_6" formatted="false">Correcciones: marcha atrás, botón 360 y estabilidad de la pantalla de inicio.</string>
+    <string name="news_v145_1" formatted="false">Animación de carga: el paquete en uso ya no se sustituye ni se borra durante la carga.</string>
+    <string name="news_v145_2" formatted="false">Sonidos: la opción Bloqueo y desbloqueo solo aparece si el coche lee el estado de las puertas.</string>
 </resources>

@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Smoother gestures: pages and the top panel follow your finger.</string>
     <string name="news_v144_5" formatted="false">Automatic profiles: ACC and TJA are applied at the first stop in P; manually selected profiles apply them at once.</string>
     <string name="news_v144_6" formatted="false">Fixes: reverse gear, 360 button and home screen stability.</string>
+    <string name="news_v145_1" formatted="false">Charging animation: the package in use is no longer replaced or deleted while charging.</string>
+    <string name="news_v145_2" formatted="false">Sounds: the Lock and unlock option appears only if the car reports the door lock state.</string>
 </resources>

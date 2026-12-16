@@ -30,6 +30,15 @@ public final class DoorLock {
 
     private DoorLock() {}
 
+    /** 1.4.5 (dalla SWI133 0.6.4): 0 = non ancora saputo, 1 = la proprietà 0x11403800 c'è, -1 = l'auto non la espone. */
+    private static volatile int availability;
+    private static boolean availabilityLogged;
+
+    /** 1.4.5 (dalla SWI133 0.6.4): con -1 la voce «Blocco e sblocco» resta nascosta nelle impostazioni (sola lettura, nessun comando). */
+    public static int availability() {
+        return availability;
+    }
+
     public static void add(Listener l) {
         if (l != null && !LISTENERS.contains(l)) LISTENERS.add(l);
     }
@@ -80,12 +89,23 @@ public final class DoorLock {
             }
             if (!boundLogged) {
                 boundLogged = true;
+                noteAvailability(has, props.listKnown(), live);
                 if (!has) Diag.put("auto.blocco", "proprietà 0x11403800 non esposta da questa auto: nessun jingle");
                 else Diag.put("auto.blocco", live ? "ascolto eventi 0x11403800 attivo"
                         : "eventi non disponibili: lettura nel ciclo veicolo (2 s)");
             }
             onValue(props.getIntAreaQuiet(CarProps.VEHICLE_LOCK, CarProps.AREA_VEHICLE_LOCK));
             nextRead = SystemClock.elapsedRealtime() + 5_000;
+        }
+        if (!first && availability == 0) {
+            // 1.4.5 (dalla SWI133 0.6.4, revisione): elenco delle proprietà non ancora letto al collegamento: si riprova a ogni giro
+            boolean has = props.has(CarProps.VEHICLE_LOCK);
+            if (has) {
+                synchronized (LOCK) {
+                    poll = true;
+                }
+            }
+            noteAvailability(has, props.listKnown(), false);
         }
         boolean fallback;
         long now = SystemClock.elapsedRealtime();
@@ -98,6 +118,17 @@ public final class DoorLock {
             nextRead = now + 5_000;
             onValue(props.getIntAreaQuiet(CarProps.VEHICLE_LOCK, CarProps.AREA_VEHICLE_LOCK));
         }
+    }
+
+    /** 1.4.5 (dalla SWI133 0.6.4): «non disponibile» solo se l'elenco delle proprietà è stato letto davvero; altrimenti si riprova. */
+    private static void noteAvailability(boolean has, boolean listKnown, boolean live) {
+        int a = has ? 1 : listKnown ? -1 : 0;
+        if (a == availability && availabilityLogged) return;   // una riga per cambio, niente ripetizioni ogni 2 s
+        availabilityLogged = true;
+        availability = a;
+        Diag.put("porte.stato", a > 0 ? "disponibile · 0x11403800 area 0x01000000 · " + (live ? "eventi" : "lettura nel ciclo veicolo (2 s)")
+                : a < 0 ? "non disponibile · 0x11403800 non esposta: blocco e sblocco nascosto"
+                : "elenco delle proprietà non ancora letto: si riprova");
     }
 
     static void onValue(int raw) {

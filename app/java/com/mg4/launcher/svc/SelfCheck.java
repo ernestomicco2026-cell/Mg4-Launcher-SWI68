@@ -821,6 +821,7 @@ public final class SelfCheck {
                 String lock = Diag.value("auto.blocco");
                 set(it, OK, "click dei comandi " + (com.mg4.launcher.ui.Prefs.CLICK_OFF.equals(pr.clickStyle()) ? "spenti" : "moderni")
                         + " · blocco e sblocco " + pr.jingleStyle() + " · stato blocco " + DoorLock.state()
+                        + " · porte " + (DoorLock.availability() > 0 ? "lette (0x11403800)" : DoorLock.availability() < 0 ? "non disponibili: voce nascosta" : "non ancora lette")
                         + (lock == null || lock.isEmpty() ? "" : " · " + lock) + " · in chiamata e in marcia silenzio", "");
                 break;
             }

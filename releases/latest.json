@@ -1,7 +1,7 @@
 {
-  "version": "1.4.4",
-  "apk": "releases/MG4Launcher-1.4.4.apk",
-  "size": 3434108,
-  "notes": "Auto della home rifatta dal modello 3D, con i quattro cerchi e l'animazione di ricarica per ciascuno. Android Auto nel riquadro mappe tramite MG4 Link, attivabile in Impostazioni › Media e navigazione. Nuova sezione Suoni: click dei comandi e suono di blocco e sblocco, entrambi spenti di serie. Gesti più fluidi: pagine e tendina dall'alto seguono il dito. Profili automatici: ACC e TJA si applicano alla prima sosta in P; dai profili scelti a mano subito. Correzioni: retromarcia, tasto 360 e stabilità della home.",
-  "sha256": "6feb78a8071809090f5ac5373aaab977b368f9794971d6f543007afe29cbcc0e"
+  "version": "1.4.5",
+  "apk": "releases/MG4Launcher-1.4.5.apk",
+  "size": 3438204,
+  "sha256": "2bbca484d6a49a66d1d14e07763a61cf2a8188d8b00904d05d9aa2c536a12d32",
+  "notes": "Animazione di ricarica: il pacchetto in uso non viene più sostituito o cancellato durante la carica. Suoni: la voce Blocco e sblocco compare solo se l'auto legge lo stato delle porte."
 }

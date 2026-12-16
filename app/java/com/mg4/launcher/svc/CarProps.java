@@ -425,6 +425,11 @@ public final class CarProps {
         }
     }
 
+    /** 1.4.5 (dalla SWI133 0.6.4): true se l'elenco delle proprietà è stato letto e non è vuoto (un «manca» allora è vero). */
+    public synchronized boolean listKnown() {
+        return areasRead && !areas.isEmpty();
+    }
+
     /** True se la proprietà è nell'elenco dell'auto (letto una volta). */
     public synchronized boolean has(int prop) {
         try {

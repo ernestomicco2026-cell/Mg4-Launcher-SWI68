@@ -40,6 +40,10 @@ public final class ChargePack {
     private static volatile String state = "non controllato";
     private static volatile boolean busy;
     private static volatile boolean failed;
+    /** 1.4.5 (dalla SWI133 0.3.4): true mentre l'animazione mostra i fotogrammi: il pacchetto in uso non si sostituisce. */
+    public static volatile boolean inUse;
+    /** 1.4.5 (dalla SWI133 0.3.4): l'ultimo download ha scartato lo zip (sha256 o dimensione diversi): si riprova al prossimo controllo. */
+    private static volatile boolean retrySoon;
 
     private ChargePack() {}
 
@@ -139,6 +143,14 @@ public final class ChargePack {
                 removeOthers(c, color, wheel, have);
                 long last = sp.getLong("animControllo." + key, 0);
                 boolean due = force || last <= 0 || System.currentTimeMillis() - last >= CHECK_EVERY_MS;
+                if (have && due && inUse) {
+                    // 1.4.5 (dalla SWI133 0.3.4): l'animazione sta usando clip e fotogrammi: niente controllo né sostituzione adesso,
+                    // si riprova al prossimo avvio (animControllo non si aggiorna)
+                    state = "pacchetto " + name + " presente (controllo aggiornamento rimandato: animazione in corso)";
+                    failed = false;
+                    generation++;
+                    return;
+                }
                 if (have && (!due || !changed(c, color, wheel))) {
                     state = "pacchetto " + name + " presente";
                     failed = false;
@@ -149,9 +161,15 @@ public final class ChargePack {
                 }
                 if (!due) return;
                 sp.edit().putLong("animControllo." + key, System.currentTimeMillis()).apply();
+                retrySoon = false;
                 download(c, color, wheel, force);
+                // 1.4.5 (dalla SWI133 0.3.4): zip scartato (per esempio un .part rimasto da un download vecchio): si riprova al prossimo
+                // controllo invece di aspettare 12 ore
+                if (retrySoon) sp.edit().remove("animControllo." + key).apply();
                 if (complete(c, color, wheel)) {
-                    removeOthers(c, color, wheel, true);   // il ripiego Aero 17" non serve più
+                    // 1.4.5 (dalla SWI133 0.6.4, revisione): il ripiego Aero 17" si toglie solo se l'animazione non lo sta usando; altrimenti
+                    // al prossimo controllo (removeOthers all'inizio con il pacchetto del cerchio presente)
+                    if (!inUse) removeOthers(c, color, wheel, true);   // il ripiego Aero 17" non serve più
                     buildFrames(c, color, wheel);
                 }
                 generation++;
@@ -306,6 +324,7 @@ public final class ChargePack {
             if (!got.equals(sha) || size > 0 && part.length() != size) {
                 //noinspection ResultOfMethodCallIgnored
                 part.delete();   // la prossima volta si riscarica da zero
+                retrySoon = true;
                 throw new java.io.IOException("sha256 o dimensione diversi: file scartato");
             }
             File tmp = new File(root, pk + ".tmp");
@@ -320,9 +339,12 @@ public final class ChargePack {
             failed = !complete(c, color, wheel);
             state = failed ? "pacchetto " + name + " incompleto" : "pacchetto " + name + " presente (scaricato ora)";
         } catch (Exception e) {
-            failed = true;
+            // 1.4.5 (dalla SWI133 0.3.4): se c'era già un pacchetto completo (aggiornamento non riuscito) l'animazione continua con quello
+            boolean old = complete(c, color, wheel);
+            failed = !old;
             state = "pacchetto " + name + " · errore di download: " + e.getClass().getSimpleName()
-                    + (e.getMessage() == null ? "" : " " + e.getMessage()) + " (riprende la prossima volta)";
+                    + (e.getMessage() == null ? "" : " " + e.getMessage()) + " (riprende la prossima volta"
+                    + (old ? "; resta il pacchetto precedente)" : ")");
         }
         if (testFetch == null) NetGate.done(key);
         Diag.put("ricarica.pacchetto", state);

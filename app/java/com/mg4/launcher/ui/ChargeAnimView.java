@@ -217,6 +217,7 @@ public final class ChargeAnimView extends View {
         fresh = true;
         if (state != IDLE) {
             state = IDLE;
+            com.mg4.launcher.svc.ChargePack.inUse = state != IDLE;   // 1.4.5 (dalla SWI133 0.3.4): niente aggiornamento del pacchetto mentre gira
             finishAfterLoop = false;
             waitAfterLoop = false;
             writeLog();
@@ -306,6 +307,7 @@ public final class ChargeAnimView extends View {
     /** Fa partire una fase. Se i fotogrammi non sono ancora pronti li prepara (una volta sola) e poi parte. */
     private void play(int phase) {
         state = phase;
+        com.mg4.launcher.svc.ChargePack.inUse = state != IDLE;   // 1.4.5 (dalla SWI133 0.3.4): niente aggiornamento del pacchetto mentre gira
         writeLog();
         Source src = source;
         File clip = src == null ? null : src.clip(day, NAMES[phase]);
@@ -422,6 +424,7 @@ public final class ChargeAnimView extends View {
     /** Torna all'immagine ferma (dissolvenza 0,3 s) e libera i fotogrammi. */
     private void toPhoto() {
         state = IDLE;
+        com.mg4.launcher.svc.ChargePack.inUse = state != IDLE;   // 1.4.5 (dalla SWI133 0.3.4): niente aggiornamento del pacchetto mentre gira
         finishAfterLoop = false;
         gen++;
         writeLog();
@@ -463,6 +466,7 @@ public final class ChargeAnimView extends View {
         super.onDetachedFromWindow();
         afterTest = null;
         state = IDLE;
+        com.mg4.launcher.svc.ChargePack.inUse = state != IDLE;   // 1.4.5 (dalla SWI133 0.3.4): niente aggiornamento del pacchetto mentre gira
         release();
     }
 

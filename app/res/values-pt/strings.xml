@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Gestos mais fluidos: as páginas e o painel superior seguem o dedo.</string>
     <string name="news_v144_5" formatted="false">Perfis automáticos: ACC e TJA aplicam-se na primeira paragem em P; os perfis escolhidos à mão, de imediato.</string>
     <string name="news_v144_6" formatted="false">Correções: marcha-atrás, botão 360 e estabilidade do ecrã inicial.</string>
+    <string name="news_v145_1" formatted="false">Animação de carregamento: o pacote em uso já não é substituído nem apagado durante o carregamento.</string>
+    <string name="news_v145_2" formatted="false">Sons: a opção Fecho e abertura só aparece se o carro ler o estado das portas.</string>
 </resources>

@@ -63,7 +63,6 @@ public final class Theme {
         return new Theme(wouldBeDay(c, p));
     }
 
-    /** Tema che si applicherebbe adesso (per ricontrollare al ritorno nel launcher). */
     /**
      * 1.4.4 (punto 9, dalla SWI133 0.6.3 e SWI132 0.6.4): icona dell'app per il tema (regola di Ernesto per tutte le app
      * MG4): chiara di giorno, scura di notte. android:icon nel manifest resta la scura; la chiara si trova anche con il
@@ -73,6 +72,7 @@ public final class Theme {
         return day ? com.mg4.launcher.R.drawable.ic_launcher_giorno : com.mg4.launcher.R.drawable.ic_launcher;
     }
 
+    /** Tema che si applicherebbe adesso (per ricontrollare al ritorno nel launcher). */
     public static boolean wouldBeDay(Context c, Prefs p) {
         String mode = p.themeMode();
         if (Prefs.THEME_DAY.equals(mode)) return true;

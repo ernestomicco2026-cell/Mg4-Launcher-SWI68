@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Płynniejsze gesty: strony i górny panel podążają za palcem.</string>
     <string name="news_v144_5" formatted="false">Profile automatyczne: ACC i TJA są ustawiane przy pierwszym postoju w P; profile wybrane ręcznie od razu.</string>
     <string name="news_v144_6" formatted="false">Poprawki: bieg wsteczny, przycisk 360 i stabilność ekranu głównego.</string>
+    <string name="news_v145_1" formatted="false">Animacja ładowania: używany pakiet nie jest już zastępowany ani usuwany podczas ładowania.</string>
+    <string name="news_v145_2" formatted="false">Dźwięki: opcja Blokada i otwieranie pojawia się tylko, gdy auto odczytuje stan drzwi.</string>
 </resources>

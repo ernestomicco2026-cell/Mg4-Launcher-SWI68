@@ -1097,4 +1097,6 @@
     <string name="news_v144_4" formatted="false">Daha akıcı hareketler: sayfalar ve üst panel parmağı izler.</string>
     <string name="news_v144_5" formatted="false">Otomatik profiller: ACC ve TJA P\'deki ilk duruşta uygulanır; elle seçilen profillerde hemen.</string>
     <string name="news_v144_6" formatted="false">Düzeltmeler: geri vites, 360 düğmesi ve ana ekran kararlılığı.</string>
+    <string name="news_v145_1" formatted="false">Şarj animasyonu: kullanılan paket şarj sırasında artık değiştirilmiyor veya silinmiyor.</string>
+    <string name="news_v145_2" formatted="false">Sesler: Kilitleme ve açma seçeneği yalnızca araç kapı durumunu okuyorsa görünür.</string>
 </resources>
