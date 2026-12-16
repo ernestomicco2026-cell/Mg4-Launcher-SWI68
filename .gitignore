@@ -12,3 +12,5 @@ tools/*token*
 # 1.0.4: APK di MG4 Store da includere nel launcher (non va nel repository)
 tools/*.apk
 tools/log-relay.txt
+# chiave di firma: sta solo nell'Occorrente, mai nel repository
+keys/platform.p12

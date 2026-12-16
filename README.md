@@ -1186,7 +1186,7 @@ Prima di compilare metti in `tools/` i due file non inclusi nel repository:
 - `android.jar` (API 28) da [Sable/android-platforms](https://github.com/Sable/android-platforms);
 - `d8.jar`: è `lib/jadx-1.5.1-all.jar` di [jadx 1.5.1](https://github.com/skylot/jadx/releases/tag/v1.5.1), rinominato.
 
-`keys/platform.p12` è la chiave platform **pubblica** di test AOSP (password `android`).
+`keys/platform.p12` è la chiave platform **pubblica** di test AOSP (password `android`). Non è inclusa nel repository: va messa in `keys/` prima di compilare.
 
 **Pubblicare una nuova versione:** aumenta `VERSION_CODE` e `VERSION_NAME` in `version.properties`, compila,
 copia l'APK in `releases/`, aggiorna `releases/latest.json` (versione, nome del file e dimensione) e le Versioni
@@ -2158,7 +2158,7 @@ Before building, put the two files not included in the repository into `tools/`:
 - `android.jar` (API 28) from [Sable/android-platforms](https://github.com/Sable/android-platforms);
 - `d8.jar`: it is `lib/jadx-1.5.1-all.jar` from [jadx 1.5.1](https://github.com/skylot/jadx/releases/tag/v1.5.1), renamed.
 
-`keys/platform.p12` is the **public** AOSP test platform key (password `android`).
+`keys/platform.p12` is the **public** AOSP test platform key (password `android`). It is not included in the repository: put it in `keys/` before building.
 
 **Publishing a new version:** bump `VERSION_CODE` and `VERSION_NAME` in `version.properties`, build,
 copy the APK to `releases/`, update `releases/latest.json` (version, file name and size) and the changelog above,
