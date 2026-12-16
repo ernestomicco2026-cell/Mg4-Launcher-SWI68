@@ -187,7 +187,7 @@ public final class TopSwipe {
             final boolean[] started = {false};
             final int[] zone = {0};
             final android.view.VelocityTracker[] vt = {null};
-            final float startAt = 12 * d;   // 1.3.0: dopo 12 dp la tendina segue il dito
+            final float startAt = 4 * d;    // 1.3.0: dopo 12 dp; ora 4 dp: la tendina parte appena il dito si muove
             final float flickMin = 6 * d;   // 1.4.1: scorrimento breve ma veloce
             v.setOnTouchListener((view, e) -> {
                 if (vt[0] == null) vt[0] = android.view.VelocityTracker.obtain();
@@ -266,6 +266,10 @@ public final class TopSwipe {
             owner = svc;
             stripH = h;
             recheckGen++;
+            // tendina già pronta (viste misurate) per il prossimo gesto; sulla home con calma per non pesare sull'avvio
+            MAIN.postDelayed(() -> {
+                if (strip == v && owner == svc) com.mg4.launcher.ui.TopPanel.prepare(svc);
+            }, home ? 2500 : 700);
             log("attiva");
         } catch (Throwable e) {
             log("striscia non aggiunta: " + e.getClass().getSimpleName());
@@ -279,6 +283,7 @@ public final class TopSwipe {
     }
 
     private static void hide(String why) {
+        com.mg4.launcher.ui.TopPanel.cancelPrepared();
         if (strip != null && owner != null) {
             try {
                 ((WindowManager) owner.getSystemService(Context.WINDOW_SERVICE)).removeView(strip);

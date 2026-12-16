@@ -59,9 +59,10 @@ public final class TopPanel {
     private static final long ANIM_MS = 250;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    private static FrameLayout root;
-    private static LinearLayout panel;
-    private static AccessibilityService owner;
+    private static FrameLayout root, preparedRoot;
+    private static LinearLayout panel, preparedPanel;
+    private static AccessibilityService owner, preparedOwner;
+    private static String preparedKey;
     private static Theme theme;
     private static boolean closing, dragging;
     private static ValueAnimator anim;
@@ -84,23 +85,55 @@ public final class TopPanel {
     /** Apertura completa (animata). */
     public static void open(AccessibilityService svc) {
         if (root != null) return;
-        if (!build(svc)) return;
+        if (!attach(svc)) return;
         Diag.put("tendina.stato", "aperta");
-        panel.post(() -> animateTo(0, null));
+        animateTo(0, null);
     }
 
     /** 1.3.0: il dito ha iniziato a scendere dal bordo alto: la tendina segue il dito. */
     public static void beginDrag(AccessibilityService svc) {
         if (root != null) return;
-        if (!build(svc)) return;
+        if (!attach(svc)) return;
         dragging = true;
+    }
+
+    /**
+     * Prepara la tendina (viste create e misurate, finestra non ancora aggiunta) prima del gesto: così all'inizio del
+     * trascinamento non si perde un fotogramma a costruirla e l'altezza è già nota per seguirli.
+     */
+    public static void prepare(AccessibilityService svc) {
+        if (root != null) return;
+        try {
+            Context c = svc.getApplicationContext();
+            Prefs p = new Prefs(c);
+            String key = stateKey(c, p, Theme.current(c, p));
+            if (preparedRoot != null) {
+                if (preparedOwner == svc && key.equals(preparedKey)) return;
+                cancelPrepared();
+            }
+            if (!create(svc)) return;
+            readAll(c);
+        } catch (Throwable e) {
+            cancelPrepared();
+            Diag.put("tendina.stato", "non preparata: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** Scarta la tendina preparata se il gesto non è partito (tocco semplice). */
+    public static void cancelPrepared() {
+        if (root != null || preparedRoot == null) return;
+        if (panel == preparedPanel) panel = null;
+        preparedRoot = null;
+        preparedPanel = null;
+        preparedOwner = null;
+        preparedKey = null;
     }
 
     /** Spostamento del dito dall'inizio del gesto (px, verso il basso positivo). */
     public static void dragTo(float dy) {
         if (root == null || !dragging || panel.getHeight() == 0) return;
         float h = panel.getHeight();
-        setOffset(Math.min(0, -h + dy));
+        setOffset(SwipeLogic.clamp(-h + dy, -h, 0f));
     }
 
     /** Dito sollevato: si apre se è scesa almeno di un quinto (1.4.1; prima un terzo) o il dito andava giù in fretta, altrimenti si richiude. */
@@ -108,25 +141,29 @@ public final class TopPanel {
         if (root == null || !dragging) return;
         dragging = false;
         float h = Math.max(1, panel.getHeight());
-        float shown = 1 + panel.getTranslationY() / h;
+        float shown = SwipeLogic.clamp(1 + panel.getTranslationY() / h, 0f, 1f);
+        float fling = Ui.dp(owner != null ? owner : panel.getContext(), SwipeLogic.FLING_DP);
         // 1.4.1 (punto 5): basta un quinto della tendina o un dito che scende un po' veloce (prima un terzo / 800)
-        if (shown > 0.2f || velocityY > 500) {
+        if (SwipeLogic.sheetOpen(shown, velocityY, true, fling)) {
             Diag.put("tendina.stato", "aperta (trascinata)");
             animateTo(0, null);
         } else {
-            Diag.put("tendina.gesto", "non aperta: trascinata poco (" + Math.round(Math.max(0, shown) * 100) + "% della tendina, "
+            Diag.put("tendina.gesto", "non aperta: trascinata poco (" + Math.round(shown * 100) + "% della tendina, "
                     + Math.round(velocityY) + " px/s)");
             close("trascinata poco");
         }
     }
 
-    private static boolean build(AccessibilityService svc) {
+    /** Crea le viste, le misura e le lascia pronte ma non ancora in finestra. */
+    private static boolean create(AccessibilityService svc) {
         Context c = svc.getApplicationContext();
         SysSettings.start(c);
         Prefs p = new Prefs(c);
         Theme t = Theme.current(c, p);
         theme = t;
+        preparedKey = stateKey(c, p, t);
         closing = false;
+        dragging = false;
         FrameLayout r = new FrameLayout(svc);
         r.setBackgroundColor(t.day ? 0x66000000 : 0x99000000);
         r.getBackground().setAlpha(0);
@@ -149,8 +186,47 @@ public final class TopPanel {
         addBrightness(svc, pn, t);
         addTiles(svc, pn, t, p);
         addHandle(svc, pn, t);
-        swipeUpToClose(svc, pn);
         r.addView(pn, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+        // se durante il trascinamento arrivano i dati e il pannello cresce in altezza, il bordo inferiore resta al dito
+        pn.addOnLayoutChangeListener((v, l, tp, rr, bb, ol, ot, or, ob) -> {
+            if (dragging && panel == v && ob - ot > 0 && bb - tp > ob - ot)
+                v.setTranslationY(v.getTranslationY() - ((bb - tp) - (ob - ot)));
+        });
+        panel = pn;
+        preparedRoot = r;
+        preparedPanel = pn;
+        preparedOwner = svc;
+        measureRoot(r, pn, svc);
+        return true;
+    }
+
+    private static void measureRoot(FrameLayout r, LinearLayout pn, AccessibilityService svc) {
+        int w = svc.getResources().getDisplayMetrics().widthPixels;
+        int hgt = svc.getResources().getDisplayMetrics().heightPixels;
+        r.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(hgt, View.MeasureSpec.EXACTLY));
+        r.layout(0, 0, w, hgt);
+        pn.setTranslationY(-Math.max(1, pn.getHeight()));
+    }
+
+    /** Aggiunge in finestra la tendina preparata (o la costruisce se il gesto è partito senza preparazione). */
+    private static boolean attach(AccessibilityService svc) {
+        if (preparedRoot != null && preparedOwner == svc) {
+            Context c = svc.getApplicationContext();
+            Prefs p = new Prefs(c);
+            if (!stateKey(c, p, Theme.current(c, p)).equals(preparedKey)) cancelPrepared();
+        }
+        if (preparedRoot == null || preparedOwner != svc) {
+            cancelPrepared();
+            if (!create(svc)) return false;
+        }
+        FrameLayout r = preparedRoot;
+        LinearLayout pn = preparedPanel;
+        preparedRoot = null;
+        preparedPanel = null;
+        preparedOwner = null;
+        dragging = false;
+        measureRoot(r, pn, svc);
         // 1.3.4 (issue #57): FLAG_NOT_FOCUSABLE. Quando il fuoco passava alla tendina Android ricalcolava le barre e
         // rimostrava per un attimo il dock SAIC prima che arrivasse la richiesta di schermo intero. Senza fuoco l'app
         // davanti resta quella con il fuoco e le sue barre non cambiano. La finestra copre tutto lo schermo, quindi
@@ -168,19 +244,23 @@ public final class TopPanel {
             ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).addView(r, lp);
         } catch (Throwable e) {
             Diag.put("tendina.stato", "non aperta: " + e.getClass().getSimpleName());
+            if (panel == pn) panel = null;
             return false;
         }
         root = r;
         panel = pn;
         owner = svc;
-        pn.setTranslationY(-Ui.dp(svc, 720));   // fuori dallo schermo finché non si conosce l'altezza
-        pn.addOnLayoutChangeListener((v, l, tp, rr, b, ol, ot, or, ob) -> {
-            if (ob - ot == 0 && b - tp > 0 && !dragging && anim == null) setOffset(-(b - tp));
-        });
+        pn.setTranslationY(-Math.max(1, pn.getHeight()));
         tick.run();
-        readAll(c);
+        readAll(svc.getApplicationContext());
         SystemPanels.afterOpen(svc);
         return true;
+    }
+
+    /** Stato che rende valida la tendina preparata: tema, scala, lingua e riquadri scelti. */
+    private static String stateKey(Context c, Prefs p, Theme t) {
+        return t.day + "|" + t.bg + "|" + t.panel + "|" + t.text + "|" + t.sub + "|" + t.track + "|" + t.chip + "|"
+                + Ui.K + "|" + L.locale() + "|" + p.panelTiles();
     }
 
     private static void setOffset(float y) {
@@ -193,7 +273,6 @@ public final class TopPanel {
 
     private static void animateTo(float target, Runnable end) {
         if (panel == null) return;
-        if (anim != null) anim.cancel();
         ValueAnimator a = ValueAnimator.ofFloat(panel.getTranslationY(), target);
         a.setDuration(ANIM_MS);
         a.setInterpolator(new DecelerateInterpolator());
@@ -212,8 +291,22 @@ public final class TopPanel {
                 if (!cancelled && end != null) end.run();
             }
         });
+        ValueAnimator old = anim;
         anim = a;
+        if (old != null) old.cancel();
         a.start();
+    }
+
+    /** Ferma l'animazione lasciando la tendina dov'è: il dito può riprenderla. */
+    private static void stopAnim() {
+        ValueAnimator a = anim;
+        anim = null;
+        if (a != null) a.cancel();
+        if (closing) {
+            closing = false;
+            tick.run();
+            Diag.put("tendina.stato", "aperta (chiusura interrotta)");
+        }
     }
 
     // ---- intestazione --------------------------------------------------------------------------------------
@@ -516,62 +609,115 @@ public final class TopPanel {
     }
 
     /**
-     * Pannello che, quando il dito va verso l'alto di qualche dp (anche partendo da un riquadro), prende il gesto per
-     * chiudere la tendina seguendo il dito. La barra della luminosità lo impedisce mentre la si trascina.
+     * Pannello che, quando il dito va in verticale oltre lo slop (anche partendo da un riquadro), prende il gesto e
+     * segue il dito 1:1 per chiudere la tendina; se un'animazione è in corso il dito la interrompe e la riprende.
+     * La barra della luminosità lo impedisce mentre la si trascina.
      */
     static final class PanelLayout extends LinearLayout {
-        private float downY = Float.NaN;
         private final int slop;
+        private float downY = Float.NaN, downX = Float.NaN;
+        private float dragBase, anchorY;
+        private boolean panelDrag;
+        private android.view.VelocityTracker vt;
 
         PanelLayout(Context c) {
             super(c);
             setOrientation(VERTICAL);
-            slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop() * 2;
+            slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop();
+        }
+
+        @Override
+        public boolean dispatchTouchEvent(MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) {
+                if (vt != null) vt.recycle();
+                vt = android.view.VelocityTracker.obtain();
+                downY = e.getRawY();
+                downX = e.getRawX();
+                panelDrag = false;
+            }
+            if (vt != null) vt.addMovement(e);
+            boolean r = super.dispatchTouchEvent(e);
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                if (vt != null) {
+                    vt.recycle();
+                    vt = null;
+                }
+                downY = downX = Float.NaN;
+                panelDrag = false;
+            }
+            return r;
         }
 
         @Override
         public boolean onInterceptTouchEvent(MotionEvent e) {
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    downY = e.getRawY();
-                    return false;
-                case MotionEvent.ACTION_MOVE:
-                    return !Float.isNaN(downY) && e.getRawY() - downY < -slop;
-                default:
-                    downY = Float.NaN;
-                    return false;
-            }
+            if (e.getActionMasked() == MotionEvent.ACTION_MOVE) return panelDrag || startDrag(e);
+            return false;
         }
-    }
 
-    /** Scorrendo verso l'alto sul pannello la tendina si chiude seguendo il dito. */
-    private static void swipeUpToClose(Context c, LinearLayout pn) {
-        final float[] start = {Float.NaN};
-        final float need = Ui.dp(c, 24);
-        pn.setOnTouchListener((v, e) -> {
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    start[0] = e.getRawY();
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    // gesto preso a metà da un riquadro (onInterceptTouchEvent): si parte dal punto in cui il dito è sceso
-                    if (Float.isNaN(start[0]) && v instanceof PanelLayout) start[0] = ((PanelLayout) v).downY;
-                    if (!Float.isNaN(start[0])) {
-                        float dy = e.getRawY() - start[0];
-                        if (dy < -need) setOffset(Math.min(0, dy + need));
-                    }
+                    if (!panelDrag && !startDrag(e)) return true;
+                    moveDrag(e);
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
-                    float dy = Float.isNaN(start[0]) ? 0 : e.getRawY() - start[0];
-                    start[0] = Float.NaN;
-                    if (dy < -Ui.dp(c, 60)) close("scorrimento verso l'alto");
-                    else animateTo(0, null);
+                    if (panelDrag) endDrag(e.getActionMasked() == MotionEvent.ACTION_CANCEL);
+                    panelDrag = false;
                     return true;
                 default:
                     return true;
             }
-        });
+        }
+
+        /**
+         * Fa partire il trascinamento se il dito è andato in verticale oltre lo slop. Da ferma la tendina si chiude
+         * solo verso l'alto; durante un'animazione (apertura o chiusura) la si può riprendere in entrambi i versi.
+         */
+        private boolean startDrag(MotionEvent e) {
+            if (Float.isNaN(downY) || root == null || panel == null) return false;
+            float dy = e.getRawY() - downY;
+            float dx = e.getRawX() - downX;
+            if (Math.abs(dy) <= slop || Math.abs(dy) <= Math.abs(dx)) return false;
+            boolean moving = anim != null && anim.isRunning();
+            if (!moving && dy >= 0) return false;
+            if (moving) {
+                stopAnim();
+                dragBase = panel.getTranslationY();
+                anchorY = e.getRawY();
+                setOffset(SwipeLogic.clamp(dragBase, -panel.getHeight(), 0f));
+            } else {
+                dragBase = panel.getTranslationY();
+                anchorY = downY;
+                setOffset(SwipeLogic.clamp(dragBase + dy, -panel.getHeight(), 0f));
+            }
+            panelDrag = true;
+            return true;
+        }
+
+        private void moveDrag(MotionEvent e) {
+            if (panel == null || panel.getHeight() == 0) return;
+            float h = panel.getHeight();
+            setOffset(SwipeLogic.clamp(dragBase + (e.getRawY() - anchorY), -h, 0f));
+        }
+
+        private void endDrag(boolean cancel) {
+            if (panel == null) return;
+            float vy = 0;
+            if (!cancel && vt != null) {
+                vt.computeCurrentVelocity(1000);
+                vy = vt.getYVelocity();
+            }
+            float h = Math.max(1, panel.getHeight());
+            float shown = SwipeLogic.clamp(1 + panel.getTranslationY() / h, 0f, 1f);
+            float fling = Ui.dp(getContext(), SwipeLogic.FLING_DP);
+            if (SwipeLogic.sheetOpen(shown, vy, false, fling)) animateTo(0, null);
+            else close("scorrimento verso l'alto");
+        }
     }
 
     // ---- letture -------------------------------------------------------------------------------------------
@@ -642,7 +788,7 @@ public final class TopPanel {
     }
 
     private static void apply(Context c, int bright, Map<String, Object[]> st, float out) {
-        if (root == null || panel == null) return;
+        if (panel == null || (root == null && preparedRoot == null)) return;
         View br = panel.findViewWithTag("luminosita");
         if (br != null) {
             if (bright >= 0 && !brightDead) {
@@ -913,7 +1059,11 @@ public final class TopPanel {
     public static void close(String why) {
         FrameLayout r = root;
         AccessibilityService svc = owner;
-        if (r == null || closing) return;
+        if (r == null) {
+            cancelPrepared();
+            return;
+        }
+        if (closing) return;
         closing = true;
         dragging = false;
         MAIN.removeCallbacks(tick);
@@ -926,10 +1076,20 @@ public final class TopPanel {
                 }
             }
             if (root == r) {
+                LinearLayout pn = panel;
                 root = null;
-                panel = null;
                 owner = null;
                 closing = false;
+                // riusa lo stesso pannello per il prossimo gesto: niente viste da ricostruire dopo la chiusura
+                if (svc != null && pn != null) {
+                    pn.setTranslationY(-Math.max(1, pn.getHeight()));
+                    r.getBackground().setAlpha(0);
+                    preparedRoot = r;
+                    preparedPanel = pn;
+                    preparedOwner = svc;
+                } else {
+                    panel = null;
+                }
             }
         };
         if (panel != null && panel.getHeight() > 0) animateTo(-panel.getHeight(), () -> {
