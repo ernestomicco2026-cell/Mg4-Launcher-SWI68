@@ -1,8 +1,9 @@
 {
   "avvisi": [
     {
-      "id": "2026-12-sicurezza-1.4.2",
+      "id": "2026-12-aggiornamento-2.0.0",
       "versioni": [
+        "0.1.0",
         "0.2.0",
         "0.3.0",
         "0.3.1",
@@ -56,18 +57,23 @@
         "1.3.8",
         "1.3.9",
         "1.4.0",
-        "1.4.1"
+        "1.4.1",
+        "1.4.2",
+        "1.4.3",
+        "1.4.4",
+        "1.4.5",
+        "1.4.6"
       ],
       "importante": true,
       "testo": {
-        "it": "Aggiornamento di sicurezza disponibile. La nuova versione di MG4 Launcher corregge un errore che può compromettere il corretto utilizzo del sistema. Si consiglia di installarla il prima possibile.",
-        "en": "Security update available. The new version of MG4 Launcher fixes an error that may compromise the correct use of the system. Installing it as soon as possible is recommended.",
-        "es": "Actualización de seguridad disponible. La nueva versión de MG4 Launcher corrige un error que puede comprometer el uso correcto del sistema. Se recomienda instalarla lo antes posible.",
-        "de": "Sicherheitsupdate verfügbar. Die neue Version von MG4 Launcher behebt einen Fehler, der die korrekte Nutzung des Systems beeinträchtigen kann. Es wird empfohlen, sie so bald wie möglich zu installieren.",
-        "fr": "Mise à jour de sécurité disponible. La nouvelle version de MG4 Launcher corrige une erreur pouvant compromettre la bonne utilisation du système. Il est recommandé de l'installer dès que possible.",
-        "pl": "Dostępna aktualizacja zabezpieczeń. Nowa wersja MG4 Launcher usuwa błąd, który może utrudniać prawidłowe korzystanie z systemu. Zalecamy jak najszybszą instalację.",
-        "tr": "Güvenlik güncellemesi mevcut. MG4 Launcher'ın yeni sürümü, sistemin doğru kullanımını etkileyebilecek bir hatayı düzeltir. En kısa sürede yüklenmesi önerilir.",
-        "pt": "Atualização de segurança disponível. A nova versão do MG4 Launcher corrige um erro que pode comprometer a utilização correta do sistema. Recomenda-se instalá-la o mais rapidamente possível."
+        "it": "Aggiornamento importante di MG4 Launcher. La nuova versione migliora la sicurezza all'accensione, anche con la retromarcia inserita, e sostituisce alcune parti di codice per rispettare le licenze. Si consiglia di installarla il prima possibile, ad auto ferma. Le versioni precedenti non vanno più usate né condivise.",
+        "en": "Important MG4 Launcher update. The new version improves safety at start-up, including when reverse is already engaged, and replaces some parts of the code to comply with licences. Please install it as soon as possible, with the car parked. Previous versions should no longer be used or shared.",
+        "es": "Actualización importante de MG4 Launcher. La nueva versión mejora la seguridad al encender el coche, también con la marcha atrás engranada, y sustituye algunas partes del código para respetar las licencias. Se recomienda instalarla lo antes posible, con el coche parado. Las versiones anteriores ya no deben usarse ni compartirse.",
+        "de": "Wichtiges Update für MG4 Launcher. Die neue Version verbessert die Sicherheit beim Einschalten, auch bei bereits eingelegtem Rückwärtsgang, und ersetzt einige Teile des Codes, um die Lizenzen einzuhalten. Es wird empfohlen, sie so bald wie möglich bei stehendem Fahrzeug zu installieren. Frühere Versionen sollten nicht mehr verwendet oder weitergegeben werden.",
+        "fr": "Mise à jour importante de MG4 Launcher. La nouvelle version améliore la sécurité au démarrage, même avec la marche arrière déjà engagée, et remplace certaines parties du code afin de respecter les licences. Il est recommandé de l'installer dès que possible, voiture à l'arrêt. Les versions précédentes ne doivent plus être utilisées ni partagées.",
+        "pl": "Ważna aktualizacja MG4 Launcher. Nowa wersja poprawia bezpieczeństwo przy uruchamianiu, także z włączonym biegiem wstecznym, i zastępuje niektóre fragmenty kodu, aby zachować zgodność z licencjami. Zalecamy jak najszybszą instalację na postoju. Poprzednich wersji nie należy już używać ani udostępniać.",
+        "tr": "Önemli MG4 Launcher güncellemesi. Yeni sürüm, geri vites takılıyken de dahil olmak üzere araç açılırken güvenliği artırır ve lisanslara uymak için kodun bazı bölümlerini değiştirir. Araç dururken en kısa sürede yüklenmesi önerilir. Önceki sürümler artık kullanılmamalı ve paylaşılmamalıdır.",
+        "pt": "Atualização importante do MG4 Launcher. A nova versão melhora a segurança ao ligar o carro, também com a marcha-atrás engatada, e substitui algumas partes do código para respeitar as licenças. Recomenda-se instalá-la o mais rapidamente possível, com o carro parado. As versões anteriores já não devem ser usadas nem partilhadas."
       },
       "pulsante": "aggiorna"
     }
