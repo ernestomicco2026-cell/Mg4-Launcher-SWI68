@@ -241,6 +241,10 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Crediti e licenza / Credits and license
 
+**IT:** MG4 Launcher è software libero: dalla versione 2.0.0 il codice è pubblicato con licenza [GNU GPL-3.0](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 Ernesto Micco e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
+
+**EN:** MG4 Launcher is free software: from version 2.0.0 on, the code is released under the [GNU GPL-3.0](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 Ernesto Micco and the authors of the contributions. The license does not cover third-party trademarks, logos and materials (MG, SAIC, radio stations), which belong to their owners, nor the MG4 Store bundled in the APK, which is a separate program.
+
 **IT:** Le versioni dalla 0.9.6 alla 1.4.5 contengono una schermata di avvio e un salvavita dei crash derivati da [MG4Dash](https://github.com/Skittle6938/MG4Dash) di Skittle6938, pubblicato con licenza GPL-3.0, e modificati. Quelle versioni sono coperte dalla stessa licenza: il testo è in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), i dettagli in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), i sorgenti nella cronologia di questo repository. Dalla 2.0.0 quel codice non c'è più.
 
 **EN:** Versions 0.9.6 to 1.4.5 include a start-up screen and a crash safeguard derived from [MG4Dash](https://github.com/Skittle6938/MG4Dash) by Skittle6938, released under the GPL-3.0, with changes. Those versions are covered by the same license: the text is in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), the details in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), the source code in the history of this repository. From 2.0.0 on, that code is no longer included.
