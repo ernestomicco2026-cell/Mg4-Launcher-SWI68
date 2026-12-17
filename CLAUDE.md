@@ -4,6 +4,11 @@
 - Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.
 - Se manca qualcosa (un file, un APK da analizzare, uno strumento), fermarsi e chiedere a Ernesto. Non inventare.
 
+## Codice di altri
+- Mai usare, copiare o tradurre codice di MG4Dash (Skittle6938, GPL-3.0), nemmeno per confronto. Dalla 1.4.6 il
+  launcher non contiene più la schermata di avvio (BootSplashActivity) né il salvavita (CrashGuard) che ne derivavano.
+  Crediti e cartella `licenses/` restano.
+
 ## Git e GitHub
 - Niente va su GitHub (codice, APK, README, `releases/latest.json`) senza l'ok esplicito di Ernesto.
   Prima si consegna l'APK da provare, poi, solo dopo l'ok, si fa commit e push.
@@ -61,7 +66,8 @@
 - Prove automatiche (dalla 1.4.2):
   - `python3 -m unittest discover tests`: compila con javac le classi senza Android (RetroLogic, CameraGuardLogic,
     FestiveCalendar, TileMeasure; dalla 1.4.4 anche IgnitionCycle, ProfileAccLogic, AaTileLogic, ChargePackLogic,
-    TextureRule, SwipeLogic, SoundSynth, DoorLockLogic) e le prova; ogni prova deve stampare «TUTTE OK»;
+    TextureRule, SwipeLogic, SoundSynth, DoorLockLogic; dalla 1.4.6 HomeRule e ViteBrevi, più il controllo che nel
+    manifest ci sia una sola home e non attiva prima dello sblocco) e le prova; ogni prova deve stampare «TUTTE OK»;
   - banco Robolectric (fuori dal repository, nell'Occorrente `strumenti/banco-<versione>.zip`): prove delle parti Android
     e schermate simulate della home e delle impostazioni.
 - Testi: le voci nuove vanno in `tools/i18n_new.py` (8 lingue), poi `python3 tools/i18n.py` e `python3 tools/check_i18n.py`

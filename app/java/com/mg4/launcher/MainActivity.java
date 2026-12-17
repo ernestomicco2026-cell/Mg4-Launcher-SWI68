@@ -189,7 +189,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.BootAccessibility.ensureEnabled(getApplicationContext());
             com.mg4.launcher.svc.HomeLock.apply(getApplicationContext(), "avvio launcher");
         }, "mg4-home").start();
-        com.mg4.launcher.svc.CrashGuard.install(this);
+        com.mg4.launcher.svc.Salvavita.avvia(this);
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
         // 1.0.9: telecamera 360 originale davvero attiva (riaccesa se un'altra app l'aveva spenta e MG4 360 non c'è)
         com.mg4.launcher.svc.OrigCamera.ensureAsync(this, "avvio del launcher");
@@ -197,7 +197,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.CarColorShare.publish(this, com.mg4.launcher.ui.Prefs.CAR_COLORS[prefs.carColorIndex()]);
         com.mg4.launcher.svc.CarColorShare.publishWheel(this, com.mg4.launcher.ui.CarView.WHEEL_KEYS[prefs.wheelIndex()]);   // 1.4.4
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
-        root.postDelayed(() -> com.mg4.launcher.svc.CrashGuard.reset(getApplicationContext()), 10 * 60_000L);
+        root.postDelayed(() -> com.mg4.launcher.svc.Salvavita.riparti(getApplicationContext()), 10 * 60_000L);
 
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -533,6 +533,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.4.6":
+                return new int[]{R.string.news_v146_1, R.string.news_v146_2, R.string.news_v146_3};
             case "1.4.5":
                 return new int[]{R.string.news_v145_1, R.string.news_v145_2};
             case "1.4.4":

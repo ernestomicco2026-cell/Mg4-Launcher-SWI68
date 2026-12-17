@@ -1099,4 +1099,7 @@
     <string name="news_v144_6" formatted="false">Düzeltmeler: geri vites, 360 düğmesi ve ana ekran kararlılığı.</string>
     <string name="news_v145_1" formatted="false">Şarj animasyonu: kullanılan paket şarj sırasında artık değiştirilmiyor veya silinmiyor.</string>
     <string name="news_v145_2" formatted="false">Sesler: Kilitleme ve açma seçeneği yalnızca araç kapı durumunu okuyorsa görünür.</string>
+    <string name="news_v146_1" formatted="false">Kendi başlangıç ekranı olan başka bir başlatıcı da yüklüyken başlangıçta oluşabilecek bir donma düzeltildi.</string>
+    <string name="news_v146_2" formatted="false">Ana ekran olarak başka bir başlatıcı seçerseniz seçiminize uyulur. MG4 Launcher\'a dönmek için: Ayarlar › Sistem › Varsayılan ana ekran olarak kullan.</string>
+    <string name="news_v146_3" formatted="false">Başlatıcının art arda kapanmasına karşı koruma iyileştirildi.</string>
 </resources>

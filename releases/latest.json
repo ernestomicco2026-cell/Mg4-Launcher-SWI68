@@ -1,7 +1,7 @@
 {
-  "version": "1.4.5",
-  "apk": "releases/MG4Launcher-1.4.5.apk",
-  "size": 3438204,
-  "sha256": "2bbca484d6a49a66d1d14e07763a61cf2a8188d8b00904d05d9aa2c536a12d32",
-  "notes": "Animazione di ricarica: il pacchetto in uso non viene più sostituito o cancellato durante la carica. Suoni: la voce Blocco e sblocco compare solo se l'auto legge lo stato delle porte."
+  "version": "1.4.6",
+  "apk": "releases/MG4Launcher-1.4.6.apk",
+  "size": 3442300,
+  "notes": "Corretto un possibile blocco all'accensione quando è installato anche un altro launcher con una propria schermata di avvio. Se scegli un altro launcher come schermata principale, la scelta viene rispettata. Migliorata la protezione in caso di chiusure ripetute del launcher.",
+  "sha256": "4e721abf81deafd173928b3b7e0de362690ef83ad3fadb5b16fd016d463f5db1"
 }

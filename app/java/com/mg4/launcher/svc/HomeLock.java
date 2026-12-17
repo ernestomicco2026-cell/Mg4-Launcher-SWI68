@@ -12,12 +12,14 @@ import java.util.List;
 
 /**
  * Avvio sicuro (0.9.6 / 0.3.9 / 0.2.6): la home MG ha una priorità che le app installate non possono battere e il
- * firmware la apre per nome all'accensione. Come fa MG4Dash, si disattiva SOLO la sua schermata principale (il resto
+ * firmware la apre per nome all'accensione. Si disattiva SOLO la sua schermata principale (il resto
  * dell'app MG, con i suoi servizi, resta attivo): così è Android stesso ad aprire il nostro launcher all'accensione e
  * col tasto Home, senza inseguire la home MG.
  * <p>
  * La schermata MG torna attiva da sola: interruttore "home predefinita" spento, officina, apertura apposta della home
- * MG, "Disinstalla", 3 crash del launcher in 3 minuti ({@link CrashGuard}) e opzione "Avvio sicuro" spenta.
+ * MG, "Disinstalla", launcher che non resta aperto ({@link Salvavita}) e opzione "Avvio sicuro" spenta.
+ * 1.4.6: si spegne solo se Android ha la sua home di riserva ({@link #systemFallback}), che regge lo schermo nei primi
+ * secondi prima dello sblocco; e mai al posto di un altro launcher scelto dall'utente ({@link HomeRule}).
  * Firma platform: il permesso CHANGE_COMPONENT_ENABLED_STATE è concesso dalla firma.
  */
 public final class HomeLock {
@@ -86,10 +88,83 @@ public final class HomeLock {
             Diag.put("home.avvioSicuro", "non attivato: disinstallazione in corso (" + why + ")");
             return;
         }
-        boolean want = HomeMode.active(app) && option(app) && !CrashGuard.tripped(app);
+        boolean want = HomeMode.active(app) && option(app) && !Salvavita.sospeso(app);
+        // 1.4.6 (revisione): la home di riserva si controlla PRIMA della scelta dell'utente. Con un altro launcher scelto
+        // (di solito non attivo prima dello sblocco) e la home MG spenta da una versione vecchia, senza riserva lo schermo
+        // resterebbe sul logo: la home MG si riaccende comunque
+        if ((want || mgDisabled(app)) && !systemFallback(app)) {
+            release(app, "manca la home di riserva di Android");
+            Diag.put("home.avvioSicuro", "non attivato: manca la home di riserva di Android (" + why + ")");
+            if (HomeMode.active(app)) HomeDefault.ensure(app);
+            return;
+        }
+        String other = want ? HomeDefault.otherChoice(app) : null;
+        if (other != null) {   // l'utente usa un altro launcher: lo stato della home MG non si tocca
+            Diag.put("home.avvioSicuro", "lasciato com'è: home scelta dall'utente " + other + " (" + why + ")");
+            return;
+        }
         if (want) lock(app, why);
         else release(app, why);
         if (HomeMode.active(app)) HomeDefault.ensure(app);
+    }
+
+    /** 1.4.6: verifica.avvio scritta una volta per accensione (BOOT_COUNT). */
+    private static int verificaFatta = -1;
+
+    /**
+     * 1.4.6 (punto 2b): riga verifica.avvio a ogni accensione, dopo {@link #apply}. Nessun dato personale: solo stato
+     * della home MG, nome del pacchetto della home attuale e sì/no.
+     */
+    public static synchronized void verificaAvvio(Context c, String da) {
+        Context app = c.getApplicationContext();
+        int boot;
+        try {
+            boot = android.provider.Settings.Global.getInt(app.getContentResolver(), android.provider.Settings.Global.BOOT_COUNT, -1);
+        } catch (Throwable e) {
+            boot = -1;
+        }
+        if (boot >= 0 && boot == verificaFatta) return;
+        verificaFatta = boot;
+        try {
+            boolean riserva = systemFallback(app), mgOff = mgDisabled(app), sospeso = Salvavita.sospeso(app);
+            String other = HomeDefault.otherChoice(app);
+            String cur = HomeDefault.current(app);
+            boolean active = HomeMode.active(app);
+            HomeRule.Action a = HomeDefault.rule(app);
+            boolean dovrebbe = active && (a == HomeRule.Action.KEEP || a == HomeRule.Action.TAKE);
+            boolean ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, app.getPackageName().equals(cur));
+            Diag.put("verifica.avvio", (ok ? "✓" : "✗") + " home di riserva di Android " + (riserva ? "trovata" : "non trovata")
+                    + " · home MG " + (!mgExists(app) ? "assente" : mgOff ? "spenta" : "accesa")
+                    + " · home attuale " + (cur.isEmpty() ? "nessuna" : "android".equals(cur) ? "domanda di Android" : cur)
+                    + " · altro launcher scelto " + (other != null ? "sì" : "no")
+                    + " · salvavita sospeso " + (sospeso ? "sì" : "no")
+                    + (dovrebbe ? "" : " · home lasciata (" + (active ? a == HomeRule.Action.ASK ? "sceglie l'utente" : "altro launcher" : HomeMode.reason(app)) + ")")
+                    + " · " + da);
+        } catch (Throwable e) {
+            Diag.put("verifica.avvio", "✗ verifica non riuscita: " + e.getClass().getSimpleName() + " · " + da);
+        }
+    }
+
+    /**
+     * Android ha la sua home di riserva (FallbackHome delle Impostazioni), attiva anche prima dello sblocco? Senza,
+     * con la home MG spenta, all'accensione non ci sarebbe niente da aprire e lo schermo resterebbe sul logo.
+     */
+    public static boolean systemFallback(Context c) {
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            for (ResolveInfo ri : c.getPackageManager().queryIntentActivities(home,
+                    PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_SYSTEM_ONLY)) {
+                if (ri.activityInfo != null && ri.activityInfo.directBootAware
+                        && !HomeDefault.MG.getPackageName().equals(ri.activityInfo.packageName)
+                        && !HomeDefault.isProvision(ri.activityInfo.packageName)) {
+                    Diag.putQuiet("home.riserva", ri.activityInfo.packageName + "/" + ri.activityInfo.name);
+                    return true;
+                }
+            }
+        } catch (Throwable e) {
+            Diag.put("home.riserva", "non verificata: " + e);
+        }
+        return false;
     }
 
     private static void lock(Context c, String why) {
@@ -116,6 +191,7 @@ public final class HomeLock {
             Diag.putQuiet("home.avvioSicuro", "spento (" + why + ")");
             return;
         }
+        HomeDefault.otherChoice(app);   // con la home MG accesa la scelta dell'utente non si vede più: si annota prima
         try {
             app.getPackageManager().setComponentEnabledSetting(HomeDefault.MG,
                     PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
@@ -147,7 +223,7 @@ public final class HomeLock {
         return out;
     }
 
-    /** true se pkg è un'altra home (MG o un altro launcher): all'accensione si sostituisce come la home MG. */
+    /** true se pkg è un'altra home (MG o un altro launcher). */
     public static boolean isOtherHome(Context c, String pkg) {
         if (pkg == null || pkg.equals(c.getPackageName()) || HomeDefault.isProvision(pkg)) return false;   // prima configurazione Android: non è la home MG
         if (HomeDefault.MG.getPackageName().equals(pkg)) return true;

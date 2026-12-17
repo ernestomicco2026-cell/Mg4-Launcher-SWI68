@@ -1099,4 +1099,7 @@
     <string name="news_v144_6" formatted="false">Correcciones: marcha atrás, botón 360 y estabilidad de la pantalla de inicio.</string>
     <string name="news_v145_1" formatted="false">Animación de carga: el paquete en uso ya no se sustituye ni se borra durante la carga.</string>
     <string name="news_v145_2" formatted="false">Sonidos: la opción Bloqueo y desbloqueo solo aparece si el coche lee el estado de las puertas.</string>
+    <string name="news_v146_1" formatted="false">Corregido un posible bloqueo al arrancar cuando también está instalado otro launcher con su propia pantalla de inicio.</string>
+    <string name="news_v146_2" formatted="false">Si eliges otro launcher como pantalla principal, se respeta tu elección. Para volver a MG4 Launcher: Ajustes › Sistema › Usar como inicio predeterminado.</string>
+    <string name="news_v146_3" formatted="false">Mejorada la protección en caso de cierres repetidos del launcher.</string>
 </resources>
