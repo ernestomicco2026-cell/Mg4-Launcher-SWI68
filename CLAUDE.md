@@ -25,6 +25,10 @@
 - Il token dei log si prende da `tools/log-token.txt` oppure dalla variabile d'ambiente `MG4_LOG_TOKEN`.
 
 ## README
+- Il README resta corto: in "Versioni" e "Changelog" c'è solo l'ultima versione. A ogni nuova versione la sezione precedente
+  si sposta in cima a `CHANGELOG.md` (italiano e inglese), poi si scrive quella nuova.
+- I README dei quattro launcher hanno lo stesso testo: cambiano solo software, immagini e dettagli dell'auto. La sezione
+  "Ringraziamenti / Thanks" è uguale per tutti e non si toglie.
 - Changelog in italiano e in inglese (sezioni "Versioni" e "Changelog").
 - Solo numeri di versione, niente date.
 
