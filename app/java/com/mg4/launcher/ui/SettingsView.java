@@ -2416,9 +2416,10 @@ public final class SettingsView extends FrameLayout {
         boolean officina = com.mg4.launcher.svc.HomeMode.officina(app);
         col.addView(label(c, L.s(R.string.set_start_section)), top(30));
         LinearLayout hc = card(c);
+        boolean homeOn = com.mg4.launcher.svc.HomeMode.enabled(app) && !com.mg4.launcher.svc.HomeDefault.leaveAlone(app);   // 2.0.0: spento anche quando Android chiede
         String homeSub = officina ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
-                : L.s(com.mg4.launcher.svc.HomeMode.enabled(app) ? R.string.home_default_sub : R.string.home_default_off_sub);
-        hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, com.mg4.launcher.svc.HomeMode.enabled(app), on -> {
+                : L.s(homeOn ? R.string.home_default_sub : R.string.home_default_off_sub);
+        hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, homeOn, on -> {
             if (on) {
                 com.mg4.launcher.svc.HomeMode.setEnabled(app, true);
                 reshow();
@@ -2428,12 +2429,12 @@ public final class SettingsView extends FrameLayout {
                 reshow();   // finché non si conferma l'interruttore resta acceso
             }
         }), false));
-        // 0.9.6: avvio sicuro (la schermata della home MG si disattiva, come fa MG4Dash) e avviso altri launcher
+        // 0.9.6: avvio sicuro (la schermata della home MG si disattiva) e avviso altri launcher
         if (com.mg4.launcher.svc.HomeLock.mgExists(app)) {
-            String safeSub = com.mg4.launcher.svc.CrashGuard.tripped(app) ? L.s(R.string.set_safe_start_tripped)
+            String safeSub = com.mg4.launcher.svc.Salvavita.sospeso(app) ? L.s(R.string.set_safe_start_tripped)
                     : L.s(R.string.set_safe_start_sub);
             hc.addView(row(c, L.s(R.string.set_safe_start), safeSub, toggle(c, com.mg4.launcher.svc.HomeLock.option(app), on -> {
-                if (on) com.mg4.launcher.svc.CrashGuard.reset(app);
+                if (on) com.mg4.launcher.svc.Salvavita.riparti(app);
                 com.mg4.launcher.svc.HomeLock.setOption(app, on);
                 postDelayed(() -> reshow(), 400);
             }), false));

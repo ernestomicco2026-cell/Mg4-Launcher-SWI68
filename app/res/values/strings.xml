@@ -1099,4 +1099,8 @@
     <string name="news_v144_6" formatted="false">Fixes: reverse gear, 360 button and home screen stability.</string>
     <string name="news_v145_1" formatted="false">Charging animation: the package in use is no longer replaced or deleted while charging.</string>
     <string name="news_v145_2" formatted="false">Sounds: the Lock and unlock option appears only if the car reports the door lock state.</string>
+    <string name="news_v200_1" formatted="false">Fixed a possible freeze at start-up when another launcher with its own start-up screen is also installed.</string>
+    <string name="news_v200_2" formatted="false">If you choose another launcher as your home screen, your choice is respected. To return to MG4 Launcher: Settings › System › Use as default home.</string>
+    <string name="news_v200_4" formatted="false">Improved protection in case the launcher closes repeatedly.</string>
+    <string name="news_v200_3" formatted="false">Starting with reverse engaged: the launcher moves away from in front of the camera.</string>
 </resources>

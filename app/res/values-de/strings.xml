@@ -1099,4 +1099,8 @@
     <string name="news_v144_6" formatted="false">Korrekturen: Rückwärtsgang, 360-Taste und Stabilität des Startbildschirms.</string>
     <string name="news_v145_1" formatted="false">Ladeanimation: Das verwendete Paket wird während des Ladens nicht mehr ersetzt oder gelöscht.</string>
     <string name="news_v145_2" formatted="false">Töne: Die Option Ver- und Entriegeln erscheint nur, wenn das Auto den Türstatus meldet.</string>
+    <string name="news_v200_1" formatted="false">Mögliches Hängenbleiben beim Start behoben, wenn zusätzlich ein anderer Launcher mit eigenem Startbildschirm installiert ist.</string>
+    <string name="news_v200_2" formatted="false">Wenn du einen anderen Launcher als Startbildschirm wählst, wird deine Wahl respektiert. Zurück zu MG4 Launcher: Einstellungen › System › Als Standard-Startseite verwenden.</string>
+    <string name="news_v200_4" formatted="false">Verbesserter Schutz bei wiederholtem Beenden des Launchers.</string>
+    <string name="news_v200_3" formatted="false">Start mit eingelegtem Rückwärtsgang: Der Launcher gibt die Sicht auf die Kamera frei.</string>
 </resources>

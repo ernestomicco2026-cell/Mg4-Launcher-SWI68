@@ -1,7 +1,7 @@
 {
-  "version": "1.4.5",
-  "apk": "releases/MG4Launcher-1.4.5.apk",
-  "size": 3438204,
-  "sha256": "2bbca484d6a49a66d1d14e07763a61cf2a8188d8b00904d05d9aa2c536a12d32",
-  "notes": "Animazione di ricarica: il pacchetto in uso non viene più sostituito o cancellato durante la carica. Suoni: la voce Blocco e sblocco compare solo se l'auto legge lo stato delle porte."
+  "version": "2.0.0",
+  "apk": "releases/MG4Launcher-2.0.0.apk",
+  "size": 3446396,
+  "sha256": "9dd58a6ff61d811dbdf368a67990e05ba33db959ee252e5005ca561285c0d372",
+  "notes": "Corretto un possibile blocco all'accensione quando è installato anche un altro launcher. Se scegli un altro launcher, la scelta viene rispettata. Accensione con la retromarcia inserita: il launcher si toglie da davanti alla telecamera. Migliorata la protezione in caso di chiusure ripetute."
 }

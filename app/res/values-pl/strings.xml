@@ -1099,4 +1099,8 @@
     <string name="news_v144_6" formatted="false">Poprawki: bieg wsteczny, przycisk 360 i stabilność ekranu głównego.</string>
     <string name="news_v145_1" formatted="false">Animacja ładowania: używany pakiet nie jest już zastępowany ani usuwany podczas ładowania.</string>
     <string name="news_v145_2" formatted="false">Dźwięki: opcja Blokada i otwieranie pojawia się tylko, gdy auto odczytuje stan drzwi.</string>
+    <string name="news_v200_1" formatted="false">Naprawiono możliwe zawieszenie przy uruchamianiu, gdy zainstalowany jest też inny launcher z własnym ekranem startowym.</string>
+    <string name="news_v200_2" formatted="false">Jeśli wybierzesz inny launcher jako ekran główny, twój wybór zostanie uszanowany. Aby wrócić do MG4 Launcher: Ustawienia › System › Użyj jako domyślnego ekranu.</string>
+    <string name="news_v200_4" formatted="false">Ulepszona ochrona w razie wielokrotnego zamykania się launchera.</string>
+    <string name="news_v200_3" formatted="false">Uruchomienie z włączonym biegiem wstecznym: launcher nie zasłania kamery.</string>
 </resources>

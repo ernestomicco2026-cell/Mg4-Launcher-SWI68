@@ -300,6 +300,19 @@ public final class RetroNet {
         }
     }
 
+    /**
+     * 2.0.0: prima marcia letta = R con il launcher già davanti. All'accensione con la R inserita è Android ad aprire il
+     * launcher, di solito prima che la marcia sia letta (onResume non sa ancora della R): vale come onResume in R, ci si
+     * toglie da davanti. Non apre nessuna telecamera. Thread principale.
+     */
+    static void firstGearIsReverse() {
+        Context c = app;
+        if (c == null || !Front.reverse() || !com.mg4.launcher.MainActivity.launcherInFront()) return;
+        Diag.put("retro.primaMarcia", "accensione con la R: launcher già davanti prima che la marcia fosse letta");
+        if (shouldLeaveFront()) launcherResumedInReverse(c, com.mg4.launcher.MainActivity.moveBackIfFront(), false);
+        else launcherResumedInReverse(c, false, true);
+    }
+
     /** MainActivity.onPause: il launcher non è più davanti. */
     public static void launcherHidden() {
         synchronized (Front.LOGIC) {
