@@ -69,7 +69,6 @@ public final class HomeMode {
 
     /** Interruttore "Usa come home predefinita". Riaccenderlo durante l'officina la annulla. */
     public static void setEnabled(Context c, boolean on) {
-        if (on) HomeDefault.request(c);   // 1.4.6: solo un gesto dell'utente toglie la home a un altro launcher
         if (on && sp(c).getLong(K_UNTIL, 0) > 0) {
             sp(c).edit().putBoolean(K_PREV, true).apply();
             end(c, "interruttore");

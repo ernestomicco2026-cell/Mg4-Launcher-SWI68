@@ -164,7 +164,7 @@ public final class BootAccessibility extends AccessibilityService {
         BottomSwipe.start(this);   // 1.2.0 (punto 9): la striscia c'è anche prima che si apra il launcher
         hvacPanel = SysHvacPanel.supported(this);
         if (hvacPanel) SysHvacPanel.bind(this);
-        Salvavita.avvia(this);
+        CrashGuard.install(this);
         watchList(this);
         if (!StartGuard.unlocked(this)) {
             Diag.put("avvio.accessibilita", "collegato prima dello sblocco: aspetto lo sblocco");
@@ -217,10 +217,7 @@ public final class BootAccessibility extends AccessibilityService {
         }
         h.postDelayed(expiry, EXPIRY_CHECK_MS);
         // 0.9.6: avvio sicuro riconfermato a ogni accensione; se la home MG non compare, si apre comunque il launcher
-        new Thread(() -> {
-            HomeLock.apply(this, "accensione");
-            HomeLock.verificaAvvio(this, "servizio di accessibilità");   // 1.4.6 (punto 2b)
-        }, "mg4-homelock").start();
+        new Thread(() -> HomeLock.apply(this, "accensione"), "mg4-homelock").start();
         h.postDelayed(() -> StartGuard.lateCheck(this), 8000);
         h.postDelayed(() -> StartGuard.lateCheck(this), 20000);
     }
@@ -276,7 +273,7 @@ public final class BootAccessibility extends AccessibilityService {
     private int overlayEvents;
     private String lastOverlay = "";
 
-    /** true se la classe è un'attività del launcher (MainActivity…), letta dal manifest una volta. */
+    /** true se la classe è un'attività del launcher (MainActivity, BootSplashActivity…), letta dal manifest una volta. */
     static boolean ourActivity(Context c, CharSequence cls) {
         if (cls == null) return false;
         java.util.Set<String> a = activities;
@@ -382,11 +379,6 @@ public final class BootAccessibility extends AccessibilityService {
         long now = SystemClock.uptimeMillis();
         if (now - resolverAt < 5000) return;
         if (!HomeMode.active(this)) return;
-        if (HomeDefault.leaveAlone(this)) {   // 1.4.6: più launcher installati, sceglie l'utente
-            resolverAt = now;
-            Diag.put("home.scelta", "domanda della home lasciata all'utente");
-            return;
-        }
         boolean ours = false;
         android.view.accessibility.AccessibilityNodeInfo root = null;
         try {

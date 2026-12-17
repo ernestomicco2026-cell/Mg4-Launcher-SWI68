@@ -1099,7 +1099,4 @@
     <string name="news_v144_6" formatted="false">Corrections : marche arrière, bouton 360 et stabilité de l\'accueil.</string>
     <string name="news_v145_1" formatted="false">Animation de recharge : le pack utilisé n\'est plus remplacé ni supprimé pendant la recharge.</string>
     <string name="news_v145_2" formatted="false">Sons : l\'option Verrouillage et déverrouillage n\'apparaît que si la voiture lit l\'état des portes.</string>
-    <string name="news_v146_1" formatted="false">Correction d\'un possible blocage au démarrage lorsqu\'un autre launcher avec son propre écran de démarrage est aussi installé.</string>
-    <string name="news_v146_2" formatted="false">Si vous choisissez un autre launcher comme écran d\'accueil, votre choix est respecté. Pour revenir à MG4 Launcher : Réglages › Système › Utiliser comme accueil par défaut.</string>
-    <string name="news_v146_3" formatted="false">Protection améliorée en cas de fermetures répétées du launcher.</string>
 </resources>

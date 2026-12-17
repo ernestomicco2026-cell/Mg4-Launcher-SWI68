@@ -39,7 +39,7 @@ public final class BootWatcher extends BroadcastReceiver {
                 + " · " + (SystemClock.elapsedRealtime() / 1000) + " s dall'accensione");
         StartGuard.markBoot();
         BlackBox.start(c);   // 1.2.3
-        Salvavita.avvia(c);
+        CrashGuard.install(c);
         BootAccessibility.ensureEnabled(c);
         // 0.8.7-beta: prima dello sblocco le impostazioni non sono leggibili; il lavoro si fa con BOOT_COMPLETED
         if (!StartGuard.unlocked(c)) {
@@ -55,8 +55,6 @@ public final class BootWatcher extends BroadcastReceiver {
             return;
         }
         if (StartGuard.a11yConnected) return;   // ci pensa il servizio di accessibilità
-        // 1.4.6 (punto 2b): senza servizio di accessibilità la verifica la fa il receiver (solo lettura)
-        if (!locked) new Thread(() -> HomeLock.verificaAvvio(c, "avvio di Android"), "mg4-verifica").start();
         if (running) return;
         running = true;
         StartGuard.openWindow(c, "accensione (riserva)");

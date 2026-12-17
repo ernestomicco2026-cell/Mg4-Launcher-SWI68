@@ -1099,7 +1099,4 @@
     <string name="news_v144_6" formatted="false">Correzioni: retromarcia, tasto 360 e stabilità della home.</string>
     <string name="news_v145_1" formatted="false">Animazione di ricarica: il pacchetto in uso non viene più sostituito o cancellato durante la carica.</string>
     <string name="news_v145_2" formatted="false">Suoni: la voce Blocco e sblocco compare solo se l\'auto legge lo stato delle porte.</string>
-    <string name="news_v146_1" formatted="false">Corretto un possibile blocco all\'accensione quando è installato anche un altro launcher con una propria schermata di avvio.</string>
-    <string name="news_v146_2" formatted="false">Se scegli un altro launcher come schermata principale, la scelta viene rispettata. Per tornare a MG4 Launcher: Impostazioni › Sistema › Usa come home predefinita.</string>
-    <string name="news_v146_3" formatted="false">Migliorata la protezione in caso di chiusure ripetute del launcher.</string>
 </resources>
