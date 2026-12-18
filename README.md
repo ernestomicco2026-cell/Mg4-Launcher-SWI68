@@ -131,6 +131,17 @@ Con [MG4 Store](https://github.com/ernestomicco2026-cell/store), già incluso, i
 
 Se l'auto resta su «Smartphone starting», installa da chiavetta [MG4 Ripristino Home](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/raw/main/releases/MG4HomeRescue-1.0.apk) e aprila: riaccende la home originale.
 
+#### Se l'auto resta bloccata sul logo MG
+
+Procedura di recupero scoperta e condivisa da **[Skittle6938](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI69/issues/15)** (autore di MG4Dash), che ringraziamo. Serve una **tastiera USB con il tasto multimediale Volume giù**.
+
+1. Collega la tastiera alla porta **USB-A** (quella grande e rettangolare). L'infotainment ignora le lettere: funziona solo il tasto Volume giù della tastiera, non quelli dell'auto.
+2. Riavvia lo schermo tenendo premuto il tasto **Home**.
+3. Appena riparte, durante l'avvio, premi **Volume giù** sulla tastiera: su un'auto è servito premerlo velocemente più volte per circa 30 secondi, su un'altra tenerlo premuto. Se il tasto è condiviso con un'altra funzione (spesso F2 o F3), tieni premuto anche **Fn**.
+4. L'infotainment parte in **modalità provvisoria** (scritta «Safe mode» in basso a sinistra). In questo passaggio non viene cancellato niente.
+5. Apri le impostazioni di Android come per installare le app e scegli di nuovo un launcher come home, oppure disinstalla quello che dà problemi. In alternativa puoi fare il ripristino dei dati di fabbrica, che però **cancella tutto**.
+6. Riavvia l'auto normalmente.
+
 ### Segnalare un problema
 
 Apri una [segnalazione](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/issues) e scrivi quando è successo. Se puoi, prima tocca **Salva log** in
@@ -205,6 +216,17 @@ With [MG4 Store](https://github.com/ernestomicco2026-cell/store), already includ
 - **Uninstalling:** always use Settings → System → **Uninstall**, never the Android Apps menu.
 
 If the car stays on "Smartphone starting", install [MG4 Ripristino Home](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/raw/main/releases/MG4HomeRescue-1.0.apk) from a USB stick and open it: it turns the original home back on.
+
+#### If the car is stuck on the MG logo
+
+Recovery procedure discovered and shared by **[Skittle6938](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI69/issues/15)** (author of MG4Dash), with our thanks. You need a **USB keyboard with a Volume down media key**.
+
+1. Plug the keyboard into the **USB-A** port (the larger, rectangular one). The head unit ignores the letter keys: only the keyboard's Volume down key works, not the car's volume buttons.
+2. Restart the screen by holding the **Home** button.
+3. As soon as it restarts, press **Volume down** on the keyboard during start-up: on one car it worked by pressing it quickly again and again for about 30 seconds, on another by holding it down. If the key is shared with another function (often F2 or F3), hold **Fn** as well.
+4. The head unit starts in **safe mode** ("Safe mode" at the bottom left). Nothing is erased at this step.
+5. Open Android's settings the same way as when installing apps and set a launcher as the home app again, or uninstall the one causing the problem. Alternatively you can do a factory reset, which **erases everything**.
+6. Restart the car normally.
 
 ### Reporting a problem
 
