@@ -7,6 +7,6 @@ Files concerned, under `app/java/com/mg4/launcher/`:
 - `BootSplashActivity.java`: start-up screen shown before Android is unlocked, with its entry in `app/AndroidManifest.xml`
 - `svc/CrashGuard.java`: crash safeguard that turns the original MG home back on
 
-Both were rewritten from Kotlin to Java and modified by Ernesto Micco, starting on 26 October 2026. These versions come without any warranty, as stated in the license.
+Both were rewritten from Kotlin to Java and modified by ernestomicco2026-cell, starting on 26 October 2026. These versions come without any warranty, as stated in the license.
 
 The complete source code of each version is in the history of this repository.
