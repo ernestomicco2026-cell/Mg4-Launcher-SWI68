@@ -1103,4 +1103,31 @@
     <string name="news_v200_2" formatted="false">Se scegli un altro launcher come schermata principale, la scelta viene rispettata. Per tornare a MG4 Launcher: Impostazioni › Sistema › Usa come home predefinita.</string>
     <string name="news_v200_4" formatted="false">Migliorata la protezione in caso di chiusure ripetute del launcher.</string>
     <string name="news_v200_3" formatted="false">Accensione con la retromarcia inserita: il launcher si toglie da davanti alla telecamera.</string>
+    <string name="set_margins" formatted="false">Margini ridotti</string>
+    <string name="set_margins_sub" formatted="false">Meno spazio intorno ai riquadri della home: la home riempie meglio lo schermo</string>
+    <string name="set_guida_keys" formatted="false">Tasti del menu Guida</string>
+    <string name="set_guida_keys_sub" formatted="false">Quali tasti vedere nel menu Guida e in che ordine. Interruttore = mostra o nascondi; trascina ≡ per l\'ordine</string>
+    <string name="set_guida_keys_none" formatted="false">Questa auto non ha tasti per il menu Guida</string>
+    <string name="set_guida_rows" formatted="false">Righe del menu Guida</string>
+    <string name="set_guida_rows_sub" formatted="false">Profili, modalità di guida e recupero sotto i tasti. Interruttore = mostra o nascondi; trascina ≡ per l\'ordine</string>
+    <string name="lic_title" formatted="false">Licenza</string>
+    <string name="lic_row_sub" formatted="false">Software libero GNU GPL-3.0 o successive, testo completo e parti di terzi</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell e gli autori dei contributi</string>
+    <string name="lic_free" formatted="false">Software libero con licenza GNU GPL-3.0 o successive: puoi usarlo, studiarlo, modificarlo e ridistribuirlo con la stessa licenza.</string>
+    <string name="lic_warranty_title" formatted="false">Garanzia</string>
+    <string name="lic_warranty" formatted="false">È fornito senza alcuna garanzia.</string>
+    <string name="lic_source" formatted="false">Codice sorgente</string>
+    <string name="lic_read" formatted="false">Leggi</string>
+    <string name="lic_full" formatted="false">Testo della licenza</string>
+    <string name="lic_full_sub" formatted="false">Testo completo della GNU GPL-3.0, in inglese come l\'originale</string>
+    <string name="lic_missing" formatted="false">Il testo della licenza non è nell\'APK.</string>
+    <string name="lic_third" formatted="false">PARTI DI TERZI</string>
+    <string name="lic_third_mg4dash" formatted="false">Le versioni dalla 0.9.6 alla 1.4.5 contenevano codice derivato da MG4Dash (GPL-3.0); dalla 2.0.0 non c\'è più. Dettagli nella cartella licenses/ del codice sorgente.</string>
+    <string name="lic_third_store" formatted="false">Incluso nell\'APK per installare le altre app MG4: è un programma separato, con la sua licenza.</string>
+    <string name="lic_third_marks_title" formatted="false">Marchi e loghi</string>
+    <string name="lic_third_marks" formatted="false">Marchi e loghi di MG e SAIC e i loghi delle emittenti radio restano dei loro proprietari: la licenza non li riguarda.</string>
+    <string name="news_v201_1" formatted="false">Icone più leggibili: le app MG4 con l\'icona chiara o scura secondo il tema; nella barra le scorciatoie hanno la misura degli altri tasti e con la barra grande restano Radio e Impostazioni.</string>
+    <string name="news_v201_2" formatted="false">Nuova opzione «Margini ridotti» in Aspetto e lingua: la home riempie meglio lo schermo.</string>
+    <string name="news_v201_3" formatted="false">Radio: un tocco sul riquadro apre MG4 Radio, se installata; i preferiti scorrono con il dito. MG4 Energia, se installata, si apre direttamente.</string>
+    <string name="news_v201_4" formatted="false">Menu Guida: scegli quali tasti vedere e in che ordine (Impostazioni › Guida). Nuova voce Licenza in Sistema.</string>
 </resources>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 /** 1.4.4 (punto 4): Android Auto nel riquadro mappe solo tramite MG4 Link. */

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Genera app/res/values*/strings.xml con i testi del launcher in 8 lingue (polacco in tools/i18n_pl.py).
 
 Ogni voce: chiave -> (it, en, es, de, pt, fr, tr). L'inglese è la lingua di riserva (cartella values/).

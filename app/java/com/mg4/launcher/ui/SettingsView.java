@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -75,7 +77,7 @@ public final class SettingsView extends FrameLayout {
      * Sottomenu di Sistema (0 = nessuno). SUB_DIAG = "Diagnostica servizi auto", dentro Prove e diagnostica.
      * 1.2.0: SUB_PROFILE = un profilo di guida aperto, dentro Guida.
      */
-    private static final int SUB_NONE = 0, SUB_LAUNCH_MORE = 1, SUB_TESTS = 2, SUB_DIAG = 3, SUB_PROFILE = 4;
+    private static final int SUB_NONE = 0, SUB_LAUNCH_MORE = 1, SUB_TESTS = 2, SUB_DIAG = 3, SUB_PROFILE = 4, SUB_LICENSE = 5, SUB_LICENSE_TEXT = 6;
     /** 1.2.0: profilo aperto in SUB_PROFILE. */
     private static int profileIdx = -1;
 
@@ -375,8 +377,8 @@ public final class SettingsView extends FrameLayout {
         LinearLayout head = Ui.row(c);
         if (sub != SUB_NONE) {
             // "‹ Sistema" (o "‹ Prove e diagnostica" dalla pagina dei servizi auto) per tornare indietro
-            int back = sub == SUB_DIAG ? SUB_TESTS : SUB_NONE;
-            String backName = L.s(back == SUB_TESTS ? R.string.set_tests : SEC_NAME[s]);
+            int back = sub == SUB_DIAG ? SUB_TESTS : sub == SUB_LICENSE_TEXT ? SUB_LICENSE : SUB_NONE;
+            String backName = L.s(back == SUB_TESTS ? R.string.set_tests : back == SUB_LICENSE ? R.string.lic_title : SEC_NAME[s]);
             TextView bk = Ui.text(c, "‹ " + backName, Ui.ts(20), t.text, Ui.MEDIUM);
             bk.setGravity(Gravity.CENTER_VERTICAL);
             bk.setPadding(tp(18), 0, tp(22), 0);
@@ -391,7 +393,8 @@ public final class SettingsView extends FrameLayout {
             head.addView(bk, Ui.margins(Ui.lp(-2, tp(64)), 0, 0, dp(20), 0));
         }
         int titleRes = sub == SUB_LAUNCH_MORE ? R.string.set_launch_more : sub == SUB_TESTS ? R.string.set_tests
-                : sub == SUB_DIAG ? R.string.set_diag_title : SEC_NAME[s];
+                : sub == SUB_DIAG ? R.string.set_diag_title : sub == SUB_LICENSE ? R.string.lic_title
+                : sub == SUB_LICENSE_TEXT ? R.string.lic_full : SEC_NAME[s];
         String title = sub == SUB_PROFILE ? profileTitle(profileIdx) : L.s(titleRes);
         head.addView(Ui.oneLine(Ui.text(c, title, 34, t.text, Ui.MEDIUM)), Ui.lpWeight(0, -2, 1));
         head.addView(Ui.iconButton(c, t, R.drawable.ic_close, t.text, t.chip, 64, 30, 32, L.s(R.string.close), v -> host.closeSettings()));
@@ -440,6 +443,8 @@ public final class SettingsView extends FrameLayout {
             default:
                 if (sub == SUB_LAUNCH_MORE) buildLaunchMore(c, col);
                 else if (sub == SUB_TESTS) buildTests(c, col);
+                else if (sub == SUB_LICENSE) buildLicense(c, col);
+                else if (sub == SUB_LICENSE_TEXT) buildLicenseText(c, col);
                 else buildSystem(c, col);
                 break;
         }
@@ -817,43 +822,69 @@ public final class SettingsView extends FrameLayout {
         });
     }
 
-    /** 1.3.0 (punto 6): voci del gruppo Guida che l'auto ha, con interruttore e ordine trascinabile. */
+    /**
+     * 1.3.0 (punto 6): voci del gruppo Guida che l'auto ha, con interruttore e ordine trascinabile.
+     * 2.0.1 (punto 4a, issue #76): due schede. «Tasti del menu Guida» (LKA, One Pedal, ACC, riscaldamento della batteria:
+     * quali e in che ordine) e le righe (profilo, Modalità di guida, Recupero, personalizzata) come prima. Di serie tutto
+     * come oggi. Logica in {@link GuidaChoice}.
+     */
     private View guidaList(Context c, com.mg4.launcher.svc.VehicleClient.State s) {
+        LinearLayout box = Ui.column(c);
         LinearLayout card = card(c);
+        box.addView(card, new LinearLayout.LayoutParams(-1, -2));
         java.util.List<String> avail = new java.util.ArrayList<>();
         boolean prof = !com.mg4.launcher.svc.DriveProfiles.load(c).isEmpty();
         for (String id : Prefs.GD_ALL) if (guidaSupported(s, id, prof)) avail.add(id);
         if (!s.connected || avail.isEmpty()) {
             card.addView(row(c, L.s(R.string.set_charge_pick_wait), "", spacer0(c), true));
-            return card;
+            return box;
         }
         java.util.List<String> saved = prefs.guidaItems();
-        java.util.List<String> order = new java.util.ArrayList<>();
-        java.util.Set<String> on = new java.util.HashSet<>();
-        for (String id : saved) if (avail.contains(id)) {
-            order.add(id);
-            if (!Prefs.GD_HEAT.equals(id) || prefs.heatGuidaButton()) on.add(id);
+        // tasti
+        java.util.List<String> kOrder = new java.util.ArrayList<>();
+        java.util.Set<String> kOn = new java.util.HashSet<>();
+        for (String id : GuidaChoice.keys(saved)) if (avail.contains(id)) {
+            kOrder.add(id);
+            if (!Prefs.GD_HEAT.equals(id) || prefs.heatGuidaButton()) kOn.add(id);
         }
-        for (String id : avail) if (!order.contains(id)) order.add(id);
+        for (String id : avail) if (GuidaChoice.isKey(id) && !kOrder.contains(id)) kOrder.add(id);
         java.util.Map<String, String> names = new java.util.HashMap<>();
-        for (String id : order) names.put(id, guidaName(id));
-        card.addView(row(c, L.s(R.string.set_guida_items), L.s(R.string.set_guida_items_sub), spacer0(c), false));
-        card.addView(orderList(c, order, names, on, Prefs.GD_ALL.length, out -> {
-            // si salvano solo le voci accese, nell'ordine scelto; il riscaldamento ha anche la sua impostazione di
-            // sempre (pulsante nel gruppo Guida)
+        for (String id : Prefs.GD_ALL) names.put(id, guidaName(id));
+        card.addView(row(c, L.s(R.string.set_guida_keys), L.s(R.string.set_guida_keys_sub), spacer0(c), false));
+        if (kOrder.isEmpty()) card.addView(row(c, L.s(R.string.set_guida_keys_none), "", spacer0(c), true));
+        else card.addView(orderList(c, kOrder, names, kOn, GuidaChoice.KEYS.length, out -> {
+            // il riscaldamento ha anche la sua impostazione di sempre (pulsante nel gruppo Guida)
             boolean heat = out.contains(Prefs.GD_HEAT);
             if (heat != prefs.heatGuidaButton()) {
                 prefs.setHeatGuidaButton(heat);
                 com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (heat ? "acceso" : "spento"));
             }
-            // le voci che l'auto adesso non riporta (es. profili non ancora creati) restano come erano
-            java.util.List<String> keep = new java.util.ArrayList<>(out);
-            for (String id : saved) if (!avail.contains(id) && !keep.contains(id)) keep.add(id);
-            prefs.setGuidaItems(keep);
-            com.mg4.launcher.svc.Diag.put("guida.voci", "mostrate: " + (out.isEmpty() ? "nessuna" : android.text.TextUtils.join(", ", out)));
+            java.util.List<String> now = prefs.guidaItems();
+            prefs.setGuidaItems(GuidaChoice.saveKeys(out, now, avail));
+            com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ tasti scelti: " + (out.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", out))
+                    + " · righe: " + android.text.TextUtils.join(", ", GuidaChoice.rows(prefs.guidaItems())));
             host.settingsChanged(false);
         }));
-        return card;
+        // righe (come prima)
+        java.util.List<String> rOrder = new java.util.ArrayList<>();
+        java.util.Set<String> rOn = new java.util.HashSet<>();
+        for (String id : GuidaChoice.rows(saved)) if (avail.contains(id)) {
+            rOrder.add(id);
+            rOn.add(id);
+        }
+        for (String id : avail) if (!GuidaChoice.isKey(id) && !rOrder.contains(id)) rOrder.add(id);
+        if (!rOrder.isEmpty()) {
+            LinearLayout rc = card(c);
+            rc.addView(row(c, L.s(R.string.set_guida_rows), L.s(R.string.set_guida_rows_sub), spacer0(c), false));
+            rc.addView(orderList(c, rOrder, names, rOn, GuidaChoice.ROWS.length, out -> {
+                java.util.List<String> now = prefs.guidaItems();
+                prefs.setGuidaItems(GuidaChoice.saveRows(out, now, avail));
+                com.mg4.launcher.svc.Diag.put("guida.voci", "righe mostrate: " + (out.isEmpty() ? "nessuna" : android.text.TextUtils.join(", ", out)));
+                host.settingsChanged(false);
+            }));
+            box.addView(rc, topFull(14));
+        }
+        return box;
     }
 
     static boolean guidaSupported(com.mg4.launcher.svc.VehicleClient.State s, String id, boolean profiles) {
@@ -2252,6 +2283,15 @@ public final class SettingsView extends FrameLayout {
             }));
         }
         col.addView(f, topFull(14));
+        // 2.0.1 (punto 1d, SWI68 #74): margini ridotti intorno ai riquadri della home, spenti di serie
+        LinearLayout mc = card(c);
+        mc.addView(row(c, L.s(R.string.set_margins), L.s(R.string.set_margins_sub),
+                toggle(c, prefs.reducedMargins(), on -> {
+                    prefs.setReducedMargins(on);
+                    com.mg4.launcher.svc.Diag.put("home.margini", on ? "ridotti" : "normali");
+                    host.settingsChanged(true);
+                }), true));
+        col.addView(mc, topFull(14));
 
         col.addView(label(c, L.s(R.string.set_language)), top(28));
         String cur = prefs.language();
@@ -2483,6 +2523,11 @@ public final class SettingsView extends FrameLayout {
         tc.addView(subRow(c, L.s(R.string.set_tests), L.s(R.string.set_tests_sub), SUB_TESTS, true));
         col.addView(tc, topFull(14));
 
+        // 2.0.1 (regola comune «Licenza GPL-3.0 o successive»): voce Licenza sopra Disinstalla
+        LinearLayout lc = card(c);
+        lc.addView(subRow(c, L.s(R.string.lic_title), L.s(R.string.lic_row_sub), SUB_LICENSE, true));
+        col.addView(lc, topFull(14));
+
         // 0.8.6-beta: disinstallazione dall'auto (rimette la home MG e toglie il launcher)
         card = card(c);
         TextView unBtn = button(c, L.s(R.string.btn_uninstall), v -> askUninstall());
@@ -2492,6 +2537,66 @@ public final class SettingsView extends FrameLayout {
         col.addView(card, topFull(14));
 
         refreshUpdateViews(up.isBusy());
+    }
+
+    // ---- 2.0.1: Licenza (GNU GPL-3.0 o successive), senza bisogno di internet ------------------------------------------
+
+    /** Indirizzo del codice sorgente della variante (solo testo). */
+    static final String SOURCE_URL = "https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68";
+    /** Copia del file LICENSE dentro l'APK (build.sh la mette in assets). */
+    public static final String LICENSE_ASSET = "LICENSE";
+
+    private void buildLicense(Context c, LinearLayout col) {
+        LinearLayout card = card(c);
+        card.addView(row(c, L.s(R.string.lic_copyright), L.s(R.string.lic_free), null, false));
+        card.addView(row(c, L.s(R.string.lic_warranty_title), L.s(R.string.lic_warranty), null, false));
+        card.addView(row(c, L.s(R.string.lic_source), SOURCE_URL, null, false));
+        TextView read = button(c, L.s(R.string.lic_read), v -> {
+            sub = SUB_LICENSE_TEXT;
+            curScroll = null;
+            showSection(section);
+        });
+        card.addView(row(c, L.s(R.string.lic_full), L.s(R.string.lic_full_sub), read, true));
+        col.addView(card, topFull(0));
+        col.addView(label(c, L.s(R.string.lic_third)), top(30));
+        LinearLayout tc = card(c);
+        tc.addView(row(c, "MG4Dash · Skittle6938 · GNU GPL-3.0", L.s(R.string.lic_third_mg4dash), null, false));
+        tc.addView(row(c, "MG4 Store", L.s(R.string.lic_third_store), null, false));
+        tc.addView(row(c, L.s(R.string.lic_third_marks_title), L.s(R.string.lic_third_marks), null, true));
+        col.addView(tc, topFull(14));
+        com.mg4.launcher.svc.Diag.put("verifica.licenza", licenseCheck(c));
+    }
+
+    private void buildLicenseText(Context c, LinearLayout col) {
+        String txt = licenseText(c);
+        LinearLayout card = card(c);
+        TextView tv = Ui.text(c, txt == null ? L.s(R.string.lic_missing) : txt, 15, t.text, Ui.REGULAR);
+        tv.setTextIsSelectable(false);
+        tv.setPadding(dp(24), dp(20), dp(24), dp(20));
+        card.addView(tv, new LinearLayout.LayoutParams(-1, -2));
+        col.addView(card, topFull(0));
+        com.mg4.launcher.svc.Diag.put("verifica.licenza", licenseCheck(c));
+    }
+
+    /** Testo della licenza dall'APK, null se manca. */
+    static String licenseText(Context c) {
+        try (java.io.InputStream in = c.getAssets().open(LICENSE_ASSET)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** Riga verifica.licenza: ✓ se il testo è nell'APK e la voce c'è. */
+    public static String licenseCheck(Context c) {
+        String txt = licenseText(c);
+        boolean ok = txt != null && txt.contains("GNU GENERAL PUBLIC LICENSE") && txt.contains("Version 3");
+        return (ok ? "✓" : "✗") + " voce Licenza in Sistema presente · testo della licenza nell'APK "
+                + (txt == null ? "assente" : ok ? "presente (" + txt.length() + " caratteri)" : "non riconosciuto") + " · GPL-3.0-or-later";
     }
 
     /** Riga che apre un sottomenu di Sistema (con la freccia, come "Altre opzioni di avvio ›"). */

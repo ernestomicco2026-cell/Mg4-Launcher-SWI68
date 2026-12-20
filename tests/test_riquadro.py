@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """1.4.2 (punto 3): misura della parte utile di CarPlay e Android Auto nel riquadro (TileMeasure), senza Android."""
 import unittest
 

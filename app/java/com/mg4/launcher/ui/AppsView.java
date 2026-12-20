@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -71,9 +73,10 @@ public final class AppsView extends LinearLayout {
         editBtn.setContentDescription(L.s(R.string.edit_desc));
         editBtn.setOnClickListener(v -> setEditing(!editing));
         head.addView(editBtn, Ui.margins(Ui.lp(-2, dp(60)), 0, 0, dp(12), 0));
-        // 1.3.9 (punto 6): ingranaggio del modello MG4 (cerchio 64 dp, icona 30 dp, sfondo chip), uguale alla X delle impostazioni
-        head.addView(Ui.iconButton(c, t, R.drawable.ic_gear, t.text, t.chip, 64, 30, 32, L.s(R.string.settings_desc),
-                v -> host.openSettings()));
+        // 2.0.1 (regola comune «X e ingranaggio»): TASTO GRANDE (riquadro 72, angoli 22, ic_gear 40 colore sub), stessa posizione
+        FrameLayout gearBtn = Ui.bigButton(c, t, R.drawable.ic_gear, L.s(R.string.settings_desc), v -> host.openSettings());
+        head.addView(gearBtn);
+        com.mg4.launcher.svc.Verifiche.tasto("elenco app", gearBtn);
         addView(head);
 
         ScrollView sv = new ScrollView(c);
@@ -223,6 +226,13 @@ public final class AppsView extends LinearLayout {
             iv.setImageResource(app.iconRes);
             iv.setColorFilter(fg);
             box.addView(iv, new FrameLayout.LayoutParams(dp(34 * k), dp(34 * k), Gravity.CENTER));
+        } else if (com.mg4.launcher.apps.ThemedIcon.isMg4(app.packageName)) {
+            // 2.0.1 (regola «Icone col tema»): app MG4 con la sua icona chiara o scura, senza ridisegnarla né riquadro
+            box.setBackground(null);
+            box.addView(iv, new FrameLayout.LayoutParams(dp(72 * k), dp(72 * k), Gravity.CENTER));
+            com.mg4.launcher.apps.ThemedIcon.Pick pick = com.mg4.launcher.apps.ThemedIcon.pick(c, app.packageName, app.component, t.day);
+            if (pick != null) iv.setImageDrawable(pick.icon);
+            else iv.setImageDrawable(catalog.originalIcon(app));
         } else {
             box.addView(iv, new FrameLayout.LayoutParams(dp(40 * k), dp(40 * k), Gravity.CENTER));
             // icona ridisegnata in background (può richiedere qualche millisecondo per app)

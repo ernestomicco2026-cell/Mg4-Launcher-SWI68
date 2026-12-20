@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
@@ -2634,7 +2636,33 @@ public final class MediaClient {
 
     private static String stationId(State st) {
         if (st == null || st.activeSrc != SRC_RADIO) return "";
-        return st.radioBand + ":" + (st.stationKey.isEmpty() ? st.radioFreq + " " + st.title : st.stationKey);
+        // 2.0.1 (punto 7b): lettura completa (banda, frequenza, chiave, nome): il confronto lo fa StationIdentity
+        return StationIdentity.of(st.radioBand, st.radioKhz, st.stationKey, st.title);
+    }
+
+    /** 2.0.1 (punto 7b): ultimo cambio di stazione chiesto dal launcher (tocco, preferito, salto), per «chi l'ha chiesto». */
+    private volatile long launcherTuneAt;
+    private volatile String launcherTuneWhat = "";
+
+    private void noteLauncherTune(String what) {
+        launcherTuneAt = android.os.SystemClock.uptimeMillis();
+        launcherTuneWhat = what;
+    }
+
+    /** Chi ha chiesto un cambio di stazione negli ultimi 5 s (solo nomi di pacchetti e tasti, niente dati personali). */
+    private String whoAsked() {
+        StringBuilder b = new StringBuilder();
+        if (android.os.SystemClock.uptimeMillis() - launcherTuneAt < 5000) b.append("launcher (").append(launcherTuneWhat).append(")");
+        String keys = WheelKeys.recent(5000);
+        if (keys != null && !keys.isEmpty() && !keys.startsWith("nessun")) b.append(b.length() == 0 ? "" : " · ").append("tasto al volante ").append(keys);
+        String top;
+        try {
+            top = StartGuard.topPackage(ctx);
+        } catch (Throwable e) {
+            top = null;
+        }
+        if (top != null && !top.equals(ctx.getPackageName())) b.append(b.length() == 0 ? "" : " · ").append("app davanti ").append(top);
+        return b.length() == 0 ? "nessun tasto e nessuna app: dal servizio radio" : b.toString();
     }
 
     /** Al ritorno nella home: stazione di prima, poi la stessa dopo 3 s (il giro di ogni secondo la rilegge già). */
@@ -2652,12 +2680,13 @@ public final class MediaClient {
             String after = stationId(last);
             if (after.isEmpty() || homeStationBefore.isEmpty()) return;
             homeReturns++;
-            if (!after.equals(homeStationBefore)) {
+            // 2.0.1 (punto 7b): stessa frequenza con nome RDS nuovo, o identificativo DAB aggiornato, non è un cambio
+            if (!StationIdentity.same(after, homeStationBefore)) {
                 homeChanges++;
-                // 1.3.6: ora del cambio e ultimo tasto al volante (per capire se c'entra un tasto)
-                homeChangeLast = homeStationBefore + " → " + after + " alle "
+                // 1.3.6: ora del cambio e ultimo tasto al volante; 2.0.1: chi l'ha chiesto
+                homeChangeLast = StationIdentity.text(homeStationBefore) + " → " + StationIdentity.text(after) + " alle "
                         + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date())
-                        + " · tasto al volante negli ultimi 5 s: " + WheelKeys.recent(5000);
+                        + " · chiesto da: " + whoAsked();
             }
             Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
                     + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : ""));
@@ -2976,6 +3005,7 @@ public final class MediaClient {
     /** Sintonizza una stazione dei preferiti e passa alla radio. */
     public void tune(Station st) {
         chosen = SRC_RADIO;
+        noteLauncherTune("stazione scelta nella home");
         radioCommand("radio.sintonia", () -> {
             IBinder b = radio.binder();
             if (b == null) throw new RemoteException("servizio radio non collegato");
@@ -3033,6 +3063,7 @@ public final class MediaClient {
     }
 
     public void skip(boolean forward) {
+        if (last.source == SRC_RADIO) noteLauncherTune(forward ? "salto avanti" : "salto indietro");
         command(forward ? "salto avanti" : "salto indietro", () -> {
             State s = last;
             {

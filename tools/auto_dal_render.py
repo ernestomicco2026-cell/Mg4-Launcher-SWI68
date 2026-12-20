@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """
 Immagini dell'auto disegnata (CarView, 1.0.4) dai fotogrammi del render 3D dell'animazione di ricarica.
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 /** 1.4.4 (punto 2, dalla SWI132 0.6.4): «una volta per accensione» contato sulla vera accensione dell'auto. */

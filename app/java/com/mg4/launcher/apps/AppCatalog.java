@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.apps;
 
 import android.content.ComponentName;
@@ -406,6 +408,9 @@ public final class AppCatalog {
 
     public boolean launch(App a) {
         if (!com.mg4.launcher.svc.Front.canTakeFront(ctx, "app aperta dall'utente (" + a.packageName + ")", true)) return false;   // 1.4.0
+        // 2.0.1 (punto 3a): Energia e Consumi dall'elenco app → MG4 Energia se sostituisce l'originale
+        String tab = a.component != null ? com.mg4.launcher.svc.EnergyApp.tabForComponent(a.component.getPackageName(), a.component.getClassName()) : null;
+        if (tab != null && com.mg4.launcher.svc.EnergyApp.open(ctx, tab, "elenco app")) return true;
         try {
             ctx.startActivity(a.intent());
             return true;

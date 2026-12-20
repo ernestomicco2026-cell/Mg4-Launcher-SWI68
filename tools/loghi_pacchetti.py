@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Crea i pacchetti dei loghi radio per paese (loghi/<CC>.zip + loghi/indice.json).
 
 Ingresso: una cartella con una sottocartella (o uno zip) per paese, chiamata "CC - Nome" (es. "IT - Italia"),

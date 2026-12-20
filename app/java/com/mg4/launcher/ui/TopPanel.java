@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.accessibilityservice.AccessibilityService;
@@ -336,16 +338,13 @@ public final class TopPanel {
         sigIcon = Ui.icon(c, R.drawable.ic_signal, t.sub, 22);
         h.addView(sigIcon, Ui.margins(Ui.lp(-2, -2), 0, 0, Ui.dp(c, 28), 0));
         for (View v : new View[]{wxIcon, wxTempTv, phoneIcon, btIcon, wifiIcon, netTypeTv, sigIcon}) v.setVisibility(View.GONE);
-        FrameLayout gear = new FrameLayout(c);
-        gear.setBackground(Ui.pressable(c, t.chip, 32, t));   // 1.3.9 (punto 6): modello MG4, cerchio 64 dp
-        gear.setClickable(true);
-        gear.setContentDescription(L.s(R.string.tp_settings));
-        gear.addView(Ui.icon(c, R.drawable.ic_gear, t.text, 30), new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        gear.setOnClickListener(v -> {
+        // 2.0.1 (regola comune «X e ingranaggio»): TASTO GRANDE (riquadro 72, angoli 22, ic_gear 40 colore sub), stessa posizione
+        FrameLayout gear = Ui.bigButton(c, t, R.drawable.ic_gear, L.s(R.string.tp_settings), v -> {
             Diag.put("tendina.riquadro", "rotella → impostazioni del launcher");
             openLauncherSettings(c, -1);
         });
-        h.addView(gear, Ui.lp(Ui.dp(c, 64), Ui.dp(c, 64)));
+        h.addView(gear, Ui.lp(Ui.dp(c, Ui.BIG_BTN), Ui.dp(c, Ui.BIG_BTN)));
+        com.mg4.launcher.svc.Verifiche.tasto("tendina", gear);
         pn.addView(h, new LinearLayout.LayoutParams(-1, Ui.dp(c, 76)));
     }
 

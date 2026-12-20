@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Testi polacchi di MG4 Launcher (values-pl). Prima traduzione, da far rivedere a un madrelingua.
 
 Le voci mancanti usano l'inglese. tools/i18n.py li unisce alle altre lingue; tools/i18n_export.py prepara il file

@@ -54,6 +54,12 @@
 <td width="50%" valign="top"><img src="docs/home-1.4.2-temi.png" alt="Temi stagionali" width="100%"><br>
 <sub><b>Temi stagionali</b> · <i>Seasonal themes</i></sub></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-2.0.1-margini-ridotti.png" alt="Margini ridotti e barra grande" width="100%"><br>
+<sub><b>Margini ridotti e barra grande</b> · <i>Reduced margins and large bar</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-2.0.1-guida.png" alt="Tasti del menu Guida" width="100%"><br>
+<sub><b>Tasti del menu Guida</b> · <i>Drive menu buttons</i></sub></td>
+</tr>
 </table>
 
 <sub>Simulazioni della grafica, valori di esempio · Design mock-ups, example values.</sub>
@@ -156,13 +162,25 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 2.0.0
+#### 2.0.1
+Novità
+- Icone col tema: le app MG4 mostrano l'icona chiara con il tema chiaro e quella scura con il tema scuro (barra e elenco app). Le icone di Android Auto, CarPlay e delle altre app restano originali
+- Barra in basso: le scorciatoie alle app hanno la misura dei tasti del clima; con la barra grande restano Radio e Impostazioni
+- «Margini ridotti» in Aspetto e lingua (spento di serie): meno spazio intorno ai riquadri, la home riempie meglio lo schermo
+- Radio: con la radio accesa, un tocco sul riquadro (fuori dai tasti) apre MG4 Radio se è installata; i preferiti scorrono con il dito senza far partire una stazione
+- MG4 Energia, se installata e attiva, si apre direttamente dal riquadro dell'auto, dai tasti e dall'elenco app
+- Barra laterale SAIC nascosta: resta visibile in tutte le app SAIC originali
+- Menu Guida: in Impostazioni › Guida scegli quali tasti vedere e in che ordine (LKA, One Pedal, ACC, riscaldamento della batteria); profilo, modalità e recupero restano come prima
+- Voce Licenza in Sistema (GNU GPL-3.0 o successive), con il testo completo leggibile senza internet
+- Ingranaggio della tendina e dell'elenco app nel nuovo tasto grande, uguale in tutte le app MG4
+
 Correzioni
-- Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
-- Altri launcher: se scegli un altro launcher come home, MG4 Launcher non si rimette al suo posto. Quando ne installi uno nuovo, la domanda di Android su quale usare resta a te. Per tornare a MG4 Launcher: Impostazioni › Sistema › *Usa come home predefinita*
-- Accensione con la retromarcia inserita: se il launcher si apre prima che la marcia sia letta, si toglie da davanti alla telecamera
-- Avvio sicuro: la schermata della home MG si disattiva solo se Android ha la sua schermata di attesa; altrimenti resta attiva
-- Salvavita riscritto: se il launcher si chiude più volte di fila appena aperto, la home MG si riattiva da sola
+- Diagnostica: retroAvvio conta solo gli eventi della versione in uso; homeRadio non segna più come cambio il nome RDS arrivato dopo o l'identificativo DAB aggiornato; verifica.avvio aspetta 60 s se all'accensione c'è ancora la prima configurazione di Android
+- Telecamera delle frecce: lettura della leva riscritta da zero (stesso comportamento)
+
+Studi (nessun cambiamento visibile)
+- Abbaglianti automatici e riconoscimento dei cartelli: solo letture nel log, per preparare i tasti della prossima versione
+- Android Auto e CarPlay nel riquadro mappe: nuove letture nel log per capire come farli funzionare bene
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -242,13 +260,25 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 2.0.0
+#### 2.0.1
+New
+- Theme-aware icons: MG4 apps show their light icon with the light theme and the dark one with the dark theme (bar and app list). Android Auto, CarPlay and other apps keep their original icons
+- Bottom bar: app shortcuts are the same size as the climate buttons; the large bar keeps Radio and Settings
+- "Reduced margins" in Look and language (off by default): less space around the panels, so the home fills the screen better
+- Radio: with the radio on, a tap on the panel (outside the buttons) opens MG4 Radio if it is installed; favourites scroll with your finger without starting a station
+- MG4 Energy, if installed and active, opens directly from the car panel, the buttons and the app list
+- Hidden SAIC side bar: it stays visible in all original SAIC apps
+- Drive menu: in Settings › Driving choose which buttons to show and in what order (LKA, One Pedal, ACC, battery heating); profile, mode and regeneration stay as before
+- License entry in System (GNU GPL-3.0 or later), with the full text readable offline
+- The gear of the top panel and of the app list uses the new large button, the same in all MG4 apps
+
 Fixes
-- Start-up: the waiting screen of the first seconds has been removed. It was derived from MG4Dash and, with both apps installed, it may be the cause of the freeze on the MG logo reported on two cars. Android's own waiting screen is now shown during the first seconds
-- Other launchers: if you choose another launcher as home, MG4 Launcher does not take its place back. When you install a new one, Android's question about which one to use is left to you. To go back to MG4 Launcher: Settings › System › *Use as default home*
-- Starting with reverse engaged: if the launcher opens before the gear is read, it moves away from in front of the camera
-- Reliable start: the MG home screen is turned off only if Android has its own waiting screen; otherwise it stays on
-- Crash safeguard rewritten: if the launcher closes several times in a row right after opening, the MG home turns back on by itself
+- Diagnostics: retroAvvio only counts events of the version in use; homeRadio no longer reports a late RDS name or an updated DAB identifier as a station change; verifica.avvio waits 60 s if Android's first-time setup is still there at start-up
+- Indicator camera: turn-signal lever reading rewritten from scratch (same behaviour)
+
+Studies (no visible change)
+- Automatic high beam and traffic sign recognition: read-only log lines, to prepare the buttons of the next version
+- Android Auto and CarPlay in the map panel: new log lines to understand how to make them work well
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -263,9 +293,9 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Crediti e licenza / Credits and license
 
-**IT:** MG4 Launcher è software libero: dalla versione 2.0.0 il codice è pubblicato con licenza [GNU GPL-3.0](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 Ernesto Micco e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
+**IT:** MG4 Launcher è software libero: dalla versione 2.0.0 il codice è pubblicato con licenza [GNU GPL-3.0 o successive (GPL-3.0-or-later)](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
 
-**EN:** MG4 Launcher is free software: from version 2.0.0 on, the code is released under the [GNU GPL-3.0](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 Ernesto Micco and the authors of the contributions. The license does not cover third-party trademarks, logos and materials (MG, SAIC, radio stations), which belong to their owners, nor the MG4 Store bundled in the APK, which is a separate program.
+**EN:** MG4 Launcher is free software: from version 2.0.0 on, the code is released under the [GNU GPL-3.0 or later (GPL-3.0-or-later)](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 ernestomicco2026-cell and the authors of the contributions. The license does not cover third-party trademarks, logos and materials (MG, SAIC, radio stations), which belong to their owners, nor the MG4 Store bundled in the APK, which is a separate program.
 
 **IT:** Le versioni dalla 0.9.6 alla 1.4.5 contengono una schermata di avvio e un salvavita dei crash derivati da [MG4Dash](https://github.com/Skittle6938/MG4Dash) di Skittle6938, pubblicato con licenza GPL-3.0, e modificati. Quelle versioni sono coperte dalla stessa licenza: il testo è in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), i dettagli in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), i sorgenti nella cronologia di questo repository. Dalla 2.0.0 quel codice non c'è più.
 

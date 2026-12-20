@@ -1,7 +1,7 @@
 {
-  "version": "2.0.0",
-  "apk": "releases/MG4Launcher-2.0.0.apk",
-  "size": 3446396,
-  "sha256": "9dd58a6ff61d811dbdf368a67990e05ba33db959ee252e5005ca561285c0d372",
-  "notes": "Corretto un possibile blocco all'accensione quando è installato anche un altro launcher. Se scegli un altro launcher, la scelta viene rispettata. Accensione con la retromarcia inserita: il launcher si toglie da davanti alla telecamera. Migliorata la protezione in caso di chiusure ripetute."
+  "version": "2.0.1",
+  "apk": "releases/MG4Launcher-2.0.1.apk",
+  "size": 3520184,
+  "sha256": "b6a6ec1c146215da9c67ddb4bce4322652fbdda31cb859d853a9ba40b4663af1",
+  "notes": "Icone delle app MG4 chiare o scure secondo il tema e scorciatoie della barra alla stessa misura dei tasti; con la barra grande restano Radio e Impostazioni. Nuova opzione «Margini ridotti». Radio: un tocco sul riquadro apre MG4 Radio e i preferiti scorrono con il dito. MG4 Energia si apre direttamente. Menu Guida: scegli quali tasti vedere. Nuova voce Licenza in Sistema."
 }

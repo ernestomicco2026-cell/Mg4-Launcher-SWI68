@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Controllo traduzioni (1.0.5): ogni chiave di values/strings.xml deve esistere in tutte le lingue, e nelle lingue
 diverse dall'inglese non devono restare testi identici a quelli inglesi (tranne nomi propri e sigle).
 Uso: python3 tools/check_i18n.py   (esce con 1 se trova problemi)"""

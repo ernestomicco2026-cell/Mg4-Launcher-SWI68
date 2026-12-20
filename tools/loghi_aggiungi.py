@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Aggiunge ai pacchetti loghi/<CC>.zip i loghi nuovi da zip "CC - Nome.zip" (PNG con il nome della stazione).
 
 Ogni logo viene ridotto come gli altri (WebP, max 256 px, trasparenza) e salvato con il nome normalizzato; se c'era

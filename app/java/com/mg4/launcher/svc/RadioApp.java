@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -82,6 +84,32 @@ public final class RadioApp {
         Diag.put("media.radioApp", "originale (" + why[0] + ")");
         original.run();
         return false;
+    }
+
+    /**
+     * 2.0.1 (punto 2a): tocco sul riquadro multimediale con la Radio attiva. Apre MG4 Radio se è installata e abilitata
+     * (non serve la sostituzione: è un'apertura voluta dall'utente). Nessun comando alla radio.
+     * @return null se MG4 Radio non c'è (chi chiama fa come prima), altrimenti l'esito per il log
+     */
+    public static String openInstalled(Context ctx, String why) {
+        Context c = ctx.getApplicationContext();
+        PackageManager pm = c.getPackageManager();
+        try {
+            ApplicationInfo ai = pm.getApplicationInfo(PKG, 0);
+            if (!ai.enabled) return null;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+        Intent i = pm.getLaunchIntentForPackage(PKG);
+        if (i == null) return null;
+        if (!Front.canTakeFront(c, why, true)) return "MG4 Radio non aperta: davanti c'è una telecamera";
+        try {
+            ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Diag.put("media.radioApp", "MG4 Radio (" + why + ")");
+            return "MG4 Radio aperta";
+        } catch (Throwable e) {
+            return "apertura di MG4 Radio non riuscita (" + e.getClass().getSimpleName() + ")";
+        }
     }
 
     /** Testo per il Controllo funzioni; [0] = 1 attiva, 0 originale per scelta, -1 non installata. */

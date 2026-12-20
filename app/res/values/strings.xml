@@ -1103,4 +1103,31 @@
     <string name="news_v200_2" formatted="false">If you choose another launcher as your home screen, your choice is respected. To return to MG4 Launcher: Settings › System › Use as default home.</string>
     <string name="news_v200_4" formatted="false">Improved protection in case the launcher closes repeatedly.</string>
     <string name="news_v200_3" formatted="false">Starting with reverse engaged: the launcher moves away from in front of the camera.</string>
+    <string name="set_margins" formatted="false">Reduced margins</string>
+    <string name="set_margins_sub" formatted="false">Less space around the home screen panels, so the home fills the screen better</string>
+    <string name="set_guida_keys" formatted="false">Drive menu buttons</string>
+    <string name="set_guida_keys_sub" formatted="false">Which buttons appear in the Drive menu and in what order. Switch = show or hide; drag ≡ to reorder</string>
+    <string name="set_guida_keys_none" formatted="false">This car has no buttons for the Drive menu</string>
+    <string name="set_guida_rows" formatted="false">Drive menu rows</string>
+    <string name="set_guida_rows_sub" formatted="false">Profiles, drive modes and regeneration below the buttons. Switch = show or hide; drag ≡ to reorder</string>
+    <string name="lic_title" formatted="false">License</string>
+    <string name="lic_row_sub" formatted="false">Free software, GNU GPL-3.0 or later, full text and third-party parts</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell and the authors of the contributions</string>
+    <string name="lic_free" formatted="false">Free software under the GNU GPL-3.0 or later: you may use, study, modify and redistribute it under the same license.</string>
+    <string name="lic_warranty_title" formatted="false">Warranty</string>
+    <string name="lic_warranty" formatted="false">It comes with no warranty.</string>
+    <string name="lic_source" formatted="false">Source code</string>
+    <string name="lic_read" formatted="false">Read</string>
+    <string name="lic_full" formatted="false">License text</string>
+    <string name="lic_full_sub" formatted="false">Full text of the GNU GPL-3.0, in English like the original</string>
+    <string name="lic_missing" formatted="false">The license text is not in the APK.</string>
+    <string name="lic_third" formatted="false">THIRD-PARTY PARTS</string>
+    <string name="lic_third_mg4dash" formatted="false">Versions 0.9.6 to 1.4.5 contained code derived from MG4Dash (GPL-3.0); it is no longer included from 2.0.0. Details in the licenses/ folder of the source code.</string>
+    <string name="lic_third_store" formatted="false">Bundled in the APK to install the other MG4 apps: it is a separate program, with its own license.</string>
+    <string name="lic_third_marks_title" formatted="false">Trademarks and logos</string>
+    <string name="lic_third_marks" formatted="false">MG and SAIC trademarks and logos and the radio station logos belong to their owners: the license does not cover them.</string>
+    <string name="news_v201_1" formatted="false">Clearer icons: MG4 apps use the light or dark icon to match the theme; shortcuts in the bar match the other buttons, and the large bar keeps Radio and Settings.</string>
+    <string name="news_v201_2" formatted="false">New \"Reduced margins\" option in Look and language: the home fills the screen better.</string>
+    <string name="news_v201_3" formatted="false">Radio: a tap on the panel opens MG4 Radio, if installed; favourites scroll with your finger. MG4 Energy, if installed, opens directly.</string>
+    <string name="news_v201_4" formatted="false">Drive menu: choose which buttons to show and in what order (Settings › Driving). New License entry in System.</string>
 </resources>

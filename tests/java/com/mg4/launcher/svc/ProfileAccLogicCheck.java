@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 /** 1.4.4 (punto 1): ACC/TJA nei profili. Profili automatici in marcia: alla P; scelti a mano: subito; mai in R. */

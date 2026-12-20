@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """MG4 Store: versione per il tema chiaro delle icone del catalogo.
 
 Le icone delle app MG4 sono riquadri scuri (15171B) con il simbolo chiaro (F2F3F5) e una barretta colorata.

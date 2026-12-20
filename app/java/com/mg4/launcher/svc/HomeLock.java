@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
@@ -108,6 +110,10 @@ public final class HomeLock {
         if (HomeMode.active(app)) HomeDefault.ensure(app);
     }
 
+    /** 2.0.1 (punto 7c): prima configurazione di Android, che all'avvio può risultare home per qualche secondo. */
+    static final String PROVISION = "com.android.provision";
+    private static final String RICONTROLLO = " · ricontrollo dopo 60 s";
+
     /** 2.0.0: verifica.avvio scritta una volta per accensione (BOOT_COUNT). */
     private static int verificaFatta = -1;
 
@@ -136,6 +142,19 @@ public final class HomeLock {
             // priorità e la sostituisce StartGuard: home attuale MG non è un errore. ✗ solo se è spenta e la home non è nostra
             boolean nostra = app.getPackageName().equals(cur) || !mgOff && HomeDefault.MG.getPackageName().equals(cur);
             boolean ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, nostra);
+            // 2.0.1 (punto 7c): subito dopo l'accensione la home può essere ancora la prima configurazione di Android
+            // (com.android.provision, poi sparisce da sola): prima del ✗ si ricontrolla dopo 60 s
+            if (!ok && PROVISION.equals(cur) && !da.endsWith(RICONTROLLO)) {
+                Diag.put("verifica.avvio", "in attesa: home attuale " + PROVISION + " all'avvio, si ricontrolla dopo 60 s · " + da);
+                final int b0 = boot;
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    synchronized (HomeLock.class) {
+                        if (verificaFatta == b0) verificaFatta = -2;   // permette il secondo giro della stessa accensione
+                    }
+                    verificaAvvio(app, da + RICONTROLLO);
+                }, 60_000);
+                return;
+            }
             Diag.put("verifica.avvio", (ok ? "✓" : "✗") + " home di riserva di Android " + (riserva ? "trovata" : "non trovata")
                     + " · home MG " + (!mgExists(app) ? "assente" : mgOff ? "spenta" : "accesa")
                     + " · home attuale " + (cur.isEmpty() ? "nessuna" : "android".equals(cur) ? "domanda di Android" : cur)

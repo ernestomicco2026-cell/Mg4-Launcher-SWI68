@@ -1103,4 +1103,31 @@
     <string name="news_v200_2" formatted="false">Si eliges otro launcher como pantalla principal, se respeta tu elección. Para volver a MG4 Launcher: Ajustes › Sistema › Usar como inicio predeterminado.</string>
     <string name="news_v200_4" formatted="false">Mejorada la protección en caso de cierres repetidos del launcher.</string>
     <string name="news_v200_3" formatted="false">Arranque con la marcha atrás puesta: el launcher se aparta de delante de la cámara.</string>
+    <string name="set_margins" formatted="false">Márgenes reducidos</string>
+    <string name="set_margins_sub" formatted="false">Menos espacio alrededor de los paneles de inicio, para que ocupen mejor la pantalla</string>
+    <string name="set_guida_keys" formatted="false">Botones del menú Conducción</string>
+    <string name="set_guida_keys_sub" formatted="false">Qué botones aparecen en el menú Conducción y en qué orden. Interruptor = mostrar u ocultar; arrastra ≡ para ordenar</string>
+    <string name="set_guida_keys_none" formatted="false">Este coche no tiene botones para el menú Conducción</string>
+    <string name="set_guida_rows" formatted="false">Filas del menú Conducción</string>
+    <string name="set_guida_rows_sub" formatted="false">Perfiles, modos de conducción y regeneración debajo de los botones. Interruptor = mostrar u ocultar; arrastra ≡ para ordenar</string>
+    <string name="lic_title" formatted="false">Licencia</string>
+    <string name="lic_row_sub" formatted="false">Software libre GNU GPL-3.0 o posterior, texto completo y partes de terceros</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell y los autores de las contribuciones</string>
+    <string name="lic_free" formatted="false">Software libre con licencia GNU GPL-3.0 o posterior: puedes usarlo, estudiarlo, modificarlo y redistribuirlo con la misma licencia.</string>
+    <string name="lic_warranty_title" formatted="false">Garantía</string>
+    <string name="lic_warranty" formatted="false">Se ofrece sin ninguna garantía.</string>
+    <string name="lic_source" formatted="false">Código fuente</string>
+    <string name="lic_read" formatted="false">Leer</string>
+    <string name="lic_full" formatted="false">Texto de la licencia</string>
+    <string name="lic_full_sub" formatted="false">Texto completo de la GNU GPL-3.0, en inglés como el original</string>
+    <string name="lic_missing" formatted="false">El texto de la licencia no está en el APK.</string>
+    <string name="lic_third" formatted="false">PARTES DE TERCEROS</string>
+    <string name="lic_third_mg4dash" formatted="false">Las versiones 0.9.6 a 1.4.5 contenían código derivado de MG4Dash (GPL-3.0); desde la 2.0.0 ya no está. Detalles en la carpeta licenses/ del código fuente.</string>
+    <string name="lic_third_store" formatted="false">Incluido en el APK para instalar las demás apps MG4: es un programa independiente, con su propia licencia.</string>
+    <string name="lic_third_marks_title" formatted="false">Marcas y logotipos</string>
+    <string name="lic_third_marks" formatted="false">Las marcas y logotipos de MG y SAIC y los logotipos de las emisoras pertenecen a sus propietarios: la licencia no los cubre.</string>
+    <string name="news_v201_1" formatted="false">Iconos más claros: las apps MG4 usan el icono claro u oscuro según el tema; los accesos de la barra tienen el tamaño de los demás botones y la barra grande conserva Radio y Ajustes.</string>
+    <string name="news_v201_2" formatted="false">Nueva opción «Márgenes reducidos» en Aspecto e idioma: el inicio ocupa mejor la pantalla.</string>
+    <string name="news_v201_3" formatted="false">Radio: un toque en el panel abre MG4 Radio, si está instalada; los favoritos se desplazan con el dedo. MG4 Energía, si está instalada, se abre directamente.</string>
+    <string name="news_v201_4" formatted="false">Menú Conducción: elige qué botones ver y en qué orden (Ajustes › Conducción). Nueva entrada Licencia en Sistema.</string>
 </resources>

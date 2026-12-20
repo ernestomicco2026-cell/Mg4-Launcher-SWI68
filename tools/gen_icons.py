@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Genera le icone vettoriali (VectorDrawable) del launcher in app/res/drawable.
 
 Icone lineari 24x24 in stile "Tesla": tratto 1.8, bianco, colorate a runtime con setColorFilter.

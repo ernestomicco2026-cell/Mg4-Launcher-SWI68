@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Compila MG4 Ripristino Home (com.mg4.homerescue) con gli stessi strumenti del launcher:
 # aapt2 -> javac -> D8 -> firma platform (v1+v2). Gli strumenti stanno in ../../tools (esclusi da git):
 # se mancano, lancia prima ../../build.sh, che li scarica e li controlla.

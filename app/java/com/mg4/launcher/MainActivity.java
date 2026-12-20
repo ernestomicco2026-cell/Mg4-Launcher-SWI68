@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher;
 
 import android.app.Activity;
@@ -85,6 +87,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.BlackBox.start(this);   // 1.2.3: scatola nera (se il servizio di accessibilità non l'ha già avviata)
         // 1.4.1 (punto 7): studio del quadro in sola lettura, una volta per avvio (dopo 20 s, a CarService collegato)
         getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.ClusterStudy.atStart(this), 20_000);
+        com.mg4.launcher.svc.AdasStudy.start();   // 2.0.1 (punto 4b): solo letture, nessun comando
+        com.mg4.launcher.svc.ProjectionStudy.start(this);   // 2.0.1 (punto 6): schermi presenti, solo quando cambiano
+        com.mg4.launcher.svc.Verifiche.atStart(this);   // 2.0.1: verifica.energia, verifica.guida, verifica.licenza
         com.mg4.launcher.svc.Weather.start(this);    // 1.3.0 (punto 4): meteo accanto alla temperatura
         catalog = new AppCatalog(this);
         vehicle = new VehicleClient(this);
@@ -534,6 +539,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "2.0.1":
+                return new int[]{R.string.news_v201_1, R.string.news_v201_2, R.string.news_v201_3, R.string.news_v201_4};
             case "2.0.0":
                 return new int[]{R.string.news_v200_1, R.string.news_v200_2, R.string.news_v200_3, R.string.news_v200_4};
             case "1.4.5":
@@ -1117,12 +1124,17 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.RadioApp.open(this, () -> catalog.launchComponent(pkg, cls));
             return;
         }
+        // 2.0.1 (punto 3a): anche dai tasti e dai menu
+        String tab = com.mg4.launcher.svc.EnergyApp.tabForComponent(pkg, cls);
+        if (tab != null && com.mg4.launcher.svc.EnergyApp.open(this, tab, "tasto")) return;
         catalog.launchComponent(pkg, cls);
     }
 
     /** Come la home originale (EnergyView): ChargeManagementActivity con l'extra "module" = scheda da aprire. */
     @Override
     public void openEnergy(String module) {
+        // 2.0.1 (punto 3a): MG4 Energia che sostituisce l'originale si apre direttamente, senza schermata SAIC
+        if (com.mg4.launcher.svc.EnergyApp.open(this, com.mg4.launcher.svc.EnergyApp.tabFor(module), module)) return;
         // se ChargeManagementActivity non esiste su questo firmware si apre l'app Impostazioni veicolo
         Intent i = catalog.resolveLaunch("com.saicmotor.hmi.vehiclesettings",
                 "com.saicmotor.hmi.vehiclesettings.chargemanagement.ui.ChargeManagementActivity");

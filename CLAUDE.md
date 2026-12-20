@@ -8,7 +8,8 @@
 - Mai usare, copiare o tradurre codice di MG4Dash (Skittle6938, GPL-3.0), nemmeno per confronto. Dalla 2.0.0 il
   launcher non contiene più la schermata di avvio (BootSplashActivity) né il salvavita (CrashGuard) che ne derivavano.
   Crediti e cartella `licenses/` restano.
-- Licenza del launcher: GNU GPL-3.0 dalla 2.0.0 (file `LICENSE`, paragrafo nel README): non toglierli. Il codice sorgente resta pubblico.
+- Licenza: GNU GPL-3.0 o successive (file `LICENSE`, paragrafo nel README, voce Licenza in Sistema, riga SPDX in cima
+  ai file di codice): non toglierli. Il codice sorgente resta pubblico.
 
 ## Git e GitHub
 - Niente va su GitHub (codice, APK, README, `releases/latest.json`) senza l'ok esplicito di Ernesto.

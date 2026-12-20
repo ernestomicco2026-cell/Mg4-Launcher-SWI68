@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -98,6 +100,28 @@ public final class Ui {
         f.setOnClickListener(click);
         return f;
     }
+
+    /**
+     * 2.0.1 (regola comune «X e ingranaggio», TASTO GRANDE): riquadro 72×72, angoli 22, fondo chip, icona 40×40 colore
+     * sub, effetto alla pressione come gli altri tasti. Misure fisse dello schermo 1920×720.
+     */
+    public static final int BIG_BTN = 72, BIG_BTN_RADIUS = 22, BIG_BTN_ICON = 40;
+
+    public static FrameLayout bigButton(Context c, Theme t, int res, String description, View.OnClickListener click) {
+        FrameLayout f = new FrameLayout(c);
+        f.setBackground(pressable(c, t.chip, BIG_BTN_RADIUS, t));
+        f.setContentDescription(description);
+        ImageView iv = icon(c, res, t.sub, BIG_BTN_ICON);
+        f.addView(iv, new FrameLayout.LayoutParams(dp(c, BIG_BTN_ICON), dp(c, BIG_BTN_ICON), Gravity.CENTER));
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(c, BIG_BTN), dp(c, BIG_BTN)));
+        f.setClickable(true);
+        f.setOnClickListener(click);
+        f.setTag(R_TAG_BIG);
+        return f;
+    }
+
+    /** Segno sui tasti grandi, per verifica.tasti. */
+    public static final String R_TAG_BIG = "tasto-grande";
 
     public static LinearLayout row(Context c) {
         LinearLayout l = new LinearLayout(c);

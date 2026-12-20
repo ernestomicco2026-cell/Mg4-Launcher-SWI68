@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """1.4.2: compila ed esegue le prove Java senza Android (classi pure del launcher + programma di prova)."""
 import os
 import subprocess

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Suoni: sintesi PCM (SoundSynth) e transizioni di blocco/sblocco (DoorLockLogic), senza Android."""
 import unittest
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.app.ActivityOptions;
@@ -115,6 +117,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     private void onNoFrame() {
         if (vd == null || firstFrame) return;
+        if (projection != null) com.mg4.launcher.svc.ProjectionStudy.tile(projection.getPackageName(), vdW, vdH, vdDpi, null, "nessuna immagine entro 3 s (nera)");
         Diag.put("aa.finestra", "fonte Launcher · non partita entro 3 s (nessuna immagine) · " + nameOf() + " · " + w + "×" + h
                 + " · riquadro normale");
         release("non partita entro 3 s");
@@ -1140,6 +1143,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             lastSurfaceKey = key;
             Diag.put("riquadro.superficie", lastSurface);
         }
+        // 2.0.1 (punto 6): studio.proiezione con misura richiesta e misura reale del contenuto
+        com.mg4.launcher.svc.ProjectionStudy.tile(p, dw, dh, vdDpi, full, outside ? "video più grande dello schermo virtuale"
+                : full == null ? "video non letto" : useful == null ? "parte utile in attesa" : "immagine presente");
         // barra delle scorciatoie («solo la mappa», spenta di serie): solo dopo che la parte utile è misurata
         if (changed) {
             removeCallbacks(measureBar);
@@ -1229,7 +1235,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                     + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");
             removeCallbacks(noFrame);
             postDelayed(noFrame, START_TIMEOUT_MS);
+            com.mg4.launcher.svc.ProjectionStudy.tile(pkg, vdW, vdH, vdDpi, null, "avviata, in attesa della prima immagine");   // 2.0.1 (punto 6)
         } catch (Throwable e) {
+            com.mg4.launcher.svc.ProjectionStudy.tile(projection.getPackageName(), vdW, vdH, vdDpi, null, "errore " + e.getClass().getSimpleName());
             Diag.put("aa.finestra", "fonte Launcher · errore · " + projection.flattenToShortString() + " · " + e.getClass().getSimpleName()
                     + (e.getMessage() == null ? "" : ": " + e.getMessage()) + " · " + w + "×" + h + " · riquadro normale");
             release("errore all'avvio");

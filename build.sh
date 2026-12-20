@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Compila MG4 Launcher (SWI68) senza Gradle: aapt2 -> javac -> D8 -> firma (v1+v2).
 # Uso: ./build.sh            (versione da version.properties)
 set -euo pipefail
@@ -173,6 +175,8 @@ fi
 mkdir -p "$OUT/assets"
 rm -f "$OUT/assets/"*.apk
 cp "$STORE_APK" "$OUT/assets/MG4Store.apk"
+# 2.0.1 (regola comune «Licenza»): copia del file LICENSE dentro l'APK, per la voce Licenza senza internet
+cp "$ROOT/LICENSE" "$OUT/assets/LICENSE"
 STORE_VNAME="$("$T/aapt2" dump badging "$STORE_APK" 2>/dev/null | sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" || true)"
 case "$STORE_FROM" in
   copia*) echo "ATTENZIONE: MG4 Store dalla copia in tools/ (versione ${STORE_VNAME:-?}): potrebbe non essere l'ultima." ;;

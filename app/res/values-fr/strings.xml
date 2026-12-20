@@ -1103,4 +1103,31 @@
     <string name="news_v200_2" formatted="false">Si vous choisissez un autre launcher comme écran d\'accueil, votre choix est respecté. Pour revenir à MG4 Launcher : Réglages › Système › Utiliser comme accueil par défaut.</string>
     <string name="news_v200_4" formatted="false">Protection améliorée en cas de fermetures répétées du launcher.</string>
     <string name="news_v200_3" formatted="false">Démarrage avec la marche arrière enclenchée : le launcher se retire de devant la caméra.</string>
+    <string name="set_margins" formatted="false">Marges réduites</string>
+    <string name="set_margins_sub" formatted="false">Moins d\'espace autour des panneaux de l\'accueil, pour mieux remplir l\'écran</string>
+    <string name="set_guida_keys" formatted="false">Boutons du menu Conduite</string>
+    <string name="set_guida_keys_sub" formatted="false">Boutons affichés dans le menu Conduite et leur ordre. Interrupteur = afficher ou masquer ; faites glisser ≡ pour l\'ordre</string>
+    <string name="set_guida_keys_none" formatted="false">Cette voiture n\'a pas de boutons pour le menu Conduite</string>
+    <string name="set_guida_rows" formatted="false">Lignes du menu Conduite</string>
+    <string name="set_guida_rows_sub" formatted="false">Profils, modes de conduite et récupération sous les boutons. Interrupteur = afficher ou masquer ; faites glisser ≡ pour l\'ordre</string>
+    <string name="lic_title" formatted="false">Licence</string>
+    <string name="lic_row_sub" formatted="false">Logiciel libre GNU GPL-3.0 ou ultérieure, texte complet et éléments tiers</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell et les auteurs des contributions</string>
+    <string name="lic_free" formatted="false">Logiciel libre sous licence GNU GPL-3.0 ou ultérieure : vous pouvez l\'utiliser, l\'étudier, le modifier et le redistribuer sous la même licence.</string>
+    <string name="lic_warranty_title" formatted="false">Garantie</string>
+    <string name="lic_warranty" formatted="false">Il est fourni sans aucune garantie.</string>
+    <string name="lic_source" formatted="false">Code source</string>
+    <string name="lic_read" formatted="false">Lire</string>
+    <string name="lic_full" formatted="false">Texte de la licence</string>
+    <string name="lic_full_sub" formatted="false">Texte complet de la GNU GPL-3.0, en anglais comme l\'original</string>
+    <string name="lic_missing" formatted="false">Le texte de la licence n\'est pas dans l\'APK.</string>
+    <string name="lic_third" formatted="false">ÉLÉMENTS TIERS</string>
+    <string name="lic_third_mg4dash" formatted="false">Les versions 0.9.6 à 1.4.5 contenaient du code dérivé de MG4Dash (GPL-3.0) ; il n\'est plus inclus depuis la 2.0.0. Détails dans le dossier licenses/ du code source.</string>
+    <string name="lic_third_store" formatted="false">Inclus dans l\'APK pour installer les autres applis MG4 : c\'est un programme distinct, avec sa propre licence.</string>
+    <string name="lic_third_marks_title" formatted="false">Marques et logos</string>
+    <string name="lic_third_marks" formatted="false">Les marques et logos de MG et SAIC et les logos des stations de radio appartiennent à leurs propriétaires : la licence ne les couvre pas.</string>
+    <string name="news_v201_1" formatted="false">Icônes plus lisibles : les applis MG4 utilisent l\'icône claire ou sombre selon le thème ; les raccourcis de la barre ont la taille des autres boutons et la grande barre garde Radio et Réglages.</string>
+    <string name="news_v201_2" formatted="false">Nouvelle option « Marges réduites » dans Apparence et langue : l\'accueil remplit mieux l\'écran.</string>
+    <string name="news_v201_3" formatted="false">Radio : un appui sur le panneau ouvre MG4 Radio, si elle est installée ; les favoris défilent au doigt. MG4 Énergie, si elle est installée, s\'ouvre directement.</string>
+    <string name="news_v201_4" formatted="false">Menu Conduite : choisissez les boutons affichés et leur ordre (Réglages › Conduite). Nouvelle entrée Licence dans Système.</string>
 </resources>

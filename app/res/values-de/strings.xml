@@ -1103,4 +1103,31 @@
     <string name="news_v200_2" formatted="false">Wenn du einen anderen Launcher als Startbildschirm wählst, wird deine Wahl respektiert. Zurück zu MG4 Launcher: Einstellungen › System › Als Standard-Startseite verwenden.</string>
     <string name="news_v200_4" formatted="false">Verbesserter Schutz bei wiederholtem Beenden des Launchers.</string>
     <string name="news_v200_3" formatted="false">Start mit eingelegtem Rückwärtsgang: Der Launcher gibt die Sicht auf die Kamera frei.</string>
+    <string name="set_margins" formatted="false">Schmale Ränder</string>
+    <string name="set_margins_sub" formatted="false">Weniger Abstand um die Felder des Startbildschirms, damit er den Bildschirm besser ausfüllt</string>
+    <string name="set_guida_keys" formatted="false">Tasten des Fahrmenüs</string>
+    <string name="set_guida_keys_sub" formatted="false">Welche Tasten im Fahrmenü erscheinen und in welcher Reihenfolge. Schalter = ein- oder ausblenden; ≡ ziehen zum Sortieren</string>
+    <string name="set_guida_keys_none" formatted="false">Dieses Auto hat keine Tasten für das Fahrmenü</string>
+    <string name="set_guida_rows" formatted="false">Zeilen des Fahrmenüs</string>
+    <string name="set_guida_rows_sub" formatted="false">Profile, Fahrmodi und Rekuperation unter den Tasten. Schalter = ein- oder ausblenden; ≡ ziehen zum Sortieren</string>
+    <string name="lic_title" formatted="false">Lizenz</string>
+    <string name="lic_row_sub" formatted="false">Freie Software, GNU GPL-3.0 oder später, vollständiger Text und Teile Dritter</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell und die Autoren der Beiträge</string>
+    <string name="lic_free" formatted="false">Freie Software unter der GNU GPL-3.0 oder später: Du darfst sie nutzen, untersuchen, ändern und unter derselben Lizenz weitergeben.</string>
+    <string name="lic_warranty_title" formatted="false">Gewährleistung</string>
+    <string name="lic_warranty" formatted="false">Sie wird ohne jede Gewährleistung bereitgestellt.</string>
+    <string name="lic_source" formatted="false">Quellcode</string>
+    <string name="lic_read" formatted="false">Lesen</string>
+    <string name="lic_full" formatted="false">Lizenztext</string>
+    <string name="lic_full_sub" formatted="false">Vollständiger Text der GNU GPL-3.0, auf Englisch wie das Original</string>
+    <string name="lic_missing" formatted="false">Der Lizenztext ist nicht in der APK.</string>
+    <string name="lic_third" formatted="false">TEILE DRITTER</string>
+    <string name="lic_third_mg4dash" formatted="false">Die Versionen 0.9.6 bis 1.4.5 enthielten von MG4Dash abgeleiteten Code (GPL-3.0); seit 2.0.0 ist er nicht mehr enthalten. Details im Ordner licenses/ des Quellcodes.</string>
+    <string name="lic_third_store" formatted="false">In der APK enthalten, um die anderen MG4-Apps zu installieren: ein eigenständiges Programm mit eigener Lizenz.</string>
+    <string name="lic_third_marks_title" formatted="false">Marken und Logos</string>
+    <string name="lic_third_marks" formatted="false">Marken und Logos von MG und SAIC sowie die Senderlogos gehören ihren Eigentümern: Die Lizenz gilt nicht für sie.</string>
+    <string name="news_v201_1" formatted="false">Klarere Symbole: MG4-Apps zeigen je nach Design das helle oder dunkle Symbol; Verknüpfungen in der Leiste sind so groß wie die anderen Tasten, und die große Leiste behält Radio und Einstellungen.</string>
+    <string name="news_v201_2" formatted="false">Neue Option „Schmale Ränder“ unter Aussehen und Sprache: Der Startbildschirm füllt den Bildschirm besser aus.</string>
+    <string name="news_v201_3" formatted="false">Radio: Ein Tippen auf das Feld öffnet MG4 Radio, falls installiert; Favoriten lassen sich mit dem Finger scrollen. MG4 Energie öffnet sich, falls installiert, direkt.</string>
+    <string name="news_v201_4" formatted="false">Fahrmenü: Wähle, welche Tasten erscheinen und in welcher Reihenfolge (Einstellungen › Fahren). Neuer Eintrag Lizenz unter System.</string>
 </resources>

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """1.4.3 (punto 7): regola del tema giorno/notte (DayNightLogic), senza Android."""
 import unittest
 
