@@ -129,6 +129,14 @@ Sostituisce la schermata principale dell'infotainment con una più chiara e con 
 - **Aspetto:** tema giorno e notte, tre dimensioni dei comandi, guida a destra o a sinistra, temi stagionali.
 - **8 lingue:** italiano, inglese, spagnolo, tedesco, portoghese, francese, turco e polacco.
 
+#### Temi stagionali
+
+- **Natale:** 8 dicembre–6 gennaio; **Capodanno:** 31 dicembre–1 gennaio; **San Valentino:** 10–14 febbraio.
+- **Carnevale:** da 52 a 47 giorni prima di Pasqua; **Pasqua:** da 3 giorni prima a 1 giorno dopo. La data di Pasqua è calcolata ogni anno.
+- **Halloween:** 25–31 ottobre; **Festa del Paese:** nei giorni previsti per il Paese riconosciuto dal sistema.
+
+Se più temi coincidono, ne viene mostrato uno solo, con questa priorità: **Paese > Capodanno > Carnevale > San Valentino > Pasqua > Halloween > Natale**. Se il tema prioritario è disattivato, viene scelto il successivo attivo che corrisponde a quel giorno. L'opzione generale **Spento** disattiva tutti i temi.
+
 Le impostazioni si aprono tenendo premuta l'auto.
 
 ### Installazione
@@ -226,6 +234,14 @@ It replaces the infotainment home screen with a clearer one and large controls. 
 - **Gestures:** back and home from the bottom edge, top panel, quick menu.
 - **Appearance:** day and night theme, three control sizes, right- or left-hand drive, seasonal themes.
 - **8 languages:** Italian, English, Spanish, German, Portuguese, French, Turkish and Polish.
+
+#### Seasonal themes
+
+- **Christmas:** December 8–January 6; **New Year:** December 31–January 1; **Valentine's Day:** February 10–14.
+- **Carnival:** from 52 to 47 days before Easter; **Easter:** from 3 days before to 1 day after Easter. Easter's date is calculated each year.
+- **Halloween:** October 25–31; **Country holiday:** on the date(s) for the country recognized by the system.
+
+When periods overlap, only one theme is shown, in this priority order: **Country > New Year > Carnival > Valentine's Day > Easter > Halloween > Christmas**. If the highest-priority theme is disabled, the next enabled theme matching that day is used. The global **Off** option disables all themes.
 
 Press and hold the car to open the settings.
 
