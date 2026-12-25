@@ -1130,4 +1130,6 @@
     <string name="news_v201_2" formatted="false">Nowa opcja „Węższe marginesy” w sekcji Wygląd i język: ekran główny lepiej wypełnia ekran.</string>
     <string name="news_v201_3" formatted="false">Radio: dotknięcie panelu otwiera MG4 Radio, jeśli jest zainstalowane; ulubione przewijają się palcem. MG4 Energia, jeśli jest zainstalowana, otwiera się od razu.</string>
     <string name="news_v201_4" formatted="false">Menu Jazda: wybierz, które przyciski widać i w jakiej kolejności (Ustawienia › Jazda). Nowa pozycja Licencja w System.</string>
+    <string name="set_aa_map_sub" formatted="false">Po podłączeniu Android Auto pokaż mapę w prawym panelu</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
 </resources>

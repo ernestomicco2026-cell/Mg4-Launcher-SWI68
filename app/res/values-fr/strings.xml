@@ -1130,4 +1130,6 @@
     <string name="news_v201_2" formatted="false">Nouvelle option « Marges réduites » dans Apparence et langue : l\'accueil remplit mieux l\'écran.</string>
     <string name="news_v201_3" formatted="false">Radio : un appui sur le panneau ouvre MG4 Radio, si elle est installée ; les favoris défilent au doigt. MG4 Énergie, si elle est installée, s\'ouvre directement.</string>
     <string name="news_v201_4" formatted="false">Menu Conduite : choisissez les boutons affichés et leur ordre (Réglages › Conduite). Nouvelle entrée Licence dans Système.</string>
+    <string name="set_aa_map_sub" formatted="false">À la connexion d’Android Auto, afficher la carte dans le panneau de droite</string>
+    <string name="aa_connect_map" formatted="false">Carte</string>
 </resources>

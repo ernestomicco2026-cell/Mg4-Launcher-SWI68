@@ -1130,4 +1130,6 @@
     <string name="news_v201_2" formatted="false">Neue Option „Schmale Ränder“ unter Aussehen und Sprache: Der Startbildschirm füllt den Bildschirm besser aus.</string>
     <string name="news_v201_3" formatted="false">Radio: Ein Tippen auf das Feld öffnet MG4 Radio, falls installiert; Favoriten lassen sich mit dem Finger scrollen. MG4 Energie öffnet sich, falls installiert, direkt.</string>
     <string name="news_v201_4" formatted="false">Fahrmenü: Wähle, welche Tasten erscheinen und in welcher Reihenfolge (Einstellungen › Fahren). Neuer Eintrag Lizenz unter System.</string>
+    <string name="set_aa_map_sub" formatted="false">Beim Verbinden von Android Auto die Karte im rechten Feld zeigen</string>
+    <string name="aa_connect_map" formatted="false">Karte</string>
 </resources>

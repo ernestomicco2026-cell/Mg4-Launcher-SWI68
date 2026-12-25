@@ -3024,6 +3024,11 @@ public final class HomeView extends LinearLayout {
         // la scheda Mappa; altrimenti (CarPlay, voce spenta, MG4 Link assente o che non risponde) la scheda della musica
         AaTile.notePhone(phone);
         if (phone && !lastPhone && !com.mg4.launcher.Features.PROJECTION_TILE && !aaTileUse(m) && tab == TAB_MAP && !userPickedTab) selectTab(TAB_MEDIA, false);
+        // opzione «al collegamento mostra la mappa»: una volta per collegamento, anche se si era su Media
+        if (phone && !lastPhone && prefs.aaConnectMap() && aaTileUse(m)) {
+            userPickedTab = false;
+            selectTab(TAB_MAP, false);
+        }
         lastPhone = phone;
         if (phone) {
             phoneTitle.setText(m.deviceName.isEmpty() ? L.s(R.string.phone_connected) : m.deviceName);

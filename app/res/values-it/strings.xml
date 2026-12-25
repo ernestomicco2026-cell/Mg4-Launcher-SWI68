@@ -1130,4 +1130,6 @@
     <string name="news_v201_2" formatted="false">Nuova opzione «Margini ridotti» in Aspetto e lingua: la home riempie meglio lo schermo.</string>
     <string name="news_v201_3" formatted="false">Radio: un tocco sul riquadro apre MG4 Radio, se installata; i preferiti scorrono con il dito. MG4 Energia, se installata, si apre direttamente.</string>
     <string name="news_v201_4" formatted="false">Menu Guida: scegli quali tasti vedere e in che ordine (Impostazioni › Guida). Nuova voce Licenza in Sistema.</string>
+    <string name="set_aa_map_sub" formatted="false">Al collegamento di Android Auto mostra la mappa nel pannello di destra</string>
+    <string name="aa_connect_map" formatted="false">Mappa</string>
 </resources>

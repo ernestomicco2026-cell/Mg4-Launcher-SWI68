@@ -725,6 +725,15 @@ public final class Prefs {
         sp.edit().putBoolean("aaCollegamentoRiquadro", b).apply();
     }
 
+    /** Al collegamento di Android Auto il pannello di destra passa alla mappa di MG4 Link. Spenta di serie. */
+    public boolean aaConnectMap() {
+        return sp.getBoolean("aaCollegamentoMappa", false);
+    }
+
+    public void setAaConnectMap(boolean b) {
+        sp.edit().putBoolean("aaCollegamentoMappa", b).apply();
+    }
+
     /** 1.1.0: Android Auto / CarPlay nel riquadro dal launcher (schermo virtuale; prima la prova 1.0.8). */
     public boolean aaWindow() {
         return AA_PANEL_LAUNCHER.equals(aaPanel());

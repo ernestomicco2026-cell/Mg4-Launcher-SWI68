@@ -1130,4 +1130,6 @@
     <string name="news_v201_2" formatted="false">Nueva opción «Márgenes reducidos» en Aspecto e idioma: el inicio ocupa mejor la pantalla.</string>
     <string name="news_v201_3" formatted="false">Radio: un toque en el panel abre MG4 Radio, si está instalada; los favoritos se desplazan con el dedo. MG4 Energía, si está instalada, se abre directamente.</string>
     <string name="news_v201_4" formatted="false">Menú Conducción: elige qué botones ver y en qué orden (Ajustes › Conducción). Nueva entrada Licencia en Sistema.</string>
+    <string name="set_aa_map_sub" formatted="false">Al conectar Android Auto, mostrar el mapa en el panel derecho</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
 </resources>
