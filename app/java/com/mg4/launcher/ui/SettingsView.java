@@ -2032,6 +2032,15 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        if (mg4Link) {
+            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_map_sub),
+                    choices(c, new String[]{L.s(R.string.off), L.s(R.string.aa_connect_map)}, prefs.aaConnectMap() ? 1 : 0, i -> {
+                        boolean on = i == 1;
+                        if (on == prefs.aaConnectMap()) return;
+                        prefs.setAaConnectMap(on);
+                        reshow();
+                    }), false));
+        }
         // 1.2.0 (issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);

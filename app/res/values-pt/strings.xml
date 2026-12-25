@@ -1130,4 +1130,6 @@
     <string name="news_v201_2" formatted="false">Nova opção «Margens reduzidas» em Aspeto e idioma: o início ocupa melhor o ecrã.</string>
     <string name="news_v201_3" formatted="false">Rádio: um toque no painel abre o MG4 Radio, se instalado; os favoritos deslizam com o dedo. O MG4 Energia, se instalado, abre diretamente.</string>
     <string name="news_v201_4" formatted="false">Menu Condução: escolha que botões ver e por que ordem (Definições › Condução). Nova entrada Licença em Sistema.</string>
+    <string name="set_aa_map_sub" formatted="false">Ao ligar o Android Auto, mostrar o mapa no painel direito</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
 </resources>
