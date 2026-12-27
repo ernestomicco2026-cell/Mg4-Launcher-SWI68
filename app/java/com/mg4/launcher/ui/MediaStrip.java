@@ -32,6 +32,8 @@ public final class MediaStrip extends FrameLayout {
 
         void showMedia();
 
+        void showChart();
+
         void openFull();
     }
 
@@ -88,6 +90,9 @@ public final class MediaStrip extends FrameLayout {
         tabMedia.setOnClickListener(v -> a.showMedia());
         tabs.addView(tabMap);
         tabs.addView(tabMedia, Ui.margins(new LinearLayout.LayoutParams(-2, -1), Ui.dp(c, 4), 0, 0, 0));
+        TextView tabChart = tab(c, L.s(R.string.cl_consumption), false);
+        tabChart.setOnClickListener(v -> a.showChart());
+        tabs.addView(tabChart, Ui.margins(new LinearLayout.LayoutParams(-2, -1), Ui.dp(c, 4), 0, 0, 0));
         row.addView(tabs, new LinearLayout.LayoutParams(-2, 1));
 
         full = Ui.iconButton(c, t, R.drawable.ic_open, t.text, t.overlay, 52, 24, 14, L.s(R.string.pip_full), v -> a.openFull());

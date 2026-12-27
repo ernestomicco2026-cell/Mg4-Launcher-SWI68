@@ -50,7 +50,7 @@ public final class HomeView extends LinearLayout {
         FrameLayout overlay();
     }
 
-    private static final int TAB_MAP = 0, TAB_MEDIA = 1, TAB_PHONE = 2;
+    private static final int TAB_MAP = 0, TAB_MEDIA = 1, TAB_PHONE = 2, TAB_CHART = 3;
 
     private final Theme t;
     private final Prefs prefs;
@@ -86,7 +86,8 @@ public final class HomeView extends LinearLayout {
     // pannello destro
     private FrameLayout right;
     private View mapPanel, mediaPanel, phonePanel;
-    private TextView tabMap, tabMedia, tabPhone;
+    private TextView tabMap, tabMedia, tabPhone, tabChart;
+    private View chartPanel;
     /**
      * 1.0.4 (nuova grafica): misure base (dp, crescono con "Dimensione comandi").
      * SRC_H pulsanti delle sorgenti (+15% rispetto ai 48 di prima), TABS_H riga Mappa/Media (6 + 48 + 6),
@@ -176,6 +177,7 @@ public final class HomeView extends LinearLayout {
     private TextView connNet;
     private Bars.Signal connBars;
     private int tab = TAB_MEDIA;
+    private static int keptTab = TAB_MEDIA;   // la home si ricostruisce al cambio tema: la scheda resta quella
     private boolean userPickedTab;
     private boolean wasNavigating;
 
@@ -497,7 +499,7 @@ public final class HomeView extends LinearLayout {
         if (festive) setWillNotDraw(false);
 
         applyCarLook();
-        selectTab(TAB_MEDIA, false);
+        selectTab(keptTab, false);
         postDelayed(this::writeChecks, 2500);   // 2.0.1: verifica.margini e verifica.icone, a home impaginata
     }
 
@@ -1296,6 +1298,7 @@ public final class HomeView extends LinearLayout {
      * il posto a quella del consumo; con "Entrambi" ci sono tutte e due. Se il dato non si legge resta la batteria.
      */
     private void onPower(float kw) {
+        if (chartPanel != null) chartPanel.invalidate();   // il grafico si ridisegna insieme alla barra
         // 2.0.2 (punto 3b): stop sulla figura in recupero (solo disegno), con l'opzione delle luci accesa
         if (car != null) {
             boolean br = FigureRule.brake(figure, kw);
@@ -1625,12 +1628,16 @@ public final class HomeView extends LinearLayout {
         f.addView(mapPanel, new FrameLayout.LayoutParams(-1, -1));
         f.addView(mediaPanel, new FrameLayout.LayoutParams(-1, -1));
         f.addView(phonePanel, new FrameLayout.LayoutParams(-1, -1));
+        chartPanel = new ConsumptionChart(c, t);
+        chartPanel.setVisibility(GONE);
+        f.addView(chartPanel, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout tabs = Ui.row(c);
         tabs.setBackground(Ui.round(t.overlay, dp(16)));
         tabs.setPadding(dp(6), dp(6), dp(6), dp(6));
         tabMap = addTab(c, tabs, L.s(R.string.tab_map), TAB_MAP);
         tabMedia = addTab(c, tabs, L.s(R.string.tab_media), TAB_MEDIA);
+        tabChart = addTab(c, tabs, L.s(R.string.cl_consumption), TAB_CHART);
         tabPhone = addTab(c, tabs, "CarPlay", TAB_PHONE);
         // 0.9.6: un solo tocco apre CarPlay / Android Auto (prima il primo tocco mostrava solo la scheda)
         // 1.0.4 (punto E5): CarPlay / Android Auto non sono più una scheda: compaiono nella barra in basso a destra
@@ -1767,6 +1774,7 @@ public final class HomeView extends LinearLayout {
 
     private void selectTab(int which, boolean byUser) {
         tab = which;
+        if (which != TAB_PHONE) keptTab = which;
         if (byUser) userPickedTab = true;
         mapPanel.setVisibility(which == TAB_MAP ? VISIBLE : GONE);
         mediaPanel.setVisibility(which == TAB_MEDIA ? VISIBLE : GONE);
@@ -1774,6 +1782,8 @@ public final class HomeView extends LinearLayout {
         styleTab(tabMap, which == TAB_MAP);
         styleTab(tabMedia, which == TAB_MEDIA);
         styleTab(tabPhone, which == TAB_PHONE);
+        chartPanel.setVisibility(which == TAB_CHART ? VISIBLE : GONE);
+        styleTab(tabChart, which == TAB_CHART);
         updateAaSource(media.last());
         updateAaWindow(media.last());   // 1.1.0: AA nel riquadro solo con il pannello mappe visibile
         updateTabsAutoHide();   // 1.3.4
@@ -2935,6 +2945,11 @@ public final class HomeView extends LinearLayout {
             @Override
             public void showMedia() {
                 selectTab(TAB_MEDIA, true);
+            }
+
+            @Override
+            public void showChart() {
+                selectTab(TAB_CHART, true);
             }
 
             @Override

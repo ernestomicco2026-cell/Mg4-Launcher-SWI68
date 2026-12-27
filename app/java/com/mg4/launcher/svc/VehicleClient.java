@@ -278,7 +278,7 @@ public final class VehicleClient {
         bg.post(loop);
         // 2.0.2 (aggiunta D, SWI132 R25): la home nasce prima di start() e mette l'ascoltatore del consumo quando il thread
         // non c'è ancora: senza questa riga il giro del consumo partiva solo ricostruendo la home (barra «Entrambe» assente)
-        if (powerListener != null) restartPower();
+        if (powerListener != null || powerWanted) restartPower();
     }
 
     public void stop() {
@@ -303,6 +303,20 @@ public final class VehicleClient {
 
     private volatile PowerListener powerListener;
     private float powerSmooth = Float.NaN;
+    private volatile float powerShown = Float.NaN;
+    private volatile boolean powerWanted;
+
+    /** Lo stesso valore mostrato accanto alla batteria; serve anche al grafico dei consumi. */
+    public float powerNow() {
+        return powerShown;
+    }
+
+    /** Legge la potenza anche senza il consumo accanto alla batteria (per il grafico). */
+    public void keepPower() {
+        if (powerWanted) return;
+        powerWanted = true;
+        restartPower();
+    }
     private static volatile boolean powerLogged;
     private static final long POWER_MS = 500;   // al massimo 2 volte al secondo
 
@@ -326,7 +340,7 @@ public final class VehicleClient {
         h.post(() -> {
             h.removeCallbacks(powerLoop);
             powerSmooth = Float.NaN;
-            if (powerListener != null) h.post(powerLoop);
+            if (powerListener != null || powerWanted) h.post(powerLoop);
         });
     }
 
@@ -339,7 +353,7 @@ public final class VehicleClient {
         @Override
         public void run() {
             PowerListener l = powerListener;
-            if (l == null || !running) return;
+            if ((l == null && !powerWanted) || !running) return;
             float kw = Float.NaN;
             try {
                 IBinder c = last.connected ? sub("vehiclecharging") : null;
@@ -358,6 +372,7 @@ public final class VehicleClient {
             // smussatura esponenziale: la barra non balla a ogni lettura
             if (Float.isNaN(kw)) powerSmooth = Float.NaN;
             else powerSmooth = Float.isNaN(powerSmooth) ? kw : powerSmooth + 0.3f * (kw - powerSmooth);
+            powerShown = powerSmooth;
             final float out = powerSmooth;
             main.post(() -> {
                 PowerListener cur = powerListener;
@@ -376,7 +391,7 @@ public final class VehicleClient {
         if (bg == null || running) return;
         running = true;
         bg.post(loop);
-        if (powerListener != null) restartPower();
+        if (powerListener != null || powerWanted) restartPower();
     }
 
     private final Runnable loop = new Runnable() {
