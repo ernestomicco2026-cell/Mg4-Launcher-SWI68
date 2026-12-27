@@ -130,6 +130,7 @@ public final class AaTile extends FrameLayout {
      * PROJECTION_TILE (non il nome dell'app né la versione, che possono cambiare).
      */
     public static boolean available(Context c) {
+        if (com.mg4.launcher.svc.SimCar.on()) return true;   // auto simulata: MG4 Link risulta installato
         try {
             java.util.List<android.content.pm.ResolveInfo> l = c.getPackageManager().queryIntentServices(
                     new Intent(SERVICE_ACTION).setPackage(SERVICE_PACKAGE), 0);
@@ -194,9 +195,22 @@ public final class AaTile extends FrameLayout {
     }
 
     /** Accende o spegne il riquadro: da spento il servizio viene lasciato, non solo nascosto. */
+    private android.widget.ImageView simMap;   // solo con l'auto simulata
+
     public void shown(boolean on) {
         if (on == wanted) return;
         wanted = on;
+        if (com.mg4.launcher.svc.SimCar.on()) {   // auto simulata: solo il segnaposto
+            setVisibility(on ? VISIBLE : INVISIBLE);
+            canvas.setVisibility(INVISIBLE);
+            if (on && simMap == null) {
+                simMap = new android.widget.ImageView(app);
+                simMap.setImageResource(com.mg4.launcher.R.drawable.sim_mappa);
+                simMap.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                addView(simMap, new LayoutParams(-1, -1));
+            }
+            return;
+        }
         if (on) {
             setVisibility(VISIBLE);
             canvas.setVisibility(VISIBLE);

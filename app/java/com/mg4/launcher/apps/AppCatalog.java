@@ -341,6 +341,9 @@ public final class AppCatalog {
         String pkg = "com.allgo.app.androidauto";
         String why;
         App app = null;
+        if (com.mg4.launcher.svc.SimCar.on()) {   // auto simulata: voce finta, apre il launcher stesso
+            return new App("MG4Link", new ComponentName(ctx, com.mg4.launcher.MainActivity.class), null, 0, false, pkg);
+        }
         if (!com.mg4.launcher.ui.AaTile.available(ctx)) {
             why = "non mostrata (Android Auto di serie o MG4Link assente)";
         } else {

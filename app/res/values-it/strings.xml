@@ -1142,4 +1142,10 @@
     <string name="officina_common_sub">Modalità officina per tutte le app attiva fino al %1$s: si gestisce da MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">Al collegamento di Android Auto mostra la mappa nel pannello di destra</string>
     <string name="aa_connect_map" formatted="false">Mappa</string>
+    <string name="sim_title" formatted="false">SIMULATORE</string>
+    <string name="sim_clock" formatted="false">Orologio reale</string>
+    <string name="sim_day" formatted="false">Giorno</string>
+    <string name="sim_night" formatted="false">Notte</string>
+    <string name="sim_phone" formatted="false">Telefono connesso</string>
+    <string name="sim_moving" formatted="false">Auto in movimento</string>
 </resources>

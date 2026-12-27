@@ -1142,4 +1142,10 @@
     <string name="officina_common_sub">Modo oficina para todas as apps ativo até %1$s: gere-se na MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">Ao ligar o Android Auto, mostrar o mapa no painel direito</string>
     <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="sim_title" formatted="false">SIMULADOR</string>
+    <string name="sim_clock" formatted="false">Relógio real</string>
+    <string name="sim_day" formatted="false">Dia</string>
+    <string name="sim_night" formatted="false">Noite</string>
+    <string name="sim_phone" formatted="false">Telemóvel ligado</string>
+    <string name="sim_moving" formatted="false">Carro em movimento</string>
 </resources>

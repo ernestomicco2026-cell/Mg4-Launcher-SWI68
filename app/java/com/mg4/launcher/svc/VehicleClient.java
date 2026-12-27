@@ -18,98 +18,98 @@ import java.util.Map;
  */
 public final class VehicleClient {
     private static final String PKG = "com.saicmotor.service.vehicle";
-    private static final String ACTION = "com.saicmotor.service.vehicle.VehicleService";
+    static final String ACTION = "com.saicmotor.service.vehicle.VehicleService";
 
     private static final String HUB = "com.saicmotor.sdk.vehiclesettings.IHubService";
     private static final int HUB_GET_SERVICE = 1;
 
-    private static final String CHG = "com.saicmotor.sdk.vehiclesettings.IVehicleChargingService";
-    private static final int CHG_SOC = 3;              // float getCurrentElectricQuantity
-    private static final int CHG_RANGE = 4;            // int   getCurrentEnduranceMileage
-    private static final int CHG_PREDICT_TIME = 5;     // int   getPredictChargingTime
-    private static final int CHG_CURRENT = 7;          // float getActualChargingCurrent
-    private static final int CHG_STATUS = 9;           // int   getChargingStatus
-    private static final int CHG_LIMIT_SOC = 13;       // int   getChargingCloseSoc
-    private static final int CHG_SOC_VALID = 29;       // bool  getCurrentElectricQuantityV
-    private static final int CHG_RANGE_VALID = 30;     // bool  getCurrentEnduranceMileageV
-    private static final int CHG_DISCHARGE_STATUS = 48;// int   getDischrgControlStatus
-    private static final int CHG_BATTERY_VOLT = 64;    // float getPowerBatteryVol
+    static final String CHG = "com.saicmotor.sdk.vehiclesettings.IVehicleChargingService";
+    static final int CHG_SOC = 3;              // float getCurrentElectricQuantity
+    static final int CHG_RANGE = 4;            // int   getCurrentEnduranceMileage
+    static final int CHG_PREDICT_TIME = 5;     // int   getPredictChargingTime
+    static final int CHG_CURRENT = 7;          // float getActualChargingCurrent
+    static final int CHG_STATUS = 9;           // int   getChargingStatus
+    static final int CHG_LIMIT_SOC = 13;       // int   getChargingCloseSoc
+    static final int CHG_SOC_VALID = 29;       // bool  getCurrentElectricQuantityV
+    static final int CHG_RANGE_VALID = 30;     // bool  getCurrentEnduranceMileageV
+    static final int CHG_DISCHARGE_STATUS = 48;// int   getDischrgControlStatus
+    static final int CHG_BATTERY_VOLT = 64;    // float getPowerBatteryVol
     // comandi di ricarica, come la pagina Gestione ricarica originale (vehiclesettings_eh32_eu_P):
-    private static final int CHG_GET_CURRENT_LIMIT = 11, CHG_SET_CURRENT_LIMIT = 12;   // 1..4 = 6 A, 8 A, 16 A, Max (0 = non disponibile)
-    private static final int CHG_SET_LIMIT_SOC = 14;                                    // 1..7 = 40..100 %
-    private static final int CHG_GET_CONTROL = 17, CHG_SET_CONTROL = 18;                // 1 avvia, 2 ferma, 3 in preparazione
+    static final int CHG_GET_CURRENT_LIMIT = 11, CHG_SET_CURRENT_LIMIT = 12;   // 1..4 = 6 A, 8 A, 16 A, Max (0 = non disponibile)
+    static final int CHG_SET_LIMIT_SOC = 14;                                    // 1..7 = 40..100 %
+    static final int CHG_GET_CONTROL = 17, CHG_SET_CONTROL = 18;                // 1 avvia, 2 ferma, 3 in preparazione
     // 1.0.0 (punto 6): blocco/sblocco della presa di ricarica, verificato nell'app originale (vehiclesettings
     // eh32_eu_P): ChargeManagementViewModel.chargingLockButtonClick → setChargingLockSwitch(1 blocca / 2 sblocca).
-    private static final int CHG_GET_LOCK = 15, CHG_SET_LOCK = 16;                      // 1 bloccata, 2 sbloccata, 0 non letta
-    private static final int CHG_PREDICT_DISCHARGE_TIME = 41;                           // minuti di scarica rimasti (V2L)
-    private static final int CHG_DISCHARGE_LIMIT = 43;                                  // limite di scarica: (codice + 1) × 10 %
-    private static final int CHG_GET_DISCHARGE_CONTROL = 46, CHG_SET_DISCHARGE_CONTROL = 47;   // 1 avvia, 2 ferma, 3 in preparazione
-    private static final int CHG_DIST_UNIT = 82;                                         // unità del quadro: 0 km, 1 miglia
+    static final int CHG_GET_LOCK = 15, CHG_SET_LOCK = 16;                      // 1 bloccata, 2 sbloccata, 0 non letta
+    static final int CHG_PREDICT_DISCHARGE_TIME = 41;                           // minuti di scarica rimasti (V2L)
+    static final int CHG_DISCHARGE_LIMIT = 43;                                  // limite di scarica: (codice + 1) × 10 %
+    static final int CHG_GET_DISCHARGE_CONTROL = 46, CHG_SET_DISCHARGE_CONTROL = 47;   // 1 avvia, 2 ferma, 3 in preparazione
+    static final int CHG_DIST_UNIT = 82;                                         // unità del quadro: 0 km, 1 miglia
     // 1.0.2: ricarica programmata, verificata nell'app Energia originale (vehiclesettings eh32_eu_P,
     // ChargePointManagementViewModel): stato 1 = programmata attiva, 3 = attiva + "continua a caricare", 2/0 = spenta;
     // la si accende con 1 e la si spegne con 2; orari in ore (0..23) e minuti (0..59), di serie 22:00-06:00.
-    private static final int CHG_GET_RESERVE = 19, CHG_SET_RESERVE = 20;
-    private static final int CHG_GET_RES_START_H = 21, CHG_SET_RES_START_H = 22, CHG_GET_RES_START_M = 23, CHG_SET_RES_START_M = 24;
-    private static final int CHG_GET_RES_STOP_H = 25, CHG_SET_RES_STOP_H = 26, CHG_GET_RES_STOP_M = 27, CHG_SET_RES_STOP_M = 28;
+    static final int CHG_GET_RESERVE = 19, CHG_SET_RESERVE = 20;
+    static final int CHG_GET_RES_START_H = 21, CHG_SET_RES_START_H = 22, CHG_GET_RES_START_M = 23, CHG_SET_RES_START_M = 24;
+    static final int CHG_GET_RES_STOP_H = 25, CHG_SET_RES_STOP_H = 26, CHG_GET_RES_STOP_M = 27, CHG_SET_RES_STOP_M = 28;
     public static final int RESERVE_ON = 1, RESERVE_OFF = 2, RESERVE_ON_CONTINUE = 3;
     public static final int CTRL_START = 1, CTRL_STOP = 2, CTRL_PREPARING = 3;
     /** Correnti di ricarica AC ammesse dall'auto (codici 1..4). */
     public static final String[] CURRENT_LABELS = {"6 A", "8 A", "16 A", "Max"};
 
-    private static final String AC = "com.saicmotor.sdk.vehiclesettings.IAirConditionService";
-    private static final int AC_OPEN_POWER = 5;
-    private static final int AC_CLOSE_POWER = 6;
-    private static final int AC_SET_AIR_VOLUME = 15;
+    static final String AC = "com.saicmotor.sdk.vehiclesettings.IAirConditionService";
+    static final int AC_OPEN_POWER = 5;
+    static final int AC_CLOSE_POWER = 6;
+    static final int AC_SET_AIR_VOLUME = 15;
     // EN: MG4 Clima SaicBackend: direction 14/58, rear heating 50/51/93.
     // IT: MG4 Clima SaicBackend: direzione 14/58, lunotto 50/51/93.
-    private static final int AC_SET_BLOWER_MODE = 14, AC_GET_BLOWER_MODE = 58;
-    private static final int AC_OPEN_REAR_DEFROST = 50, AC_CLOSE_REAR_DEFROST = 51, AC_GET_REAR_DEFROST = 93;
-    private static final int AC_SET_DRV_TEMP = 41;
-    private static final int AC_GET_POWER = 53;
-    private static final int AC_GET_AIR_VOLUME = 59;
-    private static final int AC_GET_MAX_AIR_VOLUME = 60;
-    private static final int AC_GET_MIN_AIR_VOLUME = 61;
-    private static final int AC_GET_DRV_TEMP = 81;
-    private static final int AC_GET_OUT_TEMP = 88;    // float, -10000 = non disponibile
+    static final int AC_SET_BLOWER_MODE = 14, AC_GET_BLOWER_MODE = 58;
+    static final int AC_OPEN_REAR_DEFROST = 50, AC_CLOSE_REAR_DEFROST = 51, AC_GET_REAR_DEFROST = 93;
+    static final int AC_SET_DRV_TEMP = 41;
+    static final int AC_GET_POWER = 53;
+    static final int AC_GET_AIR_VOLUME = 59;
+    static final int AC_GET_MAX_AIR_VOLUME = 60;
+    static final int AC_GET_MIN_AIR_VOLUME = 61;
+    static final int AC_GET_DRV_TEMP = 81;
+    static final int AC_GET_OUT_TEMP = 88;    // float, -10000 = non disponibile
     // pulsanti come l'app Clima originale: il valore 1 = "premuto" (commuta)
-    private static final int AC_SET_AUTO = 7, AC_SET_AC = 8, AC_GET_AUTO = 54, AC_GET_AC = 55;
+    static final int AC_SET_AUTO = 7, AC_SET_AC = 8, AC_GET_AUTO = 54, AC_GET_AC = 55;
     // riscaldamento: come l'app Clima, il valore 1 = "premuto"; sedili 0..3 (4 = non disponibile), volante 0 / 3
-    private static final int AC_SET_DRV_SEAT_HEAT = 33, AC_SET_PSG_SEAT_HEAT = 37, AC_SET_WHEEL_HEAT = 52;
-    private static final int AC_GET_DRV_SEAT_HEAT = 77, AC_GET_PSG_SEAT_HEAT = 79, AC_GET_WHEEL_HEAT = 94;
-    private static final int AC_OPEN_FRONT_DEFROST = 48, AC_CLOSE_FRONT_DEFROST = 49, AC_GET_FRONT_DEFROST = 92;
+    static final int AC_SET_DRV_SEAT_HEAT = 33, AC_SET_PSG_SEAT_HEAT = 37, AC_SET_WHEEL_HEAT = 52;
+    static final int AC_GET_DRV_SEAT_HEAT = 77, AC_GET_PSG_SEAT_HEAT = 79, AC_GET_WHEEL_HEAT = 94;
+    static final int AC_OPEN_FRONT_DEFROST = 48, AC_CLOSE_FRONT_DEFROST = 49, AC_GET_FRONT_DEFROST = 92;
     // ricircolo, come l'app Clima originale: 0 = ricircolo interno, 1 = aria esterna, 2 = automatico, -1 = non supportato
-    private static final int AC_LOOP_PRESS = 9, AC_LOOP_INNER = 10, AC_LOOP_OUTSIDE = 11, AC_GET_LOOP = 56;
+    static final int AC_LOOP_PRESS = 9, AC_LOOP_INNER = 10, AC_LOOP_OUTSIDE = 11, AC_GET_LOOP = 56;
 
     // fendinebbia, come la barra di stato originale (SystemUI): set(1) = premuto, get 1 = acceso
-    private static final String SET = "com.saicmotor.sdk.vehiclesettings.IVehicleSettingService";
-    private static final int SET_GET_REAR_FOG = 178, SET_SET_REAR_FOG = 179, SET_GET_FRONT_FOG = 187, SET_SET_FRONT_FOG = 188;
-    private static final String COND = "com.saicmotor.sdk.vehiclesettings.IVehicleConditionService";
-    private static final int COND_FRONT_FOG_CONFIG = 45;   // 0 = fendinebbia anteriori presenti
-    private static final int COND_BMS_AVAILABLE = 56;      // 1 = batteria (BMS) pronta a ricevere comandi
+    static final String SET = "com.saicmotor.sdk.vehiclesettings.IVehicleSettingService";
+    static final int SET_GET_REAR_FOG = 178, SET_SET_REAR_FOG = 179, SET_GET_FRONT_FOG = 187, SET_SET_FRONT_FOG = 188;
+    static final String COND = "com.saicmotor.sdk.vehiclesettings.IVehicleConditionService";
+    static final int COND_FRONT_FOG_CONFIG = 45;   // 0 = fendinebbia anteriori presenti
+    static final int COND_BMS_AVAILABLE = 56;      // 1 = batteria (BMS) pronta a ricevere comandi
     // 1.0.2: velocità e marcia dal servizio veicolo (vehiclesettingservice eh32_eu_P: getCarSpeed / getCarGear)
-    private static final int COND_SPEED = 3, COND_GEAR = 5;
+    static final int COND_SPEED = 3, COND_GEAR = 5;
     /**
      * getVehicleIgnition (IGNITION_STATE): 0 spenta, 1 accessori, 2 quadro acceso (chiave ON), 3 avviamento.
      * 2 NON vuol dire READY (1.0.5): si legge solo per il log.
      */
-    private static final int COND_IGNITION = 4;
+    static final int COND_IGNITION = 4;
     /** 1.0.5: getEngineState = SENSOR_EPTRDY (0x2140157c): 1 READY, 0 non in READY, altro = sconosciuto. */
-    private static final int COND_ENGINE_STATE = 8;
+    static final int COND_ENGINE_STATE = 8;
     /** Marcia letta da getCarGear: 1 P, 2 R, 3 N, 4 D (valori visti nei log). */
     public static final int GEAR_P = 1;
     // assistenza alla guida, come l'app Impostazioni veicolo originale (sicurezza / guida)
     // assistente di guida (ACC/TJA) e pedale del freno, stesse proprietà dell'auto su tutti i firmware (0.9.5)
-    private static final int SET_GET_ACC_TJA = 81, SET_SET_ACC_TJA = 82, SET_GET_PEDAL = 135, SET_SET_PEDAL = 136;
+    static final int SET_GET_ACC_TJA = 81, SET_SET_ACC_TJA = 82, SET_GET_PEDAL = 135, SET_SET_PEDAL = 136;
     /**
      * 1.2.0 (punto 10): modalità di guida, recupero e voci Custom, come la pagina Guida dell'app Impostazioni veicolo R69
      * (DrivingSettingsViewModel): stessi metodi di IVehicleSettingService. Modalità 2 Eco, 3 Normal, 4 Sport, 6 Snow,
      * 7 Custom; recupero 0 Basso, 1 Medio, 2 Alto, 3 Adattivo (si cambia solo con getRegenerativeLevelDisable = 0);
      * Custom: potenza e sterzo 1/2/3, pedale del freno 0 Normal / 1 Comfort / 2 Sport.
      */
-    private static final int SET_GET_DRIVE_MODE = 129, SET_SET_DRIVE_MODE = 130, SET_GET_POWERTRAIN = 131, SET_SET_POWERTRAIN = 132,
+    static final int SET_GET_DRIVE_MODE = 129, SET_SET_DRIVE_MODE = 130, SET_GET_POWERTRAIN = 131, SET_SET_POWERTRAIN = 132,
             SET_GET_STEERING = 133, SET_SET_STEERING = 134, SET_GET_REGEN_SWITCH = 137, SET_GET_REGEN = 160, SET_SET_REGEN = 161,
             SET_GET_REGEN_DISABLE = 162;
-    private static final int SET_GET_LKA = 83, SET_SET_LKA = 84, SET_GET_LAST_LKA = 147, SET_GET_LKA_FAILURE = 91;
+    static final int SET_GET_LKA = 83, SET_SET_LKA = 84, SET_GET_LAST_LKA = 147, SET_GET_LKA_FAILURE = 91;
     /**
      * 2.0.2 (punto 6): abbaglianti automatici e riconoscimento dei cartelli, dal firmware R69 (studio della 2.0.1, completato
      * leggendo vehiclesettings/vehiclesettingservice): getAutoMainBeamControl 53 / setAutoMainBeamControl 54 (CarLampManager
@@ -117,19 +117,19 @@ public final class VehicleClient {
      * (CarAdvancedAssistedDrivingManager 557883756, voce «Riconoscimento dei segnali di velocità» dell'app originale:
      * 1 acceso, 0 spento). L'app originale li cambia anche in marcia (nessun controllo della velocità): così anche qui.
      */
-    private static final int SET_GET_AUTO_BEAM = 53, SET_SET_AUTO_BEAM = 54, SET_GET_SIGNS = 77, SET_SET_SIGNS = 78;
+    static final int SET_GET_AUTO_BEAM = 53, SET_SET_AUTO_BEAM = 54, SET_GET_SIGNS = 77, SET_SET_SIGNS = 78;
     // LKA: 0 non disponibile, 1 spento, 2 LDW, 3 LDP, 4 LKA, 5 ELK, 6-7 riservati
-    private static final int SET_GET_OPD = 163, SET_SET_OPD = 164, SET_GET_OPD_INHIBIT = 165;   // One Pedal Drive: 1 acceso
+    static final int SET_GET_OPD = 163, SET_SET_OPD = 164, SET_GET_OPD_INHIBIT = 165;   // One Pedal Drive: 1 acceso
     /**
      * 1.0.5: spegnimento della vettura, come il pulsante "Spegni" dell'app Impostazioni veicolo originale
      * (VehiclePowerViewModel.defPowerOffClick → setPowerModeSwitch(2)). getPowerModeSwitch = 1: spegnimento possibile
      * (l'originale abilita il pulsante solo così). Proprietà 0x2140d70f del servizio veicolo.
      */
-    private static final int SET_GET_POWER_MODE = 172, SET_SET_POWER_MODE = 173, POWER_OFF = 2;
-    private static final int COND_LDWS_CONFIG = 31;        // 1 = assistenza corsia assente (-1 = presente, come l'originale)
-    private static final int COND_ONE_PEDAL_CONFIG = 41;   // 0 = One Pedal presente (-1 = assente, come l'originale)
+    static final int SET_GET_POWER_MODE = 172, SET_SET_POWER_MODE = 173, POWER_OFF = 2;
+    static final int COND_LDWS_CONFIG = 31;        // 1 = assistenza corsia assente (-1 = presente, come l'originale)
+    static final int COND_ONE_PEDAL_CONFIG = 41;   // 0 = One Pedal presente (-1 = assente, come l'originale)
     // sedili: spegnimento diretto (il tocco "premuto" fa il giro 0 → 3 → 2 → 1 → 0)
-    private static final int AC_CLOSE_DRV_SEAT_HEAT = 35, AC_CLOSE_PSG_SEAT_HEAT = 39;
+    static final int AC_CLOSE_DRV_SEAT_HEAT = 35, AC_CLOSE_PSG_SEAT_HEAT = 39;
 
     /** Livelli ventola come nell'originale (AcCardView): 1..11, 0 = spenta, 15 = automatico. */
     public static final int FAN_OFF = 0, FAN_AUTO = 15;
@@ -250,6 +250,7 @@ public final class VehicleClient {
 
     public VehicleClient(Context ctx) {
         this.ctx = ctx.getApplicationContext();
+        SimCar.init(this.ctx);
         hub = new ServiceLink(ctx, "veicolo", ServiceLink.byAction(PKG, ACTION));
         hub.setOnConnected(() -> {
             synchronized (subs) {
@@ -274,7 +275,7 @@ public final class VehicleClient {
             thread.start();
             bg = new Handler(thread.getLooper());
         }
-        hub.start();
+        if (!SimCar.on()) hub.start();
         bg.post(loop);
         // 2.0.2 (aggiunta D, SWI132 R25): la home nasce prima di start() e mette l'ascoltatore del consumo quando il thread
         // non c'è ancora: senza questa riga il giro del consumo partiva solo ricostruendo la home (barra «Entrambe» assente)
@@ -398,6 +399,7 @@ public final class VehicleClient {
     }
 
     private IBinder sub(String name) throws RemoteException {
+        if (SimCar.on()) return SimCar.service(name);
         synchronized (subs) {
             IBinder b = subs.get(name);
             if (b != null && b.isBinderAlive()) return b;
@@ -422,7 +424,7 @@ public final class VehicleClient {
 
     private void poll() {
         State s = new State();
-        s.connected = hub.isConnected();
+        s.connected = SimCar.on() || hub.isConnected();
         if (s.connected) {
             try {
                 IBinder c = sub("vehiclecharging");
@@ -707,6 +709,10 @@ public final class VehicleClient {
     private volatile float lastOutside = Float.NaN;
 
     private void readCarProps(State s) {
+        if (SimCar.on()) {
+            readSimulated(s);
+            return;
+        }
         if (props == null) {
             props = new CarProps(ctx);
             props.connect();
@@ -743,6 +749,24 @@ public final class VehicleClient {
         s.lightSwitch = lightSwitchNow;
         readFigure(s);   // 1.3.5
         DoorLock.vehicle(props, props.ready());
+    }
+
+    private void readSimulated(State s) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - propsAt > 5000) {
+            propsAt = now;
+            SimCar.tyres(s.outsideTemp, tireCache, figureTemp);
+        }
+        System.arraycopy(tireCache, 0, s.tireBar, 0, 4);
+        System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);
+        boolean lights = SimCar.lightsOn();
+        int before = lightsState;
+        lightsState = lights ? 1 : 0;
+        if (before >= 0 && before != lightsState) DayNight.lightsChanged(lightsState);
+        s.lights = lightsState;
+        s.lowBeam = lightsState;
+        s.sideLight = lights ? 3 : 0;   // come VEH_SIDE_LGHT: 3 = accese
+        s.highBeam = 0;
     }
 
     // ---- 1.3.5 (issue SWI69 #10, come la SWI69 0.6.5): luci e gomme sulla figura dell'auto ----------------------------
@@ -1695,7 +1719,7 @@ public final class VehicleClient {
         }
     }
 
-    private static final int CHG_GET_BATTERY_HEAT = 37, CHG_SET_BATTERY_HEAT = 38;
+    static final int CHG_GET_BATTERY_HEAT = 37, CHG_SET_BATTERY_HEAT = 38;
 
     /** 1.1.0: valore letto valido: 0 acceso, 1 spento; ogni altro valore (anche 2, valore iniziale del servizio) = non disponibile. */
     public static boolean heatValid(int v) {

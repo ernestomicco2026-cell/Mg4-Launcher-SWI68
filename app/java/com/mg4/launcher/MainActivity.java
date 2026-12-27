@@ -138,6 +138,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (r - l != or - ol || b - t != ob - ot) v.requestApplyInsets();
         });
         setContentView(root);
+        com.mg4.launcher.ui.SimPanel.attach(this);
         com.mg4.launcher.ui.SoundFx.install(this, prefs);
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(vis -> {
             // se il sistema rimostra le barre (es. dopo un popup) le rinasconde

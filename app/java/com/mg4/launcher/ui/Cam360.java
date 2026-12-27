@@ -113,6 +113,7 @@ public final class Cam360 {
     }
 
     static String label(Context c, String pkg) {
+        if (com.mg4.launcher.svc.SimCar.on() && "com.allgo.app.androidauto".equals(pkg)) return "MG4Link";
         try {
             PackageManager pm = c.getPackageManager();
             return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));

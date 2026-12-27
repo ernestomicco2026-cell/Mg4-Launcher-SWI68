@@ -505,12 +505,16 @@ public final class DayNight {
 
         // b) fari
         int lights = VehicleClient.lights();
+        if (SimCar.on() && SimCar.scenario() != SimCar.Scenario.REALE) {
+            lastSunElevation = sun.elevation = SimCar.scenario().sun;
+            lights = SimCar.scenario().lights ? 1 : 0;
+        }
         lightsTxt = lights == 1 ? "accesi" : lights == 0 ? "spenti" : "non leggibili";
 
         // 1.0.4 (punto A): uiMode del sistema NON è più una fonte: lo decidiamo noi e lo SCRIVIAMO nel sistema
         // (syncSystem). uiMode, UiModeManager e NIGHT_MODE restano solo nel log.
         uiStuckTxt = "";
-        DayNightLogic.Decision d = DayNightLogic.decide(sun.elevation, lights, luxState(sun.elevation));
+        DayNightLogic.Decision d = DayNightLogic.decide(lastSunElevation, lights, luxState(lastSunElevation));
         tunnel = d.tunnel;
         reason = d.reason;
         source = "sole " + Math.round(sun.elevation) + "° · fari " + lightsTxt + " · sensore di luce " + luxTxt();
@@ -589,6 +593,7 @@ public final class DayNight {
     private final DayNightLogic.LuxTimer luxTimer = new DayNightLogic.LuxTimer();
 
     private int luxState(double elevation) {
+        if (SimCar.on() && SimCar.scenario() != SimCar.Scenario.REALE) return SimCar.scenario().lux;
         long now = SystemClock.elapsedRealtime();
         brain.luxAgeMs = luxTimer.age(now);
         return luxTimer.state(now, elevation, sp.getBoolean(K_LUX_OK, false));

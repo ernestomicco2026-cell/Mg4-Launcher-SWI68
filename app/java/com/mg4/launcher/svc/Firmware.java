@@ -27,7 +27,8 @@ public final class Firmware {
 
     /** True se questa versione non è adatta al dispositivo: non si tenta nessun collegamento. */
     public static boolean wrong(Context c) {
-        return kind(c) != SWI68;
+        // con l'auto simulata il launcher parte anche senza il firmware SWI68
+        return kind(c) != SWI68 && !SimCar.init(c);
     }
 
     /**

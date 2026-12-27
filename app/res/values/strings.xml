@@ -1142,4 +1142,10 @@
     <string name="officina_common_sub">Workshop mode for all apps active until %1$s: managed from MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">When Android Auto connects, show the map in the right panel</string>
     <string name="aa_connect_map" formatted="false">Map</string>
+    <string name="sim_title" formatted="false">SIMULATOR</string>
+    <string name="sim_clock" formatted="false">Real clock</string>
+    <string name="sim_day" formatted="false">Day</string>
+    <string name="sim_night" formatted="false">Night</string>
+    <string name="sim_phone" formatted="false">Phone connected</string>
+    <string name="sim_moving" formatted="false">Car moving</string>
 </resources>
