@@ -16,7 +16,10 @@ import com.mg4.launcher.svc.ConsumptionLog;
 
 /** Grafico spline dei consumi: sopra lo zero consumo, sotto recupero. */
 final class ConsumptionChart extends View {
-    private static final float MAX = 60f, MIN = -30f, GRID = 15f;
+    // la scala parte da -10/+10 e si allarga ai valori dello storico, con un margine
+    private static final float BASE = 10f, MARGIN = 5f;
+    private static final int MAX_STEPS = 7;
+    private float min = -BASE, max = BASE, grid = 5f;
     private static final int BACKGROUND = 0xFF2B2C2F, GRID_COLOR = 0x66FFFFFF, ZERO_COLOR = 0xFFD0D0D0,
             SUB = 0xFFBDC1C6, USE = 0xFFFFA63D, REGEN = 0xFF5BE37D, FILL_ALPHA = 0x70FFFFFF;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -36,6 +39,7 @@ final class ConsumptionChart extends View {
     @Override
     protected void onDraw(Canvas cv) {
         float dp = getResources().getDisplayMetrics().density;
+        rescale();
         float left = 20 * dp, right = getWidth() - 52 * dp, top = 104 * dp, bottom = getHeight() - 108 * dp;
         float zero = y(0, top, bottom);
         boolean day = t.day;
@@ -45,13 +49,13 @@ final class ConsumptionChart extends View {
         p.setStrokeWidth(dp);
         p.setColor(day ? DAY_GRID : GRID_COLOR);
         p.setPathEffect(new DashPathEffect(new float[]{3 * dp, 7 * dp}, 0));
-        for (float g = MIN; g <= MAX; g += GRID) cv.drawLine(left, y(g, top, bottom), right, y(g, top, bottom), p);
+        for (float g = firstLine(); g <= max; g += grid) cv.drawLine(left, y(g, top, bottom), right, y(g, top, bottom), p);
         p.setPathEffect(null);
 
         p.setStyle(Paint.Style.FILL);
         p.setColor(day ? t.sub : SUB);
         p.setTextSize(14 * dp);
-        for (float g = MIN; g <= MAX; g += GRID) {
+        for (float g = firstLine(); g <= max; g += grid) {
             cv.drawText(String.valueOf((int) g), right + 10 * dp, y(g, top, bottom) + 5 * dp, p);
         }
         p.setTextAlign(Paint.Align.LEFT);
@@ -116,8 +120,27 @@ final class ConsumptionChart extends View {
         cv.restore();
     }
 
-    private static float y(float v, float top, float bottom) {
-        return bottom - (Math.max(MIN, Math.min(MAX, v)) - MIN) / (MAX - MIN) * (bottom - top);
+    private void rescale() {
+        float lo = -BASE, hi = BASE;
+        for (int i = 0; i < ConsumptionLog.count(); i++) {
+            float v = ConsumptionLog.value(i);
+            if (Float.isNaN(v)) continue;
+            lo = Math.min(lo, v - MARGIN);
+            hi = Math.max(hi, v + MARGIN);
+        }
+        min = lo;
+        max = hi;
+        // passo delle linee "tondo" (5, 10, 20, 40...) per non affollare l'asse
+        grid = 5f;
+        while ((max - min) / grid > MAX_STEPS) grid *= 2;
+    }
+
+    private float firstLine() {
+        return (float) Math.ceil(min / grid) * grid;
+    }
+
+    private float y(float v, float top, float bottom) {
+        return bottom - (v - min) / (max - min) * (bottom - top);
     }
 
     /** Spline: cubiche con tangenti orizzontali; ogni tratto continuo si chiude sullo zero per il riempimento. */
