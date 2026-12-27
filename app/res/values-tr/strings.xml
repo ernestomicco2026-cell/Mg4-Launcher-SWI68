@@ -1142,4 +1142,10 @@
     <string name="officina_common_sub">Tüm uygulamalar için servis modu %1$s tarihine kadar etkin: MG4 Store üzerinden yönetilir</string>
     <string name="set_aa_map_sub" formatted="false">Android Auto bağlanınca haritayı sağ panelde göster</string>
     <string name="aa_connect_map" formatted="false">Harita</string>
+    <string name="sim_title" formatted="false">SİMÜLATÖR</string>
+    <string name="sim_clock" formatted="false">Gerçek saat</string>
+    <string name="sim_day" formatted="false">Gündüz</string>
+    <string name="sim_night" formatted="false">Gece</string>
+    <string name="sim_phone" formatted="false">Telefon bağlı</string>
+    <string name="sim_moving" formatted="false">Araç hareket halinde</string>
 </resources>

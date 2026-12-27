@@ -19,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.mg4.launcher.L;
 import com.mg4.launcher.R;
 import com.mg4.launcher.svc.SimCar;
 
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 public final class SimPanel {
     private SimPanel() {}
 
-    private static final String[] LABELS = {"Orologio reale", "Giorno", "Notte"};
+    private static final int[] LABELS = {R.string.sim_clock, R.string.sim_day, R.string.sim_night};
     private static final int[] ICONS = {R.drawable.sim_orologio, R.drawable.sim_giorno,
             R.drawable.sim_notte};
     private static final float TEXT_SP = 18;
@@ -37,7 +38,7 @@ public final class SimPanel {
     public static void attach(Activity a) {
         if (!SimCar.on()) return;
         TextView b = new TextView(a);
-        b.setText("SIMULATORE");
+        b.setText(L.s(R.string.sim_title));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         b.setTextColor(Color.WHITE);
         b.setSingleLine(true);
@@ -71,7 +72,7 @@ public final class SimPanel {
         SimCar.Scenario[] all = SimCar.Scenario.values();
         for (int i = 0; i < all.length; i++) {
             SimCar.Scenario s = all[i];
-            TextView row = row(a, ICONS[i], LABELS[i]);
+            TextView row = row(a, ICONS[i], L.s(LABELS[i]));
             row.setOnClickListener(v -> {
                 SimCar.setScenario(s);
                 dialog.dismiss();
@@ -79,9 +80,9 @@ public final class SimPanel {
             list.addView(row, new LinearLayout.LayoutParams(-1, dp(a, ROW_DP)));
         }
 
-        list.addView(switchRow(a, R.drawable.sim_telefono, "Telefono connesso",
+        list.addView(switchRow(a, R.drawable.sim_telefono, L.s(R.string.sim_phone),
                 SimCar::phoneConnected, SimCar::setPhone), new LinearLayout.LayoutParams(-1, dp(a, ROW_DP)));
-        list.addView(switchRow(a, R.drawable.sim_movimento, "Auto in movimento",
+        list.addView(switchRow(a, R.drawable.sim_movimento, L.s(R.string.sim_moving),
                 SimCar::moving, SimCar::setMoving), new LinearLayout.LayoutParams(-1, dp(a, ROW_DP)));
 
         ScrollView scroll = new ScrollView(a);
