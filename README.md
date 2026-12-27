@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI68
 
-<p align="center"><img src="docs/hero.png" alt="MG4 Launcher per l'infotainment SWI68 SAIC 1.0+, tema notte e giorno (simulazione) · MG4 Launcher for the SWI68 SAIC 1.0+ infotainment, night and day theme (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/hero.png" alt="MG4 Launcher per l'infotainment SWI68 SAIC 1.0+: home in carica di notte e con Android Auto di giorno (simulazione) · MG4 Launcher for the SWI68 SAIC 1.0+ infotainment: home while charging at night and with Android Auto by day (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI68 SAIC 1.0+</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-2.0.0.apk"><img alt="Scarica / Download 2.0.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-2.0.2.apk"><img alt="Scarica / Download 2.0.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -22,6 +22,8 @@
 > Provato su **MG4 Luxury MY22 R69**; dovrebbe funzionare su tutte le versioni con radio SAIC 1.0+.
 > <br>Tested on **MG4 Luxury MY22 R69**; it should work on every version with the SAIC 1.0+ radio.
 
+<sub>To remove the launcher, always use Settings → System → <b>Uninstall</b>, never the Android Apps menu: the MG home comes back by itself. More in <a href="#going-back-to-the-mg-home">Going back to the MG home</a>.</sub>
+
 > [!CAUTION]
 > **Progetto amatoriale e non ufficiale**, non affiliato a MG Motor o SAIC Motor. Sostituisce la schermata principale
 > dell'infotainment: installalo e usalo **a tuo rischio**, ad auto ferma. Può far decadere la garanzia dell'infotainment.
@@ -33,32 +35,32 @@
 
 ## Schermate / Screenshots
 
-<p align="center"><img src="docs/home-1.0.4-ricarica.gif" alt="Animazione di ricarica (simulazione) · Charging animation (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/home-2.0.2-ricarica.gif" alt="Animazione di ricarica: il cavo si aggancia e l'auto carica (simulazione) · Charging animation: the cable plugs in and the car charges (mock-up)" width="100%"></p>
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-1.4.4-cerchi.png" alt="I colori e i quattro cerchi" width="100%"><br>
-<sub><b>I colori e i quattro cerchi</b> · <i>Colours and the four wheel designs</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-1.4.3-telefono.png" alt="Android Auto e CarPlay" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-2.0.2-ricarica-giorno.png" alt="Home con l'auto in carica · Home with the car charging" width="100%"><br>
+<sub><b>Home con l'auto in carica</b> · <i>Home with the car charging</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-2.0.2-android-auto-notte.png" alt="Android Auto e CarPlay · Android Auto and CarPlay" width="100%"><br>
 <sub><b>Android Auto e CarPlay</b> · <i>Android Auto and CarPlay</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-1.2.0-guida-notte.png" alt="Comandi di guida" width="100%"><br>
-<sub><b>Comandi di guida</b> · <i>Driving controls</i></sub></td>
-<td width="50%" valign="top"><img src="docs/clima-1.3.0-notte.png" alt="Menu Clima" width="100%"><br>
-<sub><b>Menu Clima</b> · <i>Climate menu</i></sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/tendina-1.3.0-notte.png" alt="Tendina dall'alto" width="100%"><br>
-<sub><b>Tendina dall'alto</b> · <i>Top panel</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-1.4.2-temi.png" alt="Temi stagionali" width="100%"><br>
-<sub><b>Temi stagionali</b> · <i>Seasonal themes</i></sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/home-2.0.1-margini-ridotti.png" alt="Margini ridotti e barra grande" width="100%"><br>
-<sub><b>Margini ridotti e barra grande</b> · <i>Reduced margins and large bar</i></sub></td>
-<td width="50%" valign="top"><img src="docs/menu-guida-2.0.2.png" alt="Menu Guida con abbaglianti automatici e riconoscimento cartelli" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/menu-clima-2.0.2-giorno.png" alt="Menu Clima, con «Solo parabrezza» · Climate menu, with "Windscreen only"" width="100%"><br>
+<sub><b>Menu Clima, con «Solo parabrezza»</b> · <i>Climate menu, with "Windscreen only"</i></sub></td>
+<td width="50%" valign="top"><img src="docs/menu-guida-2.0.2-notte.png" alt="Menu Guida: abbaglianti automatici e cartelli · Drive menu: auto high beam and sign recognition" width="100%"><br>
 <sub><b>Menu Guida: abbaglianti automatici e cartelli</b> · <i>Drive menu: auto high beam and sign recognition</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/tendina-2.0.2-giorno.png" alt="Tendina dall'alto · Top panel" width="100%"><br>
+<sub><b>Tendina dall'alto</b> · <i>Top panel</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-2.0.2-tema-natale-notte.png" alt="Temi stagionali (Natale) · Seasonal themes (Christmas)" width="100%"><br>
+<sub><b>Temi stagionali (Natale)</b> · <i>Seasonal themes (Christmas)</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-2.0.2-margini-ridotti-giorno.png" alt="Margini ridotti e barra grande · Reduced margins and large bar" width="100%"><br>
+<sub><b>Margini ridotti e barra grande</b> · <i>Reduced margins and large bar</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-2.0.2-licenza-notte.png" alt="Impostazioni: Licenza · Settings: License" width="100%"><br>
+<sub><b>Impostazioni: Licenza</b> · <i>Settings: License</i></sub></td>
 </tr>
 </table>
 
@@ -117,6 +119,10 @@ Le impostazioni si aprono tenendo premuta l'auto.
 
 ### Installazione
 
+**Da MG4 Store**
+
+Se in auto hai già [MG4 Store](https://github.com/ernestomicco2026-cell/Store) (è incluso in tutte le app MG4), aprilo e installa **MG4 Launcher SWI68**. Da lì arrivano anche gli aggiornamenti.
+
 **Da chiavetta USB**
 1. Scarica l'APK con il pulsante in alto e copialo su una chiavetta **FAT32** o **exFAT**.
 2. Nell'auto apri un file manager e tocca l'APK.
@@ -126,7 +132,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-2.0.0.apk
+adb install -r -f MG4Launcher-2.0.2.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -135,7 +141,7 @@ Se installi più launcher, Android chiede quale usare: la tua scelta viene rispe
 ### Aggiornamenti
 
 Il launcher controlla da solo se c'è una versione nuova. In Wi-Fi la scarica; con la connessione dati dell'auto prima chiede.
-Con [MG4 Store](https://github.com/ernestomicco2026-cell/store), già incluso, installi e aggiorni anche le altre app MG4.
+Si aggiorna anche da [MG4 Store](https://github.com/ernestomicco2026-cell/Store), già incluso, con cui installi e aggiorni anche le altre app MG4.
 
 ### Tornare alla home MG
 
@@ -232,6 +238,10 @@ Press and hold the car to open the settings.
 
 ### Installation
 
+**From MG4 Store**
+
+If you already have [MG4 Store](https://github.com/ernestomicco2026-cell/Store) in the car (it comes with every MG4 app), open it and install **MG4 Launcher SWI68**. Updates arrive from there too.
+
 **From a USB stick**
 1. Download the APK with the button at the top and copy it to a **FAT32** or **exFAT** stick.
 2. In the car, open a file manager and tap the APK.
@@ -241,7 +251,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-2.0.0.apk
+adb install -r -f MG4Launcher-2.0.2.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -250,7 +260,7 @@ If you install more than one launcher, Android asks which one to use: your choic
 ### Updates
 
 The launcher checks for new versions by itself. On Wi-Fi it downloads them; on the car's mobile data it asks first.
-With [MG4 Store](https://github.com/ernestomicco2026-cell/store), already included, you can also install and update the other MG4 apps.
+It also updates from [MG4 Store](https://github.com/ernestomicco2026-cell/Store), already included, which installs and updates the other MG4 apps too.
 
 ### Going back to the MG home
 
@@ -326,7 +336,7 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 - **[rocchellid](https://github.com/rocchellid):** icone del ricircolo e mappa al collegamento di Android Auto · recirculation icons and map when Android Auto connects.
 - **Tutti gli utenti** che mandano log e segnalazioni · **All the users** who send logs and reports.
 
-## Crediti e licenza / Credits and license
+## Licenza / License
 
 **IT:** MG4 Launcher è software libero: dalla versione 2.0.0 il codice è pubblicato con licenza [GNU GPL-3.0 o successive (GPL-3.0-or-later)](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
 
