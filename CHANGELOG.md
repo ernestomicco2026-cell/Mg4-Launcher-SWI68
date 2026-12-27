@@ -4,6 +4,26 @@
 
 ## Italiano
 
+#### 2.0.1
+Novità
+- Icone col tema: le app MG4 mostrano l'icona chiara con il tema chiaro e quella scura con il tema scuro (barra e elenco app). Le icone di Android Auto, CarPlay e delle altre app restano originali
+- Barra in basso: le scorciatoie alle app hanno la misura dei tasti del clima; con la barra grande restano Radio e Impostazioni
+- «Margini ridotti» in Aspetto e lingua (spento di serie): meno spazio intorno ai riquadri, la home riempie meglio lo schermo
+- Radio: con la radio accesa, un tocco sul riquadro (fuori dai tasti) apre MG4 Radio se è installata; i preferiti scorrono con il dito senza far partire una stazione
+- MG4 Energia, se installata e attiva, si apre direttamente dal riquadro dell'auto, dai tasti e dall'elenco app
+- Barra laterale SAIC nascosta: resta visibile in tutte le app SAIC originali
+- Menu Guida: in Impostazioni › Guida scegli quali tasti vedere e in che ordine (LKA, One Pedal, ACC, riscaldamento della batteria); profilo, modalità e recupero restano come prima
+- Voce Licenza in Sistema (GNU GPL-3.0 o successive), con il testo completo leggibile senza internet
+- Ingranaggio della tendina e dell'elenco app nel nuovo tasto grande, uguale in tutte le app MG4
+
+Correzioni
+- Diagnostica: retroAvvio conta solo gli eventi della versione in uso; homeRadio non segna più come cambio il nome RDS arrivato dopo o l'identificativo DAB aggiornato; verifica.avvio aspetta 60 s se all'accensione c'è ancora la prima configurazione di Android
+- Telecamera delle frecce: lettura della leva riscritta da zero (stesso comportamento)
+
+Studi (nessun cambiamento visibile)
+- Abbaglianti automatici e riconoscimento dei cartelli: solo letture nel log, per preparare i tasti della prossima versione
+- Android Auto e CarPlay nel riquadro mappe: nuove letture nel log per capire come farli funzionare bene
+
 #### 2.0.0
 Correzioni
 - Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
@@ -747,6 +767,26 @@ Novità
 </details>
 
 ## English
+
+#### 2.0.1
+New
+- Theme-aware icons: MG4 apps show their light icon with the light theme and the dark one with the dark theme (bar and app list). Android Auto, CarPlay and other apps keep their original icons
+- Bottom bar: app shortcuts are the same size as the climate buttons; the large bar keeps Radio and Settings
+- "Reduced margins" in Look and language (off by default): less space around the panels, so the home fills the screen better
+- Radio: with the radio on, a tap on the panel (outside the buttons) opens MG4 Radio if it is installed; favourites scroll with your finger without starting a station
+- MG4 Energy, if installed and active, opens directly from the car panel, the buttons and the app list
+- Hidden SAIC side bar: it stays visible in all original SAIC apps
+- Drive menu: in Settings › Driving choose which buttons to show and in what order (LKA, One Pedal, ACC, battery heating); profile, mode and regeneration stay as before
+- License entry in System (GNU GPL-3.0 or later), with the full text readable offline
+- The gear of the top panel and of the app list uses the new large button, the same in all MG4 apps
+
+Fixes
+- Diagnostics: retroAvvio only counts events of the version in use; homeRadio no longer reports a late RDS name or an updated DAB identifier as a station change; verifica.avvio waits 60 s if Android's first-time setup is still there at start-up
+- Indicator camera: turn-signal lever reading rewritten from scratch (same behaviour)
+
+Studies (no visible change)
+- Automatic high beam and traffic sign recognition: read-only log lines, to prepare the buttons of the next version
+- Android Auto and CarPlay in the map panel: new log lines to understand how to make them work well
 
 #### 2.0.0
 Fixes

@@ -51,7 +51,9 @@ public final class StationLogos {
     private final Context ctx;
     private final File dir;
     private final Map<String, Bitmap> mem = new HashMap<>();
-    private final Map<String, Long> missUntil = new HashMap<>();   // chiavi senza logo: non si ricontrolla il disco per 30 s
+    private final Map<String, Long> missUntil = new HashMap<>();
+    /** 2.0.2 (aggiunta J): da dove arriva il logo di ogni stazione mostrata (per verifica.loghi). */
+    private final Map<String, String> source = new java.util.LinkedHashMap<>();   // chiavi senza logo: non si ricontrolla il disco per 30 s
     private final Set<String> pending = new HashSet<>();
     private final Set<String> savedThisSession = new HashSet<>();
     private final HandlerThread thread = new HandlerThread("mg4-logos");
@@ -61,6 +63,7 @@ public final class StationLogos {
     private final LogoPacks packs;
     /** Nomi delle stazioni viste, con e senza logo (per la diagnostica: i nomi RDS da aggiungere agli alias). */
     private final Set<String> seenWith = new java.util.TreeSet<>(), seenWithout = new java.util.TreeSet<>();
+    private final Set<String> freqOnly = new java.util.TreeSet<>();   // 2.0.2: stazioni con la sola frequenza
     private volatile Map<String, File> user = new HashMap<>();
     private long userScanAt;
     private long offlineUntil, offlineStep = OFFLINE_MIN_MS;
@@ -73,6 +76,13 @@ public final class StationLogos {
         thread.start();
         bg = new Handler(thread.getLooper());
         packs = LogoPacks.get(ctx);
+        packs.setOnForceRefresh(this::clearCache);   // 2.0.2 (aggiunta J)
+        // 2.0.2 (aggiunta J): una volta sola, la cache scritta con la regola vecchia (risultati online con un nome diverso)
+        android.content.SharedPreferences lsp = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+        if (!lsp.getBoolean("loghiCache202", false)) {
+            lsp.edit().putBoolean("loghiCache202", true).apply();
+            bg.post(() -> clearCache("una volta sola con la 2.0.2 (regola nuova dei loghi)"));
+        }
         packs.addListener(() -> {
             synchronized (this) {
                 mem.clear();
@@ -181,9 +191,52 @@ public final class StationLogos {
         return f == null ? null : decode(f);
     }
 
+    private void noteSource(String name, String from) {
+        if (name == null || name.isEmpty() || from == null) return;
+        String before = source.put(name, from);
+        if (from.equals(before)) return;
+        while (source.size() > 12) source.remove(source.keySet().iterator().next());
+        verify();
+    }
+
+    /**
+     * 2.0.2 (aggiunta J, issue SWI68 #81): «Aggiorna» dei loghi a mano svuota anche la cache: loghi in memoria, abbinamenti
+     * stazione → logo salvati, loghi presi online e «non trovato». I pacchetti si riscaricano come prima.
+     */
+    public void clearCache() {
+        clearCache("con «Aggiorna»");
+    }
+
+    /** 2.0.2 (aggiunta J): why = da dove arriva lo svuotamento (per il log loghi.cache). */
+    public void clearCache(String why) {
+        synchronized (this) {
+            mem.clear();
+            missUntil.clear();
+            source.clear();
+            savedThisSession.clear();
+        }
+        bg.post(() -> {
+            int png = 0, none = 0;
+            File[] fs = dir.listFiles();
+            if (fs != null) for (File f : fs) {
+                String nm = f.getName();
+                if (nm.endsWith(".png") && f.delete()) png++;
+                else if (nm.endsWith(".none") && f.delete()) none++;
+            }
+            Diag.put("loghi.cache", "svuotata " + why + ": " + png + " loghi salvati (online o trasmessi) e " + none + " «non trovato»");
+            Runnable r = onUpdate;
+            if (r != null) r.run();
+        });
+    }
+
     private void seen(String name, String key, boolean has) {
         String nm0 = clean(name);
-        if (nm0.length() < 2 || nm0.matches("[0-9.,\\s]+( FM| MHz)?")) return;
+        if (nm0.length() < 2) return;
+        if (nm0.matches("[0-9.,\\s]+( FM| MHz)?") || LogoMatch.onlyFrequency(nm0)) {
+            // 2.0.2: solo frequenza, senza nome RDS: non identificabile, si conta per verifica.loghi
+            if (freqOnly.add(nm0)) verify();
+            return;
+        }
         // 1.3.3: nel log anche banda e paese, per completare i pacchetti (solo nomi delle stazioni)
         String cc = L_country(packs);
         String nm = nm0 + " (" + (key != null && key.startsWith("dab_") ? "DAB" : "FM") + (cc.isEmpty() ? "" : ", " + cc) + ")";
@@ -199,6 +252,43 @@ public final class StationLogos {
             sb.append(sb.length() == 0 ? "" : " | ").append(s);
         }
         Diag.put("loghi.senzaLogo", sb.length() == 0 ? "nessuna" : sb.toString());
+        verify();
+    }
+
+    /**
+     * 2.0.2 (punto 1e): verifica.loghi. Paese in uso, pacchetti installati, stazioni con e senza logo, le prime senza
+     * logo; a parte quelle che passano solo la frequenza (senza nome RDS non sono identificabili: limite della radio).
+     */
+    private void verify() {
+        int freq = freqOnly.size();
+        StringBuilder first = new StringBuilder();
+        int shown = 0;
+        for (String s : seenWithout) {
+            String nm = s.replaceAll(" \\((FM|DAB)(, [A-Z]{2})?\\)$", "");
+            if (shown++ < 5) first.append(first.length() == 0 ? "" : ", ").append(nm);
+        }
+        int named = seenWithout.size();
+        String pk;
+        try {
+            pk = packs.installedShort();
+        } catch (Throwable e) {
+            pk = "?";
+        }
+        String cc = L_country(packs);
+        Diag.put("verifica.loghi", (named == 0 ? "✓ " : "· ") + "paese " + (cc.isEmpty() ? "nessuno" : cc) + " · pacchetti " + pk
+                + " · con logo " + seenWith.size() + " · senza logo " + named + (first.length() == 0 ? "" : " (" + first + (named > 5 ? ", …" : "") + ")")
+                + " · solo frequenza, non identificabili " + freq + sourcesText());
+    }
+
+    private String sourcesText() {
+        if (source.isEmpty()) return "";
+        StringBuilder b = new StringBuilder(" · da dove: ");
+        int i = 0;
+        for (java.util.Map.Entry<String, String> e : source.entrySet()) {
+            if (i++ > 0) b.append("; ");
+            b.append(e.getKey()).append(" = ").append(e.getValue());
+        }
+        return b.toString();
     }
 
     private static Bitmap decode(File f) {
@@ -225,20 +315,36 @@ public final class StationLogos {
         String n = norm(clean(name));
         String k = key.startsWith("fm_") ? key.substring(3) : n;
         Bitmap b = null;
+        String from = null;
         File uf = user.get(k);
         if (uf == null && !n.isEmpty()) uf = user.get(n);
-        if (uf != null) b = decode(uf);
-        if (b == null) b = packLogo(k);
-        if (b == null && !n.isEmpty() && !n.equals(k)) b = packLogo(n);
+        if (uf != null) {
+            b = decode(uf);
+            from = "cartella dell'utente";
+        }
+        // 2.0.2 (aggiunta J): pacchetti con la regola usata (esatto, alias, inizio parola sicuro)
+        if (b == null) {
+            LogoPacks.Match m = packs.match(clean(name), n.isEmpty() ? k : n);
+            if (m.file == null && !n.isEmpty() && !n.equals(k) && key.startsWith("fm_")) m = packs.match(k, k);
+            b = m.file == null ? null : decode(m.file);
+            from = b != null ? m.rule : null;
+        }
         // 1.3.3 (blocco 1): logo trasmesso dalla stazione e salvato nella cartella comune (MG4/loghi/_stazioni)
-        if (b == null && packs.isShared()) b = sharedStationLogo(n.isEmpty() ? k : n, key);
+        if (b == null && packs.isShared()) {
+            b = sharedStationLogo(n.isEmpty() ? k : n, key);
+            if (b != null) from = "cartella comune MG4 (" + (n.isEmpty() ? key : n) + ")";
+        }
         if (b == null) {
             File f = new File(dir, key + ".png");
-            if (f.exists()) b = BitmapFactory.decodeFile(f.getPath());
+            if (f.exists()) {
+                b = BitmapFactory.decodeFile(f.getPath());
+                if (b != null) from = "cache (salvato prima: trasmesso dalla stazione o preso online)";
+            }
         }
         seen(name, key, b != null);
         if (b != null) {
             mem.put(key, b);
+            noteSource(clean(name), from);
             return b;
         }
         missUntil.put(key, now + 30_000);
@@ -335,6 +441,9 @@ public final class StationLogos {
                 JSONObject o = arr.getJSONObject(i);
                 String fav = o.optString("favicon", "");
                 if (!fav.startsWith("http")) continue;
+                // 2.0.2 (aggiunta J, issue SWI68 #81): la ricerca online dà anche stazioni che contengono il nome
+                // («90s90s» → un'altra): vale solo una stazione con lo stesso nome
+                if (!LogoMatch.sameStation(norm(name), norm(o.optString("name", "")))) continue;
                 try {
                     byte[] img = fetch(fav, 1_500_000);
                     Bitmap b = BitmapFactory.decodeByteArray(img, 0, img.length);
@@ -362,6 +471,7 @@ public final class StationLogos {
                 mem.put(key, found);
                 missUntil.remove(key);
                 save(key, found);
+                noteSource(name, "online (stazione con lo stesso nome)");
             } else {
                 try {
                     //noinspection ResultOfMethodCallIgnored

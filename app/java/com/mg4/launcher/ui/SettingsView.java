@@ -893,6 +893,8 @@ public final class SettingsView extends FrameLayout {
             case Prefs.GD_OPD: return s.opd >= 0;
             case Prefs.GD_ACC: return s.accTja >= 0;
             case Prefs.GD_HEAT: return com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat);
+            case Prefs.GD_BEAM: return s.autoBeam >= 0;   // 2.0.2
+            case Prefs.GD_SIGNS: return s.signs >= 0;
             case Prefs.GD_PROFILES: return profiles;
             case Prefs.GD_MODE: return s.driveMode >= 0;
             case Prefs.GD_REGEN: return s.regen >= 0;
@@ -906,6 +908,8 @@ public final class SettingsView extends FrameLayout {
             case Prefs.GD_OPD: return "One Pedal";
             case Prefs.GD_ACC: return L.s(R.string.tile_acc);
             case Prefs.GD_HEAT: return L.s(R.string.tile_batt_heat);
+            case Prefs.GD_BEAM: return L.s(R.string.tile_auto_beam);
+            case Prefs.GD_SIGNS: return L.s(R.string.tile_signs);
             case Prefs.GD_PROFILES: return L.s(R.string.prf_quick);
             case Prefs.GD_MODE: return L.s(R.string.drv_mode);
             case Prefs.GD_REGEN: return L.s(R.string.drv_regen);
@@ -1102,7 +1106,7 @@ public final class SettingsView extends FrameLayout {
             if (p.regen >= 0) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.drv_regen)).append(' ').append(HomeView.driveName(1, p.regen));
             if (p.opd >= 0) sb.append(sb.length() > 0 ? " · " : "").append("One Pedal ").append(L.s(p.opd == 1 ? R.string.on : R.string.off));
         }
-        if (p.assist && (p.lka >= 0 || p.acc >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_assist));
+        if (p.assist && (p.lka >= 0 || p.acc >= 0 || p.beam >= 0 || p.signs >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_assist));
         if (p.comfort && (p.heat >= 0 || p.temp >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_comfort));
         return sb.length() == 0 ? L.s(R.string.prf_empty) : sb.toString();
     }
@@ -1207,7 +1211,12 @@ public final class SettingsView extends FrameLayout {
             ac.addView(rowBelow(c, "LKA", "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.lka,
                     v -> editProfile(x -> x.lka = v)), false));
             ac.addView(rowBelow(c, L.s(R.string.tile_acc), "", keepChoices(c, new String[]{"ACC", "TJA", L.s(R.string.off)}, new int[]{1, 2, 4}, p.acc,
-                    v -> editProfile(x -> x.acc = v)), true));
+                    v -> editProfile(x -> x.acc = v)), false));
+            // 2.0.2 (punto 6)
+            ac.addView(rowBelow(c, L.s(R.string.tile_auto_beam), "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.beam,
+                    v -> editProfile(x -> x.beam = v)), false));
+            ac.addView(rowBelow(c, L.s(R.string.tile_signs), "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.signs,
+                    v -> editProfile(x -> x.signs = v)), true));
         }
         col.addView(ac, topFull(14));
         // Comfort
@@ -2032,10 +2041,27 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 2.0.2 (aggiunta Q, PR #85 di rocchellid): al collegamento di Android Auto mostra la mappa (solo con MG4 Link)
+        if (mg4Link) {
+            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_map_sub),
+                    choices(c, new String[]{L.s(R.string.off), L.s(R.string.aa_connect_map)}, prefs.aaConnectMap() ? 1 : 0, i -> {
+                        boolean on = i == 1;
+                        if (on == prefs.aaConnectMap()) return;
+                        prefs.setAaConnectMap(on);
+                        com.mg4.launcher.svc.Diag.put("impostazioni.aaMappa", "voce «Al collegamento di Android Auto mostra la mappa» " + (on ? "accesa" : "spenta"));
+                        reshow();
+                    }), false));
+        }
         // 1.2.0 (issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);
             com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
+        }), false));
+        // 2.0.2 (aggiunta, issue SWI69 #21): un solo player quando il pannello grande mostra una mappa (spenta di serie)
+        card.addView(row(c, L.s(R.string.set_one_player), L.s(R.string.set_one_player_sub), toggle(c, prefs.onePlayer(), on -> {
+            prefs.setOnePlayer(on);
+            com.mg4.launcher.svc.Diag.put("impostazioni.playerUnico", "voce «Un solo player quando il grande è occupato» " + (on ? "accesa" : "spenta"));
+            host.settingsChanged(true);
         }), !com.mg4.launcher.Features.PROJECTION_TILE && !mg4Link));   // 1.4.3: ultima riga se la voce del riquadro è nascosta
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
@@ -2328,13 +2354,7 @@ public final class SettingsView extends FrameLayout {
                     }), true));
         }
         col.addView(card, topFull(14));
-        LinearLayout ac = card(c);
-        ac.addView(row(c, L.s(R.string.set_temp_arrows), L.s(R.string.set_temp_arrows_sub),
-                toggle(c, prefs.tempArrowsColored(), on -> {
-                    prefs.setTempArrowsColored(on);
-                    host.settingsChanged(true);
-                }), true));
-        col.addView(ac, topFull(14));
+        // 2.0.2 (punto 7): le frecce della temperatura sono sempre colorate, l'interruttore non serve più
     }
 
     /** 1.4.4: click dei comandi e jingle di blocco/sblocco, con prova. Preferenze in Prefs. */
@@ -2457,7 +2477,12 @@ public final class SettingsView extends FrameLayout {
         col.addView(label(c, L.s(R.string.set_start_section)), top(30));
         LinearLayout hc = card(c);
         boolean homeOn = com.mg4.launcher.svc.HomeMode.enabled(app) && !com.mg4.launcher.svc.HomeDefault.leaveAlone(app);   // 2.0.0: spento anche quando Android chiede
-        String homeSub = officina ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
+        // 2.0.2 (aggiunta G): officina comune di MG4 Store (si gestisce dallo Store, il launcher non scrive la chiave)
+        boolean ownOff = com.mg4.launcher.svc.HomeMode.ownOfficina(app);
+        long commonU = com.mg4.launcher.svc.HomeMode.commonUntil(app);
+        String commonDate = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(new java.util.Date(commonU));
+        String homeSub = ownOff ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
+                : officina ? L.f(R.string.officina_common_sub, commonDate)
                 : L.s(homeOn ? R.string.home_default_sub : R.string.home_default_off_sub);
         hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, homeOn, on -> {
             if (on) {
@@ -2486,7 +2511,9 @@ public final class SettingsView extends FrameLayout {
                     warn, false));
         }
         LinearLayout oc = Ui.row(c);
-        if (officina) {
+        if (officina && !ownOff) {
+            oc.addView(Ui.text(c, L.f(R.string.officina_common_sub, commonDate), 18, t.sub, Ui.REGULAR));
+        } else if (officina) {
             oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
                 com.mg4.launcher.svc.HomeMode.end(app, "annullata");
                 reshow();

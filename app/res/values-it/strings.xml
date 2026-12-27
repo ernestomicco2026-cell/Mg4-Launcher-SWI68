@@ -1130,4 +1130,16 @@
     <string name="news_v201_2" formatted="false">Nuova opzione «Margini ridotti» in Aspetto e lingua: la home riempie meglio lo schermo.</string>
     <string name="news_v201_3" formatted="false">Radio: un tocco sul riquadro apre MG4 Radio, se installata; i preferiti scorrono con il dito. MG4 Energia, se installata, si apre direttamente.</string>
     <string name="news_v201_4" formatted="false">Menu Guida: scegli quali tasti vedere e in che ordine (Impostazioni › Guida). Nuova voce Licenza in Sistema.</string>
+    <string name="tile_auto_beam" formatted="false">Abbaglianti automatici</string>
+    <string name="tile_signs" formatted="false">Riconoscimento cartelli</string>
+    <string name="news_v202_1" formatted="false">Menu Guida: nuovi tasti «Abbaglianti automatici» e «Riconoscimento cartelli», anche nei profili di guida.</string>
+    <string name="news_v202_2" formatted="false">Radio FM: tieni premuto avanti o indietro per cercare la prossima stazione; loghi delle radio più precisi.</string>
+    <string name="news_v202_3" formatted="false">Luci dell\'auto disegnata corrette, con la luce del freno quando recuperi energia; frecce della temperatura sempre colorate.</string>
+    <string name="news_v202_4" formatted="false">La festa del Paese segue il Paese scelto per i loghi delle radio.</string>
+    <string name="set_one_player" formatted="false">Un solo player quando il grande è occupato</string>
+    <string name="set_one_player_sub" formatted="false">Con una mappa nel pannello grande (CarPlay, Android Auto, MG4 Link) la striscia della musica si nasconde e la mappa usa tutta l\'altezza, solo se il player è nella barra in basso; con preferiti, app o comandi grandi al suo posto la striscia resta</string>
+    <string name="air_windscreen_only" formatted="false">Solo parabrezza</string>
+    <string name="officina_common_sub">Modalità officina per tutte le app attiva fino al %1$s: si gestisce da MG4 Store</string>
+    <string name="set_aa_map_sub" formatted="false">Al collegamento di Android Auto mostra la mappa nel pannello di destra</string>
+    <string name="aa_connect_map" formatted="false">Mappa</string>
 </resources>

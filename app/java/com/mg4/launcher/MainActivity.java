@@ -87,7 +87,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.BlackBox.start(this);   // 1.2.3: scatola nera (se il servizio di accessibilità non l'ha già avviata)
         // 1.4.1 (punto 7): studio del quadro in sola lettura, una volta per avvio (dopo 20 s, a CarService collegato)
         getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.ClusterStudy.atStart(this), 20_000);
-        com.mg4.launcher.svc.AdasStudy.start();   // 2.0.1 (punto 4b): solo letture, nessun comando
+        // 2.0.2: lo studio AdasStudy della 2.0.1 è diventato i tasti veri (punto 6); al suo posto gli studi 8 e 9
+        com.mg4.launcher.svc.Studi202.start(this);   // solo letture: quadro, tasti ★, SOS
         com.mg4.launcher.svc.ProjectionStudy.start(this);   // 2.0.1 (punto 6): schermi presenti, solo quando cambiano
         com.mg4.launcher.svc.Verifiche.atStart(this);   // 2.0.1: verifica.energia, verifica.guida, verifica.licenza
         com.mg4.launcher.svc.Weather.start(this);    // 1.3.0 (punto 4): meteo accanto alla temperatura
@@ -191,6 +192,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // avvio all'accensione: servizio di accessibilità, scadenza officina, riconferma della home predefinita
         com.mg4.launcher.svc.StartGuard.markProcess();
         com.mg4.launcher.svc.HomeMode.checkExpiry(getApplicationContext());
+        com.mg4.launcher.svc.HomeMode.watchCommon(getApplicationContext());   // 2.0.2 (aggiunta G): officina comune con lo Store
         com.mg4.launcher.svc.HomeMode.diag(getApplicationContext());
         new Thread(() -> {
             com.mg4.launcher.svc.BootAccessibility.ensureEnabled(getApplicationContext());
@@ -274,7 +276,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     private void askOfficina() {
         android.content.Context app = getApplicationContext();
-        if (!com.mg4.launcher.svc.HomeMode.officina(app)) {
+        // 2.0.2 (aggiunta G): solo per l'officina del launcher; quella comune si gestisce da MG4 Store
+        if (!com.mg4.launcher.svc.HomeMode.ownOfficina(app)) {
             officinaAsked = false;
             return;
         }
@@ -539,6 +542,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "2.0.2":
+                return new int[]{R.string.news_v202_1, R.string.news_v202_2, R.string.news_v202_3, R.string.news_v202_4};
             case "2.0.1":
                 return new int[]{R.string.news_v201_1, R.string.news_v201_2, R.string.news_v201_3, R.string.news_v201_4};
             case "2.0.0":
@@ -826,6 +831,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onPause();
     }
 
+    /** 2.0.2 (aggiunta H): Home appena premuto con la regola che dice «launcher davanti» (uptime ms, 0 = no). */
+    private long homeFrontAt;
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -833,7 +841,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         front = new java.lang.ref.WeakReference<>(this);
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
-        if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
+        boolean homeWanted = homeFrontAt > 0 && android.os.SystemClock.uptimeMillis() - homeFrontAt < 2000;
+        homeFrontAt = 0;
+        if (!wrongFirmware && !homeWanted && com.mg4.launcher.svc.RetroNet.reverseNow()) {
             // 1.4.3 (punto 3): se l'auto ha appena chiuso la telecamera (marcia letta in ritardo) non si toglie subito
             if (com.mg4.launcher.svc.RetroNet.shouldLeaveFront()) {
                 boolean back;
@@ -995,6 +1005,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // 1.4.2 (punto 1e): fuori dalla R il tasto Home porta sempre qui, anche sopra una telecamera; la telecamera del
         // tasto 360 non è più protetta dalla regola
         com.mg4.launcher.svc.Front.noteHome();
+        // 2.0.2 (aggiunta H, issue SWI68 #79): Home riporta SEMPRE il launcher davanti, tranne con la marcia letta adesso R
+        // e una telecamera visibile; una R vecchia o non confermata non lo tiene più dietro
+        boolean homeFront = com.mg4.launcher.svc.Front.homeDecision(com.mg4.launcher.svc.RetroNet.cameraVisible()) == null;
+        homeFrontAt = homeFront && !inFront ? android.os.SystemClock.uptimeMillis() : 0;
         // tasto Home: torna sempre alla schermata principale
         // 1.0.0 (issue #19): con il launcher già davanti chiude anche ogni popup aperto (Clima, Comfort, Guida,
         // conferme, elenchi, avvisi)

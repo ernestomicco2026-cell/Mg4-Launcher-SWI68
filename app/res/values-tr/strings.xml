@@ -1130,4 +1130,16 @@
     <string name="news_v201_2" formatted="false">Görünüm ve dil bölümünde yeni \"Dar kenar boşlukları\" seçeneği: ana ekran ekranı daha iyi doldurur.</string>
     <string name="news_v201_3" formatted="false">Radyo: panele dokunmak, yüklüyse MG4 Radio\'yu açar; favoriler parmakla kaydırılır. MG4 Energy yüklüyse doğrudan açılır.</string>
     <string name="news_v201_4" formatted="false">Sürüş menüsü: hangi düğmelerin hangi sırayla görüneceğini seçin (Ayarlar › Sürüş). Sistem\'de yeni Lisans girişi.</string>
+    <string name="tile_auto_beam" formatted="false">Otomatik uzun far</string>
+    <string name="tile_signs" formatted="false">Trafik işareti tanıma</string>
+    <string name="news_v202_1" formatted="false">Sürüş menüsü: yeni \"Otomatik uzun far\" ve \"Trafik işareti tanıma\" düğmeleri, sürüş profillerinde de.</string>
+    <string name="news_v202_2" formatted="false">FM radyo: sonraki istasyonu aramak için ileri veya geri tuşunu basılı tutun; daha doğru radyo logoları.</string>
+    <string name="news_v202_3" formatted="false">Araç çizimindeki ışıklar düzeltildi, rejenerasyonda fren lambası yanar; sıcaklık okları her zaman renkli.</string>
+    <string name="news_v202_4" formatted="false">Ulusal bayram, radyo logoları için seçilen ülkeyi izler.</string>
+    <string name="set_one_player" formatted="false">Büyük panel doluyken tek oynatıcı</string>
+    <string name="set_one_player_sub" formatted="false">Büyük panelde harita varken (CarPlay, Android Auto, MG4 Link) müzik şeridi gizlenir ve harita tüm yüksekliği kullanır, yalnızca oynatıcı alt çubuktaysa; yerinde favoriler, uygulamalar veya büyük kontroller varsa şerit kalır</string>
+    <string name="air_windscreen_only" formatted="false">Yalnızca ön cam</string>
+    <string name="officina_common_sub">Tüm uygulamalar için servis modu %1$s tarihine kadar etkin: MG4 Store üzerinden yönetilir</string>
+    <string name="set_aa_map_sub" formatted="false">Android Auto bağlanınca haritayı sağ panelde göster</string>
+    <string name="aa_connect_map" formatted="false">Harita</string>
 </resources>

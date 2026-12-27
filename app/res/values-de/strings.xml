@@ -1130,4 +1130,16 @@
     <string name="news_v201_2" formatted="false">Neue Option „Schmale Ränder“ unter Aussehen und Sprache: Der Startbildschirm füllt den Bildschirm besser aus.</string>
     <string name="news_v201_3" formatted="false">Radio: Ein Tippen auf das Feld öffnet MG4 Radio, falls installiert; Favoriten lassen sich mit dem Finger scrollen. MG4 Energie öffnet sich, falls installiert, direkt.</string>
     <string name="news_v201_4" formatted="false">Fahrmenü: Wähle, welche Tasten erscheinen und in welcher Reihenfolge (Einstellungen › Fahren). Neuer Eintrag Lizenz unter System.</string>
+    <string name="tile_auto_beam" formatted="false">Fernlichtassistent</string>
+    <string name="tile_signs" formatted="false">Verkehrszeichenerkennung</string>
+    <string name="news_v202_1" formatted="false">Fahrmenü: neue Tasten „Fernlichtassistent“ und „Verkehrszeichenerkennung“, auch in den Fahrprofilen.</string>
+    <string name="news_v202_2" formatted="false">UKW-Radio: Vor oder Zurück gedrückt halten, um den nächsten Sender zu suchen; genauere Senderlogos.</string>
+    <string name="news_v202_3" formatted="false">Lichter der Autofigur korrigiert, mit Bremslicht beim Rekuperieren; Temperaturpfeile immer farbig.</string>
+    <string name="news_v202_4" formatted="false">Der Nationalfeiertag folgt dem für die Senderlogos gewählten Land.</string>
+    <string name="set_one_player" formatted="false">Nur ein Player, wenn das große Feld belegt ist</string>
+    <string name="set_one_player_sub" formatted="false">Mit einer Karte im großen Feld (CarPlay, Android Auto, MG4 Link) wird der Musikstreifen ausgeblendet und die Karte nutzt die ganze Höhe, nur wenn der Player in der unteren Leiste ist; mit Favoriten, Apps oder großen Bedienelementen an seiner Stelle bleibt der Streifen</string>
+    <string name="air_windscreen_only" formatted="false">Nur Frontscheibe</string>
+    <string name="officina_common_sub">Werkstattmodus für alle Apps aktiv bis %1$s: wird im MG4 Store verwaltet</string>
+    <string name="set_aa_map_sub" formatted="false">Beim Verbinden von Android Auto die Karte im rechten Feld zeigen</string>
+    <string name="aa_connect_map" formatted="false">Karte</string>
 </resources>

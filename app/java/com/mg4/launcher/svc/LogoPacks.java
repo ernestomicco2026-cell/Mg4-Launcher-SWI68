@@ -267,6 +267,7 @@ public final class LogoPacks {
     }
 
     public void setChoice(String v) {
+        com.mg4.launcher.ui.Festive.forgetCountry();   // 2.0.2: la festa del Paese segue subito la nuova scelta
         sp.edit().putString("paesi", v == null || v.isEmpty() ? AUTO : v).apply();
         Diag.put("loghi.paesi", v);
         refresh(true);
@@ -395,6 +396,17 @@ public final class LogoPacks {
     private volatile String lastAutoDiag = "";
 
     /** Paese automatico (compatibilità: senza dati RDS). */
+    /**
+     * 2.0.2 (punto 2): paese del tema «Festa del Paese» = paese dei loghi radio. {codice, fonte}: il primo paese scelto
+     * a mano, oppure l'automatico con la lingua del launcher (fuso + lingua + regione + RDS). Mai la sola regione.
+     */
+    public static String[] festaCountry() {
+        LogoPacks p = instance;
+        String lang = com.mg4.launcher.L.locale().getLanguage();
+        String choice = p != null ? p.choice() : AUTO;
+        return new String[]{CountryRule.fromChoice(choice, autoCountry(lang)), CountryRule.source(choice)};
+    }
+
     public static String autoCountry(String launcherLang) {
         LogoPacks p = instance;
         return p != null ? p.auto(launcherLang).country : resolve(launcherLang, (char) 0, null, 0).country;
@@ -500,22 +512,11 @@ public final class LogoPacks {
             }
             a.rdsNote = "RDS ambiguo (" + String.join("/", cand) + ")";
         }
-        if (agree != null) {
-            a.country = agree;
-            a.reason = "lingua e regione";
-        } else if (known(a.tzCountry)) {
-            a.country = a.tzCountry;
-            a.reason = "fuso";
-        } else if (a.regionCountry != null) {
-            a.country = a.regionCountry;
-            a.reason = "regione";
-        } else if (known(a.langCountry)) {
-            a.country = a.langCountry;
-            a.reason = "lingua";
-        } else {
-            a.country = "IT";
-            a.reason = "predefinito";
-        }
+        // 2.0.2: decisione in CountryRule (stesso ordine), condivisa con il tema «Festa del Paese»
+        String[] d = CountryRule.decide(a.lang, known(a.langCountry) ? a.langCountry : null, a.regionCountry,
+                known(a.tzCountry) ? a.tzCountry : null);
+        a.country = d[0];
+        a.reason = d[1];
         return a;
     }
 
@@ -599,9 +600,20 @@ public final class LogoPacks {
 
     // ---- ricerca dei loghi -----------------------------------------------------------------
 
-    /** File del logo per il nome normalizzato (anche tramite alias), nei pacchetti dei paesi scelti per primi. */
-    public File find(String norm) {
-        if (norm == null || norm.isEmpty()) return null;
+    /** 2.0.2 (aggiunta J): regola usata dall'ultima ricerca (esatto/alias, inizio parola, …), per verifica.loghi. */
+    public static final class Match {
+        public final File file;
+        public final String rule;
+
+        Match(File file, String rule) {
+            this.file = file;
+            this.rule = rule;
+        }
+    }
+
+    /** Come find, con la regola che ha trovato il logo (o perché no). name = nome trasmesso com'è. */
+    public Match match(String name, String norm) {
+        if (norm == null || norm.isEmpty()) return new Match(null, "nome vuoto");
         Map<String, Pack> p = packs;
         List<String> order = new ArrayList<>(chosen());
         for (String cc : p.keySet()) if (!order.contains(cc)) order.add(cc);
@@ -609,28 +621,32 @@ public final class LogoPacks {
             Pack pk = p.get(cc);
             if (pk == null) continue;
             File f = pk.files.get(norm);
-            if (f == null) {
-                String a = pk.alias.get(norm);
-                if (a != null) f = pk.files.get(a);
-            }
-            if (f == null && norm.startsWith("radio")) f = pk.files.get(norm.substring(5));
-            if (f == null) f = pk.files.get("radio" + norm);
-            if (f != null) return f;
+            if (f != null) return new Match(f, "esatto (" + cc + ")");
+            f = LogoMatch.exact(norm, pk.files, pk.alias);
+            if (f != null) return new Match(f, (pk.alias != null && pk.alias.containsKey(norm) ? "alias" : "esatto con o senza «radio»") + " (" + cc + ")");
         }
-        // varianti di una stazione senza logo proprio ("RTL 102.5 Traffic" → rtl1025): solo nei paesi scelti,
-        // con un nome di almeno 7 caratteri e mai tra due cifre ("radio10" non vale per "radio101")
+        // inizio parola: solo nei paesi scelti, un solo candidato in tutto (aggiunta J)
+        File one = null;
+        String oneKey = null;
+        int n = 0;
         for (String cc : chosen()) {
             Pack pk = p.get(cc);
             if (pk == null) continue;
-            String best = null;
-            for (String k : pk.files.keySet()) {
-                if (k.length() < 7 || k.length() >= norm.length() || !norm.startsWith(k)) continue;
-                if (Character.isDigit(k.charAt(k.length() - 1)) && Character.isDigit(norm.charAt(k.length()))) continue;
-                if (best == null || k.length() > best.length()) best = k;
+            for (String k : LogoMatch.prefixCandidates(name == null ? norm : name, norm, pk.files)) {
+                File f = pk.files.get(k);
+                if (one != null && f.getName().equals(one.getName())) continue;   // stesso logo in due paesi
+                one = f;
+                oneKey = cc + "/" + k;
+                n++;
             }
-            if (best != null) return pk.files.get(best);
         }
-        return null;
+        if (n == 1) return new Match(one, "inizio parola (" + oneKey + ")");
+        return new Match(null, n > 1 ? "inizio parola: " + n + " candidati, nessun logo" : "nessuno");
+    }
+
+    /** File del logo per il nome normalizzato (anche tramite alias), nei pacchetti dei paesi scelti per primi. */
+    public File find(String norm) {
+        return match(null, norm).file;
     }
 
     // ---- caricamento -----------------------------------------------------------------------
@@ -682,6 +698,13 @@ public final class LogoPacks {
         return p;
     }
 
+    /** 2.0.2 (punto 1e): pacchetti installati in breve («PT v2, GB v2»), per verifica.loghi. */
+    public String installedShort() {
+        StringBuilder sb = new StringBuilder();
+        for (Pack p : packs.values()) sb.append(sb.length() == 0 ? "" : ", ").append(p.cc).append(" v").append(p.version);
+        return sb.length() == 0 ? "nessuno" : sb.toString();
+    }
+
     private void report() {
         StringBuilder sb = new StringBuilder();
         for (Pack p : packs.values()) {
@@ -700,7 +723,16 @@ public final class LogoPacks {
 
     /** Controllo dei pacchetti: subito se manca un paese scelto, altrimenti al massimo una volta alla settimana. */
     public void refresh(boolean force) {
+        // 2.0.2 (aggiunta J): «Aggiorna» a mano svuota anche la cache dei loghi (abbinamenti salvati e loghi presi online)
+        Runnable r = onForceRefresh;
+        if (force && r != null) r.run();
         bg.post(() -> check(force));
+    }
+
+    private volatile Runnable onForceRefresh;
+
+    public void setOnForceRefresh(Runnable r) {
+        onForceRefresh = r;
     }
 
     /** Da chiamare ogni tanto (es. ogni minuto): scarica quando la rete arriva. */

@@ -374,14 +374,36 @@ public final class Prefs {
      */
     public static final String GD_LKA = "lka", GD_OPD = "opd", GD_ACC = "acc", GD_HEAT = "riscaldamento", GD_PROFILES = "profili",
             GD_MODE = "modalita", GD_REGEN = "recupero", GD_PEDAL = "pedale";
-    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
+    /** 2.0.2 (punto 6): abbaglianti automatici e riconoscimento cartelli, dopo LKA, ACC e riscaldamento della batteria. */
+    public static final String GD_BEAM = "abbaglianti", GD_SIGNS = "cartelli";
+    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_BEAM, GD_SIGNS, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
+
+    /**
+     * 2.0.2 (aggiunta, issue SWI69 #21): «Un solo player quando il grande è occupato». Spenta di serie: quando il pannello
+     * grande mostra una mappa (CarPlay / Android Auto / MG4 Link), la striscia della musica sotto la mappa non compare e la
+     * musica resta solo nella barra in basso.
+     */
+    public boolean onePlayer() {
+        return sp.getBoolean("playerUnico", false);
+    }
+
+    public void setOnePlayer(boolean on) {
+        sp.edit().putBoolean("playerUnico", on).apply();
+    }
 
     public java.util.List<String> guidaItems() {
-        return idList("guidaVoci", GD_ALL, GD_ALL.length, GD_ALL.length);
+        java.util.List<String> l = idList("guidaVoci", GD_ALL, GD_ALL.length, GD_ALL.length);
+        // 2.0.2: chi ha già un elenco salvato riceve una volta i due tasti nuovi, subito dopo gli altri tasti
+        if (sp.contains("guidaVoci") && !sp.getBoolean("guidaNuovi202", false)) {
+            l = GuidaChoice.addNew(l, new String[]{GD_BEAM, GD_SIGNS});
+            sp.edit().putString("guidaVoci", android.text.TextUtils.join(",", l)).putBoolean("guidaNuovi202", true).apply();
+        }
+        return l;
     }
 
     public void setGuidaItems(java.util.List<String> ids) {
-        sp.edit().putString("guidaVoci", android.text.TextUtils.join(",", ids)).apply();
+        // 2.0.2: una scelta salvata dall'utente vale così com'è: i tasti nuovi non si riaggiungono più
+        sp.edit().putString("guidaVoci", android.text.TextUtils.join(",", ids)).putBoolean("guidaNuovi202", true).apply();
     }
 
     /** Elenco di id salvato come "a,b,c" (solo id noti, senza doppioni); se manca, i primi defaultN di all. */
@@ -717,6 +739,18 @@ public final class Prefs {
      * 1.3.7 (punto 8C): al collegamento del telefono Android Auto / CarPlay va nel riquadro mappe invece che a tutto
      * schermo. SPENTA di serie (tutto schermo, come prima). Vale solo con il riquadro del launcher (aaWindow).
      */
+    /**
+     * 2.0.2 (aggiunta Q, PR #85 di rocchellid): al collegamento di Android Auto il pannello di destra passa alla mappa di
+     * MG4 Link, una volta per collegamento. Spenta di serie; la voce si vede solo con MG4 Link installato.
+     */
+    public boolean aaConnectMap() {
+        return sp.getBoolean("aaCollegamentoMappa", false);
+    }
+
+    public void setAaConnectMap(boolean b) {
+        sp.edit().putBoolean("aaCollegamentoMappa", b).apply();
+    }
+
     public boolean aaConnectTile() {
         return sp.getBoolean("aaCollegamentoRiquadro", false);
     }

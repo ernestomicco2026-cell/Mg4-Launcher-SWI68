@@ -49,6 +49,11 @@ public final class Front {
     public static synchronized void start() {
         if (started) return;
         started = true;
+        // 2.0.2 (aggiunta H): da qui contano i primi 15 s dell'accensione (una R letta in quei secondi va confermata)
+        synchronized (LOGIC) {
+            if (testUptime == null) LOGIC.boot(uptime());
+        }
+        writeCheck("nessuna R letta all'avvio finora");
         VehicleEvents.add(new VehicleEvents.Listener() {
             @Override
             public void onGear(int gear, long at) {
@@ -65,7 +70,8 @@ public final class Front {
         boolean was, now, ended;
         RetroLogic.Ended snap = null;
         int bad;
-        boolean first;
+        boolean first, pending;
+        String startNote;
         synchronized (LOGIC) {
             first = !gearSeen && RetroLogic.validGear(gear);
             if (first) gearSeen = true;
@@ -73,13 +79,23 @@ public final class Front {
             was = LOGIC.reverse();
             ended = LOGIC.gear(gear, uptime());
             now = LOGIC.reverse();
+            startNote = LOGIC.takeStartupNote();
+            pending = LOGIC.pendingStartupReverse();
             if (ended) snap = LOGIC.ended();   // 1.4.4: dati della R presi qui, prima che una R nuova li azzeri
             bad = LOGIC.lastBadGear != badBefore ? LOGIC.lastBadGear : Integer.MIN_VALUE;
         }
         if (bad != Integer.MIN_VALUE && bad != 0 && bad != -1)
             Diag.put("retro.marciaScartata", "codice di marcia " + bad + " fuori da 1–4: non conta né per iniziare né per finire una R");
+        if (startNote != null) {
+            Diag.put("retro.avvioR", startNote);
+            writeCheck(startNote);
+        }
+        // 2.0.2 (aggiunta H): R letta all'avvio non ancora confermata: seconda lettura vera dopo 600 ms
+        if (pending) H.postDelayed(CONFIRM_READ, 600);
         if (was != now) RetroNet.gearChanged(now);
-        if (first && now) H.post(RetroNet::firstGearIsReverse);   // 2.0.0: accensione con la R inserita
+        if (now && !was) H.postDelayed(STALE_CHECK, RetroLogic.STALE_MS);
+        boolean confirmedAtStart = startNote != null && startNote.startsWith("R all'avvio confermata");
+        if ((first || confirmedAtStart) && now) H.post(RetroNet::firstGearIsReverse);   // 2.0.0: accensione con la R inserita
         if (ended) RetroNet.reverseEnded(snap);   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (RetroLogic.validGear(gear)) {
@@ -87,6 +103,75 @@ public final class Front {
             lastValidGear = gear;
             if (gear == RetroLogic.PARK && before != RetroLogic.PARK) CameraGuard.parked("P");
         }
+    }
+
+    /** 2.0.2 (aggiunta H): verifica.retro con le regole in uso e l'ultimo esito della R all'avvio. */
+    static void writeCheck(String last) {
+        Diag.put("verifica.retro", "✓ R all'avvio solo se confermata (due letture ad almeno " + RetroLogic.CONFIRM_MS + " ms o telecamera davanti, primi "
+                + RetroLogic.STARTUP_MS / 1000 + " s) · R senza letture nuove da " + RetroLogic.STALE_MS / 1000 + " s: marcia riletta · Home: launcher sempre davanti"
+                + " tranne marcia letta adesso R e telecamera visibile · il launcher non apre né chiude telecamere · ultimo esito: " + last);
+    }
+
+    /** 2.0.2 (aggiunta H): lettura vera della marcia fuori dal thread principale, poi di nuovo le regole. */
+    private static void rereadGear(String why) {
+        android.os.AsyncTask.THREAD_POOL_EXECUTOR.execute(() -> {
+            int g = VehicleEvents.readGearNow();
+            H.post(() -> {
+                if (RetroLogic.validGear(g)) noteGear(g);
+                else Diag.put("retro.avvioR", "rilettura della marcia (" + why + ") non riuscita: valore " + g);
+            });
+        });
+    }
+
+    private static final Runnable CONFIRM_READ = () -> {
+        boolean p;
+        synchronized (LOGIC) {
+            p = LOGIC.pendingStartupReverse();
+        }
+        if (p) rereadGear("conferma della R all'avvio");
+    };
+
+    /** 2.0.2 (aggiunta H): finché si crede alla R, la marcia si rilegge se l'ultima lettura vera ha più di 2 s. */
+    private static final Runnable STALE_CHECK = new Runnable() {
+        @Override
+        public void run() {
+            boolean r, stale;
+            synchronized (LOGIC) {
+                r = LOGIC.reverse();
+                stale = RetroLogic.stale(r, uptime(), VehicleEvents.gearReadAt());
+            }
+            if (!r) return;
+            if (stale) rereadGear("R senza letture nuove da più di 2 s");
+            H.postDelayed(this, RetroLogic.STALE_MS);
+        }
+    };
+
+    /**
+     * 2.0.2 (aggiunta H): tasto Home. Marcia riletta adesso se quella che si sa è vecchia, poi la regola: il launcher viene
+     * SEMPRE davanti, tranne con la marcia letta adesso = R E una telecamera davvero visibile. Thread principale (una
+     * lettura breve del servizio: serve il valore di adesso). Restituisce null = davanti, altrimenti il motivo.
+     */
+    public static String homeDecision(boolean cameraVisible) {
+        boolean r;
+        long age;
+        synchronized (LOGIC) {
+            r = LOGIC.reverse();
+        }
+        age = VehicleEvents.gearReadAt();
+        int g = testGear != null ? testGear.getAsInt() : VehicleEvents.gear();
+        boolean reread = false;
+        if (testGear == null && (RetroLogic.stale(true, uptime(), age) || r)) {
+            int fresh = VehicleEvents.readGearNow();
+            if (RetroLogic.validGear(fresh)) {
+                g = fresh;
+                reread = true;
+            }
+        }
+        if (RetroLogic.validGear(g)) noteGear(g);
+        String why = RetroLogic.homeDecision(g, cameraVisible);
+        Diag.put("retro.home", "Home premuto · marcia " + (reread ? "riletta adesso " : "") + g + " · telecamera visibile " + (cameraVisible ? "sì" : "no")
+                + " · launcher davanti: " + (why == null ? "sì" : "no (" + why + ")"));
+        return why;
     }
 
     private static volatile int lastValidGear = Integer.MIN_VALUE;
@@ -115,7 +200,8 @@ public final class Front {
         int g = gearNow();
         noteGear(g);
         synchronized (LOGIC) {
-            return g == REVERSE || LOGIC.reverse();
+            // 2.0.2 (aggiunta H): una R letta all'avvio e non ancora confermata non conta
+            return LOGIC.reverse() || g == REVERSE && !LOGIC.pendingStartupReverse();
         }
     }
 

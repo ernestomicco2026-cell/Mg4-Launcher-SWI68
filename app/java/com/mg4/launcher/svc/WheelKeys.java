@@ -140,7 +140,7 @@ public final class WheelKeys {
         switch (code) {
             case 1: return "volume +";
             case 2: return "volume −";
-            case 3: return "muto";
+            case 3: return "pressione levetta";   // 2.0.2: tasto 301 «centro» (prima chiamato «muto»)
             case 4: return "indietro";
             case 5: return "avanti";
             case 16: return "telefono";
@@ -148,7 +148,26 @@ public final class WheelKeys {
         }
     }
 
+    /** 2.0.2 (aggiunta E): codici non gestiti già scritti oggi (una riga per codice al giorno). */
+    private static final java.util.HashMap<Integer, String> unhandledDay = new java.util.HashMap<>();
+
+    /**
+     * 2.0.2 (aggiunta E): tasti.volante quando arriva un tasto che il launcher non gestisce, una riga per codice al giorno.
+     * Nella SWI68 il launcher non esegue i tasti: avanti/indietro e play/pausa li fanno il servizio radio e quello media
+     * SAIC. La pressione della levetta arriva come codice 3 (tasto 301 «centro», SystemUI con la levetta sul media).
+     */
+    private static void noteUnhandled(int code) {
+        if (code == 1 || code == 2 || code == 4 || code == 5 || code == SAIC_PHONE) return;
+        String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        if (day.equals(unhandledDay.get(code))) return;
+        unhandledDay.put(code, day);
+        String what = code == 3 ? "pressione della levetta (tasto 301): play/pausa lo fa il servizio media SAIC, il launcher non manda comandi"
+                : "non gestito dal launcher, nessun comando";
+        Diag.put("tasti.volante", "codice " + code + " · " + what + " · sorgente " + MediaClient.currentSourceName());
+    }
+
     private static synchronized void note(int code, boolean down, boolean lp) {
+        if (!down) noteUnhandled(code);
         Studio.key(code);   // 1.3.7
         HvacAutoClose.userOpened("tasto al volante " + code);   // 1.3.8: un tasto subito prima = apertura voluta
         count++;

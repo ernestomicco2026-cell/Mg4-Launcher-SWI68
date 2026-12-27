@@ -234,6 +234,32 @@ public final class CarView extends View {
         invalidate();
     }
 
+    /** 2.0.2 (punto 3b): luce di stop sulla figura (effetto estetico, in recupero). */
+    private boolean brake;
+    private final Paint brakePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    public void setBrake(boolean on) {
+        if (on == brake) return;
+        brake = on;
+        invalidate();
+    }
+
+    public boolean brakeShown() {
+        return brake;
+    }
+
+    public int beamShown() {
+        return beamLevel;
+    }
+
+    public int leverShown() {
+        return lever;
+    }
+
+    public boolean lightsShown() {
+        return lights;
+    }
+
     /** 1.3.5: fari e frecce per la figura con «Luci e gomme» accesa; beam -1 torna al disegno di prima. */
     public void setFigure(int beam, int leverNow) {
         int lv = leverNow < 0 ? 0 : leverNow;
@@ -331,7 +357,18 @@ public final class CarView extends View {
         } else if (lights) {
             drawLights(c, s, left, top);
         }
+        if (brake) drawBrake(c, s, left, top);
         if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+    }
+
+    /** 2.0.2: alone rosso sul fanale posteriore (coda a destra, dove c'è anche la freccia posteriore). */
+    private void drawBrake(Canvas c, float s, float left, float top) {
+        float x = left + 900 * s, y = top + 110 * s, r = 46 * s;
+        int red = Confirm.DANGER & 0x00FFFFFF;
+        brakePaint.setShader(new RadialGradient(x, y, r, new int[]{0xF0000000 | red, 0x70000000 | red, red}, new float[]{0f, 0.4f, 1f},
+                Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r, brakePaint);
+        brakePaint.setShader(null);
     }
 
     /** 1.4.2 (punto 4): fili d'erba corti lungo il pavimento, davanti alla base delle ruote. */

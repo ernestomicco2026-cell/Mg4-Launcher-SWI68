@@ -365,12 +365,31 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             }
             return;
         }
-        if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
+        // 2.0.2 (aggiunta M, issue SWI69 #23): Android 9 tiene in pausa le app degli schermi senza fuoco (la ripresa di più
+        // app insieme arriva con Android 10). Se l'immagine è ferma da più di 20 s con l'auto in marcia, l'app si rianima
+        // subito (davanti sul suo schermo, senza riaprirla da zero), non solo ogni 3 minuti
+        long since = lastFrameAt > 0 ? now - lastFrameAt : now - startedAt;
+        boolean frozen = since > FROZEN_MS && now - startedAt > FROZEN_MS && com.mg4.launcher.svc.SafetyPause.moving();
+        if (frozen && now - lastRevive >= REVIVE_GAP_MS && now - lastLauncherTouch >= 3000 && getWindowVisibility() == VISIBLE) {
+            lastRevive = now;
+            revives++;
+            Diag.put("riquadro.app", p + " · pausa vista: immagine ferma da " + since / 1000 + " s in marcia (Android 9 tiene in pausa le app"
+                    + " degli schermi senza fuoco) · rianimata (volta " + revives + ")");
+            keepAlive(now, "immagine ferma in marcia");
+            noteRiquadro(p);
+        } else if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
                 && getWindowVisibility() == VISIBLE) keepAlive(now);
         postDelayed(watch, JUMP_CHECK_MS);
     }
 
     private long lastKeepAlive;
+
+    /** 2.0.2 (aggiunta M): verifica.riquadro con le rianimazioni fatte. */
+    private void noteRiquadro(String p) {
+        Diag.put("verifica.riquadro", "app " + p + " nel riquadro da " + (SystemClock.uptimeMillis() - startedAt) / 60_000 + " min · ripresa ogni 3 min"
+                + " · rianimata " + revives + " volte per immagine ferma (oltre 20 s in marcia) · ultimo fotogramma "
+                + (lastFrameAt > 0 ? (SystemClock.uptimeMillis() - lastFrameAt) / 1000 + " s fa" : "mai"));
+    }
 
     private static android.app.Activity activityOf(Context c) {
         while (c instanceof android.content.ContextWrapper) {
@@ -382,6 +401,11 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     /** Ripresa dell'app nel riquadro: davanti sul suo schermo (onResume), poi il fuoco torna al launcher. */
     private void keepAlive(long now) {
+        keepAlive(now, "ogni 3 min");
+    }
+
+    /** 2.0.2 (aggiunta M): il motivo va nel log (ripresa ogni 3 min o rianimazione per immagine ferma). */
+    private void keepAlive(long now, String why) {
         lastKeepAlive = now;
         Intent i = launchIntent;
         if (i == null || vd == null) return;
@@ -404,7 +428,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                     }
                 } catch (Throwable ignored) {
                 }
-                Diag.putQuiet("riquadro.app", pkg + " · ripresa (ogni 3 min) · attiva da " + (now - startedAt) / 60_000 + " min · "
+                Diag.putQuiet("riquadro.app", pkg + " · ripresa (" + why + ") · attiva da " + (now - startedAt) / 60_000 + " min · "
                         + (SystemClock.uptimeMillis() - t0) + " ms · tocchi inoltrati " + touches);
             }, 1200);
         } catch (Throwable e) {
@@ -591,8 +615,16 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         return true;
     }
 
+    /** 2.0.2 (aggiunta M): ultimo fotogramma dell'app nel riquadro (uptime ms) e ultima rianimazione. */
+    private volatile long lastFrameAt;
+    private long lastRevive;
+    private int revives;
+    /** Immagine ferma da più di 20 s con l'auto in marcia = app in pausa; tra due rianimazioni almeno 30 s. */
+    static final long FROZEN_MS = 20_000, REVIVE_GAP_MS = 30_000;
+
     @Override
     public void onSurfaceTextureUpdated(SurfaceTexture st) {
+        lastFrameAt = SystemClock.uptimeMillis();
         // 1.1.0: il primo fotogramma vuol dire che Android Auto / CarPlay è partito davvero nel riquadro
         if (projection == null || firstFrame || vd == null) return;
         firstFrame = true;
@@ -1181,6 +1213,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             current = new java.lang.ref.WeakReference<>(this);
             startedAt = SystemClock.uptimeMillis();
             lastKeepAlive = startedAt;
+            lastFrameAt = 0;   // 2.0.2 (aggiunta M)
+            revives = 0;
+            noteRiquadro(pkg);
             initForwarder(id);
             Diag.put("pip.prova", "riuscita · " + pkg + " · schermo " + id + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");
             Diag.put("pip.stato", "navigatore nel riquadro");

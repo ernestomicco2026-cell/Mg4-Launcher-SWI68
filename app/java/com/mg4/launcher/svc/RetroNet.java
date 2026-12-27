@@ -208,6 +208,11 @@ public final class RetroNet {
     /** Per le prove: telecamera nella pila finta (null = vera). */
     static volatile java.util.function.BooleanSupplier testCameraInStack;
 
+    /** 2.0.2 (aggiunta H): telecamera davvero visibile per il tasto Home (attività telecamera nella pila; nel dubbio sì). */
+    public static boolean cameraVisible() {
+        return cameraInStack();
+    }
+
     /** 1.4.3 (revisione): c'è un'attività telecamera nella pila delle app (display 0)? Nel dubbio true. */
     static boolean cameraInStack() {
         java.util.function.BooleanSupplier t = testCameraInStack;

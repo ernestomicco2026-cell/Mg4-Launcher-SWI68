@@ -1,7 +1,7 @@
 {
-  "version": "2.0.1",
-  "apk": "releases/MG4Launcher-2.0.1.apk",
-  "size": 3520184,
-  "sha256": "b6a6ec1c146215da9c67ddb4bce4322652fbdda31cb859d853a9ba40b4663af1",
-  "notes": "Icone delle app MG4 chiare o scure secondo il tema e scorciatoie della barra alla stessa misura dei tasti; con la barra grande restano Radio e Impostazioni. Nuova opzione «Margini ridotti». Radio: un tocco sul riquadro apre MG4 Radio e i preferiti scorrono con il dito. MG4 Energia si apre direttamente. Menu Guida: scegli quali tasti vedere. Nuova voce Licenza in Sistema."
+  "version": "2.0.2",
+  "apk": "releases/MG4Launcher-2.0.2.apk",
+  "size": 3565315,
+  "sha256": "5280f6eef176c6e2134e77c8fa73c2c1cc3f488ec0e34f9f612248eccd218688",
+  "notes": "Menu Guida: tasti «Abbaglianti automatici» e «Riconoscimento cartelli». Radio FM: tieni premuto ‹ o › per cercare la stazione. Menu Clima: «Solo parabrezza» e icone nuove del ricircolo. Modalità officina per tutte le app da MG4 Store. Nuove voci «Un solo player quando il grande è occupato» e «Al collegamento del telefono: Mappa». Correzioni: barra del consumo all'accensione, retrocamera e tasto Home all'avvio, temperature delle gomme in marcia, loghi delle radio, radio in pausa all'accensione, sedile del guidatore."
 }

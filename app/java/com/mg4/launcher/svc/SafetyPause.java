@@ -87,6 +87,11 @@ public final class SafetyPause {
     }
 
     /** 1 in P e ferma, 0 no, -1 non si sa ancora (servizio dell'auto non letto). */
+    /** 2.0.2 (aggiunta M): in marcia davvero (marcia valida non P e velocità oltre 5 km/h); false se non si sa. */
+    public static synchronized boolean moving() {
+        return lastGear != NONE && !Float.isNaN(lastSpeedRaw) && lastGear != 1 && Math.abs(lastSpeedRaw) > 5f;
+    }
+
     public static synchronized int parked() {
         if (lastGear == NONE || Float.isNaN(lastSpeedRaw)) return -1;
         return lastGear == 1 && Math.abs(lastSpeedRaw) < 1f ? 1 : 0;

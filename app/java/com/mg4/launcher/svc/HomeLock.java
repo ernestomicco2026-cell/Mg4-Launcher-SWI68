@@ -155,7 +155,18 @@ public final class HomeLock {
                 }, 60_000);
                 return;
             }
+            // 2.0.2 (aggiunta P): la prima configurazione di Android è ancora la home dopo il ricontrollo: ha priorità più alta
+            // della scelta del launcher. Si spegne la sua schermata home (come fa da sola a fine configurazione e come
+            // Avvio sicuro con la home MG), solo con l'auto già configurata e la home di riserva presente
+            String fix = "";
+            if (!ok && PROVISION.equals(cur) && dovrebbe && riserva) {
+                fix = fixProvision(app);
+                cur = HomeDefault.current(app);
+                nostra = app.getPackageName().equals(cur) || !mgOff && HomeDefault.MG.getPackageName().equals(cur);
+                ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, nostra);
+            }
             Diag.put("verifica.avvio", (ok ? "✓" : "✗") + " home di riserva di Android " + (riserva ? "trovata" : "non trovata")
+                    + (fix.isEmpty() ? "" : " · prima configurazione: " + fix)
                     + " · home MG " + (!mgExists(app) ? "assente" : mgOff ? "spenta" : "accesa")
                     + " · home attuale " + (cur.isEmpty() ? "nessuna" : "android".equals(cur) ? "domanda di Android" : cur)
                     + " · altro launcher scelto " + (other != null ? "sì" : "no")
@@ -164,6 +175,38 @@ public final class HomeLock {
                     + " · " + da);
         } catch (Throwable e) {
             Diag.put("verifica.avvio", "✗ verifica non riuscita: " + e.getClass().getSimpleName() + " · " + da);
+        }
+    }
+
+    /**
+     * 2.0.2 (aggiunta P, log SWI69 di 3 auto): spegne la schermata home di com.android.provision rimasta accesa e riconferma
+     * il launcher come home. Mai senza una home funzionante: si fa solo con device_provisioned = 1, con il launcher che
+     * dovrebbe essere la home e con la home di riserva di Android presente. Log avvio.home. Restituisce l'esito.
+     */
+    static String fixProvision(Context app) {
+        String st = HomeDefault.provisionState(app);
+        if (!st.contains("device_provisioned=1")) {
+            Diag.put("avvio.home", "home attuale " + PROVISION + " · non toccata: l'auto non risulta configurata (" + st + ")");
+            return "non toccata (" + st + ")";
+        }
+        try {
+            android.content.pm.PackageManager pm = app.getPackageManager();
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            int n = 0;
+            for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(home, 0)) {
+                if (ri.activityInfo == null || !PROVISION.equals(ri.activityInfo.packageName)) continue;
+                pm.setComponentEnabledSetting(new android.content.ComponentName(PROVISION, ri.activityInfo.name),
+                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP);
+                n++;
+            }
+            HomeDefault.ensure(app, "home di riserva della prima configurazione spenta");
+            String now = HomeDefault.current(app);
+            String res = n == 0 ? "nessuna schermata home da spegnere" : "schermata home spenta (" + n + "), home attuale ora " + now;
+            Diag.put("avvio.home", "home trovata " + PROVISION + " (" + st + ") · " + res);
+            return res;
+        } catch (Throwable e) {
+            Diag.put("avvio.home", "home trovata " + PROVISION + " · non spenta: " + e.getClass().getSimpleName());
+            return "non spenta (" + e.getClass().getSimpleName() + ")";
         }
     }
 

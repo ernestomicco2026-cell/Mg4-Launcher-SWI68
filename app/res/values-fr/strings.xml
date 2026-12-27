@@ -1130,4 +1130,16 @@
     <string name="news_v201_2" formatted="false">Nouvelle option « Marges réduites » dans Apparence et langue : l\'accueil remplit mieux l\'écran.</string>
     <string name="news_v201_3" formatted="false">Radio : un appui sur le panneau ouvre MG4 Radio, si elle est installée ; les favoris défilent au doigt. MG4 Énergie, si elle est installée, s\'ouvre directement.</string>
     <string name="news_v201_4" formatted="false">Menu Conduite : choisissez les boutons affichés et leur ordre (Réglages › Conduite). Nouvelle entrée Licence dans Système.</string>
+    <string name="tile_auto_beam" formatted="false">Feux de route automatiques</string>
+    <string name="tile_signs" formatted="false">Reconnaissance des panneaux</string>
+    <string name="news_v202_1" formatted="false">Menu Conduite : nouveaux boutons « Feux de route automatiques » et « Reconnaissance des panneaux », aussi dans les profils.</string>
+    <string name="news_v202_2" formatted="false">Radio FM : maintenez suivant ou précédent pour chercher la station suivante ; logos des radios plus précis.</string>
+    <string name="news_v202_3" formatted="false">Feux de la voiture dessinée corrigés, avec le feu stop pendant la récupération ; flèches de température toujours en couleur.</string>
+    <string name="news_v202_4" formatted="false">La fête nationale suit le pays choisi pour les logos des radios.</string>
+    <string name="set_one_player" formatted="false">Un seul lecteur quand le grand panneau est occupé</string>
+    <string name="set_one_player_sub" formatted="false">Avec une carte dans le grand panneau (CarPlay, Android Auto, MG4 Link) la bande de musique est masquée et la carte utilise toute la hauteur, seulement si le lecteur est dans la barre du bas ; avec des favoris, des apps ou de grandes commandes à sa place la bande reste</string>
+    <string name="air_windscreen_only" formatted="false">Pare-brise seul</string>
+    <string name="officina_common_sub">Mode atelier pour toutes les apps actif jusqu\'au %1$s : géré depuis MG4 Store</string>
+    <string name="set_aa_map_sub" formatted="false">À la connexion d’Android Auto, afficher la carte dans le panneau de droite</string>
+    <string name="aa_connect_map" formatted="false">Carte</string>
 </resources>

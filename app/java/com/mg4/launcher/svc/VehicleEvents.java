@@ -214,8 +214,30 @@ public final class VehicleEvents {
         }
     }
 
+    /** 2.0.2 (aggiunta H): ultima lettura vera della marcia (servizio o home), uptime ms; -1 = mai. */
+    private static volatile long gearSeenAt = -1;
+
+    public static long gearReadAt() {
+        return gearSeenAt;
+    }
+
+    /** 2.0.2 (aggiunta H): rilegge la marcia adesso (chiamante su un thread qualsiasi); restituisce il valore letto. */
+    public static int readGearNow() {
+        IBinder b = sub("vehiclecondition");
+        if (b == null) return Integer.MIN_VALUE;
+        try {
+            int g = Rpc.callInt(b, COND, COND_GEAR);
+            lastGearRead = SystemClock.uptimeMillis();
+            setGear(g);
+            return g;
+        } catch (Throwable e) {
+            return Integer.MIN_VALUE;
+        }
+    }
+
     /** Anche dal VehicleClient (launcher visibile): stessa marcia, nessun doppio avviso. */
     public static void setGear(int g) {
+        gearSeenAt = SystemClock.uptimeMillis();
         if (g == gear) return;
         gear = g;
         long at = System.currentTimeMillis();

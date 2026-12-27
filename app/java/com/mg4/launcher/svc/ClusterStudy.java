@@ -56,7 +56,7 @@ public final class ClusterStudy {
                 if (v.length() > 1500) v = v.substring(0, 1500) + "…";
                 Diag.put(keys[i], phase + " · " + v);
             }
-            Diag.put("studio.quadro", phase + " · fatto (righe studio.quadro.*)");
+            Diag.put("studio.quadro.fase", phase + " · fatto (righe studio.quadro.*; dalla 2.0.2 studio.quadro è il riassunto del punto 8)");
         }, "mg4-studio-quadro").start();
     }
 

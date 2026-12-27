@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class GuidaChoice {
     /** Tasti (caselle), nell'ordine di serie. */
-    public static final String[] KEYS = {"lka", "opd", "acc", "riscaldamento"};
+    public static final String[] KEYS = {"lka", "opd", "acc", "riscaldamento", "abbaglianti", "cartelli"};
     /** Righe: non fanno parte della scelta dei tasti. */
     public static final String[] ROWS = {"profili", "modalita", "recupero", "pedale"};
 
@@ -22,6 +22,15 @@ public final class GuidaChoice {
     public static boolean isKey(String id) {
         for (String k : KEYS) if (k.equals(id)) return true;
         return false;
+    }
+
+    /** 2.0.2: aggiunge voci nuove (se mancano) subito dopo l'ultimo tasto dell'elenco salvato, prima delle righe. */
+    public static List<String> addNew(List<String> saved, String[] fresh) {
+        List<String> out = new ArrayList<>(saved);
+        int at = 0;
+        for (int i = 0; i < out.size(); i++) if (isKey(out.get(i))) at = i + 1;
+        for (String f : fresh) if (!out.contains(f)) out.add(at++, f);
+        return out;
     }
 
     /** Tasti scelti, nell'ordine salvato. */

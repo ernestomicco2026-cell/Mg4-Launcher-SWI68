@@ -88,12 +88,35 @@ public final class Festive {
     public static String countryCode() {
         String t = testCountry;
         if (t != null) return t;
+        // 2.0.2 (punto 2): stesso paese dei loghi radio (scelta a mano o automatico), non la sola regione di sistema:
+        // su un'auto «it-CH» la regione dava CH e il tema mostrava la Svizzera invece dell'Italia
+        // si ridisegna spesso (festoni, coriandoli): il Paese si ricalcola al massimo ogni 5 s
+        long now = android.os.SystemClock.uptimeMillis();
+        String cached = cachedPaese;
+        if (cached != null && now - cachedAt < 5000) return cached;
         try {
-            return java.util.Locale.getDefault().getCountry();
+            String[] r = com.mg4.launcher.svc.LogoPacks.festaCountry();
+            cachedPaese = r[0];
+            cachedAt = now;
+            String line = r[0] + " · fonte: " + r[1];
+            if (!line.equals(lastPaese)) {
+                lastPaese = line;
+                Diag.put("festa.paese", line);
+            }
+            return r[0];
         } catch (Throwable e) {
             return "";
         }
     }
+
+    private static String lastPaese = "";
+    /** 2.0.2: da chiamare quando cambia il Paese dei loghi. */
+    public static void forgetCountry() {
+        cachedPaese = null;
+    }
+
+    private static volatile String cachedPaese;
+    private static volatile long cachedAt;
 
     private static String lastLog = "";
 

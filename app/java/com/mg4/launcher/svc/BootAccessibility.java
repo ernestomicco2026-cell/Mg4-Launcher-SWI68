@@ -157,6 +157,7 @@ public final class BootAccessibility extends AccessibilityService {
 
     @Override
     protected void onServiceConnected() {
+        HomeMode.watchCommon(this);   // 2.0.2 (aggiunta G): officina comune anche con il launcher chiuso
         if (Firmware.wrong(this)) {
             Diag.put("avvio.accessibilita", "inattivo (firmware non SWI68)");
             return;

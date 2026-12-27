@@ -1130,4 +1130,16 @@
     <string name="news_v201_2" formatted="false">Nueva opción «Márgenes reducidos» en Aspecto e idioma: el inicio ocupa mejor la pantalla.</string>
     <string name="news_v201_3" formatted="false">Radio: un toque en el panel abre MG4 Radio, si está instalada; los favoritos se desplazan con el dedo. MG4 Energía, si está instalada, se abre directamente.</string>
     <string name="news_v201_4" formatted="false">Menú Conducción: elige qué botones ver y en qué orden (Ajustes › Conducción). Nueva entrada Licencia en Sistema.</string>
+    <string name="tile_auto_beam" formatted="false">Luces largas automáticas</string>
+    <string name="tile_signs" formatted="false">Reconocimiento de señales</string>
+    <string name="news_v202_1" formatted="false">Menú Conducción: nuevos botones «Luces largas automáticas» y «Reconocimiento de señales», también en los perfiles.</string>
+    <string name="news_v202_2" formatted="false">Radio FM: mantén pulsado siguiente o anterior para buscar la próxima emisora; logotipos de radio más precisos.</string>
+    <string name="news_v202_3" formatted="false">Luces del coche dibujado corregidas, con la luz de freno al regenerar; flechas de temperatura siempre en color.</string>
+    <string name="news_v202_4" formatted="false">La fiesta nacional sigue el país elegido para los logotipos de radio.</string>
+    <string name="set_one_player" formatted="false">Un solo reproductor cuando el panel grande está ocupado</string>
+    <string name="set_one_player_sub" formatted="false">Con un mapa en el panel grande (CarPlay, Android Auto, MG4 Link) la franja de música se oculta y el mapa usa toda la altura, solo si el reproductor está en la barra inferior; con favoritos, apps o mandos grandes en su lugar la franja se queda</string>
+    <string name="air_windscreen_only" formatted="false">Solo parabrisas</string>
+    <string name="officina_common_sub">Modo taller para todas las apps activo hasta el %1$s: se gestiona desde MG4 Store</string>
+    <string name="set_aa_map_sub" formatted="false">Al conectar Android Auto, mostrar el mapa en el panel derecho</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
 </resources>

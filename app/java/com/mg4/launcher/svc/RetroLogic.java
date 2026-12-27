@@ -71,6 +71,25 @@ public final class RetroLogic {
             if (g != Integer.MIN_VALUE) lastBadGear = g;
             return false;
         }
+        // 2.0.2 (aggiunta H, issue SWI68 #79): all'accensione una R conta solo se confermata
+        if (g == REVERSE && !reverse && inStartup(now)) {
+            if (pendingRAt < 0) {
+                pendingRAt = now;
+                if (!lastTopCamera) {
+                    startupNote = "R letta all'avvio: in attesa di conferma (seconda lettura ad almeno " + CONFIRM_MS + " ms o telecamera davanti)";
+                    return false;
+                }
+                startupNote = "R all'avvio confermata: telecamera già davanti";
+            } else if (now - pendingRAt >= CONFIRM_MS) {
+                startupNote = "R all'avvio confermata: seconda lettura dopo " + (now - pendingRAt) + " ms";
+            } else {
+                return false;   // seconda lettura troppo vicina: si aspetta ancora
+            }
+            pendingRAt = -1;
+        } else if (g != REVERSE && pendingRAt >= 0) {
+            startupNote = "R all'avvio scartata: poi letta la marcia " + g + " dopo " + (now - pendingRAt) + " ms";
+            pendingRAt = -1;
+        }
         if (g == REVERSE) {
             if (reverse) return false;
             reverse = true;
@@ -146,6 +165,16 @@ public final class RetroLogic {
      */
     public void top(String pkg, boolean camera, boolean ours, boolean system, long now) {
         if (pkg == null || system) return;
+        // 2.0.2 (aggiunta H): una telecamera davvero davanti conferma la R letta all'avvio
+        if (camera && pendingRAt >= 0 && !reverse) {
+            lastTopCamera = true;
+            lastTop = pkg;
+            long at = pendingRAt;
+            pendingRAt = -1;
+            String note = "R all'avvio confermata: telecamera davanti (" + pkg + ") dopo " + (now - at) + " ms";
+            gear(REVERSE, now);
+            startupNote = note;   // gear() scrive la sua nota: si tiene quella con la telecamera e il tempo
+        }
         if (lastTopCamera && !camera && reverse) cameraGoneAt = now;   // 1.4.3 (punto 3): la telecamera è sparita
         if (camera) cameraGoneAt = -1;
         lastTop = pkg;
@@ -291,6 +320,49 @@ public final class RetroLogic {
         if (cam) return "telecamera davanti (" + t + ")";
         if (!user360.isEmpty() && !user360Shown && user360At >= 0 && now - user360At < USER360_WAIT_MS)
             return "telecamera del tasto 360 in arrivo (" + user360 + ")";
+        return null;
+    }
+
+    // --- 2.0.2 (aggiunta H, issue SWI68 #79): R all'avvio confermata, marcia vecchia, tasto Home ---
+    /** Finestra dell'accensione, distanza minima tra due letture R, età oltre la quale la marcia «in R» si rilegge. */
+    public static final long STARTUP_MS = 15_000, CONFIRM_MS = 500, STALE_MS = 2000;
+    long startAt = -1, pendingRAt = -1;
+    /** Nota sull'ultima R all'avvio (confermata / scartata e perché): chi chiama la scrive nel log e la azzera. */
+    String startupNote;
+
+    /** Inizio del processo (accensione): da qui contano i primi 15 s. */
+    public void boot(long now) {
+        startAt = now;
+        pendingRAt = -1;
+    }
+
+    boolean inStartup(long now) {
+        return startAt >= 0 && now - startAt < STARTUP_MS;
+    }
+
+    /** R letta all'avvio non ancora confermata (per chi deve rileggere la marcia). */
+    public boolean pendingStartupReverse() {
+        return pendingRAt >= 0;
+    }
+
+    /** Nota da scrivere in retro.avvioR (null = niente di nuovo); la azzera. */
+    public String takeStartupNote() {
+        String n = startupNote;
+        startupNote = null;
+        return n;
+    }
+
+    /** La marcia «in R» va riletta subito: è R da un pezzo e l'ultima lettura vera ha più di 2 s. */
+    public static boolean stale(boolean reverse, long now, long lastReadAt) {
+        return reverse && (lastReadAt < 0 || now - lastReadAt > STALE_MS);
+    }
+
+    /**
+     * Tasto Home: null = il launcher viene SEMPRE davanti; altrimenti il motivo per restare dietro. L'unico caso è la marcia
+     * letta in quel momento = R E una telecamera davvero visibile (mai coprire la telecamera in una R vera).
+     */
+    public static String homeDecision(int gearReadNow, boolean cameraVisible) {
+        if (gearReadNow == REVERSE && cameraVisible) return "marcia letta adesso R e telecamera visibile";
         return null;
     }
 

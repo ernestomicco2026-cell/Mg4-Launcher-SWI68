@@ -1130,4 +1130,16 @@
     <string name="news_v201_2" formatted="false">Nova opção «Margens reduzidas» em Aspeto e idioma: o início ocupa melhor o ecrã.</string>
     <string name="news_v201_3" formatted="false">Rádio: um toque no painel abre o MG4 Radio, se instalado; os favoritos deslizam com o dedo. O MG4 Energia, se instalado, abre diretamente.</string>
     <string name="news_v201_4" formatted="false">Menu Condução: escolha que botões ver e por que ordem (Definições › Condução). Nova entrada Licença em Sistema.</string>
+    <string name="tile_auto_beam" formatted="false">Máximos automáticos</string>
+    <string name="tile_signs" formatted="false">Reconhecimento de sinais</string>
+    <string name="news_v202_1" formatted="false">Menu Condução: novos botões «Máximos automáticos» e «Reconhecimento de sinais», também nos perfis.</string>
+    <string name="news_v202_2" formatted="false">Rádio FM: mantenha premido seguinte ou anterior para procurar a próxima estação; logótipos das rádios mais precisos.</string>
+    <string name="news_v202_3" formatted="false">Luzes do carro desenhado corrigidas, com a luz de travão ao regenerar; setas da temperatura sempre coloridas.</string>
+    <string name="news_v202_4" formatted="false">A festa nacional segue o país escolhido para os logótipos das rádios.</string>
+    <string name="set_one_player" formatted="false">Um só leitor quando o painel grande está ocupado</string>
+    <string name="set_one_player_sub" formatted="false">Com um mapa no painel grande (CarPlay, Android Auto, MG4 Link) a faixa da música esconde-se e o mapa usa toda a altura, só se o leitor estiver na barra inferior; com favoritos, apps ou comandos grandes no seu lugar a faixa fica</string>
+    <string name="air_windscreen_only" formatted="false">Só para-brisas</string>
+    <string name="officina_common_sub">Modo oficina para todas as apps ativo até %1$s: gere-se na MG4 Store</string>
+    <string name="set_aa_map_sub" formatted="false">Ao ligar o Android Auto, mostrar o mapa no painel direito</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
 </resources>
