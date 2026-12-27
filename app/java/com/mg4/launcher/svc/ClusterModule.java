@@ -277,6 +277,7 @@ public final class ClusterModule {
 
     /** Potenza della batteria in kW: positiva = usata, negativa = recuperata (NaN se non leggibile). */
     static float powerKw() {
+        if (SimCar.on()) return SimCar.powerKw();
         CarProps p = VehicleClient.carProps();
         VehicleClient v = SelfCheck.vehicle();
         if (p == null || v == null) return Float.NaN;

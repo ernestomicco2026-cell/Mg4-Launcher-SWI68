@@ -1073,6 +1073,10 @@ public final class MediaClient {
             projSrc = "sessioni media AllGo (servizio AllGo non risponde)";
             s.deviceType = projectionFromSessions();
         }
+        if (SimCar.on() && SimCar.phoneConnected()) {
+            s.deviceType = DEV_AAUTO;
+            s.deviceName = "Telefono simulato";
+        }
         Diag.putQuiet("proiezione", "fonte " + projSrc + " · " + (s.deviceType == DEV_AAUTO ? "AA" : s.deviceType == DEV_CARPLAY ? "CarPlay" : "nessuna"));
         if (radioInsteadOfPhoneAt != 0 && s.deviceType != 0) phoneArrivedLate(s);
         AaConnect.onDevice(ctx, s.deviceType);   // 1.3.7 (punto 8C): collegamento del telefono
