@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Navigator manoeuvre icons (thanks to sommistica) and navigator in a window inside the map panel (experimental)</string>
     <string name="news_v105_4" formatted="false">Settings: the page stays in place even after a pause · the animation pack updates by itself</string>
     <string name="anim_sim" formatted="false">Simulate charging</string>
-    <string name="anim_sim_sub" formatted="false">Fakes only the cable (plugged 25 s, charge complete 10 s, unplugged): READY, gear and speed are the real ones</string>
-    <string name="anim_sim_label" formatted="false">Simulation</string>
-    <string name="anim_sim_no_car" formatted="false">To simulate charging, show the car panel (Settings → Home)</string>
+    <string name="anim_prova_sub" formatted="false">Fakes only the cable (plugged 25 s, charge complete 10 s, unplugged): READY, gear and speed are the real ones</string>
+    <string name="anim_prova_label" formatted="false">Simulation</string>
+    <string name="anim_prova_no_car" formatted="false">To simulate charging, show the car panel (Settings → Home)</string>
     <string name="set_swipe_back" formatted="false">Swipe up to go back</string>
     <string name="set_swipe_back_sub" formatted="false">Inside other apps, swipe up from the bottom edge of the screen to go back to the launcher</string>
     <string name="chk_batt_heat" formatted="false">Battery heating</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Workshop mode for all apps active until %1$s: managed from MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">When Android Auto connects, show the map in the right panel</string>
     <string name="aa_connect_map" formatted="false">Map</string>
+    <string name="ofc_title" formatted="false">Service mode (all MG4 apps)</string>
+    <string name="ofc_sub" formatted="false">Brings back the original MG apps and stops updates and alerts of all MG4 apps.</string>
+    <string name="ofc_until">On until %1$s at %2$s</string>
+    <string name="ofc_d1" formatted="false">1 day</string>
+    <string name="ofc_d3" formatted="false">3 days</string>
+    <string name="ofc_d7" formatted="false">7 days</string>
+    <string name="ofc_go" formatted="false">Turn on</string>
+    <string name="ofc_end" formatted="false">End</string>
+    <string name="ofc_q_title" formatted="false">Turn on service mode for all MG4 apps?</string>
+    <string name="ofc_q_text">Until %1$s at %2$s: the original MG apps come back (the home screen too), updates and alerts of all MG4 apps stop. At the end everything comes back by itself.</string>
+    <string name="ofc_end_title" formatted="false">End service mode for all MG4 apps?</string>
+    <string name="ofc_end_text">It is on until %1$s at %2$s. The MG4 apps come back straight away, as before.</string>
+    <string name="ofc_store" formatted="false">Open MG4 Store</string>
+    <string name="chart_title" formatted="false">Consumption chart</string>
+    <string name="chart_sub" formatted="false">Consumption in kWh/100 km since switch-on, from −10 to 30. With the chart on, the launcher reads the power continuously</string>
+    <string name="chart_in_car" formatted="false">In the car tile</string>
+    <string name="chart_in_media" formatted="false">In the media panel</string>
+    <string name="chart_caption">since switch-on · average %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">USB tracks</string>
+    <string name="bar_music" formatted="false">Music in the bottom bar</string>
+    <string name="bar_music_sub" formatted="false">With «Only if not already on the home screen» the bar does not repeat the music when the Media panel already shows it</string>
+    <string name="bar_music_always" formatted="false">Always</string>
+    <string name="bar_music_outside" formatted="false">Only if not already on the home screen</string>
+    <string name="news_v203_1" formatted="false">Consumption chart: Consumption tab, in the car tile or in the Media panel, your choice (Settings › Home). Idea by rocchellid.</string>
+    <string name="news_v203_2" formatted="false">USB stick: the track list is in the right panel, tap a track to play it.</string>
+    <string name="news_v203_3" formatted="false">With MG4 Radio installed, the home screen and the app show the same station, favourites and logos.</string>
+    <string name="news_v203_4" formatted="false">Service mode and light/dark theme shared by all MG4 apps; more accurate radio logos.</string>
+    <string name="chart_in_tab" formatted="false">Consumption tab</string>
+    <string name="tab_consumption" formatted="false">Consumption</string>
+    <string name="chart_now" formatted="false">Now</string>
+    <string name="chart_avg" formatted="false">Average since switch-on</string>
 </resources>

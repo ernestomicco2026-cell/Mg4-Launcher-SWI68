@@ -161,6 +161,31 @@ public final class Prefs {
         sp.edit().putString("accantoBatteria", v).apply();
     }
 
+    /** 2.0.3 (punto 5B, PR #86 di rocchellid): grafico dei consumi. Spento di serie. */
+    // 2.0.3: i valori 1 e 2 restano quelli della prima build di prova (nessuna scelta persa); 3 = scheda «Consumi»
+    public static final int CHART_OFF = 0, CHART_CAR = 1, CHART_MEDIA = 2, CHART_TAB = 3;
+
+    public int consumptionChart() {
+        int v = sp.getInt("graficoConsumi", CHART_OFF);
+        return v == CHART_CAR || v == CHART_MEDIA || v == CHART_TAB ? v : CHART_OFF;
+    }
+
+    public void setConsumptionChart(int v) {
+        sp.edit().putInt("graficoConsumi", v).apply();
+    }
+
+    /**
+     * 2.0.3 (punto 7, issue SWI69 #25): musica nella barra in basso: «Sempre» (di serie, come prima) oppure «Solo se non è
+     * già nella home» (il mini player sparisce quando il pannello Media della home la mostra già).
+     */
+    public boolean barMusicAlways() {
+        return !"fuoriHome".equals(sp.getString("musicaBarra", "sempre"));
+    }
+
+    public void setBarMusicAlways(boolean always) {
+        sp.edit().putString("musicaBarra", always ? "sempre" : "fuoriHome").apply();
+    }
+
     public boolean socBig() {
         return sp.getBoolean("socBig", false);
     }

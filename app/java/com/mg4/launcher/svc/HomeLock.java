@@ -62,11 +62,13 @@ public final class HomeLock {
     /** Segno "disinstallazione in corso", scritto subito su disco (commit) prima di toccare la home. */
     public static void beginUninstall(Context c) {
         sp(c).edit().putLong(K_UNINSTALL, System.currentTimeMillis()).commit();
+        ThemeKey.clear(c, "disinstallazione del launcher");   // 2.0.3 (Regola tema dal launcher)
     }
 
     /** Toglie il segno (disinstallazione annullata o non riuscita). */
     public static void endUninstall(Context c) {
         sp(c).edit().remove(K_UNINSTALL).commit();
+        ThemeKey.sync(c, "disinstallazione annullata");
     }
 
     /** Schermata principale MG disattivata in questo momento? */

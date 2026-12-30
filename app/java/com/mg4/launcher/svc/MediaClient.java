@@ -62,6 +62,8 @@ public final class MediaClient {
     private static final String USB = "com.saicmotor.sdk.media.IMusicPlayerBinderInterface";
     private static final int USB_PLAY_OR_PAUSE = 12, USB_PLAY = 14, USB_PREV = 25, USB_NEXT = 26, USB_IS_PLAYING = 30,
             USB_DURATION = 31, USB_CURRENT = 33, USB_ADD_LISTENER = 40, USB_FOCUS = 50;
+    // 2.0.3 (punto 6): elenco dei brani in onda (getCurrentPlayList) e brano per posizione (startPlayMusicIndex)
+    private static final int USB_PLAY_LIST = 34, USB_PLAY_INDEX = 9;
     private static final String BT = "com.saicmotor.sdk.media.IBtMusicBinderInterface";
     private static final int BT_PAUSE = 1, BT_PLAY = 2, BT_PREV = 4, BT_NEXT = 5, BT_META = 6, BT_STATE = 9,
             BT_CONN = 11, BT_REGISTER = 13, BT_FOCUS = 15;
@@ -118,6 +120,20 @@ public final class MediaClient {
         }
     }
 
+    /** 2.0.3 (punto 6): un brano della chiavetta USB nell'elenco a destra. */
+    public static final class Track {
+        public int index;
+        public String title = "", artist = "", path = "";
+
+        /** Titolo, o il nome del file se il titolo manca. */
+        public String label() {
+            if (!title.isEmpty()) return title;
+            String p = path == null ? "" : path;
+            int i = p.lastIndexOf('/');
+            return i >= 0 && i < p.length() - 1 ? p.substring(i + 1) : p;
+        }
+    }
+
     /** Stato media mostrato dal launcher. */
     public static final class State {
         public int source;                 // sorgente attiva o scelta
@@ -147,6 +163,9 @@ public final class MediaClient {
         public int activeSrc;
         /** Copertina del brano (Bluetooth: dal telefono, se la manda), null se non c'è. */
         public Bitmap art;
+        /** 2.0.3 (punto 6): brani della chiavetta in onda (vuoto se il servizio non dà l'elenco) e posizione di quello in onda. */
+        public List<Track> usbTracks = new ArrayList<>();
+        public int usbIndex = -1;
     }
 
     public interface Listener {
@@ -246,6 +265,7 @@ public final class MediaClient {
         });
         logos = new StationLogos(ctx);
         logos.setOnUpdate(this::refreshLogosSoon);
+        logos.setOnSharedClear(this::clearMg4RadioLogos);   // 2.0.3 (punto 3)
         rui = new ServiceLink(ctx, "carplay", ServiceLink.byComponent("com.allgo.rui", "com.allgo.rui.RemoteUIService", null));
         usb.setOnConnected(() -> post(() -> {
             registerUsbListener();
@@ -400,6 +420,8 @@ public final class MediaClient {
         rui.start();
         connectBrowser();
         WheelKeys.start(ctx);
+        if (radioLink == null) radioLink = new Mg4RadioLink(ctx, () -> post(this::poll));
+        radioLink.retry("avvio del launcher");
         bg.post(loop);
         String sys = takeSystemPowerOn();
         String pw = pendingPowerOn != null ? pendingPowerOn : sys;
@@ -436,6 +458,19 @@ public final class MediaClient {
     public void pause() {
         running = false;
         if (bg != null) bg.removeCallbacks(loop);
+        Mg4RadioLink rl = radioLink;
+        if (rl != null) rl.setRadioOn(false);   // 2.0.3: home non visibile = nessuna rilettura di MG4 Radio
+    }
+
+    private volatile boolean radioShown;
+
+    /** 2.0.3 (correzione 2b): la home mostra la radio (pannello Media aperto o mini player nella barra) ed è a schermo. */
+    public void setRadioShown(boolean shown) {
+        if (radioShown == shown) return;
+        radioShown = shown;
+        Mg4RadioLink rl = radioLink;
+        if (rl != null) rl.setRadioOn(running && shown && last.activeSrc == SRC_RADIO);
+        Diag.put("radio.letturaPeriodica", shown ? "radio visibile nella home o nella barra: rilettura di MG4 Radio ogni 30 s (se collegata)" : "radio non visibile: nessuna rilettura periodica");
     }
 
     public void resume() {
@@ -446,6 +481,10 @@ public final class MediaClient {
 
     public void stop() {
         running = false;
+        if (radioLink != null) {
+            radioLink.stop();
+            radioLink = null;
+        }
         if (instanceNow == this) instanceNow = null;   // 1.0.7: un'accensione dopo lo stop aspetta il prossimo client
         btGen++;
         if (bg != null) {
@@ -687,6 +726,73 @@ public final class MediaClient {
         a.playState = p.readInt();
         a.playerType = p.readInt();
         return a;
+    }
+
+    // --- 2.0.3 (punto 6): elenco dei brani della chiavetta -------------------------------------------------------
+    static final int USB_LIST_MAX = 500;
+    private static final long USB_LIST_EVERY_MS = 60_000, USB_LIST_SLOW_MS = 1000;
+    private List<Track> usbTracks = new ArrayList<>();
+    private long usbListAt, usbListTook;
+    private String usbListFor = "";
+
+    /**
+     * Elenco preso dal servizio media dell'auto (la stessa fonte del brano in onda): getCurrentPlayList, al massimo 500
+     * voci. Si rilegge al cambio di cartella/chiavetta o ogni minuto, mai a ogni giro. In marcia, se l'ultima lettura è
+     * stata lenta (oltre 1 s), si aspetta la sosta.
+     */
+    private void usbList(IBinder b, String path) {
+        long now = android.os.SystemClock.uptimeMillis();
+        String dir = path == null ? "" : path.contains("/") ? path.substring(0, path.lastIndexOf('/')) : path;
+        boolean changed = !dir.equals(usbListFor);
+        if (!changed && now - usbListAt < USB_LIST_EVERY_MS) return;
+        if (usbListTook > USB_LIST_SLOW_MS && SafetyPause.moving() && !usbTracks.isEmpty()) return;
+        usbListAt = now;
+        usbListFor = dir;
+        long t0 = android.os.SystemClock.uptimeMillis();
+        List<Track> out = new ArrayList<>();
+        String err = null;
+        try {
+            List<Audio> l = Rpc.call(b, USB, USB_PLAY_LIST, Rpc.NONE, MediaClient::readAudioList);
+            if (l != null) for (int i = 0; i < l.size() && out.size() < USB_LIST_MAX; i++) {
+                Audio a = l.get(i);
+                if (a == null) continue;
+                Track tr = new Track();
+                tr.index = i;
+                tr.title = nz(a.name);
+                tr.artist = nz(a.artist);
+                tr.path = nz(a.path);
+                out.add(tr);
+            }
+        } catch (Exception e) {
+            err = e.getClass().getSimpleName();
+        }
+        usbListTook = android.os.SystemClock.uptimeMillis() - t0;
+        usbTracks = out;
+        Diag.put("media.usbElenco", out.size() + " voci" + (out.size() >= USB_LIST_MAX ? " (le prime " + USB_LIST_MAX + ")" : "")
+                + " · fonte servizio media dell'auto (getCurrentPlayList, codice " + USB_PLAY_LIST + ") · lettura " + usbListTook + " ms"
+                + (err != null ? " · errore " + err + ": il pannello resta come prima" : out.isEmpty() ? " · nessun elenco: il pannello resta come prima" : ""));
+    }
+
+    private int usbIndexOf(String path) {
+        if (path == null || path.isEmpty()) return -1;
+        for (Track tr : usbTracks) if (path.equals(tr.path)) return tr.index;
+        return -1;
+    }
+
+    /** Lista di AudioInfoBean (createTypedArrayList): numero, poi per ognuno 1 = presente + i campi. */
+    private static List<Audio> readAudioList(Parcel p) {
+        int n = p.readInt();
+        List<Audio> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) out.add(p.readInt() != 0 ? readAudio(p) : null);
+        return out;
+    }
+
+    /** 2.0.3 (punto 6): tocco su un brano dell'elenco USB: suona quel brano. */
+    public void playUsbIndex(Track tr) {
+        command("brano USB " + (tr.index + 1), () -> {
+            Rpc.call(usb.binder(), USB, USB_PLAY_INDEX, p -> p.writeInt(tr.index));
+            Diag.put("media.usbElenco", "toccato il brano " + (tr.index + 1) + " di " + usbTracks.size() + " · comando startPlayMusicIndex (" + USB_PLAY_INDEX + ")");
+        });
     }
 
     private static Audio audio(IBinder b, String desc, int code) throws RemoteException {
@@ -1158,6 +1264,12 @@ public final class MediaClient {
             s.tbtRoad = nz(t.getString("ROAD_AFTER_JUNCTION"));
         }
 
+        Mg4RadioLink rl = radioLink;
+        if (rl != null) {
+            if (s.activeSrc != lastActiveSrc && !rl.active()) rl.retry("cambio di sorgente");
+            // 2.0.3 (correzione 2b): rilettura ogni 30 s solo se la home o la barra mostrano davvero la radio
+            rl.setRadioOn(running && radioShown && s.activeSrc == SRC_RADIO);
+        }
         last = s;
         lastActiveSrc = s.activeSrc;
         main.post(() -> {
@@ -1245,6 +1357,9 @@ public final class MediaClient {
                     s.title = nz(a.name);
                     s.subtitle = join(a.artist, a.album);
                 }
+                usbList(b, a == null ? null : a.path);
+                s.usbTracks = usbTracks;
+                s.usbIndex = usbIndexOf(a == null ? null : a.path);
                 long dur = Rpc.call(b, USB, USB_DURATION, Rpc.NONE, Parcel::readLong);
                 s.durationMs = usbDur > 0 ? usbDur : dur;
                 s.positionMs = usbPos;
@@ -1330,7 +1445,7 @@ public final class MediaClient {
                     int state = q.readInt();           // 1 = in onda, 2 = in pausa
                     q.readInt();                       // isCollection (byte)
                     String sub = q.readString();
-                    q.readInt();                       // rssi
+                    curRssi = q.readInt();             // rssi (2.0.3: nel log del logo DAB)
                     int eid = q.readInt();             // ensembleId
                     long sid = q.readLong();           // serviceId
                     q.readInt();                       // pty
@@ -1375,20 +1490,41 @@ public final class MediaClient {
                 // stato reale del servizio radio (1 = in onda); il comando appena dato prevale per 3 s
                 long now = android.os.SystemClock.uptimeMillis();
                 s.playing = now < radioHoldUntil ? radioPlaying : (radioState > 0 ? radioState == 1 : isActive || radioPlaying);
-                if (s.radioBand == BAND_DAB && (s.stationKey == null || !s.stationKey.equals(dabLogoKey))) {
-                    dabLogoKey = s.stationKey;   // 1.3.4: una lettura per stazione, non una al secondo
-                    try {
-                        markRadio("logo DAB (" + radDabLogo + ")");
-                        Bitmap logo = radDabLogo < 0 ? null
-                                : Rpc.call(b, RAD, radDabLogo, Rpc.NONE, p -> Rpc.readNullable(p, Bitmap.CREATOR::createFromParcel));
-                        if (logo != null) logos.put(s.stationKey, s.title, logo);
-                    } catch (Exception e) {
-                        Diag.error("radio.logo", e.toString());
+                // 2.0.3 (punto 2, issue SWI68 #81): un logo trasmesso in DAB si salva solo se è davvero della stazione in
+                // onda. Con ricezione debole arrivava l'immagine di un'altra stazione del multiplex («90s90s»). Prima
+                // lettura al cambio di stazione, seconda almeno 3 s dopo: si salva solo se la stazione (SId) non è
+                // cambiata nel frattempo e le due immagini sono uguali (segnale stabile); altrimenti si scarta.
+                if (s.radioBand == BAND_DAB && current != null && radDabLogo >= 0) {
+                    long tNow = android.os.SystemClock.uptimeMillis();
+                    boolean newStation = s.stationKey == null || !s.stationKey.equals(dabLogoKey);
+                    boolean confirm = !newStation && dabLogoFirst != null && tNow - dabLogoAt >= DAB_LOGO_CONFIRM_MS;
+                    if (newStation || confirm) {
+                        try {
+                            markRadio("logo DAB (" + radDabLogo + ")");
+                            Bitmap logo = Rpc.call(b, RAD, radDabLogo, Rpc.NONE, p -> Rpc.readNullable(p, Bitmap.CREATOR::createFromParcel));
+                            if (newStation) {
+                                dabLogoKey = s.stationKey;
+                                dabLogoSid = current.sid;
+                                dabLogoFirst = logo;
+                                dabLogoAt = tNow;
+                            } else {
+                                boolean same = logo != null && logo.sameAs(dabLogoFirst);
+                                boolean sidOk = current.sid == dabLogoSid;
+                                if (same && sidOk) logos.put(s.stationKey, s.title, logo);
+                                Diag.put("radio.logoDab", (same && sidOk ? "salvato" : "scartato (" + (!sidOk ? "stazione cambiata mentre arrivava"
+                                        : logo == null ? "seconda lettura vuota" : "immagine diversa alla seconda lettura: segnale instabile") + ")")
+                                        + " · " + s.title + " · SId " + Long.toHexString(current.sid) + " · rssi " + curRssi);
+                                dabLogoFirst = null;
+                            }
+                        } catch (Exception e) {
+                            Diag.error("radio.logo", e.toString());
+                        }
                     }
                 }
                 s.logo = logos.get(s.stationKey, s.title);
                 loadFavorites(b);
                 s.favorites = favorites;
+                fromMg4Radio(s);   // 2.0.3 (punto 3): con MG4 Radio collegata stazione, nome, testo, preferite e loghi da lei
                 loadStations(b, s.radioBand);
                 s.stations = stations;
                 if (s.title.isEmpty()) s.title = s.radioFreq.isEmpty() ? com.mg4.launcher.L.s(com.mg4.launcher.R.string.src_radio) : s.radioFreq + " " + s.radioUnit;
@@ -2029,6 +2165,34 @@ public final class MediaClient {
 
     // ---- 1.0.6 (issue #43): ripresa a OGNI accensione, qualunque strada prenda l'avvio ---------------------------
     private static volatile MediaClient instanceNow;
+    // 2.0.3 (punto 3): collegamento con MG4 Radio (contratto 1); null finché start() non lo crea
+    private Mg4RadioLink radioLink;
+    // 2.0.3 (punto 2): conferma del logo DAB prima di salvarlo
+    private static final long DAB_LOGO_CONFIRM_MS = 3000;
+    private Bitmap dabLogoFirst;
+    private long dabLogoAt, dabLogoSid;
+    private int curRssi;
+
+    /**
+     * 2.0.3 (punto 1): stato della sorgente in onda per l'instradamento della levetta (LeverRoute): sorgente,
+     * stazione/frequenza o brano, in riproduzione sì/no. null se il servizio media non c'è ancora.
+     */
+    /** 2.0.3 (punto 1): lettura in più subito dopo un tasto della levetta (la lettura normale è ogni secondo). */
+    static void pollSoon() {
+        MediaClient m = instanceNow;
+        if (m != null) m.post(m::poll);
+    }
+
+    static LeverRoute.Snap keySnap() {
+        MediaClient m = instanceNow;
+        if (m == null) return null;
+        State s = m.last;
+        if (s == null) return null;
+        int src = s.activeSrc != 0 ? s.activeSrc : s.source;
+        String item = src == SRC_RADIO ? (s.radioKhz > 0 ? s.radioBand + ":" + s.radioKhz : s.stationKey) + "|" + s.title
+                : s.title + "|" + s.subtitle;
+        return new LeverRoute.Snap(src, item, s.playing);
+    }
     private static volatile String systemPowerOn;
     private static final Handler MAIN = new Handler(android.os.Looper.getMainLooper());
     private static final long SYSTEM_WAIT_MS = 4 * 60_000L;
@@ -3046,16 +3210,90 @@ public final class MediaClient {
         Diag.put("radio.tocco", r);
     }
 
+    /**
+     * 2.0.3 (punto 3): con il contratto attivo, stazione in onda, nome già pulito, testo RDS/DLS, riproduzione, logo e
+     * preferite arrivano da MG4 Radio, così home e app mostrano la stessa cosa. L'elenco delle stazioni resta quello
+     * del servizio radio.
+     */
+    private void fromMg4Radio(State s) {
+        Mg4RadioLink rl = radioLink;
+        if (rl == null || !rl.active()) return;
+        Mg4RadioLink.Now n = rl.now();
+        if (n == null || n.band.isEmpty()) return;
+        int band = RadioLinkRule.band(n.band, BAND_FM, BAND_DAB);
+        if (band == 0) return;
+        s.radioBand = band;
+        s.radioKhz = band == BAND_DAB ? 0 : n.khz;
+        s.stationKey = StationLogos.key(band, n.sid, n.khz, n.name);
+        if (band == BAND_DAB) {
+            s.radioFreq = "DAB";
+        } else {
+            s.radioFreq = String.format(com.mg4.launcher.L.locale(), "%.1f", n.khz / 1000f);
+            s.radioUnit = "MHz";
+        }
+        s.title = !n.name.isEmpty() ? n.name : s.radioFreq + " " + s.radioUnit;
+        s.subtitle = n.text;
+        s.playing = n.playing;
+        Bitmap lg = rl.logo(n.logo);
+        s.logo = lg != null ? lg : logos.get(s.stationKey, n.name);   // senza logo di MG4 Radio: quello del launcher
+        List<Station> fl = new ArrayList<>();
+        for (Mg4RadioLink.Fav f : rl.favorites()) {
+            int fb = RadioLinkRule.band(f.band, BAND_FM, BAND_DAB);
+            if (fb == 0) continue;
+            Station st = new Station();
+            st.band = fb;
+            st.khz = f.khz;
+            st.sid = f.sid;
+            st.eid = f.eid;
+            st.index = f.index;
+            st.name = f.name;
+            st.key = StationLogos.key(fb, f.sid, f.khz, f.name);
+            st.logo = rl.logo(f.logo);
+            if (st.logo == null) st.logo = logos.get(st.key, st.name);
+            fl.add(st);
+        }
+        s.favorites = fl;
+    }
+
+    /** 2.0.3 (punto 3): comando della radio a MG4 Radio se il contratto è attivo; false = lo fa il launcher come prima. */
+    private boolean mg4Radio(String cmd, Station st, String why) {
+        Mg4RadioLink rl = radioLink;
+        if (rl == null || !rl.active() || last.source != SRC_RADIO && st == null) return false;
+        String band = st == null ? "" : st.band == BAND_DAB ? "DAB" : "FM";
+        return rl.command(cmd, band, st == null ? 0 : st.khz, st == null ? 0 : st.sid, why);
+    }
+
+    private boolean mg4RadioTune(Station st, Runnable own) {
+        Mg4RadioLink rl = radioLink;
+        if (rl == null || !rl.active()) return false;
+        return rl.command("sintonizza", st.band == BAND_DAB ? "DAB" : "FM", st.khz, st.sid, "stazione scelta nella home", () -> post(own));
+    }
+
+    /** 2.0.3 (punto 1): MG4 Radio collegata (per l'instradamento della levetta). */
+    public boolean mg4RadioActive() {
+        Mg4RadioLink rl = radioLink;
+        return rl != null && rl.active();
+    }
+
+    /** 2.0.3 (punto 2): «Aggiorna» dei loghi svuota anche i loghi presi da MG4 Radio. */
+    public void clearMg4RadioLogos() {
+        Mg4RadioLink rl = radioLink;
+        if (rl != null) rl.clearLogos();
+    }
+
     /** Sintonizza una stazione dei preferiti e passa alla radio. */
     public void tune(Station st) {
         chosen = SRC_RADIO;
         noteLauncherTune("stazione scelta nella home");
-        radioCommand("radio.sintonia", () -> {
+        Runnable own = () -> radioCommand("radio.sintonia", () -> {
             IBinder b = radio.binder();
             if (b == null) throw new RemoteException("servizio radio non collegato");
             if (last.activeSrc != SRC_RADIO) radioSourceUp("sintonia stazione");
             tuneNow(b, st);
         });
+        // 2.0.3 (punto 3): con MG4 Radio collegata sintonizza lei; se rifiuta (stazione che non ha), lo fa il launcher
+        if (st != null && st.band != BAND_AM && mg4RadioTune(st, own)) return;
+        own.run();
     }
 
     private void refreshLogosSoon() {
@@ -3088,6 +3326,7 @@ public final class MediaClient {
                         Rpc.call(online.binder(), ONL, s.playing ? ONL_PAUSE : ONL_PLAY, Rpc.NONE, Parcel::readInt);
                         break;
                     case SRC_RADIO:
+                        if (mg4Radio(s.playing ? "pausa" : "play", null, "tasto play della home")) break;
                         if (s.playing) radioPause();
                         else radioResume();
                         break;
@@ -3118,6 +3357,12 @@ public final class MediaClient {
             return;
         }
         if (start) noteLauncherTune(forward ? "ricerca avanti" : "ricerca indietro");
+        // 2.0.3 (punto 3): con MG4 Radio collegata la ricerca la fa lei («cerca_su» / «cerca_giu», come il suo «Aggiorna»)
+        if (start && mg4Radio(forward ? "cerca_su" : "cerca_giu", null, "tasto tenuto premuto")) {
+            Diag.put("verifica.radioRicerca", "✓ tasto " + (forward ? "›" : "‹") + " " + why + " · comando «" + (forward ? "cerca_su" : "cerca_giu") + "» a MG4 Radio");
+            return;
+        }
+        if (!start && mg4RadioActive() && s0.source == SRC_RADIO) return;   // la fine della ricerca non serve a MG4 Radio
         command(start ? "ricerca FM " + (forward ? "avanti" : "indietro") : "fine ricerca FM", () -> {
             String res;
             try {
@@ -3154,6 +3399,7 @@ public final class MediaClient {
                         Rpc.call(online.binder(), ONL, forward ? ONL_NEXT : ONL_PREV, Rpc.NONE, Parcel::readInt);
                         break;
                     case SRC_RADIO: {
+                        if (mg4Radio(forward ? "avanti" : "indietro", null, forward ? "tasto avanti" : "tasto indietro")) break;
                         int band = s.radioBand > 0 ? s.radioBand : BAND_FM;
                         markRadio(forward ? "avanti (13)" : "indietro (14)");
                         Rpc.call(radio.binder(), RAD, forward ? RAD_NEXT : RAD_PREV, p -> p.writeInt(band), Parcel::readInt);

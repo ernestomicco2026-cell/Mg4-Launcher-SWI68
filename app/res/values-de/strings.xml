@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Manöver-Symbole des Navis (danke an sommistica) und Navi im Fenster im Kartenbereich (experimentell)</string>
     <string name="news_v105_4" formatted="false">Einstellungen: die Seite bleibt auch nach einer Pause an ihrem Platz · das Animationspaket aktualisiert sich selbst</string>
     <string name="anim_sim" formatted="false">Laden simulieren</string>
-    <string name="anim_sim_sub" formatted="false">Simuliert nur das Kabel (25 s eingesteckt, 10 s fertig geladen, ausgesteckt): READY, Gang und Tempo sind echt</string>
-    <string name="anim_sim_label" formatted="false">Simulation</string>
-    <string name="anim_sim_no_car" formatted="false">Zum Simulieren den Fahrzeugbereich anzeigen (Einstellungen → Startseite)</string>
+    <string name="anim_prova_sub" formatted="false">Simuliert nur das Kabel (25 s eingesteckt, 10 s fertig geladen, ausgesteckt): READY, Gang und Tempo sind echt</string>
+    <string name="anim_prova_label" formatted="false">Simulation</string>
+    <string name="anim_prova_no_car" formatted="false">Zum Simulieren den Fahrzeugbereich anzeigen (Einstellungen → Startseite)</string>
     <string name="set_swipe_back" formatted="false">Nach oben wischen zum Zurückkehren</string>
     <string name="set_swipe_back_sub" formatted="false">In anderen Apps vom unteren Bildschirmrand nach oben wischen, um zum Launcher zurückzukehren</string>
     <string name="chk_batt_heat" formatted="false">Batterieheizung</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Werkstattmodus für alle Apps aktiv bis %1$s: wird im MG4 Store verwaltet</string>
     <string name="set_aa_map_sub" formatted="false">Beim Verbinden von Android Auto die Karte im rechten Feld zeigen</string>
     <string name="aa_connect_map" formatted="false">Karte</string>
+    <string name="ofc_title" formatted="false">Werkstattmodus (alle MG4-Apps)</string>
+    <string name="ofc_sub" formatted="false">Stellt die originalen MG-Apps wieder her und stoppt Updates und Hinweise aller MG4-Apps.</string>
+    <string name="ofc_until">Aktiv bis %1$s um %2$s</string>
+    <string name="ofc_d1" formatted="false">1 Tag</string>
+    <string name="ofc_d3" formatted="false">3 Tage</string>
+    <string name="ofc_d7" formatted="false">7 Tage</string>
+    <string name="ofc_go" formatted="false">Aktivieren</string>
+    <string name="ofc_end" formatted="false">Beenden</string>
+    <string name="ofc_q_title" formatted="false">Werkstattmodus für alle MG4-Apps einschalten?</string>
+    <string name="ofc_q_text">Bis %1$s um %2$s: die originalen MG-Apps kommen zurück (auch der Startbildschirm), Updates und Hinweise aller MG4-Apps stoppen. Danach kehrt alles von selbst zurück.</string>
+    <string name="ofc_end_title" formatted="false">Werkstattmodus für alle MG4-Apps beenden?</string>
+    <string name="ofc_end_text">Er ist bis %1$s um %2$s aktiv. Die MG4-Apps kehren sofort zurück, wie zuvor.</string>
+    <string name="ofc_store" formatted="false">MG4 Store öffnen</string>
+    <string name="chart_title" formatted="false">Verbrauchsdiagramm</string>
+    <string name="chart_sub" formatted="false">Verbrauch in kWh/100 km seit dem Einschalten, von −10 bis 30. Mit Diagramm liest der Launcher die Leistung laufend</string>
+    <string name="chart_in_car" formatted="false">Im Fahrzeugfeld</string>
+    <string name="chart_in_media" formatted="false">Im Medienfeld</string>
+    <string name="chart_caption">seit dem Einschalten · Schnitt %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Titel auf dem USB-Stick</string>
+    <string name="bar_music" formatted="false">Musik in der unteren Leiste</string>
+    <string name="bar_music_sub" formatted="false">Mit «Nur wenn nicht schon auf dem Startbildschirm» wiederholt die Leiste die Musik nicht, wenn das Medienfeld sie schon zeigt</string>
+    <string name="bar_music_always" formatted="false">Immer</string>
+    <string name="bar_music_outside" formatted="false">Nur wenn nicht schon auf dem Startbildschirm</string>
+    <string name="news_v203_1" formatted="false">Verbrauchsdiagramm: Reiter Verbrauch, im Fahrzeugfeld oder im Medienfeld, nach Wahl (Einstellungen › Startbildschirm). Idee von rocchellid.</string>
+    <string name="news_v203_2" formatted="false">USB-Stick: Die Titelliste steht im rechten Feld, tippe auf einen Titel, um ihn abzuspielen.</string>
+    <string name="news_v203_3" formatted="false">Mit installiertem MG4 Radio zeigen Startbildschirm und App denselben Sender, dieselben Favoriten und Logos.</string>
+    <string name="news_v203_4" formatted="false">Werkstattmodus und helles/dunkles Design gleich in allen MG4-Apps; genauere Senderlogos.</string>
+    <string name="chart_in_tab" formatted="false">Reiter „Verbrauch“</string>
+    <string name="tab_consumption" formatted="false">Verbrauch</string>
+    <string name="chart_now" formatted="false">Jetzt</string>
+    <string name="chart_avg" formatted="false">Durchschnitt seit dem Einschalten</string>
 </resources>

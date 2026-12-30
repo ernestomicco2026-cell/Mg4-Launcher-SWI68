@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-2.0.2.apk"><img alt="Scarica / Download 2.0.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-2.0.3.apk"><img alt="Scarica / Download 2.0.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -43,6 +43,18 @@
 <sub><b>Home con l'auto in carica</b> · <i>Home with the car charging</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-2.0.2-android-auto-notte.png" alt="Android Auto e CarPlay · Android Auto and CarPlay" width="100%"><br>
 <sub><b>Android Auto e CarPlay</b> · <i>Android Auto and CarPlay</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-2.0.3-grafico-auto-notte.png" alt="Grafico dei consumi nel riquadro dell'auto · Consumption chart in the car tile" width="100%"><br>
+<sub><b>Grafico dei consumi nel riquadro dell'auto</b> · <i>Consumption chart in the car tile</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-2.0.3-grafico-media-giorno.png" alt="Grafico dei consumi nel pannello Media · Consumption chart in the Media panel" width="100%"><br>
+<sub><b>Grafico dei consumi nel pannello Media</b> · <i>Consumption chart in the Media panel</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-2.0.3-usb-elenco-notte.png" alt="Elenco dei brani della chiavetta USB · USB stick track list" width="100%"><br>
+<sub><b>Elenco dei brani della chiavetta USB</b> · <i>USB stick track list</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-2.0.3-scheda-consumi-notte.png" alt="Scheda «Consumi» · Consumption tab" width="100%"><br>
+<sub><b>Scheda «Consumi»</b> · <i>Consumption tab</i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/menu-clima-2.0.2-giorno.png" alt="Menu Clima, con «Solo parabrezza» · Climate menu, with "Windscreen only"" width="100%"><br>
@@ -146,7 +158,7 @@ Si aggiorna anche da [MG4 Store](https://github.com/ernestomicco2026-cell/Store)
 ### Tornare alla home MG
 
 - **Per un momento:** Impostazioni → **Apri la home originale MG**.
-- **Per l'assistenza:** Impostazioni → Sistema → **Modalità officina**, per 1, 3 o 7 giorni.
+- **Per l'assistenza:** Impostazioni → Sistema → **Modalità officina (tutte le app MG4)**, per 1, 3 o 7 giorni.
 - **Disinstallare:** usa sempre Impostazioni → Sistema → **Disinstalla**, mai il menu App di Android.
 
 Se l'auto resta su «Smartphone starting», installa da chiavetta [MG4 Ripristino Home](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/raw/main/releases/MG4HomeRescue-1.0.apk) e aprila: riaccende la home originale.
@@ -176,34 +188,22 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 2.0.2
+#### 2.0.3
 Novità
-- Menu Guida: nuovi tasti «Abbaglianti automatici» e «Riconoscimento cartelli» (cartello del 50), dopo LKA, ACC e riscaldamento della batteria. Mostrano lo stato letto dall'auto e funzionano anche in marcia, come nell'app originale. Si possono mettere anche nei profili di guida
-- Radio FM: tieni premuto ‹ o › per mezzo secondo per cercare la prossima stazione, come nella radio di serie; il tocco breve resta il salto tra le stazioni salvate
-- Auto disegnata: con l'opzione delle luci accesa, si accende la luce del freno quando recuperi energia
-- Frecce della temperatura sempre colorate (arancione per alzare, blu per abbassare): tolto l'interruttore
-- Festa del Paese: il Paese è quello scelto per i loghi delle radio (o quello automatico). Su un'auto in italiano con regione Svizzera ora è l'Italia
-- Menu Clima: «Direzione aria» ha anche «Solo parabrezza» (cambia solo la direzione: ventola e temperatura restano come sono)
-- Icone nuove del ricircolo e dell'aria esterna, disegnate da rocchellid
-- Media e navigazione: nuova voce «Al collegamento del telefono: Mappa» (spenta di serie, solo con MG4 Link). Quando si collega Android Auto, il pannello di destra passa alla mappa, una volta per collegamento. Idea e prova in auto di rocchellid
-- Modalità officina per tutte le app: se la attivi da MG4 Store, il launcher la segue (home MG attiva, aggiornamenti e avvisi sospesi) ed esce da solo alla fine
-- Media e navigazione: nuova voce «Un solo player quando il grande è occupato» (spenta di serie). Con una mappa di CarPlay, Android Auto o MG4 Link nel pannello grande, la musica resta solo nella barra in basso e la mappa usa tutta l'altezza. Se in basso al posto del player ci sono preferiti, app o comandi grandi, la striscia sotto la mappa resta
+- Grafico dei consumi (Impostazioni › Home, spento di serie), a scelta: scheda «Consumi» accanto a Mappa e Media (grande, con il consumo di adesso e la media dall'accensione), nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, in verde l'energia recuperata, media dall'accensione; riparte da zero a ogni accensione. Idea e primo codice di rocchellid
+- Chiavetta USB: l'elenco dei brani è nel pannello di destra, come le stazioni della radio. Tocca un brano per sentirlo
+- MG4 Radio: se è installata (dalla 0.1.9), home e app mostrano la stessa stazione, lo stesso nome e testo, gli stessi preferiti e loghi. I tasti della radio nella home passano da lei, e il launcher la rilegge solo quando la radio si vede nella home o nella barra. Se manca o non risponde, il launcher fa come prima
+- Barra in basso: nuova voce «Musica nella barra in basso: Sempre / Solo se non è già nella home» (di serie «Sempre»). Con la seconda, quando il pannello Media mostra già la musica, la barra non la ripete e i tasti del clima si distribuiscono su tutta la larghezza
+- Modalità officina comune a tutte le app MG4: si attiva da Impostazioni › Sistema per 1, 3 o 7 giorni oppure da qualsiasi app MG4, e «Termina» la chiude ovunque. Un'officina della 2.0.2 ancora in corso passa da sola nella nuova
+- Tema chiaro/scuro: il launcher lo comunica alle altre app MG4, che possono seguirlo
 
 Correzioni
-- Auto disegnata: l'opzione delle luci era al contrario (con l'opzione spenta i fari si vedevano lo stesso). La temperatura delle gomme ora si vede anche con l'opzione delle luci spenta
-- Loghi delle radio: tolti gli abbinamenti sbagliati in 25 Paesi (per esempio Portogallo, Germania, Svezia, Grecia, Russia, Australia) e aggiunti quelli giusti per Radio Observador, Comercial, Nove3cinco, TSF, Renascença, RUM e Mega Hits. Le stazioni che trasmettono solo la frequenza restano senza logo
-- Tasti del menu Guida accesi: la scritta piccola dello stato si legge meglio
-- All'accensione la barra del consumo («Consumo» o «Entrambe») compare subito, vuota finché non arriva il primo valore: prima compariva solo spegnendo e riaccendendo l'opzione
-- Retrocamera all'accensione: una R letta per un attimo all'avvio conta solo se confermata; il tasto Home riporta sempre il launcher, tranne con la R inserita e una telecamera a schermo
-- Temperature delle gomme: in marcia resta l'ultimo valore valido (fino a 10 minuti) invece di sparire
-- Loghi delle radio: niente più logo di un'altra stazione (il logo preso online vale solo con lo stesso nome; l'inizio del nome vale solo con un candidato unico); «Aggiorna» dei loghi svuota anche la cache
-- «Riprendi l'audio all'accensione»: se la sorgente era in pausa allo spegnimento, resta in pausa
-- App nel riquadro mappe (ABRP, Waze, Google Maps): se l'immagine resta ferma in marcia, il launcher la rianima senza riaprirla
-- Home di riserva della prima configurazione di Android rimasta attiva: il launcher torna home predefinita
-- Riscaldamento del sedile del guidatore: dopo un tocco su «Riconoscimento cartelli» poteva mostrare o mandare un livello sbagliato (i due comandi si confondevano). Ora sono separati
+- Clima: un tocco su volante o sedili riscaldati che arriva entro 0,4 secondi da un tocco su un altro di questi tasti si ignora (il dito scivolato dal sedile al volante lo spegneva)
+- Loghi delle radio: parole generiche come «Radio», «Music», «Hits» o «FM» non bastano più per prendere un logo; un «#» davanti al nome non conta. «Aggiorna» dei loghi svuota anche quelli condivisi con le altre app MG4. Il logo DAB si salva solo dopo una seconda lettura uguale
+- Controlli dei tasti e del nome della radio: niente più ✗ quando l'orologio dell'auto non è ancora regolato o la radio non è ancora in onda
 
 Studi (nessun cambiamento visibile)
-- Quadro strumenti (secondo schermo 800×480) e tasti ★ del volante/SOS: solo letture nel log
+- Levetta del volante: nel log si vede chi ha eseguito ogni tasto (l'auto, e in quanti millisecondi). Sulla SWI68 i tasti restano dell'auto, il launcher non manda comandi
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -265,7 +265,7 @@ It also updates from [MG4 Store](https://github.com/ernestomicco2026-cell/Store)
 ### Going back to the MG home
 
 - **For a moment:** Settings → **Open the original MG home**.
-- **For the workshop:** Settings → System → **Workshop mode**, for 1, 3 or 7 days.
+- **For the workshop:** Settings → System → **Service mode (all MG4 apps)**, for 1, 3 or 7 days.
 - **Uninstalling:** always use Settings → System → **Uninstall**, never the Android Apps menu.
 
 If the car stays on "Smartphone starting", install [MG4 Ripristino Home](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/raw/main/releases/MG4HomeRescue-1.0.apk) from a USB stick and open it: it turns the original home back on.
@@ -295,34 +295,22 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 2.0.2
+#### 2.0.3
 New
-- Drive menu: new "Auto high beam" and "Traffic sign recognition" buttons (speed sign 50), after LKA, ACC and battery heating. They show the state read from the car and also work while driving, as in the original app. They can also be added to drive profiles
-- FM radio: hold ‹ or › for half a second to seek the next station, as in the stock radio; a short tap still jumps between saved stations
-- Car figure: with the lights option on, the brake light comes on while regenerating
-- Temperature arrows always coloured (orange to raise, blue to lower): the switch is gone
-- National holiday: the country is the one chosen for radio logos (or the automatic one). On a car in Italian with the region set to Switzerland it is now Italy
-- Climate menu: "Airflow direction" now also has "Windscreen only" (it changes only the direction: fan and temperature stay as they are)
-- New recirculation and outside-air icons, drawn by rocchellid
-- Media and navigation: new "When the phone connects: Map" entry (off by default, only with MG4 Link). When Android Auto connects, the right panel switches to the map, once per connection. Idea and in-car test by rocchellid
-- Workshop mode for all apps: if you turn it on from MG4 Store, the launcher follows it (MG home active, updates and notices paused) and leaves it by itself at the end
-- Media and navigation: new "One player only when the big panel is busy" option (off by default). With a CarPlay, Android Auto or MG4 Link map in the big panel, the music stays only in the bottom bar and the map uses the full height. If favourites, apps or large controls take the player's place in the bottom bar, the strip under the map stays
+- Consumption chart (Settings › Home, off by default), your choice: a "Consumption" tab next to Map and Media (large, with current consumption and the average since power-on), in the car tile instead of the car figure, or in the Media panel under the music. Fixed scale from −10 to 30 kWh/100 km, recovered energy in green, average since power-on; it starts again from zero at every power-on. Idea and first code by rocchellid
+- USB stick: the track list is in the right panel, like the radio stations. Tap a track to play it
+- MG4 Radio: when it is installed (0.1.9 or later), the home screen and the app show the same station, name and text, the same favourites and logos. The radio buttons on the home screen go through it, and the launcher reads it again only while the radio is visible on the home screen or in the bar. If it is missing or does not answer, the launcher works as before
+- Bottom bar: new "Music in the bottom bar: Always / Only if not already on the home screen" entry (default "Always"). With the second choice, when the Media panel already shows the music, the bar does not repeat it and the climate buttons spread across the full width
+- Service mode shared by all MG4 apps: turn it on from Settings › System for 1, 3 or 7 days or from any MG4 app, and "End" closes it everywhere. A 2.0.2 workshop mode still running moves to the new one by itself
+- Light/dark theme: the launcher shares it with the other MG4 apps, which can follow it
 
 Fixes
-- Car figure: the lights option worked the wrong way round (headlights showed even with the option off). Tyre temperature now shows even with the lights option off
-- Radio logos: wrong matches removed in 25 countries (for example Portugal, Germany, Sweden, Greece, Russia, Australia) and correct ones added for Radio Observador, Comercial, Nove3cinco, TSF, Renascença, RUM and Mega Hits. Stations that broadcast only the frequency stay without a logo
-- Drive menu buttons that are on: the small state text is easier to read
-- At start-up the consumption bar ("Consumption" or "Both") appears straight away, empty until the first value arrives: before, it appeared only after switching the option off and on
-- Rear camera at start-up: a reverse gear read for a moment at boot counts only if confirmed; the Home button always brings the launcher back, except with reverse engaged and a camera on screen
-- Tyre temperatures: while driving the last valid value stays (up to 10 minutes) instead of disappearing
-- Radio logos: no more logo of another station (an online logo counts only with the same name; the start of the name counts only with a single candidate); "Update" for logos also clears the cache
-- "Resume audio at power-on": if the source was paused at switch-off, it stays paused
-- App in the map panel (ABRP, Waze, Google Maps): if the picture freezes while driving, the launcher wakes it up without reopening it
-- Android set-up fallback home left active: the launcher becomes the default home again
-- Driver seat heating: after a tap on "Traffic sign recognition" it could show or send a wrong level (the two commands got mixed up). They are now kept apart
+- Climate: a tap on the heated steering wheel or seats that comes within 0.4 seconds of a tap on another of these buttons is ignored (a finger sliding from the seat to the wheel used to switch it off)
+- Radio logos: generic words such as "Radio", "Music", "Hits" or "FM" are no longer enough to pick a logo; a "#" in front of the name does not count. "Update" for logos also clears the ones shared with the other MG4 apps. The DAB logo is saved only after a second identical read
+- Button and radio-name checks: no more ✗ when the car clock is not set yet or the radio is not on air yet
 
 Studies (no visible change)
-- Instrument cluster (second 800×480 screen) and steering-wheel ★ keys/SOS: read-only log lines
+- Steering-wheel lever: the log shows who carried out each key press (the car, and in how many milliseconds). On the SWI68 the keys stay with the car, the launcher sends no commands
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -333,7 +321,7 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 - **[sommistica](https://github.com/sommistica):** icone delle manovre e comandi dell'aria nel menu Clima · manoeuvre icons and airflow controls in the Climate menu.
 - **[lukeet332](https://github.com/lukeet332):** telecamera degli indicatori, gesti che seguono il dito, suoni, nomi DAB britannici · indicator camera, gestures that follow your finger, sounds, UK DAB labels.
 - **[SliDeeN](https://github.com/SliDeeN/MG4Control)** (MG4 Control) e · and **[Tommasov](https://github.com/Tommasov/MG4_Swipe)** (MG4 Swipe): alcune idee su guida e gesti · some ideas about driving and gestures.
-- **[rocchellid](https://github.com/rocchellid):** icone del ricircolo e mappa al collegamento di Android Auto · recirculation icons and map when Android Auto connects.
+- **[rocchellid](https://github.com/rocchellid):** icone del ricircolo, mappa al collegamento di Android Auto e grafico dei consumi · recirculation icons, map when Android Auto connects and consumption chart.
 - **Tutti gli utenti** che mandano log e segnalazioni · **All the users** who send logs and reports.
 
 ## Licenza / License

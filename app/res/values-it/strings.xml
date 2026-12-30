@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Icone delle manovre del navigatore (grazie a sommistica) e navigatore in finestra nel pannello mappe (sperimentale)</string>
     <string name="news_v105_4" formatted="false">Impostazioni: la pagina resta al suo posto anche dopo una pausa · il pacchetto dell\'animazione si aggiorna da solo</string>
     <string name="anim_sim" formatted="false">Simula ricarica</string>
-    <string name="anim_sim_sub" formatted="false">Finge solo il cavo (inserito 25 s, carica finita 10 s, staccato): READY, marcia e velocità sono quelli veri</string>
-    <string name="anim_sim_label" formatted="false">Simulazione</string>
-    <string name="anim_sim_no_car" formatted="false">Per simulare la ricarica mostra il riquadro auto (Impostazioni → Home)</string>
+    <string name="anim_prova_sub" formatted="false">Finge solo il cavo (inserito 25 s, carica finita 10 s, staccato): READY, marcia e velocità sono quelli veri</string>
+    <string name="anim_prova_label" formatted="false">Simulazione</string>
+    <string name="anim_prova_no_car" formatted="false">Per simulare la ricarica mostra il riquadro auto (Impostazioni → Home)</string>
     <string name="set_swipe_back" formatted="false">Scorri in su per tornare</string>
     <string name="set_swipe_back_sub" formatted="false">Dentro le altre app, scorri in su dal bordo basso dello schermo per tornare al launcher</string>
     <string name="chk_batt_heat" formatted="false">Riscaldamento batteria</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Modalità officina per tutte le app attiva fino al %1$s: si gestisce da MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">Al collegamento di Android Auto mostra la mappa nel pannello di destra</string>
     <string name="aa_connect_map" formatted="false">Mappa</string>
+    <string name="ofc_title" formatted="false">Modalità officina (tutte le app MG4)</string>
+    <string name="ofc_sub" formatted="false">Ridà le app originali MG e ferma aggiornamenti e avvisi di tutte le app MG4.</string>
+    <string name="ofc_until">Attiva fino al %1$s alle %2$s</string>
+    <string name="ofc_d1" formatted="false">1 giorno</string>
+    <string name="ofc_d3" formatted="false">3 giorni</string>
+    <string name="ofc_d7" formatted="false">7 giorni</string>
+    <string name="ofc_go" formatted="false">Attiva</string>
+    <string name="ofc_end" formatted="false">Termina</string>
+    <string name="ofc_q_title" formatted="false">Attivare la modalità officina per tutte le app MG4?</string>
+    <string name="ofc_q_text">Fino al %1$s alle %2$s: tornano le app originali MG (anche la home), si fermano aggiornamenti e avvisi di tutte le app MG4. Alla fine tutto torna da solo.</string>
+    <string name="ofc_end_title" formatted="false">Terminare la modalità officina per tutte le app MG4?</string>
+    <string name="ofc_end_text">È attiva fino al %1$s alle %2$s. Le app MG4 tornano subito come prima.</string>
+    <string name="ofc_store" formatted="false">Apri MG4 Store</string>
+    <string name="chart_title" formatted="false">Grafico dei consumi</string>
+    <string name="chart_sub" formatted="false">Consumo in kWh/100 km dall\'accensione, da −10 a 30. Con il grafico acceso il launcher legge di continuo la potenza</string>
+    <string name="chart_in_car" formatted="false">Nel riquadro dell\'auto</string>
+    <string name="chart_in_media" formatted="false">Nel pannello media</string>
+    <string name="chart_caption">dall\'accensione · media %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Brani della chiavetta</string>
+    <string name="bar_music" formatted="false">Musica nella barra in basso</string>
+    <string name="bar_music_sub" formatted="false">Con «Solo se non è già nella home» la barra non ripete la musica quando il pannello Media la mostra già</string>
+    <string name="bar_music_always" formatted="false">Sempre</string>
+    <string name="bar_music_outside" formatted="false">Solo se non è già nella home</string>
+    <string name="news_v203_1" formatted="false">Grafico dei consumi: scheda Consumi, nel riquadro dell\'auto o nel pannello Media, a scelta (Impostazioni › Home). Idea di rocchellid.</string>
+    <string name="news_v203_2" formatted="false">Chiavetta USB: l\'elenco dei brani è nel pannello a destra, tocca un brano per sentirlo.</string>
+    <string name="news_v203_3" formatted="false">Con MG4 Radio installata, home e app mostrano la stessa stazione, gli stessi preferiti e gli stessi loghi.</string>
+    <string name="news_v203_4" formatted="false">Modalità officina e tema chiaro/scuro uguali in tutte le app MG4; loghi delle radio più precisi.</string>
+    <string name="chart_in_tab" formatted="false">Scheda «Consumi»</string>
+    <string name="tab_consumption" formatted="false">Consumi</string>
+    <string name="chart_now" formatted="false">Adesso</string>
+    <string name="chart_avg" formatted="false">Media dall\'accensione</string>
 </resources>

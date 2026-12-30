@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Navigasyon manevra simgeleri (sommistica\'ya teşekkürler) ve harita panelinde pencerede navigasyon (deneysel)</string>
     <string name="news_v105_4" formatted="false">Ayarlar: sayfa bir aradan sonra bile yerinde kalır · animasyon paketi kendiliğinden güncellenir</string>
     <string name="anim_sim" formatted="false">Şarjı simüle et</string>
-    <string name="anim_sim_sub" formatted="false">Yalnızca kabloyu taklit eder (25 sn takılı, 10 sn şarj bitti, çıkarıldı): READY, vites ve hız gerçektir</string>
-    <string name="anim_sim_label" formatted="false">Simülasyon</string>
-    <string name="anim_sim_no_car" formatted="false">Şarjı simüle etmek için araç panelini gösterin (Ayarlar → Ana ekran)</string>
+    <string name="anim_prova_sub" formatted="false">Yalnızca kabloyu taklit eder (25 sn takılı, 10 sn şarj bitti, çıkarıldı): READY, vites ve hız gerçektir</string>
+    <string name="anim_prova_label" formatted="false">Simülasyon</string>
+    <string name="anim_prova_no_car" formatted="false">Şarjı simüle etmek için araç panelini gösterin (Ayarlar → Ana ekran)</string>
     <string name="set_swipe_back" formatted="false">Geri dönmek için yukarı kaydır</string>
     <string name="set_swipe_back_sub" formatted="false">Diğer uygulamalarda, başlatıcıya dönmek için ekranın alt kenarından yukarı kaydırın</string>
     <string name="chk_batt_heat" formatted="false">Batarya ısıtma</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Tüm uygulamalar için servis modu %1$s tarihine kadar etkin: MG4 Store üzerinden yönetilir</string>
     <string name="set_aa_map_sub" formatted="false">Android Auto bağlanınca haritayı sağ panelde göster</string>
     <string name="aa_connect_map" formatted="false">Harita</string>
+    <string name="ofc_title" formatted="false">Servis modu (tüm MG4 uygulamaları)</string>
+    <string name="ofc_sub" formatted="false">Orijinal MG uygulamalarını geri getirir, tüm MG4 uygulamalarının güncelleme ve uyarılarını durdurur.</string>
+    <string name="ofc_until">%1$s %2$s saatine kadar açık</string>
+    <string name="ofc_d1" formatted="false">1 gün</string>
+    <string name="ofc_d3" formatted="false">3 gün</string>
+    <string name="ofc_d7" formatted="false">7 gün</string>
+    <string name="ofc_go" formatted="false">Aç</string>
+    <string name="ofc_end" formatted="false">Bitir</string>
+    <string name="ofc_q_title" formatted="false">Tüm MG4 uygulamaları için servis modu açılsın mı?</string>
+    <string name="ofc_q_text">%1$s %2$s saatine kadar: orijinal MG uygulamaları (ana ekran dahil) geri gelir, tüm MG4 uygulamalarının güncelleme ve uyarıları durur. Sonunda her şey kendiliğinden geri döner.</string>
+    <string name="ofc_end_title" formatted="false">Tüm MG4 uygulamaları için servis modu bitirilsin mi?</string>
+    <string name="ofc_end_text">%1$s %2$s saatine kadar açık. MG4 uygulamaları hemen eskisi gibi geri gelir.</string>
+    <string name="ofc_store" formatted="false">MG4 Store\'u aç</string>
+    <string name="chart_title" formatted="false">Tüketim grafiği</string>
+    <string name="chart_sub" formatted="false">Kontaktan bu yana kWh/100 km tüketim, −10 ile 30 arası. Grafik açıkken launcher gücü sürekli okur</string>
+    <string name="chart_in_car" formatted="false">Araç kutusunda</string>
+    <string name="chart_in_media" formatted="false">Medya panelinde</string>
+    <string name="chart_caption">kontaktan beri · ortalama %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">USB parçaları</string>
+    <string name="bar_music" formatted="false">Alt çubukta müzik</string>
+    <string name="bar_music_sub" formatted="false">«Yalnızca ana ekranda yoksa» seçiliyse, Medya paneli müziği zaten gösterirken çubuk onu tekrarlamaz</string>
+    <string name="bar_music_always" formatted="false">Her zaman</string>
+    <string name="bar_music_outside" formatted="false">Yalnızca ana ekranda yoksa</string>
+    <string name="news_v203_1" formatted="false">Tüketim grafiği: Tüketim sekmesi, araç kutusunda veya Medya panelinde, seçime göre (Ayarlar › Ana ekran). Fikir: rocchellid.</string>
+    <string name="news_v203_2" formatted="false">USB bellek: parça listesi sağ panelde, dinlemek için bir parçaya dokunun.</string>
+    <string name="news_v203_3" formatted="false">MG4 Radio yüklüyken ana ekran ve uygulama aynı istasyonu, favorileri ve logoları gösterir.</string>
+    <string name="news_v203_4" formatted="false">Servis modu ve açık/koyu tema tüm MG4 uygulamalarında aynı; daha doğru radyo logoları.</string>
+    <string name="chart_in_tab" formatted="false">«Tüketim» sekmesi</string>
+    <string name="tab_consumption" formatted="false">Tüketim</string>
+    <string name="chart_now" formatted="false">Şimdi</string>
+    <string name="chart_avg" formatted="false">Kontak açıldığından beri ortalama</string>
 </resources>

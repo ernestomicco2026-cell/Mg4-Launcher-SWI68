@@ -1387,6 +1387,27 @@ public final class SettingsView extends FrameLayout {
                         }), false));
             } else com.mg4.launcher.svc.Diag.putQuiet("consumo.opzione", "non mostrata: potenza della batteria non letta");
         }
+        // 2.0.3 (punto 5B, PR #86 di rocchellid): grafico dei consumi. Servono potenza e velocità: se l'auto non le dà la
+        // voce resta nascosta (o visibile se l'utente l'aveva già accesa, così la si può spegnere)
+        {
+            com.mg4.launcher.svc.VehicleClient vc = host.vehicle();
+            boolean readable = vc != null && com.mg4.launcher.svc.VehicleClient.powerReadable(vc.last()) && !Float.isNaN(vc.last().speedKmh);
+            int cur = prefs.consumptionChart();
+            if (readable || cur != Prefs.CHART_OFF) {
+                // 2.0.3 (correzione): Spento · Scheda «Consumi» · Nel riquadro dell'auto · Nel pannello Media
+                int[] vals = {Prefs.CHART_OFF, Prefs.CHART_TAB, Prefs.CHART_CAR, Prefs.CHART_MEDIA};
+                String[] names = {L.s(R.string.off), L.s(R.string.chart_in_tab), L.s(R.string.chart_in_car), L.s(R.string.chart_in_media)};
+                String[] logs = {"spento", "scheda Consumi", "nel riquadro dell'auto", "nel pannello media"};
+                int sel = 0;
+                for (int k = 0; k < vals.length; k++) if (vals[k] == cur) sel = k;
+                card.addView(rowBelow(c, L.s(R.string.chart_title), L.s(R.string.chart_sub),
+                        choices(c, names, sel, i -> {
+                            prefs.setConsumptionChart(vals[i]);
+                            com.mg4.launcher.svc.Diag.put("impostazioni.graficoConsumi", logs[i]);
+                            host.settingsChanged(true);
+                        }), false));
+            } else com.mg4.launcher.svc.Diag.putQuiet("verifica.grafico", "· voce nascosta: potenza o velocità non lette");
+        }
         // 1.0.2 (issue #8): temperatura interna come opzione, mai l'esterna.
         // 1.0.3: Automatico / Mostra / Nascondi; se l'auto non ha la proprietà la riga non si vede proprio
         // (se era su "Mostra" la riga resta, così si può sempre passare a Nascondi)
@@ -1480,6 +1501,13 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_power_btn), L.s(R.string.set_power_btn_sub),
                 toggle(c, prefs.powerButton(), on -> {
                     prefs.setPowerButton(on);
+                    host.settingsChanged(true);
+                }), false));
+        // 2.0.3 (punto 7, issue SWI69 #25): musica nella barra: Sempre (di serie) / Solo se non è già nella home
+        card.addView(row(c, L.s(R.string.bar_music), L.s(R.string.bar_music_sub),
+                choices(c, new String[]{L.s(R.string.bar_music_always), L.s(R.string.bar_music_outside)}, prefs.barMusicAlways() ? 0 : 1, i -> {
+                    prefs.setBarMusicAlways(i == 0);
+                    com.mg4.launcher.svc.Diag.put("impostazioni.musicaBarra", i == 0 ? "sempre" : "solo se non è già nella home");
                     host.settingsChanged(true);
                 }), false));
         // 1.0.3 (punto 7): riquadro accanto al clima: Media (come prima) / Preferiti telefono / Scorciatoie app
@@ -2477,12 +2505,9 @@ public final class SettingsView extends FrameLayout {
         col.addView(label(c, L.s(R.string.set_start_section)), top(30));
         LinearLayout hc = card(c);
         boolean homeOn = com.mg4.launcher.svc.HomeMode.enabled(app) && !com.mg4.launcher.svc.HomeDefault.leaveAlone(app);   // 2.0.0: spento anche quando Android chiede
-        // 2.0.2 (aggiunta G): officina comune di MG4 Store (si gestisce dallo Store, il launcher non scrive la chiave)
-        boolean ownOff = com.mg4.launcher.svc.HomeMode.ownOfficina(app);
-        long commonU = com.mg4.launcher.svc.HomeMode.commonUntil(app);
-        String commonDate = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(new java.util.Date(commonU));
-        String homeSub = ownOff ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
-                : officina ? L.f(R.string.officina_common_sub, commonDate)
+        // 2.0.3 (Regola officina comune): una sola officina per tutte le app MG4
+        String ofDate = com.mg4.launcher.svc.HomeMode.officinaDate(app), ofTime = com.mg4.launcher.svc.HomeMode.officinaTime(app);
+        String homeSub = officina ? L.f(R.string.ofc_until, ofDate, ofTime)
                 : L.s(homeOn ? R.string.home_default_sub : R.string.home_default_off_sub);
         hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, homeOn, on -> {
             if (on) {
@@ -2510,17 +2535,22 @@ public final class SettingsView extends FrameLayout {
             hc.addView(row(c, L.s(R.string.set_other_launchers), L.f(R.string.set_other_launchers_sub, android.text.TextUtils.join(", ", others)),
                     warn, false));
         }
+        // 2.0.3 (Regola officina comune): «Modalità officina (tutte le app MG4)», uguale in tutte le app MG4
         LinearLayout oc = Ui.row(c);
-        if (officina && !ownOff) {
-            oc.addView(Ui.text(c, L.f(R.string.officina_common_sub, commonDate), 18, t.sub, Ui.REGULAR));
+        boolean canWrite = com.mg4.launcher.svc.HomeMode.canWrite(app);
+        if (!canWrite) {
+            // non si può scrivere la chiave comune: solo lo stato e il tasto per lo Store, mai un errore in rosso
+            oc.addView(button(c, L.s(R.string.ofc_store), v -> openStoreApp()));
+            com.mg4.launcher.svc.Diag.put("officina.stato", "la voce mostra solo lo stato: il launcher non può scrivere la chiave comune");
         } else if (officina) {
-            oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
-                com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                reshow();
-            }));
+            oc.addView(button(c, L.s(R.string.ofc_end), v -> Confirm.show(this, t, L.s(R.string.ofc_end_title),
+                    L.f(R.string.ofc_end_text, ofDate, ofTime), L.s(R.string.btn_cancel), L.s(R.string.ofc_end), () -> {
+                        com.mg4.launcher.svc.HomeMode.endOfficina(app);
+                        reshow();
+                    })));
         } else {
             int[] days = {1, 3, 7};
-            int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
+            int[] names = {R.string.ofc_d1, R.string.ofc_d3, R.string.ofc_d7};
             for (int i = 0; i < 3; i++) {
                 final int d = days[i];
                 TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
@@ -2531,18 +2561,23 @@ public final class SettingsView extends FrameLayout {
                 if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
                 oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
             }
-            TextView act = button(c, L.s(R.string.btn_activate), v -> {
-                String until = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US)
-                        .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
-                Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, until),
-                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays));
+            TextView act = button(c, L.s(R.string.ofc_go), v -> {
+                long end = com.mg4.launcher.svc.OfficinaRule.end(System.currentTimeMillis(), officinaDays);
+                java.util.Date ed = new java.util.Date(end);
+                Confirm.show(this, t, L.s(R.string.ofc_q_title), L.f(R.string.ofc_q_text,
+                        new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(ed),
+                        new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(ed)),
+                        L.s(R.string.btn_cancel), L.s(R.string.ofc_go), () -> {
+                            com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays);
+                            reshow();
+                        });
             });
             act.setTextColor(t.panel);
             act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
             oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
         }
-        hc.addView(rowBelow(c, L.s(R.string.officina_title), officina   // 1.2.3: scelte e pulsante sotto il testo
-                ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
+        hc.addView(rowBelow(c, L.s(R.string.ofc_title), officina   // 1.2.3: scelte e pulsante sotto il testo
+                ? L.f(R.string.ofc_until, ofDate, ofTime) : L.s(R.string.ofc_sub), oc, false));
         hc.addView(subRow(c, L.s(R.string.set_launch_more), L.s(R.string.set_launch_more_sub), SUB_LAUNCH_MORE, true));
         col.addView(hc, topFull(14));
 
@@ -2691,7 +2726,7 @@ public final class SettingsView extends FrameLayout {
         View animBtn = button(c, L.s(R.string.anim_test), v -> host.testChargeAnimation());
         card.addView(row(c, L.s(R.string.anim_test), L.s(R.string.anim_test_sub), animBtn, false));
         View simBtn = button(c, L.s(R.string.anim_sim), v -> host.simulateCharge());
-        card.addView(row(c, L.s(R.string.anim_sim), L.s(R.string.anim_sim_sub), simBtn, true));
+        card.addView(row(c, L.s(R.string.anim_sim), L.s(R.string.anim_prova_sub), simBtn, true));
         // 1.1.0: la prova di Android Auto nel riquadro è diventata una funzione vera (Media e navigazione)
         col.addView(card, topFull(14));
 
@@ -2740,6 +2775,21 @@ public final class SettingsView extends FrameLayout {
     /** Ricostruisce la sezione (o il sottomenu) aperta, tenendo la posizione. */
     // ---- 1.3.9 (punto 4): Debug ADB, tramite MG4 ADB --------------------------------------------------------------
     private android.os.Bundle adbState;
+    /** 2.0.3 (Regola officina comune): apre MG4 Store quando il launcher non può scrivere la chiave comune. */
+    private void openStoreApp() {
+        Context c = getContext();
+        try {
+            android.content.Intent i = c.getPackageManager().getLaunchIntentForPackage("com.mg4.store");
+            if (i == null || !com.mg4.launcher.svc.Front.canTakeFront(c, "Store (officina)", true)) {
+                android.widget.Toast.makeText(c, L.s(R.string.store_failed), android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            c.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable e) {
+            android.widget.Toast.makeText(c, L.s(R.string.store_failed), android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
     private String adbErr;
     private boolean adbAsked;
 

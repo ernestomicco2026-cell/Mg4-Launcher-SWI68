@@ -113,7 +113,7 @@ public final class StationLogos {
     }
 
     private static String clean(String s) {
-        return s == null ? "" : s.replaceAll("\\s+", " ").trim();
+        return LogoMatch.cleanName(s);   // 2.0.3: anche senza «#» davanti ai nomi DAB
     }
 
     // ---- cartella dell'utente --------------------------------------------------------------
@@ -204,11 +204,26 @@ public final class StationLogos {
      * stazione → logo salvati, loghi presi online e «non trovato». I pacchetti si riscaricano come prima.
      */
     public void clearCache() {
-        clearCache("con «Aggiorna»");
+        clearCache("con «Aggiorna»", true);
     }
 
     /** 2.0.2 (aggiunta J): why = da dove arriva lo svuotamento (per il log loghi.cache). */
     public void clearCache(String why) {
+        clearCache(why, false);
+    }
+
+    /**
+     * 2.0.3 (punto 2, issue SWI68 #81): con shared si svuota anche la cartella comune MG4/loghi/_stazioni (loghi
+     * trasmessi in DAB), condivisa con MG4 Radio: MG4 Radio li riscarica da sola.
+     */
+    private volatile Runnable onSharedClear;
+
+    /** 2.0.3 (punto 3): chi tiene i loghi presi da MG4 Radio li svuota insieme a «Aggiorna». */
+    public void setOnSharedClear(Runnable r) {
+        onSharedClear = r;
+    }
+
+    public void clearCache(String why, boolean shared) {
         synchronized (this) {
             mem.clear();
             missUntil.clear();
@@ -223,7 +238,26 @@ public final class StationLogos {
                 if (nm.endsWith(".png") && f.delete()) png++;
                 else if (nm.endsWith(".none") && f.delete()) none++;
             }
-            Diag.put("loghi.cache", "svuotata " + why + ": " + png + " loghi salvati (online o trasmessi) e " + none + " «non trovato»");
+            int common = 0;
+            if (shared) {
+                try {
+                    File[] cs = SharedMg4.stationLogos().listFiles();
+                    if (cs != null) {
+                        int[] n = {0};
+                        SharedMg4.locked(() -> {
+                            for (File f : cs) if (f.getName().endsWith(".png") && f.delete()) n[0]++;
+                            return null;
+                        });
+                        common = n[0];
+                    }
+                } catch (Exception e) {
+                    Diag.put("loghi.cartellaComune", "non svuotata: " + e.getClass().getSimpleName());
+                }
+            }
+            Diag.put("loghi.cache", "svuotata " + why + ": " + png + " loghi salvati (online o trasmessi) e " + none + " «non trovato»"
+                    + (shared ? " · cartella comune MG4/loghi/_stazioni: " + common + " loghi DAB tolti (MG4 Radio li riscarica)" : ""));
+            Runnable sc = onSharedClear;
+            if (shared && sc != null) sc.run();
             Runnable r = onUpdate;
             if (r != null) r.run();
         });

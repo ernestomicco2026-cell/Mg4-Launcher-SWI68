@@ -50,7 +50,7 @@ public final class HomeView extends LinearLayout {
         FrameLayout overlay();
     }
 
-    private static final int TAB_MAP = 0, TAB_MEDIA = 1, TAB_PHONE = 2;
+    private static final int TAB_MAP = 0, TAB_MEDIA = 1, TAB_PHONE = 2, TAB_CHART = 3;   // 2.0.3: scheda «Consumi»
 
     private final Theme t;
     private final Prefs prefs;
@@ -86,7 +86,10 @@ public final class HomeView extends LinearLayout {
     // pannello destro
     private FrameLayout right;
     private View mapPanel, mediaPanel, phonePanel;
-    private TextView tabMap, tabMedia, tabPhone;
+    private TextView tabMap, tabMedia, tabPhone, tabChart;
+    private View chartPanel;
+    /** 2.0.3: scheda «Consumi» scelta a mano: si ritrova dopo una home ricostruita (stesso avvio del launcher). */
+    private static boolean chartTabPicked;
     /**
      * 1.0.4 (nuova grafica): misure base (dp, crescono con "Dimensione comandi").
      * SRC_H pulsanti delle sorgenti (+15% rispetto ai 48 di prima), TABS_H riga Mappa/Media (6 + 48 + 6),
@@ -496,8 +499,12 @@ public final class HomeView extends LinearLayout {
         addView(bottomBarView, Ui.margins(new LayoutParams(LayoutParams.MATCH_PARENT, big ? dp(BIG_BAR) : tp(100)), 0, barGap, 0, 0));
         if (festive) setWillNotDraw(false);
 
+        // 2.0.3 (punto 5B): la lettura continua per il grafico parte solo con il grafico acceso
+        int chart = prefs.consumptionChart();
+        if (chart == Prefs.CHART_OFF) com.mg4.launcher.svc.ConsumptionLog.stop();
+        else com.mg4.launcher.svc.ConsumptionLog.start(chart == Prefs.CHART_CAR ? "riquadro dell'auto" : chart == Prefs.CHART_TAB ? "scheda Consumi" : "pannello media");
         applyCarLook();
-        selectTab(TAB_MEDIA, false);
+        selectTab(chartPanel != null && chartTabPicked ? TAB_CHART : TAB_MEDIA, false);
         postDelayed(this::writeChecks, 2500);   // 2.0.1: verifica.margini e verifica.icone, a home impaginata
     }
 
@@ -601,6 +608,47 @@ public final class HomeView extends LinearLayout {
 
     /** 2.0.2 (aggiunta): la barra in basso mostra davvero il player (non preferiti/app, non nascosto dai comandi grandi). */
     private boolean miniInBar;
+    /** 2.0.3 (punto 8): tocchi vicini su volante e sedili (barra e menu Clima). Statico: vale anche dopo una home ricostruita. */
+    private static final com.mg4.launcher.svc.HeatTouchGuard HEAT_GUARD = new com.mg4.launcher.svc.HeatTouchGuard();
+    private static int heatIgnored;
+
+    private void heatTap(String key, Runnable cmd) {
+        String prev = HEAT_GUARD.last();
+        if (HEAT_GUARD.accept(key, SystemClock.uptimeMillis())) {
+            cmd.run();
+            return;
+        }
+        heatIgnored++;
+        com.mg4.launcher.svc.Diag.put("clima.toccoIgnorato", "tocco su " + key + " ignorato: arrivato entro "
+                + com.mg4.launcher.svc.HeatTouchGuard.WINDOW_MS + " ms da un tocco su " + prev + " · ignorati da questo avvio " + heatIgnored);
+    }
+    private View miniView, miniDivider;
+    private final java.util.List<View> barSpread = new java.util.ArrayList<>();
+    private String lastBarMusic = "";
+
+    /**
+     * 2.0.3 (punto 7, issue SWI69 #25): con «Solo se non è già nella home», quando il pannello Media della home mostra
+     * già la musica la barra non la ripete; lo spazio resta ai comandi del clima già previsti (nessun comando nuovo).
+     */
+    private void updateBarMusic() {
+        if (miniView == null) return;
+        boolean hide = !prefs.barMusicAlways() && tab == TAB_MEDIA && mediaPanel != null && mediaPanel.getVisibility() == VISIBLE;
+        if ((miniView.getVisibility() == GONE) != hide) {
+            miniView.setVisibility(hide ? GONE : VISIBLE);
+            if (miniDivider != null) miniDivider.setVisibility(hide ? GONE : VISIBLE);
+        }
+        for (View g : barSpread) {
+            View next = (View) g.getTag();
+            boolean open = hide && (next == miniDivider || next == miniView || next.getVisibility() == VISIBLE);
+            if ((g.getVisibility() == VISIBLE) != open) g.setVisibility(open ? VISIBLE : GONE);
+        }
+        String line = "scelta " + (prefs.barMusicAlways() ? "sempre" : "solo se non è già nella home") + " · musica nella barra "
+                + (hide ? "nascosta (già nel pannello Media), tasti del clima distribuiti su tutta la larghezza (" + barSpread.size() + " spazi)" : "visibile");
+        if (!line.equals(lastBarMusic)) {
+            lastBarMusic = line;
+            com.mg4.launcher.svc.Diag.put("barra.musica", line);
+        }
+    }
 
     /**
      * 2.0.2 (aggiunta, SWI69 #21): l'opzione toglie la striscia solo se la musica resta nella barra in basso; senza player in
@@ -630,8 +678,21 @@ public final class HomeView extends LinearLayout {
      * 2.0.2 (aggiunta, issue SWI69 #20): verifica.radioNome, solo quando cambia: nome scritto nel riquadro grande della radio,
      * da dove arriva e se si vede davvero (stessa fonte del riquadro in basso: il titolo della sorgente).
      */
+    private boolean radioNomeChecked;
+
     private void noteRadioNome(MediaClient.State m) {
         if (m.source != MediaClient.SRC_RADIO || mTitle == null) return;
+        // 2.0.3 (punto 2): solo con la radio che suona e l'orologio giusto; dopo 2 minuti senza «non controllato», mai ✗
+        if (!m.playing || !com.mg4.launcher.svc.Verifiche.clockOk()) {
+            if (!radioNomeChecked && com.mg4.launcher.svc.Verifiche.waitedTooLong()
+                    && !"nc".equals(lastRadioNome)) {
+                lastRadioNome = "nc";
+                com.mg4.launcher.svc.Diag.put("verifica.radioNome", "· non controllato (" + (!m.playing ? "radio non ancora in onda" : "orologio non ancora giusto")
+                        + " dopo 2 minuti)");
+            }
+            return;
+        }
+        radioNomeChecked = true;
         boolean dab = m.radioBand == MediaClient.BAND_DAB;
         String shown = String.valueOf(mTitle.getText());
         String freqText = m.radioFreq.isEmpty() ? "" : m.radioFreq + " " + m.radioUnit;
@@ -801,11 +862,18 @@ public final class HomeView extends LinearLayout {
             // 1.0.4 (punto F): l'animazione di ricarica sta sopra l'auto, nello stesso riquadro
             FrameLayout carFrame = new FrameLayout(c);
             carFrame.addView(car, new FrameLayout.LayoutParams(-1, -1));
-            chargeAnim = new ChargeAnimView(c);
-            carFrame.addView(chargeAnim, new FrameLayout.LayoutParams(-1, -1));
+            if (prefs.consumptionChart() == Prefs.CHART_CAR) {
+                // 2.0.3 (punto 5B): il grafico dei consumi prende il posto della figura dell'auto (batteria, autonomia e
+                // il resto del riquadro restano); niente animazione di ricarica sopra il grafico
+                car.setVisibility(GONE);
+                carFrame.addView(new ConsumptionChart(c, t, true), Ui.margins(new FrameLayout.LayoutParams(-1, -1), 0, dp(6), 0, 0));
+            } else {
+                chargeAnim = new ChargeAnimView(c);
+                carFrame.addView(chargeAnim, new FrameLayout.LayoutParams(-1, -1));
+            }
             carFrame.setClipChildren(true);
             // 1.0.6: scritta "Simulazione" in alto al centro durante "Simula ricarica"
-            simLabel = Ui.text(c, L.s(R.string.anim_sim_label), ts(16), t.text, Ui.MEDIUM);
+            simLabel = Ui.text(c, L.s(R.string.anim_prova_label), ts(16), t.text, Ui.MEDIUM);
             simLabel.setBackground(Ui.round(t.overlay, dp(14)));
             simLabel.setPadding(dp(16), dp(6), dp(16), dp(6));
             simLabel.setVisibility(GONE);
@@ -1625,6 +1693,15 @@ public final class HomeView extends LinearLayout {
         f.addView(mapPanel, new FrameLayout.LayoutParams(-1, -1));
         f.addView(mediaPanel, new FrameLayout.LayoutParams(-1, -1));
         f.addView(phonePanel, new FrameLayout.LayoutParams(-1, -1));
+        // 2.0.3 (correzione, punto 1): scheda «Consumi», solo se scelta nelle impostazioni
+        if (prefs.consumptionChart() == Prefs.CHART_TAB) {
+            FrameLayout cp = new FrameLayout(c);
+            cp.setPadding(dp(32), tp(SRC_H) + dp(36), dp(24), tp(TABS_H) + dp(40));
+            cp.addView(new ConsumptionChart(c, t, false, true), new FrameLayout.LayoutParams(-1, -1));
+            cp.setVisibility(GONE);
+            chartPanel = cp;
+            f.addView(cp, new FrameLayout.LayoutParams(-1, -1));
+        }
 
         LinearLayout tabs = Ui.row(c);
         tabs.setBackground(Ui.round(t.overlay, dp(16)));
@@ -1636,6 +1713,7 @@ public final class HomeView extends LinearLayout {
         // 1.0.4 (punto E5): CarPlay / Android Auto non sono più una scheda: compaiono nella barra in basso a destra
         // con l'icona originale. La terza scheda resta solo per l'app scelta nelle impostazioni (issue #23).
         tabPhone.setVisibility(GONE);
+        if (chartPanel != null) tabChart = addTab(c, tabs, L.s(R.string.tab_consumption), TAB_CHART);   // dopo Telefono, che resta dov'è
         // 1.0.2 (issue #23): il pulsante accanto a Mappa/Media si sceglie nelle impostazioni.
         // 1.2.0 (issue #53): diventano da 0 a 3 app rapide. Un'app tolta o che non si apre si salta.
         topMode = 2;
@@ -1771,12 +1849,26 @@ public final class HomeView extends LinearLayout {
         mapPanel.setVisibility(which == TAB_MAP ? VISIBLE : GONE);
         mediaPanel.setVisibility(which == TAB_MEDIA ? VISIBLE : GONE);
         phonePanel.setVisibility(which == TAB_PHONE ? VISIBLE : GONE);
+        if (chartPanel != null) chartPanel.setVisibility(which == TAB_CHART ? VISIBLE : GONE);
+        if (tabChart != null) styleTab(tabChart, which == TAB_CHART);
+        if (byUser) chartTabPicked = which == TAB_CHART;
         styleTab(tabMap, which == TAB_MAP);
         styleTab(tabMedia, which == TAB_MEDIA);
         styleTab(tabPhone, which == TAB_PHONE);
         updateAaSource(media.last());
         updateAaWindow(media.last());   // 1.1.0: AA nel riquadro solo con il pannello mappe visibile
         updateTabsAutoHide();   // 1.3.4
+        updateBarMusic();   // 2.0.3 (punto 7)
+        updateRadioShown();
+    }
+
+    /** 2.0.3 (correzione 2b): dice a MediaClient se la radio si vede davvero (home a schermo, pannello Media o mini player). */
+    private void updateRadioShown() {
+        if (media == null) return;
+        boolean onScreen = getWindowVisibility() == VISIBLE;
+        boolean panel = tab == TAB_MEDIA && mediaPanel != null && mediaPanel.getVisibility() == VISIBLE;
+        boolean bar = miniView != null && miniView.getVisibility() == VISIBLE;
+        media.setRadioShown(onScreen && (panel || bar));
     }
 
     private void styleTab(TextView tv, boolean on) {
@@ -2224,6 +2316,9 @@ public final class HomeView extends LinearLayout {
         art.addView(artRadio, new FrameLayout.LayoutParams(-1, -1));
         // con i comandi più grandi la copertina si restringe un po' per lasciare spazio ai pulsanti
         int artSize = dp(Ui.K > 1.2f ? 160 : Math.round(208 - 110 * (Ui.K - 1)));   // 1.0.4: in "Molto grande" 160, entra senza tagli
+        // 2.0.3 (punto 5B): con il grafico nel pannello Media copertina e spazi più piccoli, così i comandi restano interi
+        final boolean chartMedia = prefs.consumptionChart() == Prefs.CHART_MEDIA;
+        if (chartMedia) artSize = Math.min(artSize, dp(150));
         main.addView(art, new LayoutParams(artSize, artSize));
 
         LinearLayout info = Ui.column(c);
@@ -2234,7 +2329,7 @@ public final class HomeView extends LinearLayout {
         info.addView(mMeta, new LayoutParams(-1, -2));
         // 1.0.6 (issue SWI69 #2): +20% (40 → 48), sempre × dimensione (fino a "Grande"); al massimo 2 righe
         mTitle = Ui.text(c, "", 48 * Math.min(Ui.K, 1.15f), t.text, Ui.MEDIUM);
-        mTitle.setMaxLines(2);
+        mTitle.setMaxLines(chartMedia ? 1 : 2);
         mTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         mTitle.setLineSpacing(0, 0.92f);
         info.addView(mTitle, Ui.margins(new LayoutParams(-1, -2), 0, dp(4), 0, 0));
@@ -2253,7 +2348,7 @@ public final class HomeView extends LinearLayout {
         times.addView(Ui.spacer(c));
         times.addView(mDur);
         progressRow.addView(times, Ui.margins(new LayoutParams(-1, -2), 0, dp(8), 0, 0));
-        info.addView(progressRow, Ui.margins(new LayoutParams(-1, -2), 0, dp(16), 0, 0));
+        info.addView(progressRow, Ui.margins(new LayoutParams(-1, -2), 0, dp(chartMedia ? 10 : 16), 0, 0));
 
         // comandi grandi + banda FM/DAB subito accanto. 1.0.3: la banda torna qui (nella 1.0.2 era sotto la riga delle
         // sorgenti), più grande di prima: alta come i pulsanti avanti/indietro, scritte più grandi
@@ -2294,7 +2389,7 @@ public final class HomeView extends LinearLayout {
             bandChips[i] = b;
         }
         bandBox.addView(bandRow, Ui.lp(-2, tp(BAND_H)));
-        info.addView(ctr, Ui.margins(new LayoutParams(-1, -2), 0, dp(20), 0, 0));
+        info.addView(ctr, Ui.margins(new LayoutParams(-1, -2), 0, dp(chartMedia ? 10 : 20), 0, 0));
         // 1.0.6: titolo più grande, ma i comandi non si tagliano mai: se la riga dei comandi non ci sta, prima il titolo
         // passa a una riga sola, poi rimpicciolisce a passi di 2 sp
         final int playPx = tp(playSz);
@@ -2333,6 +2428,10 @@ public final class HomeView extends LinearLayout {
         FrameLayout bottom = new FrameLayout(c);
         bottom.addView(hs, new FrameLayout.LayoutParams(-1, -1));
         favBottom = bottom;
+        // 2.0.3 (punto 5B): grafico dei consumi nel pannello Media, sotto le informazioni della musica, senza toglierle
+        if (chartMedia) {
+            left.addView(new ConsumptionChart(c, t, false), Ui.margins(new LayoutParams(-1, tp(104)), dp(8), dp(4), 0, 0));
+        }
         left.addView(bottom, Ui.margins(new LayoutParams(-1, tp(FAV_H)), 0, dp(10), 0, 0));
 
         // elenco delle stazioni trovate dalla radio (banda attuale)
@@ -2706,6 +2805,69 @@ public final class HomeView extends LinearLayout {
         }
     }
 
+    /** 2.0.3 (punto 6): elenco dei brani della chiavetta, brano in onda evidenziato, tocco = suona quel brano. */
+    private void showTracks(MediaClient.State m) {
+        stationTitle.setText(L.s(R.string.usb_tracks_title).toUpperCase(L.locale()));
+        stationCount.setText(String.valueOf(m.usbTracks.size()));
+        stationScroll.setVisibility(VISIBLE);
+        stationEmpty.setVisibility(GONE);
+        StringBuilder sig = new StringBuilder("usb#").append(m.usbIndex).append('#').append(m.usbTracks.size());
+        if (!m.usbTracks.isEmpty()) sig.append('#').append(m.usbTracks.get(0).path).append('#').append(m.usbTracks.get(m.usbTracks.size() - 1).path);
+        if (sig.toString().equals(stationSignature)) return;
+        long now = SystemClock.uptimeMillis();
+        if (stationTouching && now - stationTouchAt < 1000) {
+            pendingStations = m;
+            removeCallbacks(stationRetry);
+            postDelayed(stationRetry, 1000 - (now - stationTouchAt));
+            return;
+        }
+        pendingStations = null;
+        boolean first = stationBand != -2;
+        stationBand = -2;   // l'elenco mostrato è quello dei brani
+        int keepScroll = stationScroll.getScrollY();
+        stationSignature = sig.toString();
+        stationList.removeAllViews();
+        Context c = getContext();
+        int currentPos = -1;
+        for (int i = 0; i < m.usbTracks.size(); i++) {
+            MediaClient.Track tr = m.usbTracks.get(i);
+            boolean cur = tr.index == m.usbIndex;
+            if (cur) currentPos = i;
+            stationList.addView(trackRow(c, tr, cur), Ui.margins(new LayoutParams(-1, tp(STATION_ROW)), 0, 0, 0, dp(2)));
+        }
+        if (!first) stationScroll.post(() -> stationScroll.scrollTo(0, keepScroll));
+        if (currentPos >= 0) {
+            final int idx = currentPos;
+            stationScroll.post(() -> {
+                View v = stationList.getChildAt(idx);
+                if (v == null) return;
+                int y = v.getTop() - (stationScroll.getHeight() - v.getHeight()) / 2;
+                if (first) stationScroll.scrollTo(0, Math.max(0, y));
+                else if (v.getTop() < stationScroll.getScrollY() || v.getBottom() > stationScroll.getScrollY() + stationScroll.getHeight())
+                    stationScroll.smoothScrollTo(0, Math.max(0, y));
+            });
+        }
+    }
+
+    private View trackRow(Context c, MediaClient.Track tr, boolean current) {
+        LinearLayout row = Ui.row(c);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(10), 0, dp(12), 0);
+        row.setBackground(current ? Ui.round(t.chip, dp(14)) : Ui.pressable(c, 0, 14, t));
+        row.setClickable(true);
+        row.setContentDescription(tr.label());
+        row.setOnClickListener(v -> media.playUsbIndex(tr));
+        TextView num = Ui.text(c, String.valueOf(tr.index + 1), ts(15), t.sub, Ui.MEDIUM);
+        num.setGravity(Gravity.CENTER);
+        row.addView(num, new LayoutParams(tp(48), tp(48)));
+        LinearLayout tx = Ui.column(c);
+        tx.addView(Ui.oneLine(Ui.text(c, tr.label(), ts(20), t.text, current ? Ui.MEDIUM : Ui.REGULAR)));
+        if (!tr.artist.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, tr.artist, ts(15.5f), t.sub, Ui.REGULAR)));
+        row.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), dp(12), 0, 0, 0));
+        if (current) row.addView(Ui.icon(c, R.drawable.ic_wave, t.text, 20), new LayoutParams(tp(22), tp(22)));
+        return row;
+    }
+
     /** 1.3.7: stazione in onda: FM/AM dalla frequenza, DAB dal servizio. */
     static String onAirId(MediaClient.State m) {
         return m.radioBand != MediaClient.BAND_DAB && m.radioKhz > 0 ? "khz:" + m.radioKhz : m.stationKey;
@@ -2722,7 +2884,10 @@ public final class HomeView extends LinearLayout {
     private final Runnable stationRetry = () -> {
         MediaClient.State p = pendingStations;
         stationTouching = false;
-        if (p != null) showStations(p);
+        if (p != null) {
+            if (p.source == MediaClient.SRC_USB) showTracks(p);   // 2.0.3 (punto 6)
+            else showStations(p);
+        }
     };
 
     private void showFavorites(MediaClient.State m) {
@@ -2975,6 +3140,7 @@ public final class HomeView extends LinearLayout {
     @Override
     protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
+        updateRadioShown();   // 2.0.3 (correzione 2b)
         if (visibility == VISIBLE && media != null) post(() -> {
             updateAaWindow(media.last());
             updateAaSource(media.last());
@@ -3124,7 +3290,7 @@ public final class HomeView extends LinearLayout {
         showSources(m);
         if (!m.title.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno
-            mTitle.setMaxLines(2);
+            mTitle.setMaxLines(prefs.consumptionChart() == Prefs.CHART_MEDIA ? 1 : 2);   // 2.0.3: una riga con il grafico
             mTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 48 * Math.min(Ui.K, 1.15f));
             mTitle.setText(m.title);
         }
@@ -3171,8 +3337,12 @@ public final class HomeView extends LinearLayout {
         }
         // con poco spazio in verticale (comandi grandi o barra grande) la riga "FM · 101,5 MHz" lascia posto alla banda
         mMeta.setVisibility(!radio || big || Ui.K > 1.05f ? GONE : VISIBLE);
-        stationPanel.setVisibility(radio ? VISIBLE : GONE);
+        // 2.0.3 (punto 6): con la USB, dove in radio c'è l'elenco delle stazioni compare l'elenco dei brani della chiavetta
+        // (se il servizio dell'auto lo dà; altrimenti il pannello resta come prima)
+        boolean usbList = m.source == MediaClient.SRC_USB && !m.usbTracks.isEmpty();
+        stationPanel.setVisibility(radio || usbList ? VISIBLE : GONE);
         if (radio) showStations(m);
+        else if (usbList) showTracks(m);
         favScroll.setVisibility(radio && !m.favorites.isEmpty() ? VISIBLE : GONE);
         boolean hasProgress = !radio && m.durationMs > 0;
         progressRow.setVisibility(hasProgress ? VISIBLE : GONE);
@@ -3307,7 +3477,7 @@ public final class HomeView extends LinearLayout {
         simLog.setLength(0);
         chargeAnim.startSimulation();
         if (simLabel != null) {
-            simLabel.setText(L.s(R.string.anim_sim_label));
+            simLabel.setText(L.s(R.string.anim_prova_label));
             simLabel.setVisibility(VISIBLE);
             simLabel.bringToFront();
         }
@@ -3438,7 +3608,7 @@ public final class HomeView extends LinearLayout {
                 flowing, why);
         if (simStart >= 0) {
             simWhy = why;
-            if (simLabel != null) simLabel.setText(why.isEmpty() ? L.s(R.string.anim_sim_label) : L.s(R.string.anim_sim_label) + " · " + why);
+            if (simLabel != null) simLabel.setText(why.isEmpty() ? L.s(R.string.anim_prova_label) : L.s(R.string.anim_prova_label) + " · " + why);
             if (step == 3) {
                 com.mg4.launcher.svc.Diag.put("ricarica.simulazione", simLog + " | finita");
                 endSimulation();
@@ -3666,9 +3836,9 @@ public final class HomeView extends LinearLayout {
         autoBtn = climaBtn(c, R.drawable.clima_auto, bs(44, 64), L.s(R.string.auto_desc), v -> vehicle.toggleAuto());
         recircBtn = climaBtn(c, R.drawable.clima_ricircolo_interno, bs(32, BIG_ICON), L.s(R.string.recirc_desc), v -> vehicle.toggleRecirc());
         recircBtn.setVisibility(GONE);   // compare quando l'auto dice di supportarlo
-        seatLeftBtn = heatButton(c, R.drawable.clima_sedile_riscaldato, false, L.s(R.string.seat_left), v -> vehicle.pressSeatLeft());
-        wheelBtn = climaBtn(c, R.drawable.clima_volante_riscaldato, bs(32, BIG_ICON), L.s(R.string.wheel_heat), v -> vehicle.toggleWheelHeat());
-        seatRightBtn = heatButton(c, R.drawable.clima_sedile_riscaldato, true, L.s(R.string.seat_right), v -> vehicle.pressSeatRight());
+        seatLeftBtn = heatButton(c, R.drawable.clima_sedile_riscaldato, false, L.s(R.string.seat_left), v -> heatTap("sedile sinistro", vehicle::pressSeatLeft));
+        wheelBtn = climaBtn(c, R.drawable.clima_volante_riscaldato, bs(32, BIG_ICON), L.s(R.string.wheel_heat), v -> heatTap("volante", vehicle::toggleWheelHeat));
+        seatRightBtn = heatButton(c, R.drawable.clima_sedile_riscaldato, true, L.s(R.string.seat_right), v -> heatTap("sedile destro", vehicle::pressSeatRight));
         grouped = prefs.groupedButtons();
         if (grouped) {
             // un pulsante per gruppo: il tocco apre il riquadro sopra la barra, la pressione lunga fa il comando principale
@@ -3698,7 +3868,11 @@ public final class HomeView extends LinearLayout {
         // pulsanti: la musica resta nel pannello Media.
         // con i gruppi c'è spazio anche con la barra grande
         boolean showMini = grouped ? Ui.K < 1.5f : !big && Ui.K < 1.25f;
-        if (showMini) bar.addView(Ui.divider(c, t.track, big ? 72 : 48));
+        View miniDiv = null;
+        if (showMini) {
+            miniDiv = Ui.divider(c, t.track, big ? 72 : 48);
+            bar.addView(miniDiv);
+        }
         LinearLayout mini = Ui.row(c);
         mini.setGravity(Gravity.CENTER_VERTICAL);
         mini.setPadding(dp(6), 0, dp(4), 0);
@@ -3738,6 +3912,21 @@ public final class HomeView extends LinearLayout {
         } else if (showMini) {
             bar.addView(mini, Ui.lpWeight(0, -1, 1));
             miniInBar = true;   // 2.0.2 (aggiunta): serve a «Un solo player»
+            // 2.0.3 (punto 7 e correzione 2c): senza mini player i tasti del clima già presenti si distribuiscono su
+            // tutta la larghezza: spazi elastici tra i gruppi (nascosti finché il mini player c'è), nessun comando nuovo
+            miniView = mini;
+            miniDivider = miniDiv;
+            barSpread.clear();
+            int end = bar.indexOfChild(miniDiv != null ? miniDiv : mini);
+            for (int k = end; k >= 1; k--) {
+                View next = bar.getChildAt(k);
+                if (next.getClass() == View.class) continue;   // il piccolo margine fisso prima della musica
+                View gap = new View(c);
+                gap.setVisibility(GONE);
+                gap.setTag(next);   // lo spazio si apre solo davanti a un gruppo visibile
+                bar.addView(gap, k, Ui.lpWeight(0, 1, 1));
+                barSpread.add(gap);
+            }
         }
         else bar.addView(Ui.spacer(c));
 
@@ -4219,6 +4408,7 @@ public final class HomeView extends LinearLayout {
         icons.getChildAt(1).setVisibility(s.wheelHeat >= 0 ? VISIBLE : GONE);
         boolean any = s.seatLeft >= 0 || s.seatRight >= 0 || s.wheelHeat >= 0;
         comfortGroup.setVisibility(any ? VISIBLE : GONE);
+        updateBarMusic();   // 2.0.3: gli spazi della barra seguono i gruppi visibili
     }
 
     /** Icona del ricircolo come l'app clima originale: interno, aria esterna o automatico. */
@@ -4291,6 +4481,7 @@ public final class HomeView extends LinearLayout {
                 || gd(Prefs.GD_PROFILES) && profilesExist()
                 || gd(Prefs.GD_BEAM) && s.autoBeam >= 0 || gd(Prefs.GD_SIGNS) && s.signs >= 0;
         guidaGroup.setVisibility(prefs.showAssist() && any ? VISIBLE : GONE);
+        updateBarMusic();   // 2.0.3: gli spazi della barra seguono i gruppi visibili
         int aids = (s.lka == 1 ? 1 : 0) + (s.opd == 1 ? 1 : 0) + (s.accTja == 1 || s.accTja == 2 ? 1 : 0);
         for (int i = 0; i < 3; i++) guidaDots.getChildAt(i).setVisibility(i < aids ? VISIBLE : GONE);
         // 1.2.2: puntino rosso se il riscaldamento della batteria è acceso e sta nel gruppo Guida
@@ -4902,11 +5093,12 @@ public final class HomeView extends LinearLayout {
                 // è sul sedile destro: cambiano le etichette, non i comandi (ogni casella comanda il sedile che ha davanti).
                 // Stesso comando dei pulsanti singoli: 3 → 2 → 1 → spento (prima l'"off" del riquadro non restava).
                 // 1.0.0 (punto 10): icone ufficiali MG4 Clima 1.4.0; il sedile destro va specchiato (fisicamente a destra)
+                // 2.0.3 (punto 8): un tocco su un altro di questi tasti entro 400 ms dal precedente si ignora
                 if (s.seatLeft >= 0) addTile(c, "seatL", null, R.drawable.clima_sedile_riscaldato,
-                        L.s(rhd ? R.string.tile_seat_passenger : R.string.tile_seat_driver), v -> vehicle.pressSeatLeft());
-                if (s.wheelHeat >= 0) addTile(c, "wheel", null, R.drawable.clima_volante_riscaldato, L.s(R.string.tile_wheel), v -> vehicle.toggleWheelHeat());
+                        L.s(rhd ? R.string.tile_seat_passenger : R.string.tile_seat_driver), v -> heatTap("sedile sinistro", vehicle::pressSeatLeft));
+                if (s.wheelHeat >= 0) addTile(c, "wheel", null, R.drawable.clima_volante_riscaldato, L.s(R.string.tile_wheel), v -> heatTap("volante", vehicle::toggleWheelHeat));
                 if (s.seatRight >= 0) addTile(c, "seatR", null, R.drawable.clima_sedile_riscaldato,
-                        L.s(rhd ? R.string.tile_seat_driver : R.string.tile_seat_passenger), v -> vehicle.pressSeatRight());
+                        L.s(rhd ? R.string.tile_seat_driver : R.string.tile_seat_passenger), v -> heatTap("sedile destro", vehicle::pressSeatRight));
             }
         }
 
