@@ -49,6 +49,7 @@ public final class HomeLock {
 
     /** Disinstallazione in corso? Con il segno attivo la home MG resta accesa e la nostra non si riconferma. */
     public static boolean uninstalling(Context c) {
+        if (!StartGuard.unlocked(c)) return false;   // 2.0.3: il segno sta nella memoria CE, leggibile solo dopo lo sblocco
         SharedPreferences s = sp(c);
         long at = s.getLong(K_UNINSTALL, 0);
         if (at <= 0) return false;
@@ -62,11 +63,13 @@ public final class HomeLock {
     /** Segno "disinstallazione in corso", scritto subito su disco (commit) prima di toccare la home. */
     public static void beginUninstall(Context c) {
         sp(c).edit().putLong(K_UNINSTALL, System.currentTimeMillis()).commit();
+        ThemeKey.clear(c, "disinstallazione del launcher");   // 2.0.3 (Regola tema dal launcher)
     }
 
     /** Toglie il segno (disinstallazione annullata o non riuscita). */
     public static void endUninstall(Context c) {
         sp(c).edit().remove(K_UNINSTALL).commit();
+        ThemeKey.sync(c, "disinstallazione annullata");
     }
 
     /** Schermata principale MG disattivata in questo momento? */

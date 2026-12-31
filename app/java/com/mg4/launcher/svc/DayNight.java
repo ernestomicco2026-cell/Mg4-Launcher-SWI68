@@ -354,6 +354,7 @@ public final class DayNight {
             String mode = sp.getString("theme", "auto");
             Boolean day = "giorno".equals(mode) ? Boolean.TRUE : "notte".equals(mode) ? Boolean.FALSE : applied;
             if (day == null) return;
+            ThemeKey.decided(ctx, day, why);   // 2.0.3 (Regola tema dal launcher): «mg4_tema» per le altre app MG4
             String at = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
             try {
                 android.app.UiModeManager um = (android.app.UiModeManager) ctx.getSystemService(Context.UI_MODE_SERVICE);
@@ -411,6 +412,7 @@ public final class DayNight {
                     brain.carSays(carDay, lastSunElevation, VehicleClient.lights());
                     applied = carDay;
                     sp.edit().putBoolean(K_LAST_DAY, carDay).apply();
+                    ThemeKey.decided(ctx, carDay, "cambio fatto dall'auto, seguito");
                     lastChange = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US).format(new Date()) + " (cambio fatto dall'auto, seguito)";
                 }
                 sysTxt = "il sistema è passato a " + nightName(now) + " senza il launcher (probabilmente l'auto) alle " + clock()

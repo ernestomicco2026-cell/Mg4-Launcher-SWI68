@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Icônes des manœuvres du navigateur (merci à sommistica) et navigateur en fenêtre dans le panneau carte (expérimental)</string>
     <string name="news_v105_4" formatted="false">Réglages : la page reste en place même après une pause · le pack d\'animation se met à jour tout seul</string>
     <string name="anim_sim" formatted="false">Simuler la recharge</string>
-    <string name="anim_sim_sub" formatted="false">Simule seulement le câble (branché 25 s, recharge terminée 10 s, débranché) : READY, rapport et vitesse sont réels</string>
-    <string name="anim_sim_label" formatted="false">Simulation</string>
-    <string name="anim_sim_no_car" formatted="false">Pour simuler la recharge, affichez l\'encadré voiture (Réglages → Accueil)</string>
+    <string name="anim_prova_sub" formatted="false">Simule seulement le câble (branché 25 s, recharge terminée 10 s, débranché) : READY, rapport et vitesse sont réels</string>
+    <string name="anim_prova_label" formatted="false">Simulation</string>
+    <string name="anim_prova_no_car" formatted="false">Pour simuler la recharge, affichez l\'encadré voiture (Réglages → Accueil)</string>
     <string name="set_swipe_back" formatted="false">Glisser vers le haut pour revenir</string>
     <string name="set_swipe_back_sub" formatted="false">Dans les autres applis, glissez vers le haut depuis le bas de l\'écran pour revenir au launcher</string>
     <string name="chk_batt_heat" formatted="false">Chauffage de la batterie</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Mode atelier pour toutes les apps actif jusqu\'au %1$s : géré depuis MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">À la connexion d’Android Auto, afficher la carte dans le panneau de droite</string>
     <string name="aa_connect_map" formatted="false">Carte</string>
+    <string name="ofc_title" formatted="false">Mode atelier (toutes les applis MG4)</string>
+    <string name="ofc_sub" formatted="false">Rend les applis MG d\'origine et arrête mises à jour et alertes de toutes les applis MG4.</string>
+    <string name="ofc_until">Actif jusqu\'au %1$s à %2$s</string>
+    <string name="ofc_d1" formatted="false">1 jour</string>
+    <string name="ofc_d3" formatted="false">3 jours</string>
+    <string name="ofc_d7" formatted="false">7 jours</string>
+    <string name="ofc_go" formatted="false">Activer</string>
+    <string name="ofc_end" formatted="false">Terminer</string>
+    <string name="ofc_q_title" formatted="false">Activer le mode atelier pour toutes les applis MG4 ?</string>
+    <string name="ofc_q_text">Jusqu\'au %1$s à %2$s : les applis MG d\'origine reviennent (l\'écran d\'accueil aussi), mises à jour et alertes de toutes les applis MG4 s\'arrêtent. À la fin tout revient seul.</string>
+    <string name="ofc_end_title" formatted="false">Terminer le mode atelier pour toutes les applis MG4 ?</string>
+    <string name="ofc_end_text">Il est actif jusqu\'au %1$s à %2$s. Les applis MG4 reviennent tout de suite, comme avant.</string>
+    <string name="ofc_store" formatted="false">Ouvrir MG4 Store</string>
+    <string name="chart_title" formatted="false">Graphique de consommation</string>
+    <string name="chart_sub" formatted="false">Consommation en kWh/100 km depuis le démarrage, de −10 à 30. Graphique activé, le launcher lit la puissance en continu</string>
+    <string name="chart_in_car" formatted="false">Dans le cadre de la voiture</string>
+    <string name="chart_in_media" formatted="false">Dans le panneau multimédia</string>
+    <string name="chart_caption">depuis le démarrage · moyenne %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Titres de la clé USB</string>
+    <string name="bar_music" formatted="false">Musique dans la barre du bas</string>
+    <string name="bar_music_sub" formatted="false">Avec « Seulement si pas déjà sur l\'accueil » la barre ne répète pas la musique quand le panneau Multimédia l\'affiche déjà</string>
+    <string name="bar_music_always" formatted="false">Toujours</string>
+    <string name="bar_music_outside" formatted="false">Seulement si pas déjà sur l\'accueil</string>
+    <string name="news_v203_1" formatted="false">Graphique de consommation : onglet Consommation, dans le cadre de la voiture ou dans le panneau Multimédia, au choix (Réglages › Accueil). Idée de rocchellid.</string>
+    <string name="news_v203_2" formatted="false">Clé USB : la liste des titres est dans le panneau de droite, touchez un titre pour l\'écouter.</string>
+    <string name="news_v203_3" formatted="false">Avec MG4 Radio installée, l\'accueil et l\'appli affichent la même station, les mêmes favoris et logos.</string>
+    <string name="news_v203_4" formatted="false">Mode atelier et thème clair/sombre communs à toutes les applis MG4 ; logos des radios plus précis.</string>
+    <string name="chart_in_tab" formatted="false">Onglet « Consommation »</string>
+    <string name="tab_consumption" formatted="false">Consommation</string>
+    <string name="chart_now" formatted="false">Maintenant</string>
+    <string name="chart_avg" formatted="false">Moyenne depuis le démarrage</string>
 </resources>

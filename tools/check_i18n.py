@@ -16,9 +16,9 @@ SAME_OK = re.compile(r"^(CarPlay|Android Auto|One Pedal Drive|MG4 Launcher|MG4 S
 SAME_WORD = {
     'it': {'fest_halloween', 'sec_home', 'app_account', 'group_comfort', 'drv_custom', 'drv_comfort', 'prf_part_comfort', 'tpt_hotspot'},
     'es': {'fest_halloween', 'apps_title', 'app_manual', 'upd_error_code', 'cam_original'},
-    'de': {'fest_halloween', 'cl_page_nav', 'prf_name', 'sec_system', 'set_updates', 'apps_title', 'app_navigator', 'btn_logo_code', 'cam360_original', 'cam_original', 'anim_sim_label', 'set_tests_card', 'tpt_hotspot'},
+    'de': {'fest_halloween', 'cl_page_nav', 'prf_name', 'sec_system', 'set_updates', 'apps_title', 'app_navigator', 'btn_logo_code', 'cam360_original', 'cam_original', 'anim_prova_label', 'set_tests_card', 'tpt_hotspot'},
     'pt': {'fest_halloween', 'apps_title', 'app_manual', 'tpt_hotspot', 'cam_original'},
-    'fr': {'fest_halloween', 'cl_page_nav', 'cl_kind', 'prf_part_assist', 'app_navigator', 'logos_pack_state', 'tile_acc', 'btn_logo_code', 'anim_sim_label', 'set_tests_card'},
+    'fr': {'fest_halloween', 'cl_page_nav', 'cl_kind', 'prf_part_assist', 'app_navigator', 'logos_pack_state', 'tile_acc', 'btn_logo_code', 'anim_prova_label', 'set_tests_card'},
     'tr': {'app_usb_video'},
     'pl': {'fest_halloween', 'sec_system', 'tpt_hotspot'},
 }

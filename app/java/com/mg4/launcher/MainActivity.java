@@ -89,6 +89,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.ClusterStudy.atStart(this), 20_000);
         // 2.0.2: lo studio AdasStudy della 2.0.1 è diventato i tasti veri (punto 6); al suo posto gli studi 8 e 9
         com.mg4.launcher.svc.Studi202.start(this);   // solo letture: quadro, tasti ★, SOS
+        com.mg4.launcher.svc.Studi203.start(this);   // 2.0.3: solo letture: dati 4G, dati per l'avviso a fine viaggio
         com.mg4.launcher.svc.ProjectionStudy.start(this);   // 2.0.1 (punto 6): schermi presenti, solo quando cambiano
         com.mg4.launcher.svc.Verifiche.atStart(this);   // 2.0.1: verifica.energia, verifica.guida, verifica.licenza
         com.mg4.launcher.svc.Weather.start(this);    // 1.3.0 (punto 4): meteo accanto alla temperatura
@@ -191,8 +192,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         });
         // avvio all'accensione: servizio di accessibilità, scadenza officina, riconferma della home predefinita
         com.mg4.launcher.svc.StartGuard.markProcess();
-        com.mg4.launcher.svc.HomeMode.checkExpiry(getApplicationContext());
-        com.mg4.launcher.svc.HomeMode.watchCommon(getApplicationContext());   // 2.0.2 (aggiunta G): officina comune con lo Store
+        // 2.0.2 (aggiunta G): officina comune con lo Store. 2.0.3: watchCommon fa anche il primo controllo (una volta sola)
+        com.mg4.launcher.svc.HomeMode.watchCommon(getApplicationContext());
         com.mg4.launcher.svc.HomeMode.diag(getApplicationContext());
         new Thread(() -> {
             com.mg4.launcher.svc.BootAccessibility.ensureEnabled(getApplicationContext());
@@ -270,28 +271,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
     };
 
-    // ---- modalità officina: aperto il launcher durante l'officina, si chiede se disattivarla ----------
-
-    private boolean officinaAsked;
-
+    // ---- modalità officina ---------------------------------------------------------------------------------
+    // 2.0.3 (Regola officina comune): l'officina è una sola, comune a tutte le app MG4; non c'è più la domanda
+    // all'apertura del launcher (riguardava l'officina propria). Si accende e si termina da Impostazioni → Sistema.
     private void askOfficina() {
-        android.content.Context app = getApplicationContext();
-        // 2.0.2 (aggiunta G): solo per l'officina del launcher; quella comune si gestisce da MG4 Store
-        if (!com.mg4.launcher.svc.HomeMode.ownOfficina(app)) {
-            officinaAsked = false;
-            return;
-        }
-        if (officinaAsked) return;
-        officinaAsked = true;
-        root.post(() -> com.mg4.launcher.ui.Confirm.show(root, theme, L.s(R.string.officina_active_title),
-                L.f(R.string.officina_active_msg, com.mg4.launcher.svc.HomeMode.officinaDate(app)),
-                L.s(R.string.btn_keep), L.s(R.string.btn_deactivate), () -> {
-                    com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                    if (settings != null) {
-                        closeSettings();
-                        openSettings();
-                    }
-                }));
     }
 
     // ---- 1.0.2 (punto 10): aggiornamenti e avvisi da remoto ------------------------------------------
@@ -542,6 +525,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "2.0.3":
+                return new int[]{R.string.news_v203_1, R.string.news_v203_2, R.string.news_v203_3, R.string.news_v203_4};
             case "2.0.2":
                 return new int[]{R.string.news_v202_1, R.string.news_v202_2, R.string.news_v202_3, R.string.news_v202_4};
             case "2.0.1":
@@ -1237,7 +1222,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     public void simulateCharge() {
         if (settings != null) closeSettings();
         if (home == null || !home.simulateCharge()) {
-            android.widget.Toast.makeText(this, L.s(R.string.anim_sim_no_car), android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, L.s(R.string.anim_prova_no_car), android.widget.Toast.LENGTH_LONG).show();
             Diag.put("ricarica.simulazione", "non avviata: riquadro auto nascosto");
         }
     }

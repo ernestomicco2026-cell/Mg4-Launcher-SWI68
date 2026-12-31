@@ -20,6 +20,23 @@ import java.util.Map;
 public final class LogoMatch {
     public static final int MIN_PREFIX = 4;
 
+    /**
+     * 2.0.3 (punto 2, issue SWI68 #81): parole generiche che non fanno mai da logo per inizio parola («RADIO UNERHÖRT» e
+     * «Radio TEDDY» prendevano il logo «radio»). Nomi normalizzati (minuscole, solo lettere e cifre).
+     */
+    public static final java.util.Set<String> GENERIC = new java.util.HashSet<>(java.util.Arrays.asList(
+            "radio", "radios", "fm", "am", "dab", "dabplus", "das", "die", "der", "dem", "den", "the", "la", "il", "lo",
+            "le", "el", "los", "las", "les", "de", "rete", "network", "hits", "hit", "music", "musica", "musik",
+            "musique", "news", "info", "live", "web", "online", "stereo", "station"));
+
+    /** 2.0.3 (punto 2): nome trasmesso pulito prima dell'abbinamento: spazi uniti, niente «#» davanti («#RTL 102.5»). */
+    public static String cleanName(String s) {
+        if (s == null) return "";
+        String t = s.replaceAll("\\s+", " ").trim();
+        while (t.startsWith("#")) t = t.substring(1).trim();
+        return t;
+    }
+
     private LogoMatch() {}
 
     /** Regole 1 e 2 in un pacchetto. */
@@ -44,6 +61,7 @@ public final class LogoMatch {
         if (norm == null || norm.isEmpty()) return out;
         for (String k : files.keySet()) {
             if (k.length() < MIN_PREFIX || k.length() >= norm.length() || !norm.startsWith(k)) continue;
+            if (GENERIC.contains(k)) continue;   // 2.0.3: una parola generica non è mai un logo per inizio parola
             if (!boundaryAfter(name, k.length())) continue;
             out.add(k);
         }

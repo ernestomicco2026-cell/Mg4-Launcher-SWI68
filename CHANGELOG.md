@@ -4,6 +4,35 @@
 
 ## Italiano
 
+#### 2.0.2
+Novità
+- Menu Guida: nuovi tasti «Abbaglianti automatici» e «Riconoscimento cartelli» (cartello del 50), dopo LKA, ACC e riscaldamento della batteria. Mostrano lo stato letto dall'auto e funzionano anche in marcia, come nell'app originale. Si possono mettere anche nei profili di guida
+- Radio FM: tieni premuto ‹ o › per mezzo secondo per cercare la prossima stazione, come nella radio di serie; il tocco breve resta il salto tra le stazioni salvate
+- Auto disegnata: con l'opzione delle luci accesa, si accende la luce del freno quando recuperi energia
+- Frecce della temperatura sempre colorate (arancione per alzare, blu per abbassare): tolto l'interruttore
+- Festa del Paese: il Paese è quello scelto per i loghi delle radio (o quello automatico). Su un'auto in italiano con regione Svizzera ora è l'Italia
+- Menu Clima: «Direzione aria» ha anche «Solo parabrezza» (cambia solo la direzione: ventola e temperatura restano come sono)
+- Icone nuove del ricircolo e dell'aria esterna, disegnate da rocchellid
+- Media e navigazione: nuova voce «Al collegamento del telefono: Mappa» (spenta di serie, solo con MG4 Link). Quando si collega Android Auto, il pannello di destra passa alla mappa, una volta per collegamento. Idea e prova in auto di rocchellid
+- Modalità officina per tutte le app: se la attivi da MG4 Store, il launcher la segue (home MG attiva, aggiornamenti e avvisi sospesi) ed esce da solo alla fine
+- Media e navigazione: nuova voce «Un solo player quando il grande è occupato» (spenta di serie). Con una mappa di CarPlay, Android Auto o MG4 Link nel pannello grande, la musica resta solo nella barra in basso e la mappa usa tutta l'altezza. Se in basso al posto del player ci sono preferiti, app o comandi grandi, la striscia sotto la mappa resta
+
+Correzioni
+- Auto disegnata: l'opzione delle luci era al contrario (con l'opzione spenta i fari si vedevano lo stesso). La temperatura delle gomme ora si vede anche con l'opzione delle luci spenta
+- Loghi delle radio: tolti gli abbinamenti sbagliati in 25 Paesi (per esempio Portogallo, Germania, Svezia, Grecia, Russia, Australia) e aggiunti quelli giusti per Radio Observador, Comercial, Nove3cinco, TSF, Renascença, RUM e Mega Hits. Le stazioni che trasmettono solo la frequenza restano senza logo
+- Tasti del menu Guida accesi: la scritta piccola dello stato si legge meglio
+- All'accensione la barra del consumo («Consumo» o «Entrambe») compare subito, vuota finché non arriva il primo valore: prima compariva solo spegnendo e riaccendendo l'opzione
+- Retrocamera all'accensione: una R letta per un attimo all'avvio conta solo se confermata; il tasto Home riporta sempre il launcher, tranne con la R inserita e una telecamera a schermo
+- Temperature delle gomme: in marcia resta l'ultimo valore valido (fino a 10 minuti) invece di sparire
+- Loghi delle radio: niente più logo di un'altra stazione (il logo preso online vale solo con lo stesso nome; l'inizio del nome vale solo con un candidato unico); «Aggiorna» dei loghi svuota anche la cache
+- «Riprendi l'audio all'accensione»: se la sorgente era in pausa allo spegnimento, resta in pausa
+- App nel riquadro mappe (ABRP, Waze, Google Maps): se l'immagine resta ferma in marcia, il launcher la rianima senza riaprirla
+- Home di riserva della prima configurazione di Android rimasta attiva: il launcher torna home predefinita
+- Riscaldamento del sedile del guidatore: dopo un tocco su «Riconoscimento cartelli» poteva mostrare o mandare un livello sbagliato (i due comandi si confondevano). Ora sono separati
+
+Studi (nessun cambiamento visibile)
+- Quadro strumenti (secondo schermo 800×480) e tasti ★ del volante/SOS: solo letture nel log
+
 #### 2.0.1
 Novità
 - Icone col tema: le app MG4 mostrano l'icona chiara con il tema chiaro e quella scura con il tema scuro (barra e elenco app). Le icone di Android Auto, CarPlay e delle altre app restano originali
@@ -767,6 +796,35 @@ Novità
 </details>
 
 ## English
+
+#### 2.0.2
+New
+- Drive menu: new "Auto high beam" and "Traffic sign recognition" buttons (speed sign 50), after LKA, ACC and battery heating. They show the state read from the car and also work while driving, as in the original app. They can also be added to drive profiles
+- FM radio: hold ‹ or › for half a second to seek the next station, as in the stock radio; a short tap still jumps between saved stations
+- Car figure: with the lights option on, the brake light comes on while regenerating
+- Temperature arrows always coloured (orange to raise, blue to lower): the switch is gone
+- National holiday: the country is the one chosen for radio logos (or the automatic one). On a car in Italian with the region set to Switzerland it is now Italy
+- Climate menu: "Airflow direction" now also has "Windscreen only" (it changes only the direction: fan and temperature stay as they are)
+- New recirculation and outside-air icons, drawn by rocchellid
+- Media and navigation: new "When the phone connects: Map" entry (off by default, only with MG4 Link). When Android Auto connects, the right panel switches to the map, once per connection. Idea and in-car test by rocchellid
+- Workshop mode for all apps: if you turn it on from MG4 Store, the launcher follows it (MG home active, updates and notices paused) and leaves it by itself at the end
+- Media and navigation: new "One player only when the big panel is busy" option (off by default). With a CarPlay, Android Auto or MG4 Link map in the big panel, the music stays only in the bottom bar and the map uses the full height. If favourites, apps or large controls take the player's place in the bottom bar, the strip under the map stays
+
+Fixes
+- Car figure: the lights option worked the wrong way round (headlights showed even with the option off). Tyre temperature now shows even with the lights option off
+- Radio logos: wrong matches removed in 25 countries (for example Portugal, Germany, Sweden, Greece, Russia, Australia) and correct ones added for Radio Observador, Comercial, Nove3cinco, TSF, Renascença, RUM and Mega Hits. Stations that broadcast only the frequency stay without a logo
+- Drive menu buttons that are on: the small state text is easier to read
+- At start-up the consumption bar ("Consumption" or "Both") appears straight away, empty until the first value arrives: before, it appeared only after switching the option off and on
+- Rear camera at start-up: a reverse gear read for a moment at boot counts only if confirmed; the Home button always brings the launcher back, except with reverse engaged and a camera on screen
+- Tyre temperatures: while driving the last valid value stays (up to 10 minutes) instead of disappearing
+- Radio logos: no more logo of another station (an online logo counts only with the same name; the start of the name counts only with a single candidate); "Update" for logos also clears the cache
+- "Resume audio at power-on": if the source was paused at switch-off, it stays paused
+- App in the map panel (ABRP, Waze, Google Maps): if the picture freezes while driving, the launcher wakes it up without reopening it
+- Android set-up fallback home left active: the launcher becomes the default home again
+- Driver seat heating: after a tap on "Traffic sign recognition" it could show or send a wrong level (the two commands got mixed up). They are now kept apart
+
+Studies (no visible change)
+- Instrument cluster (second 800×480 screen) and steering-wheel ★ keys/SOS: read-only log lines
 
 #### 2.0.1
 New

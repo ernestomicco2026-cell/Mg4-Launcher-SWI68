@@ -46,10 +46,12 @@ public final class WheelKeys {
                     }
                     Listener l = probe;
                     if (l != null) l.onKey(code, down, lp);
+                    if (down) route(ctx.getApplicationContext(), code, lp);
                 }
             }, new IntentFilter(ACTION));
             registered = true;
             Diag.put("media.tastiVolante", "in ascolto (" + ACTION + ") · nessun tasto visto finora");
+            Diag.put("verifica.levetta", "· nessun tasto della levetta visto da questo avvio (sulla SWI68 i tasti li esegue l'auto)");
             Diag.put("tasti.volante", "filtro attivo: Home, Indietro, Menu, accensione, app recenti, volume, muto e chiamata"
                     + " non sono mai avanti/indietro · avanti/indietro solo KEY_CODE 5/4 · il launcher non manda comandi");
         } catch (Throwable e) {
@@ -166,6 +168,84 @@ public final class WheelKeys {
         Diag.put("tasti.volante", "codice " + code + " · " + what + " · sorgente " + MediaClient.currentSourceName());
     }
 
+    // --- 2.0.3 (punto 1): instradamento della levetta ---------------------------------------------------------------
+    /** Nella SWI68 i tasti li eseguono i servizi radio e media SAIC: il launcher guarda soltanto (LeverRoute). */
+    static final boolean LAUNCHER_ACTS = false;
+    private static final long OBSERVE_MS = 2000;   // dopo i 500 ms si guarda ancora un poco, solo per il log
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static String lastRoute = "nessun tasto della levetta visto finora";
+    private static int leverKeys, leverAnswered, leverUnanswered, leverIgnored;
+    private static String lastUnanswered = "";
+    private static int pressId;
+    private static boolean jumpedThisPress;
+
+    /** Instradamento di un tasto della levetta: aspetta la risposta dell'auto e scrive chi l'ha eseguito. */
+    private static void route(Context c, int code, boolean lp) {
+        LeverRoute.Key k = LeverRoute.key(code, true);
+        if (k == null) return;
+        synchronized (WheelKeys.class) {
+            if (LeverRoute.repeatOfLongPress(k, lp, jumpedThisPress)) return;
+            jumpedThisPress = lp;
+        }
+        final LeverRoute.Snap before = MediaClient.keySnap();
+        int src = before == null ? 0 : before.source;
+        LeverRoute.Decision skip = LeverRoute.ignore(src, EdgeGestures.inCall(c), Front.reverse());
+        final int id;
+        synchronized (WheelKeys.class) {
+            leverKeys++;
+            id = ++pressId;
+            if (skip != null) {
+                leverIgnored++;
+                routeNote(code, k, skip.route, false);
+                return;
+            }
+        }
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        // letture in più entro i 500 ms: la lettura normale è ogni secondo e un cambio dell'auto passerebbe inosservato
+        MAIN.postDelayed(MediaClient::pollSoon, 200);
+        MAIN.postDelayed(MediaClient::pollSoon, 420);
+        final boolean[] decided = {false};
+        final Runnable[] poll = new Runnable[1];
+        poll[0] = () -> {
+            long dt = android.os.SystemClock.uptimeMillis() - t0;
+            LeverRoute.Snap now = MediaClient.keySnap();
+            boolean changed = before != null && now != null && now.changedFrom(before);
+            if (!decided[0] && (changed || dt >= LeverRoute.WAIT_MS)) {
+                decided[0] = true;
+                LeverRoute.Decision d = LeverRoute.decide(k, src, changed ? dt : -1, LAUNCHER_ACTS, false, false,
+                        before != null && before.playing, "");
+                synchronized (WheelKeys.class) {
+                    if (d.unanswered) leverUnanswered++; else leverAnswered++;
+                    routeNote(code, k, d.route, d.unanswered);
+                }
+                if (changed) return;
+            } else if (decided[0] && changed) {
+                // risposta arrivata dopo i 500 ms: non è un tasto perso
+                synchronized (WheelKeys.class) {
+                    if (id == pressId) {
+                        leverUnanswered = Math.max(0, leverUnanswered - 1);
+                        leverAnswered++;
+                        routeNote(code, k, "auto (da sola in " + dt + " ms, oltre " + LeverRoute.WAIT_MS + " ms)", false);
+                    }
+                }
+                return;
+            }
+            if (dt < OBSERVE_MS) MAIN.postDelayed(poll[0], 50);
+        };
+        MAIN.postDelayed(poll[0], 50);
+    }
+
+    private static void routeNote(int code, LeverRoute.Key k, String route, boolean unanswered) {
+        String what = k == LeverRoute.Key.NEXT ? "avanti" : k == LeverRoute.Key.PREV ? "indietro" : "pressione";
+        lastRoute = what + " (KEY_CODE " + code + ") · sorgente " + MediaClient.currentSourceName() + " · instradamento " + route;
+        if (unanswered) lastUnanswered = lastRoute + " · " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
+        Diag.put("media.tastiVolante", "ultimo " + lastRoute + " · tasti della levetta " + leverKeys + " (risposti " + leverAnswered
+                + ", senza risposta " + leverUnanswered + ", ignorati " + leverIgnored + ")");
+        Diag.put("verifica.levetta", (leverUnanswered > 0 ? "✗ " + leverUnanswered + " tasti senza risposta (ultimo: " + lastUnanswered + ")"
+                : "✓ " + leverAnswered + " tasti eseguiti dall'auto") + " · ignorati " + leverIgnored
+                + " · sulla SWI68 avanti, indietro e play/pausa li eseguono i servizi radio e media SAIC, il launcher guarda soltanto");
+    }
+
     private static synchronized void note(int code, boolean down, boolean lp) {
         if (!down) noteUnhandled(code);
         Studio.key(code);   // 1.3.7
@@ -181,6 +261,7 @@ public final class WheelKeys {
         }
         Diag.put("media.tastiVolante", "ultimo KEY_CODE " + code + " (" + name(code) + ") DOWN " + down + " LONG_PRESS " + lp
                 + " · sorgente " + MediaClient.currentSourceName() + " · visti " + count + " eventi: " + sb
-                + " · avanti/indietro li gestisce il servizio media SAIC (USB 1, USB 2, Bluetooth)");
+                + " · avanti/indietro li gestisce il servizio media SAIC (USB 1, USB 2, Bluetooth) · instradamento ultimo tasto della levetta: "
+                + lastRoute);
     }
 }

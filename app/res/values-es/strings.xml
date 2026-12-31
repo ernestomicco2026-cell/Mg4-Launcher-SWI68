@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Iconos de maniobras del navegador (gracias a sommistica) y navegador en ventana en el panel de mapas (experimental)</string>
     <string name="news_v105_4" formatted="false">Ajustes: la página se queda en su sitio incluso tras una pausa · el paquete de la animación se actualiza solo</string>
     <string name="anim_sim" formatted="false">Simular carga</string>
-    <string name="anim_sim_sub" formatted="false">Solo simula el cable (conectado 25 s, carga completa 10 s, desconectado): READY, marcha y velocidad son los reales</string>
-    <string name="anim_sim_label" formatted="false">Simulación</string>
-    <string name="anim_sim_no_car" formatted="false">Para simular la carga, muestra el panel del coche (Ajustes → Inicio)</string>
+    <string name="anim_prova_sub" formatted="false">Solo simula el cable (conectado 25 s, carga completa 10 s, desconectado): READY, marcha y velocidad son los reales</string>
+    <string name="anim_prova_label" formatted="false">Simulación</string>
+    <string name="anim_prova_no_car" formatted="false">Para simular la carga, muestra el panel del coche (Ajustes → Inicio)</string>
     <string name="set_swipe_back" formatted="false">Desliza hacia arriba para volver</string>
     <string name="set_swipe_back_sub" formatted="false">Dentro de otras apps, desliza hacia arriba desde el borde inferior para volver al launcher</string>
     <string name="chk_batt_heat" formatted="false">Calefacción de la batería</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Modo taller para todas las apps activo hasta el %1$s: se gestiona desde MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">Al conectar Android Auto, mostrar el mapa en el panel derecho</string>
     <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="ofc_title" formatted="false">Modo taller (todas las apps MG4)</string>
+    <string name="ofc_sub" formatted="false">Devuelve las apps originales de MG y detiene actualizaciones y avisos de todas las apps MG4.</string>
+    <string name="ofc_until">Activo hasta el %1$s a las %2$s</string>
+    <string name="ofc_d1" formatted="false">1 día</string>
+    <string name="ofc_d3" formatted="false">3 días</string>
+    <string name="ofc_d7" formatted="false">7 días</string>
+    <string name="ofc_go" formatted="false">Activar</string>
+    <string name="ofc_end" formatted="false">Terminar</string>
+    <string name="ofc_q_title" formatted="false">¿Activar el modo taller para todas las apps MG4?</string>
+    <string name="ofc_q_text">Hasta el %1$s a las %2$s: vuelven las apps originales de MG (también la pantalla de inicio) y se detienen actualizaciones y avisos de todas las apps MG4. Al final todo vuelve solo.</string>
+    <string name="ofc_end_title" formatted="false">¿Terminar el modo taller para todas las apps MG4?</string>
+    <string name="ofc_end_text">Está activo hasta el %1$s a las %2$s. Las apps MG4 vuelven enseguida, como antes.</string>
+    <string name="ofc_store" formatted="false">Abrir MG4 Store</string>
+    <string name="chart_title" formatted="false">Gráfico de consumo</string>
+    <string name="chart_sub" formatted="false">Consumo en kWh/100 km desde el encendido, de −10 a 30. Con el gráfico activo, el launcher lee la potencia continuamente</string>
+    <string name="chart_in_car" formatted="false">En el recuadro del coche</string>
+    <string name="chart_in_media" formatted="false">En el panel multimedia</string>
+    <string name="chart_caption">desde el encendido · media %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Canciones del USB</string>
+    <string name="bar_music" formatted="false">Música en la barra inferior</string>
+    <string name="bar_music_sub" formatted="false">Con «Solo si no está ya en la pantalla de inicio» la barra no repite la música cuando el panel Multimedia ya la muestra</string>
+    <string name="bar_music_always" formatted="false">Siempre</string>
+    <string name="bar_music_outside" formatted="false">Solo si no está ya en la pantalla de inicio</string>
+    <string name="news_v203_1" formatted="false">Gráfico de consumo: pestaña Consumo, en el recuadro del coche o en el panel Multimedia, a elegir (Ajustes › Inicio). Idea de rocchellid.</string>
+    <string name="news_v203_2" formatted="false">Memoria USB: la lista de canciones está en el panel derecho, toca una para escucharla.</string>
+    <string name="news_v203_3" formatted="false">Con MG4 Radio instalada, la pantalla de inicio y la app muestran la misma emisora, favoritos y logotipos.</string>
+    <string name="news_v203_4" formatted="false">Modo taller y tema claro/oscuro iguales en todas las apps MG4; logotipos de radio más precisos.</string>
+    <string name="chart_in_tab" formatted="false">Pestaña «Consumo»</string>
+    <string name="tab_consumption" formatted="false">Consumo</string>
+    <string name="chart_now" formatted="false">Ahora</string>
+    <string name="chart_avg" formatted="false">Media desde el encendido</string>
 </resources>

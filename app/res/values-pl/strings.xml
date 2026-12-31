@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Ikony manewrów nawigacji (dzięki sommistica) i nawigacja w oknie w panelu map (eksperymentalne)</string>
     <string name="news_v105_4" formatted="false">Ustawienia: strona zostaje na miejscu nawet po przerwie · pakiet animacji aktualizuje się sam</string>
     <string name="anim_sim" formatted="false">Symuluj ładowanie</string>
-    <string name="anim_sim_sub" formatted="false">Udaje tylko kabel (podłączony 25 s, ładowanie zakończone 10 s, odłączony): READY, bieg i prędkość są prawdziwe</string>
-    <string name="anim_sim_label" formatted="false">Symulacja</string>
-    <string name="anim_sim_no_car" formatted="false">Aby zasymulować ładowanie, pokaż panel auta (Ustawienia → Ekran główny)</string>
+    <string name="anim_prova_sub" formatted="false">Udaje tylko kabel (podłączony 25 s, ładowanie zakończone 10 s, odłączony): READY, bieg i prędkość są prawdziwe</string>
+    <string name="anim_prova_label" formatted="false">Symulacja</string>
+    <string name="anim_prova_no_car" formatted="false">Aby zasymulować ładowanie, pokaż panel auta (Ustawienia → Ekran główny)</string>
     <string name="set_swipe_back" formatted="false">Przesuń w górę, aby wrócić</string>
     <string name="set_swipe_back_sub" formatted="false">W innych aplikacjach przesuń w górę od dolnej krawędzi ekranu, aby wrócić do launchera</string>
     <string name="chk_batt_heat" formatted="false">Ogrzewanie akumulatora</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Tryb serwisowy dla wszystkich aplikacji aktywny do %1$s: zarządzany w MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">Po podłączeniu Android Auto pokaż mapę w prawym panelu</string>
     <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="ofc_title" formatted="false">Tryb serwisowy (wszystkie aplikacje MG4)</string>
+    <string name="ofc_sub" formatted="false">Przywraca oryginalne aplikacje MG i wstrzymuje aktualizacje i powiadomienia wszystkich aplikacji MG4.</string>
+    <string name="ofc_until">Włączony do %1$s, godz. %2$s</string>
+    <string name="ofc_d1" formatted="false">1 dzień</string>
+    <string name="ofc_d3" formatted="false">3 dni</string>
+    <string name="ofc_d7" formatted="false">7 dni</string>
+    <string name="ofc_go" formatted="false">Włącz</string>
+    <string name="ofc_end" formatted="false">Zakończ</string>
+    <string name="ofc_q_title" formatted="false">Włączyć tryb serwisowy dla wszystkich aplikacji MG4?</string>
+    <string name="ofc_q_text">Do %1$s, godz. %2$s: wracają oryginalne aplikacje MG (także ekran główny), aktualizacje i powiadomienia wszystkich aplikacji MG4 zostają wstrzymane. Potem wszystko wraca samo.</string>
+    <string name="ofc_end_title" formatted="false">Zakończyć tryb serwisowy dla wszystkich aplikacji MG4?</string>
+    <string name="ofc_end_text">Jest włączony do %1$s, godz. %2$s. Aplikacje MG4 od razu wrócą, jak wcześniej.</string>
+    <string name="ofc_store" formatted="false">Otwórz MG4 Store</string>
+    <string name="chart_title" formatted="false">Wykres zużycia</string>
+    <string name="chart_sub" formatted="false">Zużycie w kWh/100 km od uruchomienia, od −10 do 30. Przy włączonym wykresie launcher stale odczytuje moc</string>
+    <string name="chart_in_car" formatted="false">W polu auta</string>
+    <string name="chart_in_media" formatted="false">W panelu multimediów</string>
+    <string name="chart_caption">od uruchomienia · średnio %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Utwory z pendrive\'a</string>
+    <string name="bar_music" formatted="false">Muzyka na dolnym pasku</string>
+    <string name="bar_music_sub" formatted="false">Przy «Tylko jeśli nie ma jej na ekranie głównym» pasek nie powtarza muzyki, gdy panel Multimedia już ją pokazuje</string>
+    <string name="bar_music_always" formatted="false">Zawsze</string>
+    <string name="bar_music_outside" formatted="false">Tylko jeśli nie ma jej na ekranie głównym</string>
+    <string name="news_v203_1" formatted="false">Wykres zużycia: karta Zużycie, w kafelku auta lub w panelu Multimedia, do wyboru (Ustawienia › Ekran główny). Pomysł: rocchellid.</string>
+    <string name="news_v203_2" formatted="false">Pendrive USB: lista utworów jest w prawym panelu, dotknij utworu, aby go odtworzyć.</string>
+    <string name="news_v203_3" formatted="false">Z zainstalowanym MG4 Radio ekran główny i aplikacja pokazują tę samą stację, ulubione i logo.</string>
+    <string name="news_v203_4" formatted="false">Tryb serwisowy i jasny/ciemny motyw wspólne dla wszystkich aplikacji MG4; dokładniejsze logo stacji.</string>
+    <string name="chart_in_tab" formatted="false">Karta «Zużycie»</string>
+    <string name="tab_consumption" formatted="false">Zużycie</string>
+    <string name="chart_now" formatted="false">Teraz</string>
+    <string name="chart_avg" formatted="false">Średnia od włączenia</string>
 </resources>

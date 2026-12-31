@@ -209,8 +209,9 @@ public final class Diag {
      * 1.2.3: per tempo, da 10 minuti prima dell'avvio di Android, al massimo 150 kB (inizio e fine), non più le ultime
      * 300 righe: dopo un riavvio con tanti crash il primo, quello che conta, restava fuori.
      */
-    private static String crashes() {
-        String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
+    private static String crashes(Context c) {
+        // 2.0.3 (correzione, punto 4): ogni arresto dice se è della versione attuale o di una precedente
+        String t = CrashLog.annotated(c, CrashLog.bootWall() - 10 * 60_000L, 150_000);
         return t.isEmpty() ? "nessuno\n" : t;
     }
 
@@ -271,7 +272,7 @@ public final class Diag {
                 .append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" · ").append(Build.DISPLAY).append("\n\n");
         sb.append("===== VALORI ATTUALI =====\n").append(dump()).append('\n');
         sb.append("===== EVENTI RECENTI =====\n").append(events()).append('\n');
-        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes()).append('\n');
+        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes(c)).append('\n');
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());

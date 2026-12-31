@@ -411,6 +411,33 @@ public final class CarProps {
         return false;
     }
 
+    /**
+     * 2.0.3 (studio fine viaggio): valore di una proprietà di qualunque tipo (anche «mista»), come testo; null se non
+     * leggibile. Area: quella dell'elenco dell'auto, o la prima. Solo lettura.
+     */
+    public String rawDesc(int prop) {
+        try {
+            Object p = pm();
+            if (p == null) return null;
+            area(prop);
+            if (!areas.containsKey(prop)) return null;
+            Method m = p.getClass().getMethod("getProperty", Class.class, int.class, int.class);
+            Object v = m.invoke(p, Object.class, prop, area(prop));
+            if (v == null) return null;
+            Object val = v.getClass().getMethod("getValue").invoke(v);
+            if (val == null) return "null";
+            if (val instanceof Object[]) return java.util.Arrays.deepToString((Object[]) val);
+            if (val instanceof int[]) return java.util.Arrays.toString((int[]) val);
+            if (val instanceof long[]) return java.util.Arrays.toString((long[]) val);
+            if (val instanceof float[]) return java.util.Arrays.toString((float[]) val);
+            if (val instanceof byte[]) return java.util.Arrays.toString((byte[]) val);
+            return String.valueOf(val);
+        } catch (Throwable e) {
+            Throwable c = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            return "errore " + c.getClass().getSimpleName();
+        }
+    }
+
     /** Intero su un'area esatta, senza rumore nei log (Integer.MIN_VALUE se non leggibile). */
     public int getIntAreaQuiet(int prop, int area) {
         if (unsupported.contains(prop) || denied.contains(prop)) return Integer.MIN_VALUE;

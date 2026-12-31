@@ -1,7 +1,7 @@
 {
-  "version": "2.0.2",
-  "apk": "releases/MG4Launcher-2.0.2.apk",
-  "size": 3565315,
-  "sha256": "5280f6eef176c6e2134e77c8fa73c2c1cc3f488ec0e34f9f612248eccd218688",
-  "notes": "Menu Guida: tasti «Abbaglianti automatici» e «Riconoscimento cartelli». Radio FM: tieni premuto ‹ o › per cercare la stazione. Menu Clima: «Solo parabrezza» e icone nuove del ricircolo. Modalità officina per tutte le app da MG4 Store. Nuove voci «Un solo player quando il grande è occupato» e «Al collegamento del telefono: Mappa». Correzioni: barra del consumo all'accensione, retrocamera e tasto Home all'avvio, temperature delle gomme in marcia, loghi delle radio, radio in pausa all'accensione, sedile del guidatore."
+  "version": "2.0.3",
+  "apk": "releases/MG4Launcher-2.0.3.apk",
+  "size": 3639043,
+  "sha256": "7e27ea64fc11fab3c26b6e36a6d5a5f2bdbd6de6a975f5a16991ece8590f67ad",
+  "notes": "Levetta del volante: ogni tasto scrive chi l'ha eseguito. Loghi delle radio più precisi. Collegamento con MG4 Radio. Grafico dei consumi (di rocchellid): scheda Consumi, nel riquadro dell'auto o nel pannello Media. Elenco dei brani della chiavetta USB. Nuova voce «Musica nella barra in basso». Modalità officina e tema comuni a tutte le app MG4. Correzioni: arresto all'accensione prima dello sblocco, arresto con la prova del tema di Halloween, tocchi vicini su volante e sedili riscaldati."
 }

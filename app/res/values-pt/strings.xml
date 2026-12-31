@@ -560,9 +560,9 @@
     <string name="news_v105_3" formatted="false">Ícones das manobras do navegador (obrigado a sommistica) e navegador em janela no painel de mapas (experimental)</string>
     <string name="news_v105_4" formatted="false">Definições: a página fica no lugar mesmo após uma pausa · o pacote da animação atualiza-se sozinho</string>
     <string name="anim_sim" formatted="false">Simular carregamento</string>
-    <string name="anim_sim_sub" formatted="false">Só simula o cabo (ligado 25 s, carga concluída 10 s, desligado): READY, mudança e velocidade são os reais</string>
-    <string name="anim_sim_label" formatted="false">Simulação</string>
-    <string name="anim_sim_no_car" formatted="false">Para simular, mostra o painel do carro (Definições → Início)</string>
+    <string name="anim_prova_sub" formatted="false">Só simula o cabo (ligado 25 s, carga concluída 10 s, desligado): READY, mudança e velocidade são os reais</string>
+    <string name="anim_prova_label" formatted="false">Simulação</string>
+    <string name="anim_prova_no_car" formatted="false">Para simular, mostra o painel do carro (Definições → Início)</string>
     <string name="set_swipe_back" formatted="false">Deslizar para cima para voltar</string>
     <string name="set_swipe_back_sub" formatted="false">Dentro das outras apps, desliza para cima a partir do fundo do ecrã para voltar ao launcher</string>
     <string name="chk_batt_heat" formatted="false">Aquecimento da bateria</string>
@@ -1142,4 +1142,35 @@
     <string name="officina_common_sub">Modo oficina para todas as apps ativo até %1$s: gere-se na MG4 Store</string>
     <string name="set_aa_map_sub" formatted="false">Ao ligar o Android Auto, mostrar o mapa no painel direito</string>
     <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="ofc_title" formatted="false">Modo oficina (todas as apps MG4)</string>
+    <string name="ofc_sub" formatted="false">Devolve as apps originais da MG e para atualizações e avisos de todas as apps MG4.</string>
+    <string name="ofc_until">Ativo até %1$s às %2$s</string>
+    <string name="ofc_d1" formatted="false">1 dia</string>
+    <string name="ofc_d3" formatted="false">3 dias</string>
+    <string name="ofc_d7" formatted="false">7 dias</string>
+    <string name="ofc_go" formatted="false">Ativar</string>
+    <string name="ofc_end" formatted="false">Terminar</string>
+    <string name="ofc_q_title" formatted="false">Ativar o modo oficina para todas as apps MG4?</string>
+    <string name="ofc_q_text">Até %1$s às %2$s: voltam as apps originais da MG (também o ecrã inicial) e param atualizações e avisos de todas as apps MG4. No fim tudo volta sozinho.</string>
+    <string name="ofc_end_title" formatted="false">Terminar o modo oficina para todas as apps MG4?</string>
+    <string name="ofc_end_text">Está ativo até %1$s às %2$s. As apps MG4 voltam já, como antes.</string>
+    <string name="ofc_store" formatted="false">Abrir MG4 Store</string>
+    <string name="chart_title" formatted="false">Gráfico de consumo</string>
+    <string name="chart_sub" formatted="false">Consumo em kWh/100 km desde o arranque, de −10 a 30. Com o gráfico ligado, o launcher lê a potência continuamente</string>
+    <string name="chart_in_car" formatted="false">No quadro do carro</string>
+    <string name="chart_in_media" formatted="false">No painel de multimédia</string>
+    <string name="chart_caption">desde o arranque · média %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Faixas da pen USB</string>
+    <string name="bar_music" formatted="false">Música na barra inferior</string>
+    <string name="bar_music_sub" formatted="false">Com «Só se ainda não estiver no ecrã inicial» a barra não repete a música quando o painel Multimédia já a mostra</string>
+    <string name="bar_music_always" formatted="false">Sempre</string>
+    <string name="bar_music_outside" formatted="false">Só se ainda não estiver no ecrã inicial</string>
+    <string name="news_v203_1" formatted="false">Gráfico de consumo: separador Consumo, no quadro do carro ou no painel Multimédia, à escolha (Definições › Início). Ideia de rocchellid.</string>
+    <string name="news_v203_2" formatted="false">Pen USB: a lista de faixas está no painel da direita, toca numa faixa para a ouvir.</string>
+    <string name="news_v203_3" formatted="false">Com a MG4 Radio instalada, o ecrã inicial e a app mostram a mesma estação, os mesmos favoritos e logótipos.</string>
+    <string name="news_v203_4" formatted="false">Modo oficina e tema claro/escuro iguais em todas as apps MG4; logótipos das rádios mais precisos.</string>
+    <string name="chart_in_tab" formatted="false">Separador «Consumo»</string>
+    <string name="tab_consumption" formatted="false">Consumo</string>
+    <string name="chart_now" formatted="false">Agora</string>
+    <string name="chart_avg" formatted="false">Média desde a ligação</string>
 </resources>

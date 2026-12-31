@@ -93,7 +93,75 @@ public final class CrashLog {
      * di solito spiega gli altri) e la fine, con una riga che dice quante righe mancano in mezzo.
      */
     public static String text(long sinceMs, int capBytes) {
+        return textOf(since(sinceMs), capBytes);
+    }
+
+    /** Solo per le prove: ultimo aggiornamento e versione dei pacchetti al posto del PackageManager. */
+    static volatile java.util.Map<String, long[]> testUpdates;
+    static volatile java.util.Map<String, String> testVersions;
+
+    /**
+     * 2.0.3 (correzione, punto 4): come text(), ma sotto ogni arresto una riga che dice se è della versione installata
+     * adesso, di una precedente (prima dell'ultimo aggiornamento) o con un'ora non affidabile. In cima un riepilogo;
+     * «verifica.crashRecenti» con i conteggi.
+     */
+    public static String annotated(android.content.Context c, long sinceMs, int capBytes) {
         List<Line> l = since(sinceMs);
+        if (l.isEmpty()) {
+            Diag.put("verifica.crashRecenti", "✓ nessun arresto nel registro da 10 minuti prima dell'accensione");
+            return "";
+        }
+        long boot = bootWall();
+        boolean clockOk = Calendar.getInstance().get(Calendar.YEAR) >= 2025;
+        int cur = 0, old = 0, unrel = 0;
+        java.util.TreeMap<String, Integer> oldBy = new java.util.TreeMap<>();
+        List<Line> out = new ArrayList<>();
+        for (Line x : l) {
+            out.add(x);
+            String pkg = CrashAge.pkgOf(x.text);
+            if (pkg == null) continue;
+            long upd = 0;
+            String ver = null;
+            java.util.Map<String, long[]> tu = testUpdates;
+            if (tu != null) {
+                long[] v = tu.get(pkg);
+                upd = v == null ? 0 : v[0];
+                java.util.Map<String, String> tv = testVersions;
+                ver = tv == null ? null : tv.get(pkg);
+            } else if (c != null) {
+                try {
+                    android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(pkg, 0);
+                    upd = pi.lastUpdateTime;
+                    ver = pi.versionName;
+                } catch (Throwable ignored) {
+                }
+            }
+            CrashAge.Kind k = CrashAge.classify(x.at, upd, boot, clockOk);
+            if (k == CrashAge.Kind.OLD) {
+                old++;
+                oldBy.merge(pkg + (ver == null ? "" : " (ora " + ver + ")"), 1, Integer::sum);
+            } else if (k == CrashAge.Kind.UNRELIABLE) unrel++;
+            else cur++;
+            out.add(new Line(CrashAge.note(k, pkg, ver, CrashAge.pidOf(x.text)), x.at));
+        }
+        StringBuilder head = new StringBuilder();
+        head.append("riepilogo: ").append(cur).append(" della versione attuale · ").append(old).append(" di versioni precedenti · ")
+                .append(unrel).append(" con ora non affidabile\n");
+        if (!oldBy.isEmpty()) {
+            head.append("arresti di versioni precedenti (prima dell'ultimo aggiornamento): ");
+            boolean first = true;
+            for (java.util.Map.Entry<String, Integer> e : oldBy.entrySet()) {
+                head.append(first ? "" : ", ").append(e.getKey()).append(" × ").append(e.getValue());
+                first = false;
+            }
+            head.append('\n');
+        }
+        Diag.put("verifica.crashRecenti", (cur == 0 ? "✓ " : "· ") + cur + " arresti della versione attuale · " + old
+                + " di versioni precedenti · " + unrel + " con ora non affidabile");
+        return head + textOf(out, capBytes);
+    }
+
+    private static String textOf(List<Line> l, int capBytes) {
         if (l.isEmpty()) return "";
         int total = 0;
         for (Line x : l) total += x.text.length() + 1;

@@ -151,13 +151,15 @@ public final class BootAccessibility extends AccessibilityService {
         @Override
         public void onReceive(Context c, Intent i) {
             Diag.put("avvio.accessibilita", "utente sbloccato: avvio");
-            start();
+            start();   // 2.0.3: start() fa anche il controllo dell'officina rimandato (HomeMode.onUnlocked)
         }
     };
 
     @Override
     protected void onServiceConnected() {
-        HomeMode.watchCommon(this);   // 2.0.2 (aggiunta G): officina comune anche con il launcher chiuso
+        // 2.0.2 (aggiunta G): officina comune anche con il launcher chiuso. 2.0.3: prima dello sblocco registra solo
+        // l'osservatore di Settings.Global (niente preferenze: il crash all'accensione della 2.0.2)
+        HomeMode.watchCommon(this);
         if (Firmware.wrong(this)) {
             Diag.put("avvio.accessibilita", "inattivo (firmware non SWI68)");
             return;
@@ -195,7 +197,7 @@ public final class BootAccessibility extends AccessibilityService {
         HvacAutoClose.start(this);   // 1.3.8 (punto 4C): chiusura della tendina del clima (spenta di serie)
         WirelessCharge.start(this);   // 1.3.8 (punto 4A): icona della ricarica wireless (spenta di serie)
         Diag.put("avvio.accessibilita", "attivo");
-        HomeMode.checkExpiry(this);
+        HomeMode.onUnlocked(this);   // 2.0.3: passaggio dalla vecchia officina e controllo completo, una volta, a utente sbloccato
         StartGuard.openWindow(this, "accensione");
         // 1.3.4: dock di sistema d'accordo con l'opzione (spenta = valore di prima rimesso, se era rimasto il nostro)
         new Thread(() -> DockHide.sync(this, "avvio"), "mg4-dock").start();

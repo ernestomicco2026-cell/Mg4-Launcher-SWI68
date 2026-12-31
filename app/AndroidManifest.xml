@@ -50,6 +50,9 @@
     <!-- aggiornamento da GitHub senza conferma (permesso di sistema, concesso dalla firma platform) -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 2.0.3 (punto 3): collegamento con MG4 Radio (contratto 1): permesso «signature», lo hanno solo le app firmate
+         con la stessa chiave di piattaforma -->
+    <uses-permission android:name="com.mg4.radio.permission.COLLEGAMENTO" />
     <!-- loghi radio dell'utente (cartella MG4Launcher/loghi su memoria o chiavetta): il permesso si concede da solo -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <!-- 1.2.0 (punto 11): esporta i profili di guida in MG4Launcher/profili-guida.json: il permesso si concede da solo -->
@@ -95,6 +98,8 @@
         <meta-data android:name="mg4.icona_giorno" android:resource="@drawable/ic_launcher_giorno" />
         <!-- 2.0.2 (aggiunta G): il launcher segue l'officina comune di MG4 Store (Settings.Global mg4_officina_fino) -->
         <meta-data android:name="mg4.officina_comune" android:value="1" />
+        <!-- 2.0.3 (Regola tema dal launcher): il launcher scrive Settings.Global mg4_tema per le altre app MG4 -->
+        <meta-data android:name="mg4.tema_fonte" android:value="1" />
 
         <!-- libreria del CarService (presente sull'auto; facoltativa altrove) -->
         <uses-library android:name="android.car" android:required="false" />

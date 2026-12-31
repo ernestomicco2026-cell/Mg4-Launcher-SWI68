@@ -86,8 +86,32 @@ public final class Verifiche {
      * Ingranaggio disegnato (a impaginazione fatta): misura 72×72, segno del tasto grande. Una riga con tutti quelli
      * visti finora, solo quando cambia.
      */
+    /** 2.0.3 (punto 2): l'orologio è giusto (non più il 01/01 dell'accensione): anno almeno 2025. */
+    public static boolean clockOk() {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(System.currentTimeMillis());
+        return c.get(java.util.Calendar.YEAR) >= 2025;
+    }
+
+    /** 2.0.3 (punto 2): oltre questo tempo dall'avvio del processo un controllo che non è partito scrive «non controllato». */
+    public static final long WAIT_CHECK_MS = 120_000;
+    private static final long PROCESS_START = android.os.SystemClock.uptimeMillis();
+
+    public static boolean waitedTooLong() {
+        return android.os.SystemClock.uptimeMillis() - PROCESS_START > WAIT_CHECK_MS;
+    }
+
     public static void tasto(String where, View v) {
         if (v == null) return;
+        // 2.0.3 (punto 2): appena accesa l'auto (orologio al 01/01) si rimanda; dopo 2 minuti «non controllato», mai ✗
+        if (!clockOk()) {
+            if (waitedTooLong()) {
+                Diag.put("verifica.tasti", "· non controllato (orologio dell'auto non ancora giusto dopo 2 minuti)");
+            } else {
+                v.postDelayed(() -> tasto(where, v), 5000);
+            }
+            return;
+        }
         v.post(() -> {
             float d = v.getResources().getDisplayMetrics().density;
             int want = Math.round(com.mg4.launcher.ui.Ui.BIG_BTN * d);

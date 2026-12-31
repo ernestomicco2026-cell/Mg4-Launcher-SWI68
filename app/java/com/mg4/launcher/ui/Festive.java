@@ -630,6 +630,10 @@ public final class Festive {
                     case HALLOWEEN: {
                         int hc = col;
                         float hr = 4.2f * d * (day ? 2.2f : 3f);
+                        if (!okSize(hr) || !okPoint(x, y)) {
+                            Festive.skip("festone", d, hr);
+                            break;
+                        }
                         halo.setShader(new RadialGradient(x, y + 6 * d, hr, ((day ? 0x33 : 0x55) << 24) | (hc & 0xFFFFFF), hc & 0xFFFFFF, Shader.TileMode.CLAMP));
                         cv.drawCircle(x, y + 6 * d, hr, halo);
                         bulb.setColor(hc);
@@ -658,6 +662,10 @@ public final class Festive {
 
     private static void bulbAt(Canvas cv, float x, float y, float d, boolean day, int col) {
         float br = 4.2f * d, hr = br * (day ? 2.4f : 3.2f);
+        if (!okSize(hr) || !okPoint(x, y)) {   // 2.0.3
+            skip("lucine", d, hr);
+            return;
+        }
         int ha = day ? 0x40 : 0x66;
         halo.setShader(new RadialGradient(x, y, hr, (ha << 24) | (col & 0xFFFFFF), col & 0xFFFFFF, Shader.TileMode.CLAMP));
         cv.drawCircle(x, y, hr, halo);
@@ -919,6 +927,27 @@ public final class Festive {
     // ---- Halloween: pipistrelli e alone -------------------------------------------------------------------------------
 
     /** Pipistrelli lilla che volano piano intorno a punti delle zone vuote (8 al massimo). */
+    /**
+     * 2.0.3 (correzione, crash dei pipistrelli): una misura per il disegno è valida solo se è un numero vero e positivo.
+     * RadialGradient con raggio 0 o negativo chiude il launcher; con NaN o infinito disegna a caso.
+     */
+    static boolean okSize(float v) {
+        return com.mg4.launcher.svc.DrawGuard.okSize(v);
+    }
+
+    static boolean okPoint(float x, float y) {
+        return com.mg4.launcher.svc.DrawGuard.okPoint(x, y);
+    }
+
+    /** Giri di disegno saltati per misure non valide (per verifica.temaFeste). */
+    static volatile int skipped;
+    static volatile String lastSkip = "";
+
+    static void skip(String what, float d, float r) {
+        skipped++;
+        lastSkip = what + " (densità " + d + ", raggio " + r + ")";
+    }
+
     static final class Bats {
         final int n;
         final float[] ax, ay, ph;
@@ -970,10 +999,15 @@ public final class Festive {
         }
 
         void draw(Canvas cv, float d, float rad, boolean day, Rect[] skip) {
+            if (!okSize(d) || !okSize(rad)) {   // 2.0.3: misure non pronte (raggio 0 = crash della 2.0.2): questo giro niente
+                Festive.skip("pipistrelli", d, rad);
+                return;
+            }
             long t0 = System.nanoTime();
             for (int i = 0; i < n; i++) {
                 if (until[i] < 0 || (ax[i] == 0 && ay[i] == 0)) continue;
                 float x = ax[i] + (float) Math.cos(ph[i]) * rad * 0.45f, y = ay[i] + (float) Math.sin(ph[i] * 1.3f) * rad * 0.25f;
+                if (!okPoint(x, y)) continue;
                 if (inside(skip, x, y, rad)) continue;   // mai sopra la telecamera o l'app nel riquadro
                 if (i < 2) {   // leggero alone viola
                     glow.setShader(new RadialGradient(x, y, rad * 2.2f, ((day ? 0x14 : 0x26) << 24) | (VIOLET & 0xFFFFFF), VIOLET & 0xFFFFFF, Shader.TileMode.CLAMP));
@@ -1053,6 +1087,10 @@ public final class Festive {
         }
 
         void draw(Canvas cv, float d, float rad, long now, Rect[] skip) {
+            if (!okSize(d) || !okSize(rad)) {   // 2.0.3: misure non pronte: questo giro niente
+                Festive.skip("fuochi", d, rad);
+                return;
+            }
             long t0 = System.nanoTime();
             p.setStrokeWidth(Math.max(1, 1.6f * d));
             for (int i = 0; i < n; i++) {
