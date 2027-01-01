@@ -313,6 +313,29 @@ public final class VehicleClient {
     private volatile float powerShown = Float.NaN;
     private volatile boolean powerWanted;
 
+    // contatori dell'auto dall'accensione, in kWh (IVehicleChargingService 74 e 78); NaN = non letti
+    private static final int CHG_ACC_START = 74, CHG_REGEN_START = 78;
+    private volatile float accKwh = Float.NaN, regenKwh = Float.NaN;
+
+    /** Energia di clima e accessori. */
+    public float accKwh() {
+        return accKwh;
+    }
+
+    /** Energia recuperata. */
+    public float regenKwh() {
+        return regenKwh;
+    }
+
+    private static float counter(IBinder c, int code) {
+        try {
+            float v = c == null ? Float.NaN : Rpc.callFloat(c, CHG, code);
+            return v >= 0 && v < 10000 ? v : Float.NaN;
+        } catch (Exception e) {
+            return Float.NaN;
+        }
+    }
+
     /** Lo stesso valore (smussato) mostrato accanto alla batteria; NaN se non letto. Serve al grafico dei consumi. */
     public float powerNow() {
         return powerShown;
@@ -379,6 +402,10 @@ public final class VehicleClient {
             float kw = Float.NaN;
             try {
                 IBinder c = last.connected ? sub("vehiclecharging") : null;
+                if (powerWanted) {
+                    accKwh = counter(c, CHG_ACC_START);
+                    regenKwh = counter(c, CHG_REGEN_START);
+                }
                 if (c != null) {
                     float a = Rpc.callFloat(c, CHG, CHG_CURRENT), v = Rpc.callFloat(c, CHG, CHG_BATTERY_VOLT);
                     // -1 / -1 = non leggibile; tensione fuori scala = dato non valido

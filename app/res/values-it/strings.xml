@@ -1160,6 +1160,12 @@
     <string name="chart_in_car" formatted="false">Nel riquadro dell\'auto</string>
     <string name="chart_in_media" formatted="false">Nel pannello media</string>
     <string name="chart_caption">dall\'accensione · media %1$s kWh/100 km</string>
+    <string name="chart_10" formatted="false">10 min</string>
+    <string name="chart_trip" formatted="false">Viaggio</string>
+    <string name="chart_total" formatted="false">Totale</string>
+    <string name="chart_acc" formatted="false">Clima e accessori</string>
+    <string name="chart_regen" formatted="false">Recuperati</string>
+    <string name="chart_caption_trip">viaggio %1$s km · media %2$s kWh/100 km</string>
     <string name="usb_tracks_title" formatted="false">Brani della chiavetta</string>
     <string name="bar_music" formatted="false">Musica nella barra in basso</string>
     <string name="bar_music_sub" formatted="false">Con «Solo se non è già nella home» la barra non ripete la musica quando il pannello Media la mostra già</string>

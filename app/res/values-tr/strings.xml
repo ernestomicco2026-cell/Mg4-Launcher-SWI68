@@ -1160,6 +1160,12 @@
     <string name="chart_in_car" formatted="false">Araç kutusunda</string>
     <string name="chart_in_media" formatted="false">Medya panelinde</string>
     <string name="chart_caption">kontaktan beri · ortalama %1$s kWh/100 km</string>
+    <string name="chart_10" formatted="false">10 min</string>
+    <string name="chart_trip" formatted="false">Yolculuk</string>
+    <string name="chart_total" formatted="false">Toplam</string>
+    <string name="chart_acc" formatted="false">Klima ve aksesuar</string>
+    <string name="chart_regen" formatted="false">Geri kazanım</string>
+    <string name="chart_caption_trip">yolculuk %1$s km · ortalama %2$s kWh/100 km</string>
     <string name="usb_tracks_title" formatted="false">USB parçaları</string>
     <string name="bar_music" formatted="false">Alt çubukta müzik</string>
     <string name="bar_music_sub" formatted="false">«Yalnızca ana ekranda yoksa» seçiliyse, Medya paneli müziği zaten gösterirken çubuk onu tekrarlamaz</string>

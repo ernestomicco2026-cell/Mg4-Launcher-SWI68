@@ -1160,6 +1160,12 @@
     <string name="chart_in_car" formatted="false">In the car tile</string>
     <string name="chart_in_media" formatted="false">In the media panel</string>
     <string name="chart_caption">since switch-on · average %1$s kWh/100 km</string>
+    <string name="chart_10" formatted="false">10 min</string>
+    <string name="chart_trip" formatted="false">Trip</string>
+    <string name="chart_total" formatted="false">Total</string>
+    <string name="chart_acc" formatted="false">Climate &amp; accessories</string>
+    <string name="chart_regen" formatted="false">Recovered</string>
+    <string name="chart_caption_trip">Trip %1$s km · average %2$s kWh/100 km</string>
     <string name="usb_tracks_title" formatted="false">USB tracks</string>
     <string name="bar_music" formatted="false">Music in the bottom bar</string>
     <string name="bar_music_sub" formatted="false">With «Only if not already on the home screen» the bar does not repeat the music when the Media panel already shows it</string>
