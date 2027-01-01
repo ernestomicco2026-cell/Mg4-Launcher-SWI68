@@ -30,26 +30,49 @@ public final class LeverRoute {
     public static final int SRC_RADIO = 1, SRC_USB = 2, SRC_ONLINE = 3, SRC_BT = 4, SRC_CARPLAY = 5, SRC_AAUTO = 6, SRC_APP = 7;
 
     /**
-     * Codice → tasto. SAIC dal broadcast di SystemUI (5 avanti, 4 indietro, 3 pressione), avviso SAIC
-     * com.saic.keyevent.hardkey.report (297 avanti, 298 indietro, 301 pressione), tasti multimediali Android
-     * (87 avanti, 88 indietro, 85/79/126/127 play-pausa). null = non è un tasto della levetta.
+     * 2.0.4: tabella dei tasti, uguale nelle 4 varianti (issue SWI132 #6; nella 2.0.3 297/298 erano letti per sbaglio come
+     * avanti/indietro):
+     * <pre>
+     *   avviso SAIC (hardkey.report)   SystemUI (KEY_CODE)   significato
+     *   297                            1                     volume +        mai della levetta
+     *   298                            2                     volume −        mai della levetta
+     *   299                            4                     indietro
+     *   300                            5                     avanti
+     *   301                            3                     pressione (play/pausa)
+     * </pre>
+     */
+    public static final int SAIC_VOL_UP = 297, SAIC_VOL_DOWN = 298, SAIC_PREV = 299, SAIC_NEXT = 300, SAIC_PRESS = 301;
+    public static final int SYS_VOL_UP = 1, SYS_VOL_DOWN = 2, SYS_PRESS = 3, SYS_PREV = 4, SYS_NEXT = 5;
+
+    /**
+     * Codice → tasto. saicBroadcast = KEY_CODE di SystemUI (5 avanti, 4 indietro, 3 pressione); altrimenti avviso SAIC
+     * hardkey.report (300 avanti, 299 indietro, 301 pressione) o tasti multimediali Android (87 avanti, 88 indietro,
+     * 85/79/126/127 play-pausa). Volume (1/2, 297/298) e tutto il resto: null, nessuna azione.
      */
     public static Key key(int code, boolean saicBroadcast) {
         if (saicBroadcast) {
             switch (code) {
-                case 5: return Key.NEXT;
-                case 4: return Key.PREV;
-                case 3: return Key.PRESS;
+                case SYS_NEXT: return Key.NEXT;
+                case SYS_PREV: return Key.PREV;
+                case SYS_PRESS: return Key.PRESS;
                 default: return null;
             }
         }
         switch (code) {
-            case 297: case 87: return Key.NEXT;
-            case 298: case 88: return Key.PREV;
-            case 301: case 85: case 79: case 126: case 127: return Key.PRESS;
+            case SAIC_NEXT: case 87: return Key.NEXT;
+            case SAIC_PREV: case 88: return Key.PREV;
+            case SAIC_PRESS: case 85: case 79: case 126: case 127: return Key.PRESS;
             default: return null;
         }
     }
+
+    /** 2.0.4: rotella del volume (mai un tasto della levetta). */
+    public static boolean isVolume(int code, boolean saicBroadcast) {
+        return saicBroadcast ? code == SYS_VOL_UP || code == SYS_VOL_DOWN : code == SAIC_VOL_UP || code == SAIC_VOL_DOWN;
+    }
+
+    /** 2.0.4 (punto 4): dove il launcher guarda soltanto (SWI68) si aspetta fino a 3 s prima di dare un esito. */
+    public static final long OBSERVE_ONLY_MS = 3000;
 
     /** Stato della sorgente in onda al momento del tasto e dopo. */
     public static final class Snap {
@@ -72,12 +95,18 @@ public final class LeverRoute {
     public static final class Decision {
         public final Action action;
         public final String route;      // testo per media.tastiVolante (mai «—»)
-        public final boolean unanswered; // tasto rimasto senza risposta (per verifica.levetta)
+        public final boolean unanswered; // comando del launcher senza effetto (per verifica.levetta: ✗)
+        public final boolean noChangeSeen; // 2.0.4: solo osservazione, nessun cambio visto (per verifica.levetta: «·»)
 
         Decision(Action action, String route, boolean unanswered) {
+            this(action, route, unanswered, false);
+        }
+
+        Decision(Action action, String route, boolean unanswered, boolean noChangeSeen) {
             this.action = action;
             this.route = route;
             this.unanswered = unanswered;
+            this.noChangeSeen = noChangeSeen;
         }
     }
 
@@ -100,7 +129,9 @@ public final class LeverRoute {
         if (skip != null) return skip;
         if (changedAfterMs >= 0) return new Decision(Action.NONE, "auto (da sola in " + changedAfterMs + " ms)", false);
         if (!launcherActs) {
-            return new Decision(Action.NONE, "auto (nessun cambio entro " + WAIT_MS + " ms: sulla SWI68 i tasti li esegue l'auto, il launcher non manda comandi)", true);
+            // 2.0.4 (punto 4): il launcher guarda soltanto; un cambio non visto non è un guasto del launcher
+            return new Decision(Action.NONE, "nessun cambio visto entro " + OBSERVE_ONLY_MS / 1000
+                    + " s: il tasto lo esegue l'auto (il launcher non manda comandi)", false, true);
         }
         if (k == null) return new Decision(Action.NONE, "ignorato (tasto non della levetta)", false);
         if (source == SRC_RADIO) {

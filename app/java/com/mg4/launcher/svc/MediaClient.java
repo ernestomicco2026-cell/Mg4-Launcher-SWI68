@@ -1345,6 +1345,82 @@ public final class MediaClient {
         }
     }
 
+    // --- 2.0.4 (punto 7, issue SWI132 #7): copertina della musica USB ---------------------------------------------
+    private static final int COVER_PX = 512;   // lato più lungo tenuto in memoria (riquadro Media e barra)
+    private String coverTrack = "", coverKey = "", coverLast = "";
+    private android.graphics.Bitmap coverBmp;
+    private final java.util.Set<Integer> coverWith = new java.util.HashSet<>(), coverWithout = new java.util.HashSet<>();
+
+    /** Copertina del brano USB in onda, o null (icona di oggi). Solo quella del brano in onda resta in memoria. */
+    private android.graphics.Bitmap usbCover(Audio a) {
+        String track = a == null ? "" : nz(a.path), cover = a == null ? "" : nz(a.cover);
+        if (!track.equals(coverTrack)) {   // brano nuovo: la copertina vecchia sparisce subito
+            coverTrack = track;
+            coverKey = "";
+            coverBmp = null;
+        }
+        if (cover.equals(coverKey)) return coverBmp;
+        coverKey = cover;
+        coverBmp = null;
+        UsbCover.Kind k = UsbCover.kind(cover, track);
+        String esito, misure = "";
+        if (UsbCover.readable(k)) {
+            try {
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                decodeCover(k, cover, o);
+                if (UsbCover.tooBig(o.outWidth, o.outHeight)) {
+                    esito = o.outWidth <= 0 ? "immagine non leggibile: icona generica" : "immagine enorme: icona generica";
+                } else {
+                    misure = o.outWidth + "×" + o.outHeight;
+                    o.inJustDecodeBounds = false;
+                    o.inSampleSize = UsbCover.sample(o.outWidth, o.outHeight, COVER_PX);
+                    android.graphics.Bitmap bm = decodeCover(k, cover, o);
+                    if (bm != null && Math.max(bm.getWidth(), bm.getHeight()) > COVER_PX) {
+                        float f = COVER_PX / (float) Math.max(bm.getWidth(), bm.getHeight());
+                        bm = android.graphics.Bitmap.createScaledBitmap(bm, Math.max(1, Math.round(bm.getWidth() * f)), Math.max(1, Math.round(bm.getHeight() * f)), true);
+                    }
+                    coverBmp = bm;
+                    esito = bm == null ? "locale non leggibile: icona generica" : "mostrata";
+                }
+            } catch (Throwable e) {   // anche OutOfMemoryError: mai un arresto per una copertina
+                coverBmp = null;
+                esito = "locale non leggibile (" + e.getClass().getSimpleName() + "): icona generica";
+            }
+        } else {
+            esito = k == UsbCover.Kind.EMPTY ? "campo vuoto: icona generica" : "non usato: icona generica";
+        }
+        if (!track.isEmpty() && coverWith.size() + coverWithout.size() < 5000) {   // solo conteggi, con un tetto
+            int h = track.hashCode();
+            if (coverBmp != null) {
+                coverWith.add(h);
+                coverWithout.remove(h);
+            } else if (!coverWith.contains(h)) coverWithout.add(h);
+        }
+        String tipo = k == UsbCover.Kind.EMPTY ? "vuoto" : k == UsbCover.Kind.INTERNET ? "internet"
+                : UsbCover.readable(k) ? (coverBmp != null ? "locale leggibile" : "locale non leggibile") : "altro";
+        String key = tipo + " · " + UsbCover.label(k) + " · " + esito;
+        if (!key.equals(coverLast)) {   // solo quando cambia l'esito (le misure non contano); mai titoli, file o percorsi
+            coverLast = key;
+            Diag.put("media.copertina", "USB · campo «cover» di USB_CURRENT: " + key + (misure.isEmpty() ? "" : " · misure " + misure));
+        }
+        Diag.putQuiet("verifica.copertinaUsb", (coverWith.isEmpty() ? "· " : "✓ ") + "brani USB con copertina " + coverWith.size()
+                + ", senza " + coverWithout.size() + " in questo avvio · fonte: campo «cover» del servizio media SAIC (i file musicali non si aprono)");
+        return coverBmp;
+    }
+
+    private android.graphics.Bitmap decodeCover(UsbCover.Kind k, String cover, android.graphics.BitmapFactory.Options o) throws Exception {
+        if (k == UsbCover.Kind.PATH || k == UsbCover.Kind.FILE_URI) {
+            String p = k == UsbCover.Kind.FILE_URI ? android.net.Uri.parse(cover).getPath() : cover;
+            java.io.File f = new java.io.File(p);
+            if (!f.isFile() || f.length() > 20_000_000L) return null;
+            return android.graphics.BitmapFactory.decodeFile(p, o);
+        }
+        try (java.io.InputStream in = ctx.getContentResolver().openInputStream(android.net.Uri.parse(cover))) {
+            return in == null ? null : android.graphics.BitmapFactory.decodeStream(in, null, o);
+        }
+    }
+
     private void fill(State s, int src, boolean isActive) throws RemoteException {
         switch (src) {
             case SRC_USB: {
@@ -1357,6 +1433,7 @@ public final class MediaClient {
                     s.title = nz(a.name);
                     s.subtitle = join(a.artist, a.album);
                 }
+                s.art = usbCover(a);   // 2.0.4 (punto 7): campo «cover» di USB_CURRENT, solo locale
                 usbList(b, a == null ? null : a.path);
                 s.usbTracks = usbTracks;
                 s.usbIndex = usbIndexOf(a == null ? null : a.path);

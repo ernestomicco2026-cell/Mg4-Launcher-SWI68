@@ -31,7 +31,9 @@ public final class Check203 {
         eq("auto da sola: testo", d.route, "auto (da sola in 180 ms)");
         d = LeverRoute.decide(LeverRoute.Key.NEXT, LeverRoute.SRC_RADIO, -1, false, true, true, true, "");
         eq("SWI68 senza risposta: il launcher non manda comandi", d.action, LeverRoute.Action.NONE);
-        eq("SWI68 senza risposta: contato", d.unanswered, true);
+        // 2.0.4 (punto 4): prima era «unanswered = true» (✗); dove il launcher guarda soltanto diventa «nessun cambio visto»
+        eq("SWI68 senza cambio visto: non è un ✗", d.unanswered, false);
+        eq("SWI68 senza cambio visto: «·»", d.noChangeSeen, true);
         d = LeverRoute.decide(LeverRoute.Key.NEXT, LeverRoute.SRC_RADIO, -1, true, true, true, true, "");
         eq("(altre varianti) MG4 Radio: avanti", d.action, LeverRoute.Action.MG4RADIO_NEXT);
         d = LeverRoute.decide(LeverRoute.Key.PRESS, LeverRoute.SRC_USB, -1, true, false, false, true, "com.x");

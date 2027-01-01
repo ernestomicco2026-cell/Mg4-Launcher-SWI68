@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Verbrauch</string>
     <string name="chart_now" formatted="false">Jetzt</string>
     <string name="chart_avg" formatted="false">Durchschnitt seit dem Einschalten</string>
+    <string name="news_v204_1" formatted="false">Eingeschaltete Scheinwerfer sind wieder auf der Fahrzeugfigur zu sehen, wenn „Licht und Reifen“ aktiv ist.</string>
+    <string name="news_v204_2" formatted="false">Die Reifentemperatur wird, wenn aktiviert, auch während der Fahrt aktualisiert.</string>
+    <string name="news_v204_3" formatted="false">Das Verbrauchsdiagramm bricht bei niedriger Geschwindigkeit nicht mehr ab.</string>
+    <string name="news_v204_4" formatted="false">USB-Musik: Titelcover, wenn das Auto sie liefert, und korrigierte türkische Titel.</string>
 </resources>

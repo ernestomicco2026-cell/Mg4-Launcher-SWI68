@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Consumo</string>
     <string name="chart_now" formatted="false">Agora</string>
     <string name="chart_avg" formatted="false">Média desde a ligação</string>
+    <string name="news_v204_1" formatted="false">Os faróis acesos voltam a ver-se na figura do carro, com a opção «Luzes e pneus» ativa.</string>
+    <string name="news_v204_2" formatted="false">A temperatura dos pneus, se ativada, também se atualiza em andamento.</string>
+    <string name="news_v204_3" formatted="false">O gráfico de consumo já não se interrompe a baixa velocidade.</string>
+    <string name="news_v204_4" formatted="false">Música USB: capas das faixas, quando o carro as fornece, e títulos em turco corrigidos.</string>
 </resources>

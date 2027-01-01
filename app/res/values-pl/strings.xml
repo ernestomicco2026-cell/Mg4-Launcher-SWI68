@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Zużycie</string>
     <string name="chart_now" formatted="false">Teraz</string>
     <string name="chart_avg" formatted="false">Średnia od włączenia</string>
+    <string name="news_v204_1" formatted="false">Włączone reflektory znów widać na sylwetce auta, gdy opcja «Światła i opony» jest włączona.</string>
+    <string name="news_v204_2" formatted="false">Temperatura opon, jeśli jest włączona, odświeża się także podczas jazdy.</string>
+    <string name="news_v204_3" formatted="false">Wykres zużycia nie przerywa się już przy małej prędkości.</string>
+    <string name="news_v204_4" formatted="false">Muzyka USB: okładki utworów, gdy auto je udostępnia, oraz poprawione tureckie tytuły.</string>
 </resources>

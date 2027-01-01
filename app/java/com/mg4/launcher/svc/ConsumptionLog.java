@@ -69,6 +69,7 @@ public final class ConsumptionLog {
             nowKmh = speed;
             powerSource = Float.isNaN(kw) ? "potenza non letta" : "potenza della batteria (corrente × tensione)";
             speedSource = Float.isNaN(speed) ? "velocità non letta" : "velocità del veicolo";
+            if (Float.isNaN(kw) || Float.isNaN(speed)) pointAllRead = false;
             if (!Float.isNaN(kw) && !Float.isNaN(speed)) {
                 e += kw / 3600f;
                 d += speed / 3600f;
@@ -82,8 +83,13 @@ public final class ConsumptionLog {
             }
             kwh[count] = e;
             km[count++] = d;
+            if (ConsumptionMath.emptyWhileMoving(e, d, SAMPLES_PER_POINT, pointAllRead)) {
+                emptyMoving++;
+                note("punto vuoto in marcia");
+            }
             e = d = 0;
             samples = 0;
+            pointAllRead = true;
         }
     };
 
@@ -110,15 +116,22 @@ public final class ConsumptionLog {
         note("spento: lettura continua della potenza ferma");
     }
 
+    /** 2.0.4: punti in marcia rimasti vuoti (sopra 3 km/h con potenza e velocità lette): devono essere zero. */
+    private static int emptyMoving;
+    private static boolean pointAllRead = true;
+
     private static void reset(String why) {
         count = samples = 0;
+        pointAllRead = true;
         e = d = totE = totD = 0;
         note("ripartito da zero (" + why + ")");
     }
 
     private static void note(String what) {
         Diag.put("consumi.grafico", what + " · posizione " + where + " · fonte " + powerSource + " / " + speedSource + " · punti " + count);
-        Diag.put("verifica.grafico", (running ? "✓ acceso (" + where + ")" : "· spento (di serie)")
+        Diag.put("verifica.grafico", (running ? (emptyMoving > 0 ? "✗ acceso (" + where + ")" : "✓ acceso (" + where + ")") : "· spento (di serie)")
+                + " · punti in marcia rimasti vuoti " + emptyMoving + " · soglia di un punto " + ConsumptionMath.POINT_MIN_KM + " km, della media "
+                + ConsumptionMath.MIN_KM + " km"
                 + " · scala fissa da −10 a 30 kWh/100 km · ridisegno al più 2 volte al secondo · riparte a ogni accensione, niente storico salvato"
                 + " · lettura continua della potenza " + (running && !carOff ? "attiva" : "ferma"));
     }
@@ -136,7 +149,7 @@ public final class ConsumptionLog {
     }
 
     public static float value(int i) {
-        return ConsumptionMath.per100(kwh[i], km[i]);
+        return ConsumptionMath.point(kwh[i], km[i]);   // 2.0.4: soglia del punto, non della media
     }
 
     /** Media dall'accensione; NaN se non si è ancora percorsa distanza. */

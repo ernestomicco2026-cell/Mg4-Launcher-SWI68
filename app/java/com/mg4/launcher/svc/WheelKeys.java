@@ -51,7 +51,8 @@ public final class WheelKeys {
             }, new IntentFilter(ACTION));
             registered = true;
             Diag.put("media.tastiVolante", "in ascolto (" + ACTION + ") · nessun tasto visto finora");
-            Diag.put("verifica.levetta", "· nessun tasto della levetta visto da questo avvio (sulla SWI68 i tasti li esegue l'auto)");
+            Diag.put("verifica.levetta", "· nessun tasto della levetta visto da questo avvio (sulla SWI68 i tasti li esegue l'auto) · codici in uso: avanti "
+                    + LeverRoute.SAIC_NEXT + " (SystemUI 5), indietro " + LeverRoute.SAIC_PREV + " (4), pressione " + LeverRoute.SAIC_PRESS + " (3) · volume 297/298 (1/2) ignorati");
             Diag.put("tasti.volante", "filtro attivo: Home, Indietro, Menu, accensione, app recenti, volume, muto e chiamata"
                     + " non sono mai avanti/indietro · avanti/indietro solo KEY_CODE 5/4 · il launcher non manda comandi");
         } catch (Throwable e) {
@@ -174,13 +175,20 @@ public final class WheelKeys {
     private static final long OBSERVE_MS = 2000;   // dopo i 500 ms si guarda ancora un poco, solo per il log
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static String lastRoute = "nessun tasto della levetta visto finora";
-    private static int leverKeys, leverAnswered, leverUnanswered, leverIgnored;
+    private static int leverKeys, leverAnswered, leverUnanswered, leverIgnored, leverNoChange, volumeIgnored, commandsFromVolume;
     private static String lastUnanswered = "";
     private static int pressId;
     private static boolean jumpedThisPress;
 
     /** Instradamento di un tasto della levetta: aspetta la risposta dell'auto e scrive chi l'ha eseguito. */
     private static void route(Context c, int code, boolean lp) {
+        if (LeverRoute.isVolume(code, true)) {   // 2.0.4: rotella del volume, mai un tasto della levetta
+            synchronized (WheelKeys.class) {
+                volumeIgnored++;
+                Diag.putQuiet("verifica.levetta", verifyLine());
+            }
+            return;
+        }
         LeverRoute.Key k = LeverRoute.key(code, true);
         if (k == null) return;
         synchronized (WheelKeys.class) {
@@ -210,19 +218,24 @@ public final class WheelKeys {
             long dt = android.os.SystemClock.uptimeMillis() - t0;
             LeverRoute.Snap now = MediaClient.keySnap();
             boolean changed = before != null && now != null && now.changedFrom(before);
-            if (!decided[0] && (changed || dt >= LeverRoute.WAIT_MS)) {
+            // 2.0.4 (punto 4): qui il launcher guarda soltanto: esito dopo un cambio visto o dopo 3 s
+            long wait = LAUNCHER_ACTS ? LeverRoute.WAIT_MS : LeverRoute.OBSERVE_ONLY_MS;
+            if (!decided[0] && (changed || dt >= wait)) {
                 decided[0] = true;
                 LeverRoute.Decision d = LeverRoute.decide(k, src, changed ? dt : -1, LAUNCHER_ACTS, false, false,
                         before != null && before.playing, "");
                 synchronized (WheelKeys.class) {
-                    if (d.unanswered) leverUnanswered++; else leverAnswered++;
+                    if (d.unanswered) leverUnanswered++;
+                    else if (d.noChangeSeen) leverNoChange++;
+                    else leverAnswered++;
+                    if (d.action != LeverRoute.Action.NONE && LeverRoute.isVolume(code, true)) commandsFromVolume++;   // mai
                     routeNote(code, k, d.route, d.unanswered);
                 }
                 if (changed) return;
             } else if (decided[0] && changed) {
                 // risposta arrivata dopo i 500 ms: non è un tasto perso
                 synchronized (WheelKeys.class) {
-                    if (id == pressId) {
+                    if (id == pressId && LAUNCHER_ACTS) {
                         leverUnanswered = Math.max(0, leverUnanswered - 1);
                         leverAnswered++;
                         routeNote(code, k, "auto (da sola in " + dt + " ms, oltre " + LeverRoute.WAIT_MS + " ms)", false);
@@ -230,7 +243,7 @@ public final class WheelKeys {
                 }
                 return;
             }
-            if (dt < OBSERVE_MS) MAIN.postDelayed(poll[0], 50);
+            if (dt < Math.max(OBSERVE_MS, wait)) MAIN.postDelayed(poll[0], 50);
         };
         MAIN.postDelayed(poll[0], 50);
     }
@@ -239,11 +252,25 @@ public final class WheelKeys {
         String what = k == LeverRoute.Key.NEXT ? "avanti" : k == LeverRoute.Key.PREV ? "indietro" : "pressione";
         lastRoute = what + " (KEY_CODE " + code + ") · sorgente " + MediaClient.currentSourceName() + " · instradamento " + route;
         if (unanswered) lastUnanswered = lastRoute + " · " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
-        Diag.put("media.tastiVolante", "ultimo " + lastRoute + " · tasti della levetta " + leverKeys + " (risposti " + leverAnswered
-                + ", senza risposta " + leverUnanswered + ", ignorati " + leverIgnored + ")");
-        Diag.put("verifica.levetta", (leverUnanswered > 0 ? "✗ " + leverUnanswered + " tasti senza risposta (ultimo: " + lastUnanswered + ")"
-                : "✓ " + leverAnswered + " tasti eseguiti dall'auto") + " · ignorati " + leverIgnored
-                + " · sulla SWI68 avanti, indietro e play/pausa li eseguono i servizi radio e media SAIC, il launcher guarda soltanto");
+        Diag.put("media.tastiVolante", "ultimo " + lastRoute + " · tasti della levetta " + leverKeys + " (cambio visto " + leverAnswered
+                + ", nessun cambio visto " + leverNoChange + ", ignorati " + leverIgnored + ") · volume ignorati " + volumeIgnored);
+        Diag.put("verifica.levetta", verifyLine());
+    }
+
+    /**
+     * 2.0.4: ✗ solo se un comando della levetta partisse da un tasto del volume (non deve succedere mai) o se un comando
+     * del launcher restasse senza effetto (nella SWI68 il launcher non manda comandi). «·» se l'auto non ha cambiato niente
+     * di leggibile: il tasto lo esegue l'auto, non è un guasto del launcher.
+     */
+    private static String verifyLine() {
+        String codes = " · volume ignorati " + volumeIgnored + " · codici in uso: avanti " + LeverRoute.SAIC_NEXT + " (SystemUI "
+                + LeverRoute.SYS_NEXT + "), indietro " + LeverRoute.SAIC_PREV + " (" + LeverRoute.SYS_PREV + "), pressione "
+                + LeverRoute.SAIC_PRESS + " (" + LeverRoute.SYS_PRESS + ") · sulla SWI68 i tasti li eseguono i servizi radio e media SAIC, il launcher guarda soltanto";
+        if (commandsFromVolume > 0) return "✗ " + commandsFromVolume + " comandi partiti da un tasto del volume" + codes;
+        if (leverUnanswered > 0) return "✗ " + leverUnanswered + " comandi del launcher senza effetto (ultimo: " + lastUnanswered + ")" + codes;
+        if (leverNoChange > 0) return "· " + leverAnswered + " tasti con un cambio visto, " + leverNoChange
+                + " senza nessun cambio visto: il tasto lo esegue l'auto · ignorati " + leverIgnored + codes;
+        return "✓ " + leverAnswered + " tasti eseguiti dall'auto · ignorati " + leverIgnored + codes;
     }
 
     private static synchronized void note(int code, boolean down, boolean lp) {

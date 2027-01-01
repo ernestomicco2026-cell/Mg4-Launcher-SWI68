@@ -22,11 +22,31 @@ public final class FigureRule {
 
     private FigureRule() {}
 
-    /** Livello dei fari da disegnare: NONE, 1 posizione, 2 anabbaglianti, 3 abbaglianti. lights = stato «fari accesi». */
+    /**
+     * 2.0.4 (punto 6, issue SWI68 #92): livello letto dall'auto. L'AUTO NON DISTINGUE POSIZIONE E ANABBAGLIANTI: in tutti i
+     * log delle 4 varianti «anabbaglianti» e leva valgono 0 anche di notte in marcia, cambia solo la luce di posizione (3 con
+     * le luci accese). Per questo «posizione 3», anabbaglianti o leva su acceso valgono tutti «fari», livello 2; il livello
+     * 1 (solo posizione) NON si usa più per questo dato: non tornare indietro (nella 2.0.2/2.0.3 i fari non si vedevano
+     * più). −1 = niente letto, 0 = spente, 2 = fari, 3 = abbaglianti.
+     */
+    public static int beamRead(int highBeam, int lowBeam, int lightSwitch, int sideLight) {
+        boolean known = lowBeam >= 0 || sideLight >= 0 || lightSwitch >= 0;
+        if (!known && highBeam < 0) return -1;
+        if (highBeam == 1) return 3;
+        if (lowBeam == 1 || lightSwitch == 2 || sideLight == 3) return 2;
+        return 0;
+    }
+
+    /** Livello dei fari da disegnare: NONE, 2 fari, 3 abbaglianti. lights = stato «fari accesi» (1 = accesi). */
     public static int beam(boolean option, int beamRead, int lights) {
         if (!option) return NONE;
-        if (lights == 1 && beamRead < 1) return 1;
+        if (lights == 1 && beamRead < 2) return 2;   // 2.0.4: luci accese = fari (non più «posizione», livello 1)
         return beamRead < 1 ? NONE : beamRead;
+    }
+
+    /** 2.0.4: ✗ se la voce è attiva, le luci risultano accese e i fari non sono disegnati. */
+    public static boolean lightsMissing(boolean option, int beamRead, int lights, int drawn) {
+        return option && (lights == 1 || beamRead >= 2) && drawn < 2;
     }
 
     /** Frecce da disegnare (0 nessuna, 1 sx, 2 dx, 3 emergenza). */

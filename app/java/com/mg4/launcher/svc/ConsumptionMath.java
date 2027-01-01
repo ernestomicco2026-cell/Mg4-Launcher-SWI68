@@ -11,14 +11,36 @@ public final class ConsumptionMath {
     }
 
     public static final float MIN = -10f, MAX = 30f, GRID = 10f;
-    /** Sotto questa distanza un punto non ha un consumo per km (auto quasi ferma). */
+    /**
+     * Media dall'accensione: sotto questa distanza non c'è ancora un consumo per km (valore della 2.0.3, invariato).
+     */
     public static final float MIN_KM = 0.01f;
+    /**
+     * 2.0.4 (punto 2, dalla PR #93 di rocchellid): soglia per disegnare un punto del grafico, circa 1,8 km/h su 2 s.
+     * Con 0,01 km si perdeva tutto sotto i 18 km/h. Separata dalla soglia della media.
+     */
+    public static final float POINT_MIN_KM = 0.001f;
     /** Sotto questa velocità il consumo istantaneo per distanza non ha senso. */
     public static final float MIN_KMH = 3f;
 
-    /** kWh/100 km da energia (kWh) e distanza (km); NaN se la distanza è troppo piccola. */
+    /** kWh/100 km da energia (kWh) e distanza (km) per la media dall'accensione; NaN se la distanza è troppo piccola. */
     public static float per100(float kwh, float km) {
         return km < MIN_KM ? Float.NaN : kwh / km * 100f;
+    }
+
+    /** 2.0.4: valore di un punto del grafico (soglia POINT_MIN_KM); NaN da fermo. */
+    public static float point(float kwh, float km) {
+        return km < POINT_MIN_KM || Float.isNaN(km) || Float.isNaN(kwh) ? Float.NaN : kwh / km * 100f;
+    }
+
+    /**
+     * 2.0.4: punto vuoto in marcia che non dovrebbe esserlo: velocità media sopra i 3 km/h, potenza e velocità lette in
+     * tutti i campioni, valore non disegnabile. Per verifica.grafico (✗ anche con uno solo).
+     */
+    public static boolean emptyWhileMoving(float kwh, float km, int seconds, boolean allRead) {
+        if (!allRead || seconds <= 0) return false;
+        float kmh = km / seconds * 3600f;
+        return kmh > 3f && Float.isNaN(point(kwh, km));
     }
 
     /** Consumo istantaneo da potenza (kW) e velocità (km/h); NaN da fermo o con un dato mancante. */

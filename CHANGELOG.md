@@ -4,6 +4,26 @@
 
 ## Italiano
 
+#### 2.0.3
+Novità
+- Grafico dei consumi (Impostazioni › Home, spento di serie), a scelta: scheda «Consumi» accanto a Mappa e Media (grande, con il consumo di adesso e la media dall'accensione), nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, in verde l'energia recuperata, media dall'accensione; riparte da zero a ogni accensione. Idea e primo codice di rocchellid
+- Chiavetta USB: l'elenco dei brani è nel pannello di destra, come le stazioni della radio. Tocca un brano per sentirlo
+- MG4 Radio: se è installata (dalla 0.1.9), home e app mostrano la stessa stazione, lo stesso nome e testo, gli stessi preferiti e loghi. I tasti della radio nella home passano da lei, e il launcher la rilegge solo quando la radio si vede nella home o nella barra. Se manca o non risponde, il launcher fa come prima
+- Barra in basso: nuova voce «Musica nella barra in basso: Sempre / Solo se non è già nella home» (di serie «Sempre»). Con la seconda, quando il pannello Media mostra già la musica, la barra non la ripete e i tasti del clima si distribuiscono su tutta la larghezza
+- Modalità officina comune a tutte le app MG4: si attiva da Impostazioni › Sistema per 1, 3 o 7 giorni oppure da qualsiasi app MG4, e «Termina» la chiude ovunque. Un'officina della 2.0.2 ancora in corso passa da sola nella nuova
+- Tema chiaro/scuro: il launcher lo comunica alle altre app MG4, che possono seguirlo
+
+Correzioni
+- Corretto un arresto del launcher all'accensione, prima dello sblocco del sistema (dalla 2.0.2).
+- Corretto un arresto del launcher con la prova del tema di Halloween.
+- Log: negli arresti recenti si distingue quelli della versione installata da quelli di versioni precedenti, arrivati prima di un aggiornamento
+- Clima: un tocco su volante o sedili riscaldati che arriva entro 0,4 secondi da un tocco su un altro di questi tasti si ignora (il dito scivolato dal sedile al volante lo spegneva)
+- Loghi delle radio: parole generiche come «Radio», «Music», «Hits» o «FM» non bastano più per prendere un logo; un «#» davanti al nome non conta. «Aggiorna» dei loghi svuota anche quelli condivisi con le altre app MG4. Il logo DAB si salva solo dopo una seconda lettura uguale
+- Controlli dei tasti e del nome della radio: niente più ✗ quando l'orologio dell'auto non è ancora regolato o la radio non è ancora in onda
+
+Studi (nessun cambiamento visibile)
+- Levetta del volante: nel log si vede chi ha eseguito ogni tasto (l'auto, e in quanti millisecondi). Sulla SWI68 i tasti restano dell'auto, il launcher non manda comandi
+
 #### 2.0.2
 Novità
 - Menu Guida: nuovi tasti «Abbaglianti automatici» e «Riconoscimento cartelli» (cartello del 50), dopo LKA, ACC e riscaldamento della batteria. Mostrano lo stato letto dall'auto e funzionano anche in marcia, come nell'app originale. Si possono mettere anche nei profili di guida
@@ -796,6 +816,26 @@ Novità
 </details>
 
 ## English
+
+#### 2.0.3
+New
+- Consumption chart (Settings › Home, off by default), your choice: a "Consumption" tab next to Map and Media (large, with current consumption and the average since power-on), in the car tile instead of the car figure, or in the Media panel under the music. Fixed scale from −10 to 30 kWh/100 km, recovered energy in green, average since power-on; it starts again from zero at every power-on. Idea and first code by rocchellid
+- USB stick: the track list is in the right panel, like the radio stations. Tap a track to play it
+- MG4 Radio: when it is installed (0.1.9 or later), the home screen and the app show the same station, name and text, the same favourites and logos. The radio buttons on the home screen go through it, and the launcher reads it again only while the radio is visible on the home screen or in the bar. If it is missing or does not answer, the launcher works as before
+- Bottom bar: new "Music in the bottom bar: Always / Only if not already on the home screen" entry (default "Always"). With the second choice, when the Media panel already shows the music, the bar does not repeat it and the climate buttons spread across the full width
+- Service mode shared by all MG4 apps: turn it on from Settings › System for 1, 3 or 7 days or from any MG4 app, and "End" closes it everywhere. A 2.0.2 workshop mode still running moves to the new one by itself
+- Light/dark theme: the launcher shares it with the other MG4 apps, which can follow it
+
+Fixes
+- Fixed a launcher crash at power-on, before the system is unlocked (since 2.0.2).
+- Fixed a launcher crash when previewing the Halloween theme.
+- Log: recent crashes now tell those of the installed version apart from those of earlier versions, from before an update
+- Climate: a tap on the heated steering wheel or seats that comes within 0.4 seconds of a tap on another of these buttons is ignored (a finger sliding from the seat to the wheel used to switch it off)
+- Radio logos: generic words such as "Radio", "Music", "Hits" or "FM" are no longer enough to pick a logo; a "#" in front of the name does not count. "Update" for logos also clears the ones shared with the other MG4 apps. The DAB logo is saved only after a second identical read
+- Button and radio-name checks: no more ✗ when the car clock is not set yet or the radio is not on air yet
+
+Studies (no visible change)
+- Steering-wheel lever: the log shows who carried out each key press (the car, and in how many milliseconds). On the SWI68 the keys stay with the car, the launcher sends no commands
 
 #### 2.0.2
 New

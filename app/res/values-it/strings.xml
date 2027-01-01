@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Consumi</string>
     <string name="chart_now" formatted="false">Adesso</string>
     <string name="chart_avg" formatted="false">Media dall\'accensione</string>
+    <string name="news_v204_1" formatted="false">I fari accesi si vedono di nuovo sulla figura dell\'auto, con la voce «Luci e gomme» attiva.</string>
+    <string name="news_v204_2" formatted="false">La temperatura delle gomme, se attivata, si aggiorna anche in marcia.</string>
+    <string name="news_v204_3" formatted="false">Il grafico dei consumi non si interrompe più a bassa velocità.</string>
+    <string name="news_v204_4" formatted="false">Musica USB: copertine dei brani, quando l\'auto le fornisce, e titoli in turco corretti.</string>
 </resources>

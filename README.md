@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-2.0.3.apk"><img alt="Scarica / Download 2.0.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-2.0.4.apk"><img alt="Scarica / Download 2.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -49,6 +49,12 @@
 <sub><b>Grafico dei consumi nel riquadro dell'auto</b> · <i>Consumption chart in the car tile</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-2.0.3-grafico-media-giorno.png" alt="Grafico dei consumi nel pannello Media · Consumption chart in the Media panel" width="100%"><br>
 <sub><b>Grafico dei consumi nel pannello Media</b> · <i>Consumption chart in the Media panel</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-2.0.4-fari-notte.png" alt="Fari accesi sulla figura dell'auto · Headlights on the car figure" width="100%"><br>
+<sub><b>Fari accesi sulla figura dell'auto</b> · <i>Headlights on the car figure</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-2.0.4-usb-copertina-giorno.png" alt="Copertina del brano USB · USB track cover" width="100%"><br>
+<sub><b>Copertina del brano USB</b> · <i>USB track cover</i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/home-2.0.3-usb-elenco-notte.png" alt="Elenco dei brani della chiavetta USB · USB stick track list" width="100%"><br>
@@ -188,25 +194,14 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 2.0.3
-Novità
-- Grafico dei consumi (Impostazioni › Home, spento di serie), a scelta: scheda «Consumi» accanto a Mappa e Media (grande, con il consumo di adesso e la media dall'accensione), nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, in verde l'energia recuperata, media dall'accensione; riparte da zero a ogni accensione. Idea e primo codice di rocchellid
-- Chiavetta USB: l'elenco dei brani è nel pannello di destra, come le stazioni della radio. Tocca un brano per sentirlo
-- MG4 Radio: se è installata (dalla 0.1.9), home e app mostrano la stessa stazione, lo stesso nome e testo, gli stessi preferiti e loghi. I tasti della radio nella home passano da lei, e il launcher la rilegge solo quando la radio si vede nella home o nella barra. Se manca o non risponde, il launcher fa come prima
-- Barra in basso: nuova voce «Musica nella barra in basso: Sempre / Solo se non è già nella home» (di serie «Sempre»). Con la seconda, quando il pannello Media mostra già la musica, la barra non la ripete e i tasti del clima si distribuiscono su tutta la larghezza
-- Modalità officina comune a tutte le app MG4: si attiva da Impostazioni › Sistema per 1, 3 o 7 giorni oppure da qualsiasi app MG4, e «Termina» la chiude ovunque. Un'officina della 2.0.2 ancora in corso passa da sola nella nuova
-- Tema chiaro/scuro: il launcher lo comunica alle altre app MG4, che possono seguirlo
-
+#### 2.0.4
 Correzioni
-- Corretto un arresto del launcher all'accensione, prima dello sblocco del sistema (dalla 2.0.2).
-- Corretto un arresto del launcher con la prova del tema di Halloween.
-- Log: negli arresti recenti si distingue quelli della versione installata da quelli di versioni precedenti, arrivati prima di un aggiornamento
-- Clima: un tocco su volante o sedili riscaldati che arriva entro 0,4 secondi da un tocco su un altro di questi tasti si ignora (il dito scivolato dal sedile al volante lo spegneva)
-- Loghi delle radio: parole generiche come «Radio», «Music», «Hits» o «FM» non bastano più per prendere un logo; un «#» davanti al nome non conta. «Aggiorna» dei loghi svuota anche quelli condivisi con le altre app MG4. Il logo DAB si salva solo dopo una seconda lettura uguale
-- Controlli dei tasti e del nome della radio: niente più ✗ quando l'orologio dell'auto non è ancora regolato o la radio non è ancora in onda
-
-Studi (nessun cambiamento visibile)
-- Levetta del volante: nel log si vede chi ha eseguito ogni tasto (l'auto, e in quanti millisecondi). Sulla SWI68 i tasti restano dell'auto, il launcher non manda comandi
+- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva. L'auto non distingue luci di posizione e anabbaglianti, per questo con le luci accese la figura disegna sempre i fari; gli abbaglianti restano a parte (issue #92)
+- Temperatura delle gomme, se attivata: si aggiorna anche in marcia (ogni 10 secondi, ogni 5 in P). In retromarcia e con la telecamera non si legge; se l'auto non risponde per 5 volte di fila si riprova dopo un minuto, e intanto resta l'ultimo valore valido
+- Il grafico dei consumi non si interrompe più a bassa velocità (in coda, a passo d'uomo). Corretto da rocchellid
+- Musica USB: la copertina del brano, quando l'auto la fornisce come immagine sulla chiavetta o in memoria; altrimenti resta l'icona. Le immagini da internet non si usano e i file musicali non si aprono
+- Musica USB in turco: le lettere ı, ş, ğ, İ, Ş, Ğ dei titoli e degli artisti si vedono giuste (prima uscivano ý, þ, ð). Solo con la lingua turca e la sorgente USB
+- Levetta del volante: nel controllo delle funzioni niente più ✗ quando il tasto lo esegue l'auto; i tasti del volume non contano come tasti della musica. Tabella dei codici corretta nei log
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -298,25 +293,14 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 2.0.3
-New
-- Consumption chart (Settings › Home, off by default), your choice: a "Consumption" tab next to Map and Media (large, with current consumption and the average since power-on), in the car tile instead of the car figure, or in the Media panel under the music. Fixed scale from −10 to 30 kWh/100 km, recovered energy in green, average since power-on; it starts again from zero at every power-on. Idea and first code by rocchellid
-- USB stick: the track list is in the right panel, like the radio stations. Tap a track to play it
-- MG4 Radio: when it is installed (0.1.9 or later), the home screen and the app show the same station, name and text, the same favourites and logos. The radio buttons on the home screen go through it, and the launcher reads it again only while the radio is visible on the home screen or in the bar. If it is missing or does not answer, the launcher works as before
-- Bottom bar: new "Music in the bottom bar: Always / Only if not already on the home screen" entry (default "Always"). With the second choice, when the Media panel already shows the music, the bar does not repeat it and the climate buttons spread across the full width
-- Service mode shared by all MG4 apps: turn it on from Settings › System for 1, 3 or 7 days or from any MG4 app, and "End" closes it everywhere. A 2.0.2 workshop mode still running moves to the new one by itself
-- Light/dark theme: the launcher shares it with the other MG4 apps, which can follow it
-
+#### 2.0.4
 Fixes
-- Fixed a launcher crash at power-on, before the system is unlocked (since 2.0.2).
-- Fixed a launcher crash when previewing the Halloween theme.
-- Log: recent crashes now tell those of the installed version apart from those of earlier versions, from before an update
-- Climate: a tap on the heated steering wheel or seats that comes within 0.4 seconds of a tap on another of these buttons is ignored (a finger sliding from the seat to the wheel used to switch it off)
-- Radio logos: generic words such as "Radio", "Music", "Hits" or "FM" are no longer enough to pick a logo; a "#" in front of the name does not count. "Update" for logos also clears the ones shared with the other MG4 apps. The DAB logo is saved only after a second identical read
-- Button and radio-name checks: no more ✗ when the car clock is not set yet or the radio is not on air yet
-
-Studies (no visible change)
-- Steering-wheel lever: the log shows who carried out each key press (the car, and in how many milliseconds). On the SWI68 the keys stay with the car, the launcher sends no commands
+- Headlights that are on show up again on the car figure, with the "Lights and tyres" option on. The car does not tell side lights and low beam apart, so with the lights on the figure always draws the headlights; high beam stays separate (issue #92)
+- Tyre temperature, if turned on: it now also updates while driving (every 10 seconds, every 5 in P). It is not read in reverse or with the camera on; if the car does not answer 5 times in a row it tries again after a minute, and meanwhile the last valid value stays
+- The consumption chart no longer breaks off at low speed (in traffic, at walking pace). Fixed by rocchellid
+- USB music: the track cover, when the car provides it as a picture on the stick or in memory; otherwise the icon stays. Pictures from the internet are not used and music files are never opened
+- USB music in Turkish: the letters ı, ş, ğ, İ, Ş, Ğ in titles and artists now show correctly (before they came out as ý, þ, ð). Only with the Turkish language and the USB source
+- Steering-wheel lever: no more ✗ in the function check when the key is carried out by the car; the volume keys no longer count as music keys. Code table corrected in the logs
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 

@@ -786,6 +786,8 @@ public final class VehicleClient {
 
     /** Impostazioni → Home «Luci e gomme sulla figura dell'auto» (spenta di serie): la imposta la home. */
     public static volatile boolean figureWanted;
+    /** 2.0.4 (punto 5): temperatura gomme attivata (suo interruttore); senza, nessuna lettura delle gomme. */
+    public static volatile boolean tyreWanted;
     /** Abbaglianti (YFVehicleProperty.MAIN_BEAM_LGHT, CarLampManager SWI68: 0 spenti, 1 accesi). */
     static final int MAIN_BEAM_LGHT = 555782943;
     /** Leva delle frecce nel CarService (YFVehicleProperty.DIRCN_IND_LAMP, CarLampManager SWI68: 0, 1 sx, 2 dx, 3). */
@@ -794,14 +796,16 @@ public final class VehicleClient {
     private int figureHigh = -1;
     private final float[] figureTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
     private final TyreTempHold tyreHold = new TyreTempHold();   // 2.0.2 (aggiunta I)
+    private final TyreTempSchedule tyreSched = new TyreTempSchedule();   // 2.0.4 (punto 5): anche in marcia
+    private String tyreLogState = "", tyreVerify = "";
     private boolean tyreFresh;
     private String figureTempRaw = "", figureLast = "";
 
     /**
-     * Valori per la figura. Con l'opzione spenta non si legge niente. In P e ferma: abbaglianti e leva a ogni giro,
-     * temperatura gomme ogni 5 s (le stesse proprietà che il modulo nel quadro legge già). In marcia (o marcia non
-     * ancora letta) nessuna chiamata nuova: abbaglianti e temperatura non si mostrano, la leva arriva solo dalla
-     * telecamera delle frecce se è già accesa.
+     * Valori per la figura. Con l'opzione spenta non si legge niente. In P e ferma: abbaglianti e leva a ogni giro.
+     * In marcia abbaglianti e leva come prima (la leva solo dalla telecamera delle frecce se è già accesa).
+     * 2.0.4 (punto 5): temperatura gomme in P ogni 5 s e in marcia ogni 10 s (le stesse proprietà che il modulo nel
+     * quadro legge già anche in marcia); in R o con una telecamera davanti nessuna lettura nuova (TyreTempSchedule).
      */
     private void readFigure(State s) {
         if (!figureWanted) {
@@ -825,35 +829,54 @@ public final class VehicleClient {
                 s.lever = n == Integer.MIN_VALUE ? -1 : n >= 1 && n <= 3 ? n : 0;
                 leverSrc = n == Integer.MIN_VALUE ? "non leggibile" : "CarService";
             }
-            long now = android.os.SystemClock.uptimeMillis();
-            if (now - figureTempAt > 5000) {
-                figureTempAt = now;
-                StringBuilder raw = new StringBuilder();
-                boolean allZero = true;
-                int[] v = new int[4];
-                for (int i = 0; i < 4; i++) {
-                    v[i] = props.getIntQuiet(ClusterModule.TIRE_TEMP[i]);
-                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
-                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
-                }
-                // valore in °C (come nel modulo nel quadro); fuori da -30..110 o tutti 0 = non mostrata
-                float[] read = new float[4];
-                for (int i = 0; i < 4; i++) read[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
-                tyreHold.read(read, now);   // 2.0.2 (aggiunta I): una lettura non valida non cancella l'ultima valida
-                tyreFresh = !Float.isNaN(read[0]) || !Float.isNaN(read[1]) || !Float.isNaN(read[2]) || !Float.isNaN(read[3]);
-                figureTempRaw = raw.toString();
-            }
         } else {
             figureHigh = -1;
-            tyreFresh = false;   // 2.0.2 (aggiunta I): in marcia niente letture nuove, ma l'ultimo valore valido resta (10 min)
             s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
         }
+        // 2.0.4 (punto 5, issue #80): temperature delle gomme anche in marcia (ogni 10 s; in P ogni 5 s), solo lettura,
+        // su questo filo delle letture (mai quello della schermata). In R o con una telecamera davanti niente di nuovo.
+        long now = android.os.SystemClock.uptimeMillis();
+        boolean rOrCam = Front.reverse() || RetroNet.cameraVisible();
+        if (props != null && props.ready() && tyreSched.due(now, tyreWanted, stopped, rOrCam)) {
+            long t0 = android.os.SystemClock.uptimeMillis();
+            StringBuilder raw = new StringBuilder();
+            boolean allZero = true;
+            int[] v = new int[4];
+            for (int i = 0; i < 4; i++) {
+                v[i] = props.getIntQuiet(ClusterModule.TIRE_TEMP[i]);
+                if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+            }
+            // valore in °C (come nel modulo nel quadro); fuori da -30..110 o tutti 0 = non mostrata
+            float[] read = new float[4];
+            for (int i = 0; i < 4; i++) read[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
+            long took = android.os.SystemClock.uptimeMillis() - t0;
+            boolean ok = !Float.isNaN(read[0]) || !Float.isNaN(read[1]) || !Float.isNaN(read[2]) || !Float.isNaN(read[3]);
+            if (took <= TyreTempSchedule.SLOW_MS) tyreHold.read(read, now);   // non valida o lenta: resta l'ultima valida
+            tyreFresh = ok && took <= TyreTempSchedule.SLOW_MS;
+            figureTempRaw = raw.toString();
+            if (tyreSched.done(now, stopped, ok, took)) Diag.put("gomme.temp", "5 letture fallite di fila: pausa di 1 minuto");
+            String ver = tyreSched.verify();
+            if (!ver.equals(tyreVerify)) {
+                tyreVerify = ver;
+                Diag.put("verifica.gomme", ver);
+            }
+        } else if (now - figureTempAt > TyreTempSchedule.MOVING_MS) {
+            tyreFresh = false;
+        }
+        if (tyreFresh) figureTempAt = now;
         s.highBeam = figureHigh;
         long tnow = android.os.SystemClock.uptimeMillis();
         tyreHold.shown(figureTemp, tnow);
         System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);
         s.tireTempState = tyreHold.state(tyreFresh, tnow);
-        String desc = (stopped ? "in P" : "in marcia: niente letture nuove") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
+        String ts = TyreTempSchedule.state(stopped, tyreFresh, tyreHold.newestAge(tnow));
+        String key = ts.replaceAll(" da [0-9]+ s", "");   // i secondi non contano come cambio di stato
+        if (!key.equals(tyreLogState)) {   // una riga solo quando cambia lo stato
+            tyreLogState = key;
+            Diag.put("gomme.temp", ts);
+        }
+        String desc = (stopped ? "in P" : "in marcia") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
                 + " · abbaglianti " + s.highBeam + " · leva " + s.lever + " (" + leverSrc + ")"
                 + " · gomme °C grezzo " + (figureTempRaw.isEmpty() ? "—" : figureTempRaw);
         Diag.putQuiet("home.figura", desc);

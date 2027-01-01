@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Consumption</string>
     <string name="chart_now" formatted="false">Now</string>
     <string name="chart_avg" formatted="false">Average since switch-on</string>
+    <string name="news_v204_1" formatted="false">Headlights that are on show up again on the car figure, with the «Lights and tyres» option on.</string>
+    <string name="news_v204_2" formatted="false">Tyre temperature, if turned on, now also updates while driving.</string>
+    <string name="news_v204_3" formatted="false">The consumption chart no longer breaks off at low speed.</string>
+    <string name="news_v204_4" formatted="false">USB music: track covers, when the car provides them, and corrected Turkish titles.</string>
 </resources>

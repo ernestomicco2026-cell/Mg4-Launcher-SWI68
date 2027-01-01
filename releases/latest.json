@@ -1,7 +1,7 @@
 {
-  "version": "2.0.3",
-  "apk": "releases/MG4Launcher-2.0.3.apk",
-  "size": 3639043,
-  "sha256": "7e27ea64fc11fab3c26b6e36a6d5a5f2bdbd6de6a975f5a16991ece8590f67ad",
-  "notes": "Levetta del volante: ogni tasto scrive chi l'ha eseguito. Loghi delle radio più precisi. Collegamento con MG4 Radio. Grafico dei consumi (di rocchellid): scheda Consumi, nel riquadro dell'auto o nel pannello Media. Elenco dei brani della chiavetta USB. Nuova voce «Musica nella barra in basso». Modalità officina e tema comuni a tutte le app MG4. Correzioni: arresto all'accensione prima dello sblocco, arresto con la prova del tema di Halloween, tocchi vicini su volante e sedili riscaldati."
+  "version": "2.0.4",
+  "apk": "releases/MG4Launcher-2.0.4.apk",
+  "size": 3647235,
+  "sha256": "73d92d7244ffa9368ce342468663804bb0b39c27b09bd216671654f4d40641db",
+  "notes": "Correzioni: i fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva. La temperatura delle gomme, se attivata, si aggiorna anche in marcia. Il grafico dei consumi non si interrompe più a bassa velocità (corretto da rocchellid). Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti."
 }

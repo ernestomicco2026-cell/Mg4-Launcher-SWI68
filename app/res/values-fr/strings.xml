@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Consommation</string>
     <string name="chart_now" formatted="false">Maintenant</string>
     <string name="chart_avg" formatted="false">Moyenne depuis le démarrage</string>
+    <string name="news_v204_1" formatted="false">Les phares allumés s\'affichent de nouveau sur la silhouette de la voiture, avec l\'option « Feux et pneus » activée.</string>
+    <string name="news_v204_2" formatted="false">La température des pneus, si elle est activée, se met aussi à jour en roulant.</string>
+    <string name="news_v204_3" formatted="false">Le graphique de consommation ne s\'interrompt plus à basse vitesse.</string>
+    <string name="news_v204_4" formatted="false">Musique USB : pochettes des titres, quand la voiture les fournit, et titres en turc corrigés.</string>
 </resources>

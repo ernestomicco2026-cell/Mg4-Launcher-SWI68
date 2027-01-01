@@ -1173,4 +1173,8 @@
     <string name="tab_consumption" formatted="false">Tüketim</string>
     <string name="chart_now" formatted="false">Şimdi</string>
     <string name="chart_avg" formatted="false">Kontak açıldığından beri ortalama</string>
+    <string name="news_v204_1" formatted="false">«Işıklar ve lastikler» seçeneği açıkken yanan farlar araç figüründe yeniden görünür.</string>
+    <string name="news_v204_2" formatted="false">Lastik sıcaklığı, açıksa, sürüş sırasında da güncellenir.</string>
+    <string name="news_v204_3" formatted="false">Tüketim grafiği artık düşük hızda kesilmiyor.</string>
+    <string name="news_v204_4" formatted="false">USB müzik: araç sağladığında parça kapakları ve düzeltilmiş Türkçe başlıklar.</string>
 </resources>

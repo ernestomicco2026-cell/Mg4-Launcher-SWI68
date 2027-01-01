@@ -20,7 +20,8 @@ public final class Check202Ui {
         eq("opzione spenta: nessun faro", FigureRule.beam(false, 2, 1), FigureRule.NONE);
         eq("opzione accesa, anabbaglianti", FigureRule.beam(true, 2, 1), 2);
         eq("opzione accesa, abbaglianti", FigureRule.beam(true, 3, 1), 3);
-        eq("opzione accesa, fari accesi ma livello non letto: posizione", FigureRule.beam(true, 0, 1), 1);
+        // 2.0.4 (punto 6): prima era «posizione» (1); l'auto non distingue posizione e anabbaglianti: fari accesi = livello 2
+        eq("opzione accesa, fari accesi ma livello non letto: fari", FigureRule.beam(true, 0, 1), 2);
         eq("opzione accesa, tutto spento: nessuno", FigureRule.beam(true, 0, 0), FigureRule.NONE);
         eq("frecce: opzione spenta", FigureRule.lever(false, 1), 0);
         eq("frecce: sinistra", FigureRule.lever(true, 1), 1);

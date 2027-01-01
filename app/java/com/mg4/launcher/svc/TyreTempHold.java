@@ -36,6 +36,13 @@ public final class TyreTempHold {
         return freshRead ? 0 : 1;
     }
 
+    /** 2.0.4: età del valore valido più recente (ms), −1 se nessuno è più valido. */
+    public long newestAge(long now) {
+        long best = -1;
+        for (int i = 0; i < 4; i++) if (at[i] > 0 && now - at[i] <= MAX_AGE_MS && (best < 0 || now - at[i] < best)) best = now - at[i];
+        return best;
+    }
+
     public void clear() {
         for (int i = 0; i < 4; i++) {
             value[i] = Float.NaN;

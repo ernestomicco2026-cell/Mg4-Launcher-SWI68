@@ -943,6 +943,7 @@ public final class HomeView extends LinearLayout {
         figure = prefs.carFigure();
         // 2.0.2: le letture servono anche alla «Temperatura delle gomme», che ha il suo interruttore
         com.mg4.launcher.svc.VehicleClient.figureWanted = figure || prefs.tyreTemp();
+        com.mg4.launcher.svc.VehicleClient.tyreWanted = prefs.tyreTemp();
         p.addView(tpmsRow, Ui.margins(new LayoutParams(-1, -2), 0, 0, 0, dp(10)));
 
         // pulsanti di ricarica (opzione): limite, corrente AC, avvia/ferma; spenti = più spazio all'auto
@@ -1456,13 +1457,14 @@ public final class HomeView extends LinearLayout {
         lastLightsState = s;
         lastBeamRead = beamRead;
         int beam = car.beamShown(), lv = car.leverShown();
-        String drawn = (beam <= 0 ? "fari no" : beam == 1 ? "luci di posizione" : beam == 2 ? "anabbaglianti" : "abbaglianti")
+        String drawn = (beam <= 0 ? "fari no" : beam == 1 ? "luci di posizione" : beam == 2 ? "fari" : "abbaglianti")
                 + " · frecce " + (lv == 0 ? "no" : lv == 1 ? "sinistra" : lv == 2 ? "destra" : "emergenza")
                 + " · temperatura gomme " + (prefs.tyreTemp() ? "sì (suo interruttore)" : "no")
                 + " · stop " + (car.brakeShown() ? "acceso (recupero)" : "spento");
-        boolean ok = figure || (beam <= 0 && lv == 0 && !car.brakeShown());
+        boolean ok = (figure || (beam <= 0 && lv == 0 && !car.brakeShown())) && !FigureRule.lightsMissing(figure, beamRead, s.lights, beam);
         String line = (ok ? "✓ " : "✗ ") + "opzione luci sulla figura " + (figure ? "accesa" : "spenta") + " · disegnato: " + drawn
-                + " · letture: fari " + s.lights + ", livello " + beamRead + ", leva " + s.lever;
+                + " (livello " + beam + ") · letture: fari " + s.lights + ", posizione " + s.sideLight + ", anabbaglianti " + s.lowBeam
+                + ", abbaglianti " + s.highBeam + ", leva luci " + s.lightSwitch + ", livello letto " + beamRead + ", frecce " + s.lever;
         if (line.equals(lastLightsLog)) return;
         lastLightsLog = line;
         com.mg4.launcher.svc.Diag.put("verifica.luci", line);
@@ -1532,9 +1534,8 @@ public final class HomeView extends LinearLayout {
         // 2.0.2 (punto 3a, issue #78): opzione accesa = luci visibili, spenta = nascoste (FigureRule). Prima i fari si
         // disegnavano sempre (1.0.2) e con l'opzione accesa le letture separate potevano spegnerli.
         car.setLights(false);
-        boolean known = s.lowBeam >= 0 || s.sideLight >= 0 || s.lightSwitch >= 0;
-        int beamRead = !known && s.highBeam < 0 ? -1 : s.highBeam == 1 ? 3
-                : s.lowBeam == 1 || s.lightSwitch == 2 ? 2 : s.sideLight == 3 ? 1 : 0;
+        // 2.0.4 (punto 6): posizione 3 = fari (l'auto non distingue posizione e anabbaglianti), regola in FigureRule
+        int beamRead = FigureRule.beamRead(s.highBeam, s.lowBeam, s.lightSwitch, s.sideLight);
         car.setFigure(FigureRule.beam(figure, beamRead, s.lights), FigureRule.lever(figure, s.lever));
         if (!figure) car.setBrake(false);
         // 2.0.2: la temperatura delle gomme ha il suo interruttore e non dipende più da quello della figura
@@ -2905,8 +2906,11 @@ public final class HomeView extends LinearLayout {
         num.setGravity(Gravity.CENTER);
         row.addView(num, new LayoutParams(tp(48), tp(48)));
         LinearLayout tx = Ui.column(c);
-        tx.addView(Ui.oneLine(Ui.text(c, tr.label(), ts(20), t.text, current ? Ui.MEDIUM : Ui.REGULAR)));
-        if (!tr.artist.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, tr.artist, ts(15.5f), t.sub, Ui.REGULAR)));
+        // 2.0.4 (punto 3): si corregge solo il testo mostrato; il tocco avvia il brano con i dati originali (indice)
+        String lang = L.locale().getLanguage();
+        tx.addView(Ui.oneLine(Ui.text(c, com.mg4.launcher.svc.TurkishText.shown(tr.label(), lang, true), ts(20), t.text, current ? Ui.MEDIUM : Ui.REGULAR)));
+        if (!tr.artist.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, com.mg4.launcher.svc.TurkishText.shown(tr.artist, lang, true), ts(15.5f), t.sub, Ui.REGULAR)));
+        noteTurkish();
         row.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), dp(12), 0, 0, 0));
         if (current) row.addView(Ui.icon(c, R.drawable.ic_wave, t.text, 20), new LayoutParams(tp(22), tp(22)));
         return row;
@@ -3153,6 +3157,18 @@ public final class HomeView extends LinearLayout {
         });
     }
 
+    /** 2.0.4 (punto 3, issue #89): titoli turchi della musica USB, solo da mostrare (mai per riconoscere il brano). */
+    private static String usbShown(String s, MediaClient.State m) {
+        if (s == null) return "";
+        String out = com.mg4.launcher.svc.TurkishText.shown(s, L.locale().getLanguage(), m.source == MediaClient.SRC_USB);
+        noteTurkish();
+        return out;
+    }
+
+    private static void noteTurkish() {
+        if (com.mg4.launcher.svc.TurkishText.takeDirty()) com.mg4.launcher.svc.Diag.putQuiet("verifica.titoliUsb", com.mg4.launcher.svc.TurkishText.line());
+    }
+
     /** Contenuto della striscia: come il pannello Media (radio: logo e banda · frequenza; altro: copertina e artista). */
     private void updateStrip(MediaClient.State m) {
         if (m == null || aaStrip == null && tileStrip == null) return;
@@ -3163,9 +3179,9 @@ public final class HomeView extends LinearLayout {
             String band = dab ? "DAB+" : m.radioBand == MediaClient.BAND_AM ? "AM" : "FM";
             sub = dab ? band + (m.radioUnit.isEmpty() ? "" : " · " + m.radioUnit) : band + (m.radioFreq.isEmpty() ? "" : " · " + m.radioFreq + " " + m.radioUnit);
         } else {
-            sub = m.subtitle.isEmpty() ? sourceLabel(m.source) : m.subtitle;
+            sub = m.subtitle.isEmpty() ? sourceLabel(m.source) : usbShown(m.subtitle, m);
         }
-        String title = m.title.isEmpty() ? sourceLabel(m.source) : m.title;
+        String title = m.title.isEmpty() ? sourceLabel(m.source) : usbShown(m.title, m);
         android.graphics.Bitmap img = radio ? m.logo : m.art;
         for (MediaStrip s : new MediaStrip[]{aaStrip, tileStrip}) if (s != null) s.set(title, sub, img, sourceIcon(m.source), m.playing);
     }
@@ -3332,13 +3348,14 @@ public final class HomeView extends LinearLayout {
         // 1.4.1 (punto 7): studio in sola lettura del quadro, una volta per avvio con il telefono collegato
         if (m.deviceType == MediaClient.DEV_AAUTO || m.deviceType == MediaClient.DEV_CARPLAY) com.mg4.launcher.svc.ClusterStudy.maybeRun(getContext());
         showSources(m);
-        if (!m.title.contentEquals(mTitle.getText())) {
+        final String shownTitle = usbShown(m.title, m), shownSub = usbShown(m.subtitle, m);   // 2.0.4 (punto 3)
+        if (!shownTitle.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno
             mTitle.setMaxLines(prefs.consumptionChart() == Prefs.CHART_MEDIA ? 1 : 2);   // 2.0.3: una riga con il grafico
             mTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 48 * Math.min(Ui.K, 1.15f));
-            mTitle.setText(m.title);
+            mTitle.setText(shownTitle);
         }
-        mSub.setText(m.subtitle);
+        mSub.setText(shownSub);
         // 1.0.4: riga vuota, o radio con comandi grandi (la banda è già nel riquadro della frequenza) = niente spazio
         // rubato ai comandi (prima in "Molto grande" il tasto play risultava tagliato)
         mSub.setVisibility(m.subtitle.isEmpty() || (m.source == MediaClient.SRC_RADIO && (big || Ui.K > 1.05f)) ? GONE : VISIBLE);
@@ -3413,8 +3430,8 @@ public final class HomeView extends LinearLayout {
         playIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
         miniPlayIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
         if (sideMediaTitle != null) {
-            sideMediaTitle.setText(m.title.isEmpty() ? sourceLabel(m.source) : m.title);
-            sideMediaSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + m.subtitle));
+            sideMediaTitle.setText(m.title.isEmpty() ? sourceLabel(m.source) : shownTitle);
+            sideMediaSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + shownSub));
             sideMediaPlay.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
             if (radio && m.logo != null || !radio && m.art != null) {
                 sideMediaArt.clearColorFilter();
@@ -3430,8 +3447,8 @@ public final class HomeView extends LinearLayout {
                 sideMediaArt.setImageResource(sourceIcon(m.source));
             }
         }
-        miniTitle.setText(m.title);
-        miniSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + m.subtitle));
+        miniTitle.setText(shownTitle);
+        miniSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + shownSub));
         if (radio) post(() -> noteRadioNome(m));   // 2.0.2 (aggiunta, SWI69 #20): dopo l'impaginazione
         android.graphics.drawable.Drawable mpi;
         if (radio && m.logo != null || !radio && m.art != null) {
