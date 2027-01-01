@@ -170,6 +170,24 @@ public final class Prefs {
         return v == CHART_CAR || v == CHART_MEDIA || v == CHART_TAB ? v : CHART_OFF;
     }
 
+    /** Grafico: tutto il viaggio invece degli ultimi 10 minuti. */
+    public boolean chartTrip() {
+        return sp.getBoolean("graficoViaggio", false);
+    }
+
+    public void setChartTrip(boolean v) {
+        sp.edit().putBoolean("graficoViaggio", v).apply();
+    }
+
+    /** Grafico nel riquadro dell'auto nascosto dal pannellino (la raccolta dei dati continua). */
+    public boolean chartHidden() {
+        return sp.getBoolean("graficoNascosto", false);
+    }
+
+    public void setChartHidden(boolean v) {
+        sp.edit().putBoolean("graficoNascosto", v).apply();
+    }
+
     public void setConsumptionChart(int v) {
         sp.edit().putInt("graficoConsumi", v).apply();
     }

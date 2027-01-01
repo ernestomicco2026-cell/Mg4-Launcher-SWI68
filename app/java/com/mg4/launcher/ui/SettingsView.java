@@ -1403,6 +1403,7 @@ public final class SettingsView extends FrameLayout {
                 card.addView(rowBelow(c, L.s(R.string.chart_title), L.s(R.string.chart_sub),
                         choices(c, names, sel, i -> {
                             prefs.setConsumptionChart(vals[i]);
+                            prefs.setChartHidden(false);
                             com.mg4.launcher.svc.Diag.put("impostazioni.graficoConsumi", logs[i]);
                             host.settingsChanged(true);
                         }), false));

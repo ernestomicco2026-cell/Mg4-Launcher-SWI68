@@ -1340,6 +1340,11 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     }
 
     @Override
+    public void sidePanelChanged() {
+        build();   // resta sulla home, senza aprire le impostazioni
+    }
+
+    @Override
     public void languageChanged() {
         L.init(this, prefs.language());
         catalog.refreshLabels();

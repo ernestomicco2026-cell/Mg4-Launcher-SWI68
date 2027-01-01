@@ -1160,6 +1160,12 @@
     <string name="chart_in_car" formatted="false">En el recuadro del coche</string>
     <string name="chart_in_media" formatted="false">En el panel multimedia</string>
     <string name="chart_caption">desde el encendido · media %1$s kWh/100 km</string>
+    <string name="chart_10" formatted="false">10 min</string>
+    <string name="chart_trip" formatted="false">Viaje</string>
+    <string name="chart_total" formatted="false">Total</string>
+    <string name="chart_acc" formatted="false">Clima y accesorios</string>
+    <string name="chart_regen" formatted="false">Recuperado</string>
+    <string name="chart_caption_trip">viaje %1$s km · media %2$s kWh/100 km</string>
     <string name="usb_tracks_title" formatted="false">Canciones del USB</string>
     <string name="bar_music" formatted="false">Música en la barra inferior</string>
     <string name="bar_music_sub" formatted="false">Con «Solo si no está ya en la pantalla de inicio» la barra no repite la música cuando el panel Multimedia ya la muestra</string>

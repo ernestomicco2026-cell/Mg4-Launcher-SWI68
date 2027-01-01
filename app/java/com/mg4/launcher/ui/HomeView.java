@@ -32,6 +32,9 @@ public final class HomeView extends LinearLayout {
 
         void openSettings();
 
+        /** Scelto un altro contenuto per il riquadro dell'auto: la home si ricostruisce. */
+        void sidePanelChanged();
+
         void launch(String pkg, String cls);
 
         /** Gestione energia dell'auto su una scheda: "ChargeManagementFragment" o "DischargeManagementFragment" (V2L). */
@@ -543,7 +546,10 @@ public final class HomeView extends LinearLayout {
         // 2.0.3 (punto 5B): la lettura continua per il grafico parte solo con il grafico acceso
         int chart = prefs.consumptionChart();
         if (chart == Prefs.CHART_OFF) com.mg4.launcher.svc.ConsumptionLog.stop();
-        else com.mg4.launcher.svc.ConsumptionLog.start(chart == Prefs.CHART_CAR ? "riquadro dell'auto" : chart == Prefs.CHART_TAB ? "scheda Consumi" : "pannello media");
+        else {
+            com.mg4.launcher.svc.TripLog.load(getContext());
+            com.mg4.launcher.svc.ConsumptionLog.start(chart == Prefs.CHART_CAR ? "riquadro dell'auto" : chart == Prefs.CHART_TAB ? "scheda Consumi" : "pannello media");
+        }
         applyCarLook();
         selectTab(chartPanel != null && chartTabPicked ? TAB_CHART : TAB_MEDIA, false);
         postDelayed(this::writeChecks, 2500);   // 2.0.1: verifica.margini e verifica.icone, a home impaginata
@@ -896,6 +902,9 @@ public final class HomeView extends LinearLayout {
         status.addView(statusIcon, Ui.margins(Ui.lp(-2, -2), 0, dp(4), 0, 0));
         statusTv = Ui.oneLine(Ui.text(c, L.s(R.string.connecting_vehicle), 20, t.sub, Ui.REGULAR));
         status.addView(statusTv, Ui.margins(Ui.lpWeight(0, -2, 1), dp(10), dp(2), 0, 0));
+        // scelta rapida: figura dell'auto, grafico degli ultimi 10 minuti, grafico del viaggio
+        if (carShown) status.addView(Ui.iconButton(c, t, R.drawable.ic_pannello, t.sub, t.chip, 48, 26, 14, L.s(R.string.chart_title), v -> openChartMenu()),
+                Ui.margins(new LayoutParams(tp(48), tp(48)), dp(10), 0, 0, 0));
         status.setGravity(Gravity.TOP);
         p.addView(status, Ui.margins(new LayoutParams(-1, -2), 0, dp(14), 0, 0));
 
@@ -906,7 +915,7 @@ public final class HomeView extends LinearLayout {
             // 1.0.4 (punto F): l'animazione di ricarica sta sopra l'auto, nello stesso riquadro
             FrameLayout carFrame = new FrameLayout(c);
             carFrame.addView(car, new FrameLayout.LayoutParams(-1, -1));
-            if (prefs.consumptionChart() == Prefs.CHART_CAR) {
+            if (prefs.consumptionChart() == Prefs.CHART_CAR && !prefs.chartHidden()) {
                 // 2.0.3 (punto 5B): il grafico dei consumi prende il posto della figura dell'auto (batteria, autonomia e
                 // il resto del riquadro restano); niente animazione di ricarica sopra il grafico
                 car.setVisibility(GONE);
@@ -1017,6 +1026,58 @@ public final class HomeView extends LinearLayout {
      * Occupa lo stesso spazio dell'auto (tra la riga delle temperature e i pulsanti di ricarica), con gli stessi colori
      * del tema. Orologio e data: niente sfondo, testo centrato. Mappa, Media, Preferiti: riquadro t.chip con angoli 20 dp.
      */
+    /** Menu sopra il pannello di sinistra: auto, ultimi 10 minuti, viaggio; si chiude toccando fuori. */
+    private void openChartMenu() {
+        if (chartMenu != null && chartMenu.getParent() != null) return;
+        Context c = getContext();
+        int[] names = {R.string.sec_car2, R.string.chart_10, R.string.chart_trip};
+        int[] icons = {R.drawable.ic_car, R.drawable.ic_chart_10, R.drawable.ic_chart};
+        boolean shown = prefs.consumptionChart() == Prefs.CHART_CAR && !prefs.chartHidden();
+        int sel = !shown ? 0 : prefs.chartTrip() ? 2 : 1;
+        FrameLayout dim = new FrameLayout(c);
+        dim.setBackgroundColor(t.day ? 0x66000000 : 0x99000000);
+        dim.setClickable(true);
+        dim.setOnClickListener(v -> host.overlay().removeView(dim));
+        LinearLayout row = Ui.row(c);
+        row.setBackground(Ui.round(t.panel, dp(28)));
+        row.setPadding(dp(20), dp(20), dp(20), dp(20));
+        row.setClickable(true);
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            boolean on = i == sel;
+            LinearLayout tile = Ui.column(c);
+            tile.setGravity(Gravity.CENTER);
+            tile.setBackground(on ? Ui.round(t.text, tp(20)) : Ui.pressable(c, t.chip, 20 * Ui.K, t));
+            tile.setClickable(true);
+            tile.addView(Ui.icon(c, icons[i], on ? t.panel : t.text, 40), new LayoutParams(tp(40), tp(40)));
+            tile.addView(Ui.oneLine(Ui.text(c, L.s(names[i]), ts(18), on ? t.panel : t.text, Ui.MEDIUM)),
+                    Ui.margins(new LayoutParams(-2, -2), 0, dp(10), 0, 0));
+            tile.setOnClickListener(v -> {
+                host.overlay().removeView(dim);
+                if (on) return;
+                if (k == 0) prefs.setChartHidden(true);
+                else {
+                    prefs.setChartTrip(k == 2);
+                    prefs.setChartHidden(false);
+                    prefs.setConsumptionChart(Prefs.CHART_CAR);
+                }
+                host.sidePanelChanged();
+            });
+            row.addView(tile, Ui.margins(Ui.lpWeight(0, tp(132), 1), i == 0 ? 0 : dp(12), 0, 0, 0));
+        }
+        android.graphics.Rect panel = new android.graphics.Rect(), root = new android.graphics.Rect();
+        carPanelView.getGlobalVisibleRect(panel);
+        host.overlay().getGlobalVisibleRect(root);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(carPanelView.getWidth() - dp(48), -2, Gravity.TOP | Gravity.LEFT);
+        lp.leftMargin = panel.left - root.left + dp(24);
+        lp.topMargin = Math.max(0, panel.top - root.top + (carPanelView.getHeight() - dp(40) - tp(132)) / 2);
+        dim.addView(row, lp);
+        chartMenu = dim;
+        host.overlay().addView(dim, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private FrameLayout chartMenu;
+
     private View buildSideWidget(Context c) {
         String kind = prefs.sideWidget();
         com.mg4.launcher.svc.Diag.put("home.riquadroAuto", "nascosto · al suo posto " + kind);
