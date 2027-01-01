@@ -176,7 +176,7 @@ final class ConsumptionChart extends View {
             p.setColor(t.sub);
             fit(L.s(names[i]), w - 8 * dp, 13 * dp);
             cv.drawText(L.s(names[i]), mid, y + h * 0.33f, p);
-            String s = Float.isNaN(v[i]) ? "--" : String.format(L.locale(), "%.1f kWh", v[i]);
+            String s = Float.isNaN(v[i]) ? "--" : (i == 1 ? "≈ " : "") + String.format(L.locale(), v[i] < 10 ? "%.2f kWh" : "%.1f kWh", v[i]);   // ≈: clima stimato
             p.setColor(colors[i]);
             p.setFakeBoldText(true);
             fit(s, w - 8 * dp, 19 * dp);

@@ -18,7 +18,6 @@ public final class TripLog {
 
     private static final float[] kwh = new float[POINTS], km = new float[POINTS],
             acc = new float[POINTS];
-    private static final int SMOOTH = 10;
     private static int count, stride = 1, inBucket, unsaved;
     private static float totalKwh, totalKm, totalAcc, totalRegen, bucketKwh, bucketKm, bucketAcc;
     private static long lastMove;
@@ -101,20 +100,21 @@ public final class TripLog {
 
     public static int count() { return count; }
 
+    /** In marcia kWh/100 km; per un tratto tutto da fermo la potenza media in kW. */
     public static float value(int i) {
-        return km[i] <= 0 ? Float.NaN : kwh[i] / km[i] * 100f;
+        return point(kwh[i], km[i]);
+    }
+
+    public static float accValue(int i) {
+        return !ConsumptionLog.accReadable() ? Float.NaN : point(acc[i], km[i]);
+    }
+
+    private static float point(float energy, float dist) {
+        // ogni punto copre 2 secondi × passo
+        return dist < 0.001f ? energy * 3600f / (2 * stride) : energy / dist * 100f;
     }
 
     public static float totalKwh() { return totalKwh; }
-
-    public static float accValue(int i) {
-        float ta = 0, td = 0;
-        for (int j = Math.max(0, i - SMOOTH + 1); j <= i; j++) {
-            ta += acc[j];
-            td += km[j];
-        }
-        return !ConsumptionLog.accReadable() || td <= 0 ? Float.NaN : ta / td * 100f;
-    }
 
     public static float totalAcc() { return ConsumptionLog.accReadable() ? totalAcc : Float.NaN; }
 

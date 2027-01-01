@@ -6,7 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 /**
- * Il grafico avanza solo in marcia; clima e recupero vengono dai contatori dell'auto; il viaggio è in TripLog.
+ * Il grafico avanza in marcia e, da fermo, finché l'auto consuma (lì il valore è in kW); clima e accessori sono stimati dalla potenza da fermo, il recupero dalla potenza negativa; il viaggio è in TripLog.
  *
  * 2.0.3 (punto 5B): consumi per il grafico, dalla PR #86 di rocchellid («Grafico consumi»), adattata con le decisioni di
  * Ernesto. Un punto ogni 2 s, si vedono gli ultimi 10 minuti; la media è dall'accensione. Riparte da zero a ogni
@@ -23,23 +23,20 @@ public final class ConsumptionLog {
     private static final float[] kwh = new float[POINTS], km = new float[POINTS],
             acc = new float[POINTS], regen = new float[POINTS];
     private static final float MIN_KM = 0.001f;   // un punto a passo d'uomo (2 s a 3 km/h) resta disegnato
-    private static final int SMOOTH = 30;         // clima: media sull'ultimo minuto, il contatore avanza a scatti
+    private static final float MIN_IDLE_KW = 0.3f; // da fermo sotto questa potenza il grafico aspetta
+    private static boolean wasMoving;
     private static float a, r;
-    private static boolean hasAcc, hasRegen;
-    private static final Counter ACC = new Counter(), REGEN = new Counter();
-
-    /** Da un contatore dell'auto ricava quanto è cresciuto. */
-    private static final class Counter {
-        private float last = Float.NaN;
-
-        float step(float v) {
-            if (Float.isNaN(v)) return 0;
-            float s = Float.isNaN(last) || v < last ? 0 : v - last;
-            last = v;
-            return s;
-        }
-    }
+    private static boolean hasRegen;
+    // da fermo la batteria alimenta solo clima e accessori: quel valore vale anche in marcia, fino alla sosta dopo
+    private static final int STOPPED_S = 3;       // secondi da fermo prima di fidarsi (la potenza è smussata)
+    private static final float MAX_AUX_KW = 12f;
+    private static float auxKw = Float.NaN;
+    private static int stoppedFor, counterLog;
     private static int count, samples;
+    // i riquadri «10 min» contano il tempo, soste comprese: un valore al secondo per 600 secondi
+    private static final int WINDOW_S = 600;
+    private static final float[] winKwh = new float[WINDOW_S], winAcc = new float[WINDOW_S], winRegen = new float[WINDOW_S];
+    private static int winCount, winPos;
     private static float e, d, totE, totD;
     private static float nowKw = Float.NaN, nowKmh = Float.NaN;
     private static boolean running, carOff;
@@ -58,7 +55,8 @@ public final class ConsumptionLog {
             VehicleClient.State st = v.last();
             int on = IgnitionCycle.on(st.ignition, st.ready);
             // auto spenta: la lettura continua si ferma; alla prossima accensione il grafico riparte da zero
-            if (on == 0) {
+            // in P senza READY (accensione 1) l'auto consuma lo stesso: spenta è solo l'accensione 0
+            if (on == 0 && st.ignition == 0) {
                 if (!carOff) {
                     carOff = true;
                     v.dropPower();
@@ -81,7 +79,7 @@ public final class ConsumptionLog {
             if (!v.reading()) {
                 nowKw = nowKmh = Float.NaN;
                 powerSource = "letture ferme (home non a schermo)";
-                ACC.last = REGEN.last = Float.NaN;
+                stoppedFor = 0;
                 return;
             }
             float kw = v.powerNow();
@@ -90,18 +88,31 @@ public final class ConsumptionLog {
             nowKmh = speed;
             powerSource = Float.isNaN(kw) ? "potenza non letta" : "potenza della batteria (corrente × tensione)";
             speedSource = Float.isNaN(speed) ? "velocità non letta" : "velocità del veicolo";
-            float av = v.accKwh(), rv = v.regenKwh();
-            hasAcc = !Float.isNaN(av);
-            hasRegen = !Float.isNaN(rv);
-            float da = ACC.step(av), dr = REGEN.step(rv);
+            // i contatori dell'auto (74 e 78) vanno solo nel log: su un'auto vera possono restare a zero
+            if (++counterLog % 60 == 1) Diag.put("consumi.contatoriAuto", "clima e accessori " + v.accKwh() + " · recupero " + v.regenKwh() + " kWh");
             if (Float.isNaN(kw) || Float.isNaN(speed)) return;
+            boolean moving = speed >= ConsumptionMath.MIN_KMH;
+            if (moving) stoppedFor = 0;
+            else if (++stoppedFor >= STOPPED_S && kw > 0 && kw < MAX_AUX_KW) auxKw = Float.isNaN(auxKw) ? kw : auxKw + 0.2f * (kw - auxKw);
+            hasRegen = true;
+            float da = Float.isNaN(auxKw) ? 0 : auxKw / 3600f;
+            float dr = moving && kw < 0 ? -kw / 3600f : 0;
             totE += kw / 3600f;
             totD += speed / 3600f;
-            boolean moving = speed >= ConsumptionMath.MIN_KMH;
             TripLog.second(kw, speed, moving, da, dr);
-            if (!moving) return;   // auto ferma: il grafico non avanza (niente buchi)
+            winKwh[winPos] = kw / 3600f;
+            winAcc[winPos] = da;
+            winRegen[winPos] = dr;
+            winPos = (winPos + 1) % WINDOW_S;
+            if (winCount < WINDOW_S) winCount++;
+            if (!moving && kw < MIN_IDLE_KW) return;   // ferma senza consumi (o in ricarica): il grafico aspetta
+            if (moving != wasMoving) {                 // un punto non mescola marcia e sosta
+                wasMoving = moving;
+                e = d = a = r = 0;
+                samples = 0;
+            }
             e += kw / 3600f;
-            d += speed / 3600f;
+            if (moving) d += speed / 3600f;
             a += da;
             r += dr;
             if (++samples < SAMPLES_PER_POINT) return;
@@ -139,16 +150,18 @@ public final class ConsumptionLog {
         running = false;
         where = "spento";
         H.removeCallbacks(TICK);
-        ACC.last = REGEN.last = Float.NaN;
+        stoppedFor = 0;
         VehicleClient v = SelfCheck.vehicle();
         if (v != null) v.dropPower();
         note("spento: lettura continua della potenza ferma");
     }
 
     private static void reset(String why) {
-        count = samples = 0;
+        count = samples = winCount = winPos = 0;
         e = d = a = r = totE = totD = 0;
-        ACC.last = REGEN.last = Float.NaN;
+        auxKw = Float.NaN;
+        stoppedFor = 0;
+        hasRegen = false;
         note("ripartito da zero (" + why + ")");
     }
 
@@ -172,35 +185,35 @@ public final class ConsumptionLog {
     }
 
     public static float value(int i) {
-        return km[i] < MIN_KM ? Float.NaN : kwh[i] / km[i] * 100f;
+        return point(kwh[i], km[i]);
     }
 
-    /** Quota di clima e accessori del punto i, in kWh/100 km; NaN se il contatore non si legge. */
+    /** Quota di clima e accessori del punto i, nella stessa unità del consumo; NaN finché non c'è stata una sosta. */
     public static float accValue(int i) {
-        float ta = 0, td = 0;
-        for (int j = Math.max(0, i - SMOOTH + 1); j <= i; j++) {
-            ta += acc[j];
-            td += km[j];
-        }
-        return !hasAcc || td < MIN_KM ? Float.NaN : ta / td * 100f;
+        return !accReadable() ? Float.NaN : point(acc[i], km[i]);
     }
 
-    /** kWh degli ultimi 10 minuti di marcia. */
+    /** In marcia kWh/100 km; da fermo (nessuna distanza) la potenza del punto in kW. */
+    private static float point(float energy, float dist) {
+        return dist < MIN_KM ? energy * 3600f / SAMPLES_PER_POINT : energy / dist * 100f;
+    }
+
+    /** kWh degli ultimi 10 minuti, soste comprese. */
     public static float totalKwh() {
-        return sum(kwh);
+        return sum(winKwh);
     }
 
-    /** NaN se il contatore dell'auto non si legge. */
+    /** NaN finché non c'è stata una sosta. */
     public static float totalAcc() {
-        return hasAcc ? sum(acc) : Float.NaN;
+        return accReadable() ? sum(winAcc) : Float.NaN;
     }
 
     public static float totalRegen() {
-        return hasRegen ? sum(regen) : Float.NaN;
+        return hasRegen ? sum(winRegen) : Float.NaN;
     }
 
     static boolean accReadable() {
-        return hasAcc;
+        return !Float.isNaN(auxKw);
     }
 
     static boolean regenReadable() {
@@ -209,7 +222,7 @@ public final class ConsumptionLog {
 
     private static float sum(float[] v) {
         float t = 0;
-        for (int i = 0; i < count; i++) t += v[i];
+        for (int i = 0; i < winCount; i++) t += v[i];
         return t;
     }
 
