@@ -543,13 +543,7 @@ public final class HomeView extends LinearLayout {
         addView(bottomBarView, Ui.margins(new LayoutParams(LayoutParams.MATCH_PARENT, big ? dp(BIG_BAR) : tp(100)), 0, barGap, 0, 0));
         if (festive) setWillNotDraw(false);
 
-        // 2.0.3 (punto 5B): la lettura continua per il grafico parte solo con il grafico acceso
-        int chart = prefs.consumptionChart();
-        if (chart == Prefs.CHART_OFF) com.mg4.launcher.svc.ConsumptionLog.stop();
-        else {
-            com.mg4.launcher.svc.TripLog.load(getContext());
-            com.mg4.launcher.svc.ConsumptionLog.start(chart == Prefs.CHART_CAR ? "riquadro dell'auto" : chart == Prefs.CHART_TAB ? "scheda Consumi" : "pannello media");
-        }
+        startChart();
         applyCarLook();
         selectTab(chartPanel != null && chartTabPicked ? TAB_CHART : TAB_MEDIA, false);
         postDelayed(this::writeChecks, 2500);   // 2.0.1: verifica.margini e verifica.icone, a home impaginata
@@ -915,15 +909,8 @@ public final class HomeView extends LinearLayout {
             // 1.0.4 (punto F): l'animazione di ricarica sta sopra l'auto, nello stesso riquadro
             FrameLayout carFrame = new FrameLayout(c);
             carFrame.addView(car, new FrameLayout.LayoutParams(-1, -1));
-            if (prefs.consumptionChart() == Prefs.CHART_CAR && !prefs.chartHidden()) {
-                // 2.0.3 (punto 5B): il grafico dei consumi prende il posto della figura dell'auto (batteria, autonomia e
-                // il resto del riquadro restano); niente animazione di ricarica sopra il grafico
-                car.setVisibility(GONE);
-                carFrame.addView(new ConsumptionChart(c, t, true), Ui.margins(new FrameLayout.LayoutParams(-1, -1), 0, dp(6), 0, 0));
-            } else {
-                chargeAnim = new ChargeAnimView(c);
-                carFrame.addView(chargeAnim, new FrameLayout.LayoutParams(-1, -1));
-            }
+            carBox = carFrame;
+            fillCarBox(c);
             carFrame.setClipChildren(true);
             // 1.0.6: scritta "Simulazione" in alto al centro durante "Simula ricarica"
             simLabel = Ui.text(c, L.s(R.string.anim_prova_label), ts(16), t.text, Ui.MEDIUM);
@@ -1055,13 +1042,20 @@ public final class HomeView extends LinearLayout {
             tile.setOnClickListener(v -> {
                 host.overlay().removeView(dim);
                 if (on) return;
+                int before = prefs.consumptionChart();
                 if (k == 0) prefs.setChartHidden(true);
                 else {
                     prefs.setChartTrip(k == 2);
                     prefs.setChartHidden(false);
                     prefs.setConsumptionChart(Prefs.CHART_CAR);
                 }
-                host.sidePanelChanged();
+                // si cambia solo il riquadro dell'auto: mappa e schede a destra restano come sono
+                if (before == Prefs.CHART_TAB || before == Prefs.CHART_MEDIA) host.sidePanelChanged();   // il grafico era nella scheda o nel pannello Media
+                else {
+                    fillCarBox(getContext());
+                    startChart();
+                    onVehicle(vehicle.last());
+                }
             });
             row.addView(tile, Ui.margins(Ui.lpWeight(0, tp(132), 1), i == 0 ? 0 : dp(12), 0, 0, 0));
         }
@@ -1077,6 +1071,41 @@ public final class HomeView extends LinearLayout {
     }
 
     private FrameLayout chartMenu;
+
+    private FrameLayout carBox;
+    private View carChart;
+
+    /** Riquadro dell'auto: il grafico dei consumi oppure la figura con l'animazione di ricarica. */
+    private void fillCarBox(Context c) {
+        if (carBox == null) return;
+        if (carChart != null) carBox.removeView(carChart);
+        carChart = null;
+        boolean chart = prefs.consumptionChart() == Prefs.CHART_CAR && !prefs.chartHidden();
+        // 2.0.3 (punto 5B): il grafico prende il posto della figura; niente animazione di ricarica sopra il grafico
+        car.setVisibility(chart ? GONE : VISIBLE);
+        if (chargeAnim != null) {
+            chargeAnim.pause();
+            carBox.removeView(chargeAnim);
+            chargeAnim = null;
+        }
+        if (chart) {
+            carChart = new ConsumptionChart(c, t, true);
+            carBox.addView(carChart, 1, Ui.margins(new FrameLayout.LayoutParams(-1, -1), 0, dp(6), 0, 0));
+        } else {
+            chargeAnim = new ChargeAnimView(c);
+            carBox.addView(chargeAnim, 1, new FrameLayout.LayoutParams(-1, -1));
+        }
+    }
+
+    /** 2.0.3 (punto 5B): la lettura continua per il grafico parte solo con il grafico acceso. */
+    private void startChart() {
+        int chart = prefs.consumptionChart();
+        if (chart == Prefs.CHART_OFF) com.mg4.launcher.svc.ConsumptionLog.stop();
+        else {
+            com.mg4.launcher.svc.TripLog.load(getContext());
+            com.mg4.launcher.svc.ConsumptionLog.start(chart == Prefs.CHART_CAR ? "riquadro dell'auto" : chart == Prefs.CHART_TAB ? "scheda Consumi" : "pannello media");
+        }
+    }
 
     private View buildSideWidget(Context c) {
         String kind = prefs.sideWidget();
