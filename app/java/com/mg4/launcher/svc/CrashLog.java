@@ -114,7 +114,7 @@ public final class CrashLog {
         long boot = bootWall();
         boolean clockOk = Calendar.getInstance().get(Calendar.YEAR) >= 2025;
         int cur = 0, old = 0, unrel = 0;
-        java.util.TreeMap<String, Integer> oldBy = new java.util.TreeMap<>();
+        java.util.TreeMap<String, Integer> oldBy = new java.util.TreeMap<>(), curBy = new java.util.TreeMap<>();
         List<Line> out = new ArrayList<>();
         for (Line x : l) {
             out.add(x);
@@ -141,7 +141,10 @@ public final class CrashLog {
                 old++;
                 oldBy.merge(pkg + (ver == null ? "" : " (ora " + ver + ")"), 1, Integer::sum);
             } else if (k == CrashAge.Kind.UNRELIABLE) unrel++;
-            else cur++;
+            else {
+                cur++;
+                curBy.merge(pkg, 1, Integer::sum);
+            }
             out.add(new Line(CrashAge.note(k, pkg, ver, CrashAge.pidOf(x.text)), x.at));
         }
         StringBuilder head = new StringBuilder();
@@ -156,8 +159,8 @@ public final class CrashLog {
             }
             head.append('\n');
         }
-        Diag.put("verifica.crashRecenti", (cur == 0 ? "✓ " : "· ") + cur + " arresti della versione attuale · " + old
-                + " di versioni precedenti · " + unrel + " con ora non affidabile");
+        // 2.0.5 (punto 5): di chi sono; ✗ solo se c'è il launcher
+        Diag.put("verifica.crashRecenti", CrashAge.verify(curBy, c == null ? "com.mg4.launcher" : c.getPackageName(), old, unrel));
         return head + textOf(out, capBytes);
     }
 

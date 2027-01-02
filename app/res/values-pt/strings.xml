@@ -1177,4 +1177,7 @@
     <string name="news_v204_2" formatted="false">A temperatura dos pneus, se ativada, também se atualiza em andamento.</string>
     <string name="news_v204_3" formatted="false">O gráfico de consumo já não se interrompe a baixa velocidade.</string>
     <string name="news_v204_4" formatted="false">Música USB: capas das faixas, quando o carro as fornece, e títulos em turco corrigidos.</string>
+    <string name="news_v205_1" formatted="false">Os indicadores de mudança de direção veem-se na figura do carro também em andamento, com a opção «Luzes e pneus» ativa.</string>
+    <string name="news_v205_2" formatted="false">Novo botão «Desligar o carro» para o painel superior, a escolher nas definições.</string>
+    <string name="news_v205_3" formatted="false">O botão do aquecimento em Condução já não se desativa sozinho.</string>
 </resources>

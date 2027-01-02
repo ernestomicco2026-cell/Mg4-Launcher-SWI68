@@ -1177,4 +1177,7 @@
     <string name="news_v204_2" formatted="false">La temperatura de los neumáticos, si está activada, también se actualiza en marcha.</string>
     <string name="news_v204_3" formatted="false">El gráfico de consumo ya no se interrumpe a baja velocidad.</string>
     <string name="news_v204_4" formatted="false">Música USB: carátulas de las canciones, cuando el coche las proporciona, y títulos en turco corregidos.</string>
+    <string name="news_v205_1" formatted="false">Los intermitentes se ven en la figura del coche también en marcha, con la opción «Luces y neumáticos» activada.</string>
+    <string name="news_v205_2" formatted="false">Nuevo botón «Apagar el coche» para el panel superior, que se elige en los ajustes.</string>
+    <string name="news_v205_3" formatted="false">El botón de la calefacción en Conducción ya no se desactiva solo.</string>
 </resources>

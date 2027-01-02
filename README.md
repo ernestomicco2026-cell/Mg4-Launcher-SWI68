@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-2.0.4.apk"><img alt="Scarica / Download 2.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-2.0.5.apk"><img alt="Scarica / Download 2.0.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-2.0.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -49,6 +49,12 @@
 <sub><b>Grafico dei consumi nel riquadro dell'auto</b> · <i>Consumption chart in the car tile</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-2.0.3-grafico-media-giorno.png" alt="Grafico dei consumi nel pannello Media · Consumption chart in the Media panel" width="100%"><br>
 <sub><b>Grafico dei consumi nel pannello Media</b> · <i>Consumption chart in the Media panel</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/tendina-2.0.5-spegni-notte.png" alt="Riquadro «Spegni la vettura» nella tendina · Turn off the car tile" width="100%"><br>
+<sub><b>Riquadro «Spegni la vettura» nella tendina</b> · <i>"Turn off the car" tile in the top panel</i></sub></td>
+<td width="50%" valign="top"><img src="docs/tendina-2.0.5-spegni-giorno.png" alt="Riquadro «Spegni la vettura», tema giorno · Turn off the car tile, day theme" width="100%"><br>
+<sub><b>Lo stesso, tema giorno</b> · <i>The same, day theme</i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/home-2.0.4-fari-notte.png" alt="Fari accesi sulla figura dell'auto · Headlights on the car figure" width="100%"><br>
@@ -194,14 +200,14 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 2.0.4
+#### 2.0.5
+Novità
+- Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni (di serie non c'è). Il tocco non spegne: chiede la stessa conferma del Menu rapido, solo in P e da ferma
+
 Correzioni
-- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva. L'auto non distingue luci di posizione e anabbaglianti, per questo con le luci accese la figura disegna sempre i fari; gli abbaglianti restano a parte (issue #92)
-- Temperatura delle gomme, se attivata: si aggiorna anche in marcia (ogni 10 secondi, ogni 5 in P). In retromarcia e con la telecamera non si legge; se l'auto non risponde per 5 volte di fila si riprova dopo un minuto, e intanto resta l'ultimo valore valido
-- Il grafico dei consumi non si interrompe più a bassa velocità (in coda, a passo d'uomo). Corretto da rocchellid
-- Musica USB: la copertina del brano, quando l'auto la fornisce come immagine sulla chiavetta o in memoria; altrimenti resta l'icona. Le immagini da internet non si usano e i file musicali non si aprono
-- Musica USB in turco: le lettere ı, ş, ğ, İ, Ş, Ğ dei titoli e degli artisti si vedono giuste (prima uscivano ý, þ, ð). Solo con la lingua turca e la sorgente USB
-- Levetta del volante: nel controllo delle funzioni niente più ✗ quando il tasto lo esegue l'auto; i tasti del volume non contano come tasti della musica. Tabella dei codici corretta nei log
+- Gli indicatori di direzione si vedono sulla figura dell'auto anche in marcia, con la voce «Luci e gomme» attiva, pure senza la telecamera delle frecce
+- Il tasto del riscaldamento nella Guida non si disattiva più da solo quando si cambiano gli altri tasti (issue #92)
+- Nei log gli arresti recenti dicono di quale app sono
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -293,14 +299,14 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 2.0.4
+#### 2.0.5
+New
+- New "Turn off the car" tile for the top panel, to be chosen in the settings (not shown by default). A tap does not turn the car off: it asks for the same confirmation as the Quick menu, only in P and standing still
+
 Fixes
-- Headlights that are on show up again on the car figure, with the "Lights and tyres" option on. The car does not tell side lights and low beam apart, so with the lights on the figure always draws the headlights; high beam stays separate (issue #92)
-- Tyre temperature, if turned on: it now also updates while driving (every 10 seconds, every 5 in P). It is not read in reverse or with the camera on; if the car does not answer 5 times in a row it tries again after a minute, and meanwhile the last valid value stays
-- The consumption chart no longer breaks off at low speed (in traffic, at walking pace). Fixed by rocchellid
-- USB music: the track cover, when the car provides it as a picture on the stick or in memory; otherwise the icon stays. Pictures from the internet are not used and music files are never opened
-- USB music in Turkish: the letters ı, ş, ğ, İ, Ş, Ğ in titles and artists now show correctly (before they came out as ý, þ, ð). Only with the Turkish language and the USB source
-- Steering-wheel lever: no more ✗ in the function check when the key is carried out by the car; the volume keys no longer count as music keys. Code table corrected in the logs
+- Turn signals now show on the car figure while driving too, with the "Lights and tyres" option on, even without the turn-signal camera
+- The heating button in Driving no longer turns itself off when the other buttons are changed (issue #92)
+- In the logs, recent crashes now say which app they belong to
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
