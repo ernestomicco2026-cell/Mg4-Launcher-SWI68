@@ -1448,70 +1448,6 @@ public final class HomeView extends LinearLayout {
         com.mg4.launcher.svc.Diag.put("verifica.consumoBarra", line);
     }
 
-    // ---- 2.0.5 (punto 2): frecce sulla figura anche in marcia ------------------------------------------------------
-    private static final com.mg4.launcher.svc.FigureTurn.Counts TURNS = new com.mg4.launcher.svc.FigureTurn.Counts();
-    private final com.mg4.launcher.svc.FigureTurn turn = new com.mg4.launcher.svc.FigureTurn(TURNS);
-    private int figureBeam = FigureRule.NONE;
-    private final com.mg4.launcher.svc.LevaFrecce.Ascolto turnEar = new com.mg4.launcher.svc.LevaFrecce.Ascolto() {
-        @Override
-        public void leva(int stato) {
-            turn.event(stato, SystemClock.elapsedRealtime());
-            showTurn();
-        }
-
-        @Override
-        public void collegamento(boolean attivo) {
-            turn.linked(attivo);
-            showTurn();
-        }
-    };
-
-    /** Home davanti o no: con la voce «Luci e gomme» accesa si ascolta la leva, altrimenti nessun ascolto. */
-    private void turnFront(boolean front) {
-        boolean want = front && figure && carShown;
-        if (want == turn.active()) return;
-        turn.active(want, SystemClock.elapsedRealtime());
-        removeCallbacks(avmTick);
-        avmRunning = false;
-        if (want) com.mg4.launcher.svc.LevaFrecce.ascolta(getContext(), turnEar);
-        else com.mg4.launcher.svc.LevaFrecce.smetti(turnEar);
-        showTurn();
-    }
-
-    /** Disegna la freccia adesso (fari come nell'ultima lettura) e aggiorna verifica.frecceFigura. */
-    private void showTurn() {
-        if (car == null) return;
-        car.setFigure(figureBeam, FigureRule.lever(figure, turn.shown()));
-        if (!turn.active()) return;
-        turn.drawn(car.leverShown());
-        if (turn.changed(SystemClock.elapsedRealtime())) com.mg4.launcher.svc.Diag.put("verifica.frecceFigura", turn.line());
-        else com.mg4.launcher.svc.Diag.putQuiet("verifica.frecceFigura", turn.line());
-    }
-
-    private boolean avmRunning;
-
-    /** Senza avviso, solo in marcia: proprietà di sistema dell'AVM ogni 500 ms (auto con la 360° originale). */
-    private void startAvm() {
-        if (avmRunning || !com.mg4.launcher.svc.TurnSignal.avmPresent()) return;
-        avmRunning = true;
-        avmTick.run();
-    }
-
-    private final Runnable avmTick = new Runnable() {
-        @Override
-        public void run() {
-            if (!turn.needAvm() || !com.mg4.launcher.svc.TurnSignal.avmPresent()) {
-                avmRunning = false;
-                turn.avm(-1);   // proprietà sparita: nessuna freccia resta accesa
-                showTurn();
-                return;
-            }
-            turn.avm(com.mg4.launcher.svc.TurnSignal.read());
-            showTurn();
-            postDelayed(this, com.mg4.launcher.svc.FigureTurn.AVM_MS);
-        }
-    };
-
     private String lastLightsLog = "";
     private VehicleClient.State lastLightsState;
     private int lastBeamRead = -1;
@@ -1529,13 +1465,8 @@ public final class HomeView extends LinearLayout {
         String line = (ok ? "✓ " : "✗ ") + "opzione luci sulla figura " + (figure ? "accesa" : "spenta") + " · disegnato: " + drawn
                 + " (livello " + beam + ") · letture: fari " + s.lights + ", posizione " + s.sideLight + ", anabbaglianti " + s.lowBeam
                 + ", abbaglianti " + s.highBeam + ", leva luci " + s.lightSwitch + ", livello letto " + beamRead + ", frecce " + s.lever;
-        // 2.0.5: le frecce in marcia adesso si vedono: da sole non fanno scrivere una riga nuova (c'è verifica.frecceFigura)
-        String key = line.replaceAll("frecce (no|sinistra|destra|emergenza|-?[0-9]+)", "frecce");
-        if (key.equals(lastLightsLog)) {
-            com.mg4.launcher.svc.Diag.putQuiet("verifica.luci", line);
-            return;
-        }
-        lastLightsLog = key;
+        if (line.equals(lastLightsLog)) return;
+        lastLightsLog = line;
         com.mg4.launcher.svc.Diag.put("verifica.luci", line);
     }
 
@@ -1605,12 +1536,7 @@ public final class HomeView extends LinearLayout {
         car.setLights(false);
         // 2.0.4 (punto 6): posizione 3 = fari (l'auto non distingue posizione e anabbaglianti), regola in FigureRule
         int beamRead = FigureRule.beamRead(s.highBeam, s.lowBeam, s.lightSwitch, s.sideLight);
-        // 2.0.5 (punto 2): in marcia la freccia arriva dall'avviso dell'auto (FigureTurn), in P anche dalla lettura
-        long tn = SystemClock.elapsedRealtime();
-        turn.vehicle(s.leverParked, s.lever, s.leverAt == 0 ? tn : s.leverAt, tn);
-        figureBeam = FigureRule.beam(figure, beamRead, s.lights);
-        showTurn();
-        if (turn.needAvm()) startAvm();
+        car.setFigure(FigureRule.beam(figure, beamRead, s.lights), FigureRule.lever(figure, s.lever));
         if (!figure) car.setBrake(false);
         // 2.0.2: la temperatura delle gomme ha il suo interruttore e non dipende più da quello della figura
         showTyreTemp(s.tireTemp);
@@ -3275,7 +3201,6 @@ public final class HomeView extends LinearLayout {
     protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
         updateRadioShown();   // 2.0.3 (correzione 2b)
-        turnFront(visibility == VISIBLE);   // 2.0.5 (punto 2)
         if (visibility == VISIBLE && media != null) post(() -> {
             updateAaWindow(media.last());
             updateAaSource(media.last());
@@ -4736,7 +4661,6 @@ public final class HomeView extends LinearLayout {
     @Override
     protected void onDetachedFromWindow() {
         if (com.mg4.launcher.svc.AaConnect.homeRetry == aaRetry) com.mg4.launcher.svc.AaConnect.homeRetry = null;
-        turnFront(false);   // 2.0.5 (punto 2): nessun ascoltatore resta appeso
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
         removeCallbacks(reverseCheck);

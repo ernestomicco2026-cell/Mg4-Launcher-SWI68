@@ -159,8 +159,6 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private final View content;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Link link = new Link();
-    /** 2.0.5: sempre lo stesso ascoltatore, così chi smette toglie solo sé stesso. */
-    private final LevaFrecce.Ascolto leva = this::onLampEvent;
 
     private boolean started;
     private int state = S_IDLE;
@@ -397,7 +395,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         link.setWanted(true);
         lastEventAt = 0;
         ui.post(poll);
-        LevaFrecce.ascolta(app, leva);
+        LevaFrecce.ascolta(app, this::onLampEvent);
     }
 
     /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
@@ -406,7 +404,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         started = false;
         quietUntil = 0;
         lastEventAt = 0;
-        LevaFrecce.smetti(leva);
+        LevaFrecce.smetti();
         releaseIndication(true);
         ui.removeCallbacks(poll);
         ui.removeCallbacks(watch);

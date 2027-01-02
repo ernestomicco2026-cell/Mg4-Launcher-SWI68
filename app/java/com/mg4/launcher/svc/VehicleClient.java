@@ -216,9 +216,6 @@ public final class VehicleClient {
          */
         public int lowBeam = -1, sideLight = -1, lightSwitch = -1;
         public int highBeam = -1, lever = -1;
-        /** 2.0.5 (punto 2): la leva è stata letta in P e da ferma (in marcia vale l'avviso) e quando (elapsedRealtime). */
-        public boolean leverParked;
-        public long leverAt;
         public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         public int tireTempState = 2;   // 2.0.2 (aggiunta I): 0 letti adesso, 1 ultimo valido (≤10 min), 2 non disponibili
         /** Velocità dal servizio veicolo (grezza, NaN se non letta) e marcia (valore grezzo, MIN_VALUE se non letta). */
@@ -820,8 +817,6 @@ public final class VehicleClient {
         }
         boolean stopped = SafetyPause.parked() == 1;
         String leverSrc = "telecamera frecce";
-        s.leverParked = stopped;
-        s.leverAt = android.os.SystemClock.elapsedRealtime();   // prima della lettura: un avviso arrivato durante è più recente
         if (stopped && props != null && props.ready()) {
             int hb = props.getBoolQuiet(MAIN_BEAM_LGHT);
             figureHigh = hb == Integer.MIN_VALUE ? -1 : hb;   // non leggibile = non si mostra
@@ -1864,42 +1859,6 @@ public final class VehicleClient {
     }
 
     /** Esito dello spegnimento: "inviato", "non in P", "non disponibile", "errore". */
-    /**
-     * 2.0.5 (punto 4): l'auto ha lo spegnimento? Il servizio delle impostazioni dell'auto c'è e risponde alla lettura della
-     * modalità (sola lettura). Da un thread di lavoro.
-     */
-    public boolean hasPowerOff() {
-        try {
-            IBinder st = sub("vehiclesetting");
-            if (st == null) return false;
-            Rpc.callInt(st, SET, SET_GET_POWER_MODE);
-            return true;
-        } catch (Throwable e) {
-            return false;
-        }
-    }
-
-    /**
-     * 2.0.5 (punto 4): con il launcher dietro un'altra app le letture periodiche sono ferme e {@link #last()} può avere una
-     * marcia vecchia. Qui si rileggono solo marcia e velocità, senza avvisare nessuno; se non si leggono resta tutto com'è.
-     */
-    public void refreshGear() {
-        Handler h = bg;
-        if (h == null) return;
-        h.post(() -> {
-            try {
-                IBinder cnd = sub("vehiclecondition");
-                if (cnd == null) return;
-                int gear = Rpc.callInt(cnd, COND, COND_GEAR);
-                float speed = Rpc.callFloat(cnd, COND, COND_SPEED);
-                State s = last();
-                s.gearRaw = gear;
-                s.speedKmh = speed;
-            } catch (Throwable ignored) {
-            }
-        });
-    }
-
     public interface PowerOffDone {
         void done(String result);
     }

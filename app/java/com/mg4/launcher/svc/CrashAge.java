@@ -59,33 +59,6 @@ public final class CrashAge {
         return crashAt < updateAt ? Kind.OLD : Kind.CURRENT;
     }
 
-    /**
-     * 2.0.5 (punto 5): riga di verifica.crashRecenti. byPkg = arresti della versione attuale per pacchetto. ✗ solo se tra
-     * questi c'è il launcher, «·» se sono di altre app, ✓ se non ce ne sono.
-     */
-    public static String verify(java.util.Map<String, Integer> byPkg, String own, int old, int unreliable) {
-        int mine = 0, others = 0;
-        java.util.List<java.util.Map.Entry<String, Integer>> l = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<String, Integer> e : byPkg.entrySet()) {
-            if (e.getKey().equals(own)) mine += e.getValue();
-            else {
-                others += e.getValue();
-                l.add(e);
-            }
-        }
-        l.sort((a, b) -> a.getValue().equals(b.getValue()) ? a.getKey().compareTo(b.getKey()) : b.getValue() - a.getValue());
-        StringBuilder sb = new StringBuilder(mine > 0 ? "✗ " : others > 0 ? "· " : "✓ ");
-        if (others == 0) sb.append("nessun arresto di altre app");
-        else {
-            sb.append(others).append(others == 1 ? " arresto di altre app: " : " arresti di altre app: ");
-            for (int i = 0; i < l.size(); i++) sb.append(i == 0 ? "" : ", ").append(l.get(i).getKey()).append(" ×").append(l.get(i).getValue());
-        }
-        sb.append(" · launcher ").append(mine);
-        if (old > 0) sb.append(" · ").append(old).append(" di versioni precedenti");
-        if (unreliable > 0) sb.append(" · ").append(unreliable).append(" con ora non affidabile");
-        return sb.toString();
-    }
-
     /** Riga da mettere sotto l'arresto. */
     public static String note(Kind k, String pkg, String version, int pid) {
         String v = pkg + (version == null ? "" : " " + version);

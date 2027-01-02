@@ -1177,7 +1177,4 @@
     <string name="news_v204_2" formatted="false">La température des pneus, si elle est activée, se met aussi à jour en roulant.</string>
     <string name="news_v204_3" formatted="false">Le graphique de consommation ne s\'interrompt plus à basse vitesse.</string>
     <string name="news_v204_4" formatted="false">Musique USB : pochettes des titres, quand la voiture les fournit, et titres en turc corrigés.</string>
-    <string name="news_v205_1" formatted="false">Les clignotants s\'affichent sur la silhouette de la voiture aussi en roulant, avec l\'option « Feux et pneus » activée.</string>
-    <string name="news_v205_2" formatted="false">Nouvelle tuile « Éteindre la voiture » pour le volet du haut, à choisir dans les réglages.</string>
-    <string name="news_v205_3" formatted="false">Le bouton du chauffage dans Conduite ne se désactive plus tout seul.</string>
 </resources>

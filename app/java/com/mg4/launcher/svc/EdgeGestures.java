@@ -86,11 +86,6 @@ public final class EdgeGestures {
         return null;
     }
 
-    /** 2.0.5 (punto 4): perché la conferma «Spegni la vettura» non può stare davanti adesso (null = può). */
-    public static String powerOffBlock(Context c) {
-        return inCall(c) ? "chiamata" : RetroNet.cameraVisible() ? "telecamera davanti" : null;
-    }
-
     static boolean inCall(Context c) {
         try {
             android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);

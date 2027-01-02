@@ -17,8 +17,6 @@ public final class GuidaChoice {
     /** Righe: non fanno parte della scelta dei tasti. */
     public static final String[] ROWS = {"profili", "modalita", "recupero", "pedale"};
 
-    private static final String HEAT = "riscaldamento";
-
     private GuidaChoice() {}
 
     public static boolean isKey(String id) {
@@ -58,24 +56,6 @@ public final class GuidaChoice {
         for (String id : keysOut) if (isKey(id) && !out.contains(id)) out.add(id);
         for (String id : saved) if (isKey(id) && !avail.contains(id) && !out.contains(id)) out.add(id);
         for (String id : rows(saved)) if (!out.contains(id)) out.add(id);
-        return out;
-    }
-
-    /**
-     * 2.0.5 (punto 3, issue #92): scelta del riscaldamento dopo una modifica dei tasti. Cambia solo se la voce era
-     * nell'elenco mostrato; se l'auto in quel momento non ne riporta lo stato resta quella di prima.
-     */
-    public static boolean heatChoice(List<String> keysOut, Collection<String> avail, boolean before) {
-        return avail.contains(HEAT) ? keysOut.contains(HEAT) : before;
-    }
-
-    /** 2.0.5: come {@link #saveKeys}, ma il riscaldamento non mostrato resta anche nella sua posizione. */
-    public static List<String> saveKeysKeepingHeat(List<String> keysOut, List<String> saved, Collection<String> avail) {
-        List<String> out = saveKeys(keysOut, saved, avail);
-        int at = keys(saved).indexOf(HEAT);
-        if (at < 0 || avail.contains(HEAT)) return out;
-        out.remove(HEAT);
-        out.add(Math.min(at, keys(out).size()), HEAT);   // i tasti stanno sempre prima delle righe
         return out;
     }
 

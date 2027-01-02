@@ -1177,7 +1177,4 @@
     <string name="news_v204_2" formatted="false">Lastik sıcaklığı, açıksa, sürüş sırasında da güncellenir.</string>
     <string name="news_v204_3" formatted="false">Tüketim grafiği artık düşük hızda kesilmiyor.</string>
     <string name="news_v204_4" formatted="false">USB müzik: araç sağladığında parça kapakları ve düzeltilmiş Türkçe başlıklar.</string>
-    <string name="news_v205_1" formatted="false">«Işıklar ve lastikler» seçeneği açıkken sinyaller sürüş sırasında da araç figüründe görünür.</string>
-    <string name="news_v205_2" formatted="false">Üst panel için ayarlardan seçilebilen yeni «Aracı kapat» kutusu.</string>
-    <string name="news_v205_3" formatted="false">Sürüş bölümündeki ısıtma düğmesi artık kendiliğinden kapanmıyor.</string>
 </resources>
