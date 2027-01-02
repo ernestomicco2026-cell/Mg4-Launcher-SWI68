@@ -4,6 +4,15 @@
 
 ## Italiano
 
+#### 2.0.4
+Correzioni
+- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva. L'auto non distingue luci di posizione e anabbaglianti, per questo con le luci accese la figura disegna sempre i fari; gli abbaglianti restano a parte (issue #92)
+- Temperatura delle gomme, se attivata: si aggiorna anche in marcia (ogni 10 secondi, ogni 5 in P). In retromarcia e con la telecamera non si legge; se l'auto non risponde per 5 volte di fila si riprova dopo un minuto, e intanto resta l'ultimo valore valido
+- Il grafico dei consumi non si interrompe più a bassa velocità (in coda, a passo d'uomo). Corretto da rocchellid
+- Musica USB: la copertina del brano, quando l'auto la fornisce come immagine sulla chiavetta o in memoria; altrimenti resta l'icona. Le immagini da internet non si usano e i file musicali non si aprono
+- Musica USB in turco: le lettere ı, ş, ğ, İ, Ş, Ğ dei titoli e degli artisti si vedono giuste (prima uscivano ý, þ, ð). Solo con la lingua turca e la sorgente USB
+- Levetta del volante: nel controllo delle funzioni niente più ✗ quando il tasto lo esegue l'auto; i tasti del volume non contano come tasti della musica. Tabella dei codici corretta nei log
+
 #### 2.0.3
 Novità
 - Grafico dei consumi (Impostazioni › Home, spento di serie), a scelta: scheda «Consumi» accanto a Mappa e Media (grande, con il consumo di adesso e la media dall'accensione), nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, in verde l'energia recuperata, media dall'accensione; riparte da zero a ogni accensione. Idea e primo codice di rocchellid
@@ -816,6 +825,15 @@ Novità
 </details>
 
 ## English
+
+#### 2.0.4
+Fixes
+- Headlights that are on show up again on the car figure, with the "Lights and tyres" option on. The car does not tell side lights and low beam apart, so with the lights on the figure always draws the headlights; high beam stays separate (issue #92)
+- Tyre temperature, if turned on: it now also updates while driving (every 10 seconds, every 5 in P). It is not read in reverse or with the camera on; if the car does not answer 5 times in a row it tries again after a minute, and meanwhile the last valid value stays
+- The consumption chart no longer breaks off at low speed (in traffic, at walking pace). Fixed by rocchellid
+- USB music: the track cover, when the car provides it as a picture on the stick or in memory; otherwise the icon stays. Pictures from the internet are not used and music files are never opened
+- USB music in Turkish: the letters ı, ş, ğ, İ, Ş, Ğ in titles and artists now show correctly (before they came out as ý, þ, ð). Only with the Turkish language and the USB source
+- Steering-wheel lever: no more ✗ in the function check when the key is carried out by the car; the volume keys no longer count as music keys. Code table corrected in the logs
 
 #### 2.0.3
 New

@@ -10,7 +10,7 @@ SRC = os.path.join(ROOT, "app", "java")
 TESTS = os.path.join(ROOT, "tests", "java")
 
 
-def run(sources, main):
+def run(sources, main, args=()):
     """sources: percorsi relativi (da app/java o tests/java). Ritorna (codice, testo)."""
     files = []
     for s in sources:
@@ -21,5 +21,5 @@ def run(sources, main):
         c = subprocess.run(["javac", "-encoding", "UTF-8", "-nowarn", "-d", out] + files, capture_output=True, text=True)
         if c.returncode != 0:
             return c.returncode, "compilazione non riuscita:\n" + c.stdout + c.stderr
-        r = subprocess.run(["java", "-cp", out, main], capture_output=True, text=True)
+        r = subprocess.run(["java", "-cp", out, main] + list(args), capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr

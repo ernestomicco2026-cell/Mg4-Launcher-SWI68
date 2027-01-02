@@ -1,0 +1,20 @@
+auto.avvisi = clima: avvisi attivi · ricarica: avvisi attivi · condizioni: avvisi attivi
+auto.blocco = proprietà 0x11403800 non esposta da questa auto: nessun jingle
+auto.config.guida = sconosciuta (sinistra) · wheel_position -1 · sedile guida ?
+auto.immagine = car_black_pearl_xpower18 · caricata 958×368
+home.figura = in marcia: niente letture nuove · anabbaglianti 0 · posizione 3 · abbaglianti -1 · leva -1 (telecamera frecce) · gomme °C grezzo 26 / 26 / 26 / 26
+scatola.avvioPrecedente = normale · ultima riga 01/01 13:36:25.300 · (spegnimento di Android) uptime 2794 s
+scatola.avvioPrecedente = solo il launcher · ultima riga 01/01 23:42:05.375 · sistema rimasto acceso, è ripartito solo il launcher
+sicurezza.pausa = 60 s senza chiamate automatiche alla radio né comandi automatici all'auto: marcia R → D · 23:17:12
+store.incluso = MG4 Store 0.4.8 (codice 17, 239457 byte)
+studio.abbaglianti = fonte IVehicleSettingService 53 getAutoMainBeamControl · valore 1 · permesso in marcia: non indicato (firmware non ancora letto per questo)
+studio.climaAvvio = 15:09:54.109 · schermata clima comparsa no nei primi 60 s dall'accensione · servizi: StartActivityService sì (com.saicmotor.sdk.external.IPageService) · clima spento
+studio.dati4g.bind = ok
+studio.quadro.adapter = avvio · presente 3.4.0 · MapService esportato · GeneralService esportato · collegamento: riuscito · interfaccia com.saicmotor.adapterservice.IMapService
+studio.quadro.app = avvio · com.saicmotor.hmi.clusterprojection 1.0.0_EH32_SOP_TUR_20241128_2501131429 (clusterinteraction_eh32_tur_P.apk) · com.saicmotor.hmi.clusterprojection: attività .ProjectionActivity
+studio.quadro.schermi = avvio · id 0 «Built-in Screen» interno 1920×720 dpi 160 stato acceso | id 1 «HDMI Screen» HDMI 800×480 dpi 142 stato acceso · quadro: nessuno schermo interno oltre lo 0
+studio.systemui.avvio = 15:07:15.293 bootloader e avvio verificato · ro.boot.verifiedbootstate = green · ro.boot.flash.locked = assente · ro.boot.vbmeta.device_state = locked · ro.boot.veritymode = enforcing
+studio.tastiStella = ★ sinistro (codice 17, IVehicleSettingService 41): modalità di guida (6→2→3→4→7) · ★ destro (codice 286, 43): nessuna funzione
+tendina.gesto = striscia rimessa dopo un pannello di sistema · davanti com.allgo.app.androidauto
+12-30 10:11:12.345 F/DEBUG   ( 2211):     #01 pc 0000000000068160  /system/lib64/libc.so (abort+116)
+IntendedVsync=75301234567, Vsync=75301234567, OldestInputEvent=9223372036854775807, NewestInputEvent=0

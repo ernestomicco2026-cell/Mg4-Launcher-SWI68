@@ -1177,4 +1177,8 @@
     <string name="news_v204_2" formatted="false">Die Reifentemperatur wird, wenn aktiviert, auch während der Fahrt aktualisiert.</string>
     <string name="news_v204_3" formatted="false">Das Verbrauchsdiagramm bricht bei niedriger Geschwindigkeit nicht mehr ab.</string>
     <string name="news_v204_4" formatted="false">USB-Musik: Titelcover, wenn das Auto sie liefert, und korrigierte türkische Titel.</string>
+    <string name="news_v205_1" formatted="false">Die Blinker sind auf der Fahrzeugfigur jetzt auch während der Fahrt zu sehen, wenn „Licht und Reifen“ aktiv ist.</string>
+    <string name="news_v205_2" formatted="false">Neue Kachel „Fahrzeug ausschalten“ für die obere Leiste, auswählbar in den Einstellungen.</string>
+    <string name="news_v205_3" formatted="false">Die Heiztaste im Bereich Fahren deaktiviert sich nicht mehr von selbst.</string>
+    <string name="news_v205_4" formatted="false">Die gesendeten Protokolle enthalten jetzt auch technische Werte zum Datenverbrauch des Autos, ohne persönliche Daten.</string>
 </resources>

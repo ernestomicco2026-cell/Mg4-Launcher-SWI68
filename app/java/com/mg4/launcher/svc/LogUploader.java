@@ -590,6 +590,9 @@ public final class LogUploader {
      */
     private int put(String path, byte[] data) throws Exception {
         if (!validPath(path)) throw new IllegalArgumentException("percorso non accettato dal ponte");
+        // 2.0.5: unico punto da cui parte qualcosa: vale anche per i rapporti e per i file in coda di versioni vecchie
+        String text = new String(data, "UTF-8"), safe = Diag.outgoing(text);
+        if (!safe.equals(text)) data = safe.getBytes("UTF-8");
         JSONObject body = new JSONObject();
         body.put("message", "log " + path);
         body.put("content", Base64.encodeToString(data, Base64.NO_WRAP));

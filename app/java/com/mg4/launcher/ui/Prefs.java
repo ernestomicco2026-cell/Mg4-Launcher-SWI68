@@ -381,8 +381,9 @@ public final class Prefs {
      * compaiono comunque.
      */
     public static final String TP_WIFI = "wifi", TP_BT = "bluetooth", TP_DATA = "dati", TP_HOTSPOT = "hotspot", TP_NIGHT = "notte",
-            TP_GESTURE = "gesto", TP_NAVVOICE = "voceNav", TP_SCREEN = "schermo", TP_AUTOBRIGHT = "luminositaAuto";
-    public static final String[] TP_ALL = {TP_WIFI, TP_BT, TP_DATA, TP_HOTSPOT, TP_NIGHT, TP_GESTURE, TP_NAVVOICE, TP_SCREEN, TP_AUTOBRIGHT};
+            TP_GESTURE = "gesto", TP_NAVVOICE = "voceNav", TP_SCREEN = "schermo", TP_AUTOBRIGHT = "luminositaAuto",
+            TP_POWER = "spegniVettura";   // 2.0.5 (punto 4): in fondo e spento di serie, i primi 8 non cambiano
+    public static final String[] TP_ALL = {TP_WIFI, TP_BT, TP_DATA, TP_HOTSPOT, TP_NIGHT, TP_GESTURE, TP_NAVVOICE, TP_SCREEN, TP_AUTOBRIGHT, TP_POWER};
     public static final int TP_MAX = 8;
 
     public java.util.List<String> panelTiles() {

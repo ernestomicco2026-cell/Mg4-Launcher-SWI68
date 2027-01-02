@@ -20,9 +20,13 @@ import java.lang.reflect.Proxy;
  * {@link #PROPRIETA_LEVA}. Valori come {@link TurnSignal}: 0 spenta, 1 sinistra, 2 destra, 3 emergenza.
  * <p>
  * Come lavora: tutto il dialogo con il CarService passa da un thread suo («mg4-leva»), mai dal thread dello schermo.
- * Ogni {@link #ascolta} apre un «giro» numerato; {@link #smetti} lo chiude e alza il numero, così una risposta del
- * CarService che arriva tardi (collegamento di un giro già chiuso) viene riconosciuta e scartata. Se il gestore non
- * c'è o qualcosa non va, una riga nel log e IndicatorCam continua con la lettura lenta della proprietà di sistema.
+ * Il primo {@link #ascolta} apre un «giro» numerato; l'ultimo {@link #smetti} lo chiude e alza il numero, così una
+ * risposta del CarService che arriva tardi (collegamento di un giro già chiuso) viene riconosciuta e scartata. Se il
+ * gestore non c'è o qualcosa non va, una riga nel log e IndicatorCam continua con la lettura lenta della proprietà di
+ * sistema.
+ * <p>
+ * 2.0.5 (punto 2): possono ascoltare in più d'uno (telecamera delle frecce e figura dell'auto), con UN collegamento
+ * solo: chi smette toglie soltanto sé stesso, il CarService si lascia quando non ascolta più nessuno.
  */
 public final class LevaFrecce {
     /** Proprietà della leva nel CarService della MG4 (CarLampManager). */
@@ -31,6 +35,9 @@ public final class LevaFrecce {
     /** Chi vuole sapere della leva: riceve il valore sul thread dello schermo. */
     public interface Ascolto {
         void leva(int stato);
+
+        /** 2.0.5: gli eventi arrivano davvero (true) oppure il collegamento si è perso (false). Thread dello schermo. */
+        default void collegamento(boolean attivo) {}
     }
 
     private static final Handler SCHERMO = new Handler(Looper.getMainLooper());
@@ -39,7 +46,9 @@ public final class LevaFrecce {
     // stato, toccato solo dal thread «mg4-leva» (tranne giro e collegata, letti anche da fuori)
     private static volatile int giro;
     private static volatile boolean collegata;
-    private static volatile Ascolto chi;
+    /** Ultimo valore arrivato in questo collegamento (-1 = nessuno): lo riceve subito chi si aggiunge dopo. */
+    private static volatile int ultimo = -1;
+    private static final java.util.concurrent.CopyOnWriteArrayList<Ascolto> ascolti = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static Object auto, gestore, richiamo;
     private static Class<?> tipoRichiamo;
 
@@ -55,29 +64,56 @@ public final class LevaFrecce {
         return lavoro;
     }
 
-    /** Inizia ad ascoltare la leva (se stava già ascoltando cambia solo chi riceve). */
+    /** Inizia ad ascoltare la leva. Se il collegamento c'è già si aggiunge e basta (e riceve subito l'ultimo valore). */
     public static void ascolta(Context c, Ascolto a) {
         Context app = c.getApplicationContext();
-        chi = a;
+        ascolti.addIfAbsent(a);
         lavoro().post(() -> {
-            if (auto != null) return;   // giro già aperto
-            int mio = ++giro;
-            apri(app, mio);
+            if (!ascolti.contains(a)) return;   // ha già smesso
+            if (auto == null) {
+                int mio = ++giro;
+                apri(app, mio);
+            } else if (collegata) {
+                int mio = giro, v = ultimo;
+                SCHERMO.post(() -> {
+                    if (mio != giro || !collegata || !ascolti.contains(a)) return;
+                    a.collegamento(true);
+                    if (v >= 0 && v == ultimo) a.leva(v);   // se nel frattempo è cambiata arriva già il valore nuovo
+                });
+            }
         });
     }
 
-    /** Smette di ascoltare e lascia il CarService. */
-    public static void smetti() {
-        chi = null;
+    /** Smette di ascoltare; il CarService si lascia solo se non ascolta più nessuno. */
+    public static void smetti(Ascolto a) {
+        ascolti.remove(a);
         lavoro().post(() -> {
+            if (!ascolti.isEmpty()) return;
             giro++;
             chiudi();
+        });
+    }
+
+    /** Avvisa tutti sul thread dello schermo che il collegamento è attivo o perso. */
+    private static void avvisa(boolean attivo) {
+        int mio = giro;
+        SCHERMO.post(() -> {
+            if (mio == giro) for (Ascolto a : ascolti) a.collegamento(attivo);
         });
     }
 
     /** true se gli eventi della leva arrivano davvero (registrazione riuscita). */
     public static boolean inAscolto() {
         return collegata;
+    }
+
+    private static String notaPrima = "";
+
+    /** indicatore.eventi: una riga solo quando cambia (adesso si ascolta a ogni ritorno nella home, non solo con la telecamera). */
+    private static void nota(String testo) {
+        if (testo.equals(notaPrima)) Diag.putQuiet("indicatore.eventi", testo);
+        else Diag.put("indicatore.eventi", testo);
+        notaPrima = testo;
     }
 
     // ---- thread «mg4-leva» ------------------------------------------------------------------------------------------
@@ -99,7 +135,9 @@ public final class LevaFrecce {
                         if (mio != giro) return;
                         collegata = false;
                         gestore = richiamo = null;
-                        Diag.put("indicatore.eventi", "CarService perso: si torna alla lettura lenta");
+                        ultimo = -1;
+                        avvisa(false);
+                        nota("CarService perso: si torna alla lettura lenta");
                     });
                 }
             };
@@ -109,7 +147,7 @@ public final class LevaFrecce {
             metodo(tipoAuto, "connect").invoke(a);
         } catch (Throwable e) {
             auto = null;
-            Diag.put("indicatore.eventi", "eventi della leva non disponibili (" + motivo(e) + "): lettura lenta");
+            nota("eventi della leva non disponibili (" + motivo(e) + "): lettura lenta");
         }
     }
 
@@ -139,9 +177,10 @@ public final class LevaFrecce {
             richiamo = r;
             tipoRichiamo = tipo;
             collegata = true;
-            Diag.put("indicatore.eventi", "eventi della leva attivi (CarLampManager, proprietà 0x" + Integer.toHexString(PROPRIETA_LEVA) + ")");
+            avvisa(true);
+            nota("eventi della leva attivi (CarLampManager, proprietà 0x" + Integer.toHexString(PROPRIETA_LEVA) + ")");
         } catch (Throwable e) {
-            Diag.put("indicatore.eventi", "registrazione non riuscita (" + motivo(e) + "): lettura lenta");
+            nota("registrazione non riuscita (" + motivo(e) + "): lettura lenta");
         }
     }
 
@@ -155,9 +194,9 @@ public final class LevaFrecce {
             if (!(v instanceof Integer)) return;
             int stato = (Integer) v;
             int mio = giro;
+            ultimo = stato;
             SCHERMO.post(() -> {
-                Ascolto a = chi;
-                if (a != null && mio == giro) a.leva(stato);
+                if (mio == giro) for (Ascolto a : ascolti) a.leva(stato);
             });
         } catch (Throwable ignored) {
             // evento illeggibile: si aspetta il prossimo (la lettura lenta resta comunque)
@@ -166,6 +205,7 @@ public final class LevaFrecce {
 
     private static void chiudi() {
         collegata = false;
+        ultimo = -1;
         if (gestore != null && richiamo != null && tipoRichiamo != null) {
             try {
                 metodo(gestore.getClass(), "unregisterCallback", tipoRichiamo).invoke(gestore, richiamo);

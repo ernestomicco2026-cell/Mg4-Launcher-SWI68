@@ -133,12 +133,17 @@ public final class Diag {
         return sb.toString();
     }
 
+    /** 2.0.5: unica uscita dei testi dal launcher (log inviati, rapporti, log salvati): toglie codici personali e chiavi. */
+    public static String outgoing(String text) {
+        return LogGuard.hide(text);
+    }
+
     /** Salva la diagnostica in Android/data/com.mg4.launcher/files/diagnostica.txt (si recupera con adb pull). */
     public static void save(Context c) {
         try {
             File dir = c.getExternalFilesDir(null);
             if (dir == null) return;
-            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + dump();
+            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + outgoing(dump());
             try (FileOutputStream o = new FileOutputStream(new File(dir, "diagnostica.txt"))) {
                 o.write(text.getBytes("UTF-8"));
             }
@@ -276,7 +281,7 @@ public final class Diag {
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());
-        return sb.toString();
+        return outgoing(sb.toString());   // 2.0.5: anche il registro degli arresti delle altre app
     }
 
     /** Risultato del salvataggio del log: percorsi scritti e testo da mostrare. */

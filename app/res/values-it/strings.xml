@@ -1177,4 +1177,8 @@
     <string name="news_v204_2" formatted="false">La temperatura delle gomme, se attivata, si aggiorna anche in marcia.</string>
     <string name="news_v204_3" formatted="false">Il grafico dei consumi non si interrompe più a bassa velocità.</string>
     <string name="news_v204_4" formatted="false">Musica USB: copertine dei brani, quando l\'auto le fornisce, e titoli in turco corretti.</string>
+    <string name="news_v205_1" formatted="false">Gli indicatori di direzione si vedono sulla figura dell\'auto anche in marcia, con la voce «Luci e gomme» attiva.</string>
+    <string name="news_v205_2" formatted="false">Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni.</string>
+    <string name="news_v205_3" formatted="false">Il tasto del riscaldamento nella Guida non si disattiva più da solo.</string>
+    <string name="news_v205_4" formatted="false">I log inviati contengono anche valori tecnici sul consumo dei dati dell\'auto, senza dati personali.</string>
 </resources>

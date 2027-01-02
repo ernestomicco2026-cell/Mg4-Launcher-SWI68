@@ -1,7 +1,7 @@
 {
-  "version": "2.0.4",
-  "apk": "releases/MG4Launcher-2.0.4.apk",
-  "size": 3647235,
-  "sha256": "73d92d7244ffa9368ce342468663804bb0b39c27b09bd216671654f4d40641db",
-  "notes": "Correzioni: i fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva. La temperatura delle gomme, se attivata, si aggiorna anche in marcia. Il grafico dei consumi non si interrompe più a bassa velocità (corretto da rocchellid). Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti."
+  "version": "2.0.5",
+  "apk": "releases/MG4Launcher-2.0.5.apk",
+  "size": 3671811,
+  "sha256": "a2431641ae7701348eb9e47402033da2cbfdfd54e80a35b5cab5cf1e0dbffa22",
+  "notes": "Gli indicatori di direzione si vedono sulla figura dell'auto anche in marcia, con la voce «Luci e gomme» attiva. Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni. Il tasto del riscaldamento nella Guida non si disattiva più da solo. I log inviati contengono anche valori tecnici sul consumo dei dati dell'auto, senza dati personali."
 }

@@ -89,7 +89,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.ClusterStudy.atStart(this), 20_000);
         // 2.0.2: lo studio AdasStudy della 2.0.1 è diventato i tasti veri (punto 6); al suo posto gli studi 8 e 9
         com.mg4.launcher.svc.Studi202.start(this);   // solo letture: quadro, tasti ★, SOS
-        com.mg4.launcher.svc.Studi203.start(this);   // 2.0.3: solo letture: dati 4G, dati per l'avviso a fine viaggio
+        com.mg4.launcher.svc.Studi203.start(this);   // 2.0.3: solo letture: dati per l'avviso a fine viaggio
+        com.mg4.launcher.svc.StudioDati.start(this);   // 2.0.5: solo letture: dati 4G (niente prima dello sblocco)
         com.mg4.launcher.svc.ProjectionStudy.start(this);   // 2.0.1 (punto 6): schermi presenti, solo quando cambiano
         com.mg4.launcher.svc.Verifiche.atStart(this);   // 2.0.1: verifica.energia, verifica.guida, verifica.licenza
         com.mg4.launcher.svc.Weather.start(this);    // 1.3.0 (punto 4): meteo accanto alla temperatura
@@ -525,6 +526,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "2.0.5": return new int[]{R.string.news_v205_1, R.string.news_v205_2, R.string.news_v205_3, R.string.news_v205_4};
             case "2.0.4": return new int[]{R.string.news_v204_1, R.string.news_v204_2, R.string.news_v204_3, R.string.news_v204_4};
             case "2.0.3":
                 return new int[]{R.string.news_v203_1, R.string.news_v203_2, R.string.news_v203_3, R.string.news_v203_4};

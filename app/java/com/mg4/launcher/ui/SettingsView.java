@@ -854,15 +854,18 @@ public final class SettingsView extends FrameLayout {
         if (kOrder.isEmpty()) card.addView(row(c, L.s(R.string.set_guida_keys_none), "", spacer0(c), true));
         else card.addView(orderList(c, kOrder, names, kOn, GuidaChoice.KEYS.length, out -> {
             // il riscaldamento ha anche la sua impostazione di sempre (pulsante nel gruppo Guida)
-            boolean heat = out.contains(Prefs.GD_HEAT);
+            // 2.0.5 (punto 3, issue #92): con lo stato non leggibile la voce non è in elenco: la scelta resta com'era
+            boolean heatKept = !avail.contains(Prefs.GD_HEAT);
+            boolean heat = GuidaChoice.heatChoice(out, avail, prefs.heatGuidaButton());
             if (heat != prefs.heatGuidaButton()) {
                 prefs.setHeatGuidaButton(heat);
                 com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (heat ? "acceso" : "spento"));
             }
             java.util.List<String> now = prefs.guidaItems();
-            prefs.setGuidaItems(GuidaChoice.saveKeys(out, now, avail));
+            prefs.setGuidaItems(GuidaChoice.saveKeysKeepingHeat(out, now, avail));
             com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ tasti scelti: " + (out.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", out))
-                    + " · righe: " + android.text.TextUtils.join(", ", GuidaChoice.rows(prefs.guidaItems())));
+                    + " · righe: " + android.text.TextUtils.join(", ", GuidaChoice.rows(prefs.guidaItems()))
+                    + (heatKept ? " · riscaldamento: scelta conservata (stato non leggibile)" : ""));
             host.settingsChanged(false);
         }));
         // righe (come prima)
